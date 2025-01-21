@@ -8,8 +8,9 @@
           @click="$refs.modal.open(null)"
           color="primary"
           class="ml-auto"
-          >Add Manufacturer</v-btn
         >
+          Add Manufacturer
+        </v-btn>
       </v-card-title>
       <v-card-text class="pt-4">
         <v-data-table
@@ -46,7 +47,8 @@
               size="20"
               color="grey lighten-1"
               v-if="item.isSearchable"
-              >mdi-check-circle
+            >
+              mdi-check-circle
             </v-icon>
           </template>
           <template v-slot:[`item.isGlobal`]="{ item }">
@@ -55,7 +57,8 @@
               size="20"
               color="grey lighten-1"
               v-if="item.isGlobal"
-              >mdi-check-circle
+            >
+              mdi-check-circle
             </v-icon>
           </template>
           <template v-slot:[`item.hasManagedForms`]="{ item }">
@@ -64,7 +67,8 @@
               size="20"
               color="grey lighten-1"
               v-if="item.hasManagedForms"
-              >mdi-check-circle
+            >
+              mdi-check-circle
             </v-icon>
           </template>
           <template
@@ -76,17 +80,18 @@
               size="20"
               color="grey lighten-1"
               v-if="item.ActiveStatus"
-              >mdi-check-circle
+            >
+              mdi-check-circle
             </v-icon>
-            <v-icon size="20" v-else color="success" class="pr-2"
-              >mdi-checkbox-blank-circle-outline
+            <v-icon size="20" v-else color="success" class="pr-2">
+              mdi-checkbox-blank-circle-outline
             </v-icon>
             <v-btn
               @click="$router.push(`/manufacturers/${item.id}`)"
               small
               depressed
             >
-              <v-icon left> mdi-pencil </v-icon>
+              <v-icon left>mdi-pencil</v-icon>
               Edit
             </v-btn>
           </template>
@@ -105,104 +110,104 @@
 </template>
 
 <script lang="ts">
-import ManufacturerModal from "@/components/global/manufacturers/ManufacturerModal.vue";
+  import ManufacturerModal from '@/components/global/manufacturers/ManufacturerModal.vue';
 
-export default {
-  components: {
-    ManufacturerModal,
-  },
-  data() {
-    return {
-      manufacturers: null,
-      headers: [
-        { text: "Name", value: "name" },
-        { text: "Searchable", value: "isSearchable", align: "center" },
-        { text: "Global", value: "isGlobal", align: "center" },
-        { text: "Managed Forms", value: "hasManagedForms", align: "center" },
-        { text: "Portal", value: "portalName", align: "center" },
-        { text: "", value: "action", align: "right" },
-      ],
-      search: "",
-      editedIndex: -1,
-      editingManu: null,
-      emails: null,
-      allStores: null,
-    };
-  },
-  async created() {
-    await this.getData();
-  },
-  methods: {
-    async getData() {
-      this.manufacturers = null;
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
-        resp.data.forEach((el) => {
-          el.portalId = el.portal ? el.portal.id : null;
-          el.portalName = el.portal ? el.portal.name : "";
-        });
-        this.manufacturers = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    components: {
+      ManufacturerModal,
     },
-    newManufacturerCreated(manu) {
-      this.manufacturers.push(manu);
-    },
-    manufacturerUpdated(manu) {
-      const manuObj = {
-        id: manu.id,
-        name: manu.name,
-        displayName: manu.displayName,
-        imgUrl: manu.imgUrl,
-        isGlobal: manu.isGlobal,
-        storeId: manu.store ? manu.store.id : null,
+    data() {
+      return {
+        manufacturers: null,
+        headers: [
+          { text: 'Name', value: 'name' },
+          { text: 'Searchable', value: 'isSearchable', align: 'center' },
+          { text: 'Global', value: 'isGlobal', align: 'center' },
+          { text: 'Managed Forms', value: 'hasManagedForms', align: 'center' },
+          { text: 'Portal', value: 'portalName', align: 'center' },
+          { text: '', value: 'action', align: 'right' },
+        ],
+        search: '',
+        editedIndex: -1,
+        editingManu: null,
+        emails: null,
+        allStores: null,
       };
-      Object.assign(this.manufacturers[this.editedIndex], manuObj);
-      this.getData();
     },
-    async editManu(manu) {
-      console.log(manu);
-      const storeId = manu.store ? manu.store.id : null;
-      this.editedIndex = this.manufacturers.indexOf(manu);
-      const editingManu = Object.assign({}, manu);
-      await this.getEmails(storeId, manu.id);
-      await this.getAllStores(manu.id);
-      this.$refs.modal.open(editingManu);
+    async created() {
+      await this.getData();
     },
-    async getAllStores(payload) {
-      try {
-        const resp = await this.$http.get(`manufacturers/stores/${payload}`);
-        this.allStores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
+    methods: {
+      async getData() {
+        this.manufacturers = null;
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
+          resp.data.forEach((el) => {
+            el.portalId = el.portal ? el.portal.id : null;
+            el.portalName = el.portal ? el.portal.name : '';
+          });
+          this.manufacturers = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      newManufacturerCreated(manu) {
+        this.manufacturers.push(manu);
+      },
+      manufacturerUpdated(manu) {
+        const manuObj = {
+          id: manu.id,
+          name: manu.name,
+          displayName: manu.displayName,
+          imgUrl: manu.imgUrl,
+          isGlobal: manu.isGlobal,
+          storeId: manu.store ? manu.store.id : null,
         };
-        this.$root.openSnackbar(obj);
-      }
+        Object.assign(this.manufacturers[this.editedIndex], manuObj);
+        this.getData();
+      },
+      async editManu(manu) {
+        console.log(manu);
+        const storeId = manu.store ? manu.store.id : null;
+        this.editedIndex = this.manufacturers.indexOf(manu);
+        const editingManu = Object.assign({}, manu);
+        await this.getEmails(storeId, manu.id);
+        await this.getAllStores(manu.id);
+        this.$refs.modal.open(editingManu);
+      },
+      async getAllStores(payload) {
+        try {
+          const resp = await this.$http.get(`manufacturers/stores/${payload}`);
+          this.allStores = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async getEmails(storeId, param) {
+        try {
+          const resp = await this.$http.get(
+            `/manufacturers/email/${storeId}/${param}`
+          );
+          this.emails = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
     },
-    async getEmails(storeId, param) {
-      try {
-        const resp = await this.$http.get(
-          `/manufacturers/email/${storeId}/${param}`
-        );
-        this.emails = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

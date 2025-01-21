@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8"> Shipments </v-card-title>
+      <v-card-title class="headline pb-8">Shipments</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
@@ -73,114 +73,114 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import _ from "lodash";
-import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
-import ShipmentDetailModal from "@/components/manufacturer/shipping/ShipmentDetailModal.vue";
-import { filters } from "@/utils/filters";
+  import { mapGetters, mapActions } from 'vuex';
+  import _ from 'lodash';
+  import AddShipmentModal from '@/components/manufacturer/shipping/AddShipmentModal.vue';
+  import ShipmentDetailModal from '@/components/manufacturer/shipping/ShipmentDetailModal.vue';
+  import { filters } from '@/utils/filters';
 
-export default {
-  components: {
-    AddShipmentModal,
-    ShipmentDetailModal,
-  },
-  created() {},
-  mounted() {
-    this.fetchShipments();
-  },
-  filters,
-  data() {
-    return {
-      search: "",
-      headers: [
-        { text: "Date", value: "created", sortable: true },
-        { text: "Created By", value: "createdBy", sortable: true },
-        { text: "Manufacturer", value: "manu.name" },
-        { text: "Carrier", value: "tracking" },
-        { text: "Items", value: "count" },
-        // { text: "Status", value: "trackStatus", sortable: false },
-        { value: "action", sortable: false, width: "1%" },
-      ],
-      shipments: [],
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    ...mapActions({}),
-    async fetchShipments() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/shipment/${vm.storeId}`);
-        resp.data.forEach((item) => {
-          if (item.createdDate) {
-            item.created = new Date(item.createdDate);
-          } else {
-            item.created = null;
-          }
-        });
-        vm.shipments = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    components: {
+      AddShipmentModal,
+      ShipmentDetailModal,
     },
-    handleShowModal(item) {
-      this.$refs.shipmentDetailModal.open(item);
+    created() {},
+    mounted() {
+      this.fetchShipments();
     },
-  },
-};
+    filters,
+    data() {
+      return {
+        search: '',
+        headers: [
+          { text: 'Date', value: 'created', sortable: true },
+          { text: 'Created By', value: 'createdBy', sortable: true },
+          { text: 'Manufacturer', value: 'manu.name' },
+          { text: 'Carrier', value: 'tracking' },
+          { text: 'Items', value: 'count' },
+          // { text: "Status", value: "trackStatus", sortable: false },
+          { value: 'action', sortable: false, width: '1%' },
+        ],
+        shipments: [],
+      };
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      ...mapActions({}),
+      async fetchShipments() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/shipment/${vm.storeId}`);
+          resp.data.forEach((item) => {
+            if (item.createdDate) {
+              item.created = new Date(item.createdDate);
+            } else {
+              item.created = null;
+            }
+          });
+          vm.shipments = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      handleShowModal(item) {
+        this.$refs.shipmentDetailModal.open(item);
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.v-autocomplete.search-tags::v-deep {
-  max-width: fit-content;
-  min-width: 280px;
-  input {
-    padding: 18px 0 18px 4px !important;
-    margin-top: -2px;
-  }
-  .v-chip {
-    position: relative;
-    display: inline-block;
-    padding: 0 10px !important;
-    font-size: 0.875rem;
-    font-weight: 400;
-    border-radius: 5px;
-    background: #504156 !important;
-    color: #fff !important;
-    height: 24px !important;
-    .v-icon {
-      color: rgba(255, 255, 255, 0.9);
+  .v-autocomplete.search-tags::v-deep {
+    max-width: fit-content;
+    min-width: 280px;
+    input {
+      padding: 18px 0 18px 4px !important;
+      margin-top: -2px;
     }
-  }
-}
-.v-list::v-deep {
-  .v-list-item {
-    min-height: 38px;
-    .v-list-item__action {
-      margin: 6px 16px 6px 0;
-    }
-    .v-list-item__title {
-      padding: 0;
+    .v-chip {
+      position: relative;
+      display: inline-block;
+      padding: 0 10px !important;
       font-size: 0.875rem;
       font-weight: 400;
-    }
-    i.mdi-checkbox-marked {
-      color: #504156 !important;
-    }
-    &.v-list-item--active .v-list-item__title {
-      color: #504156 !important;
+      border-radius: 5px;
+      background: #504156 !important;
+      color: #fff !important;
+      height: 24px !important;
+      .v-icon {
+        color: rgba(255, 255, 255, 0.9);
+      }
     }
   }
-}
-.phone-type {
-  text-transform: lowercase;
-  margin-left: 6px;
-  color: rgba(0, 0, 0, 0.6);
-}
+  .v-list::v-deep {
+    .v-list-item {
+      min-height: 38px;
+      .v-list-item__action {
+        margin: 6px 16px 6px 0;
+      }
+      .v-list-item__title {
+        padding: 0;
+        font-size: 0.875rem;
+        font-weight: 400;
+      }
+      i.mdi-checkbox-marked {
+        color: #504156 !important;
+      }
+      &.v-list-item--active .v-list-item__title {
+        color: #504156 !important;
+      }
+    }
+  }
+  .phone-type {
+    text-transform: lowercase;
+    margin-left: 6px;
+    color: rgba(0, 0, 0, 0.6);
+  }
 </style>

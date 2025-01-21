@@ -18,17 +18,20 @@
         General
       </v-tab>
       <v-tab href="#orderForms" id="order-forms">
-        <v-icon class="mr-2" size="19">mdi-table-cog</v-icon>Order Forms
+        <v-icon class="mr-2" size="19">mdi-table-cog</v-icon>
+        Order Forms
       </v-tab>
       <v-tab href="#measurements" id="measurements">
-        <v-icon class="mr-2" size="18">mdi-ruler</v-icon>Measurement Options
+        <v-icon class="mr-2" size="18">mdi-ruler</v-icon>
+        Measurement Options
       </v-tab>
       <v-tab href="#fabrics" id="fabrics">
-        <v-icon class="mr-2" size="16">$fabricIcon</v-icon>Fabric Options
+        <v-icon class="mr-2" size="16">$fabricIcon</v-icon>
+        Fabric Options
       </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        <v-icon class="mr-2" size="20">mdi-email-fast-outline</v-icon>Order
-        Sending
+        <v-icon class="mr-2" size="20">mdi-email-fast-outline</v-icon>
+        Order Sending
       </v-tab>
       <v-tab-item value="general">
         <GeneralSetting :manu="manu"></GeneralSetting>
@@ -49,42 +52,42 @@
   </v-card>
 </template>
 <script>
-import GeneralSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerGeneralSetting";
-import OrderForms from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderForms";
-import Fabrics from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabrics";
-import OrderEmails from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderEmails";
-import Measurements from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerMeasurements";
+  import GeneralSetting from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerGeneralSetting';
+  import OrderForms from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderForms';
+  import Fabrics from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabrics';
+  import OrderEmails from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderEmails';
+  import Measurements from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerMeasurements';
 
-export default {
-  components: {
-    GeneralSetting,
-    OrderForms,
-    OrderEmails,
-    Fabrics,
-    Measurements,
-  },
-  props: {
-    manu: {
-      type: Object,
-      default: () => {},
+  export default {
+    components: {
+      GeneralSetting,
+      OrderForms,
+      OrderEmails,
+      Fabrics,
+      Measurements,
     },
-  },
-  data() {
-    return {
-      tab2: "general",
-    };
-  },
-};
+    props: {
+      manu: {
+        type: Object,
+        default: () => {},
+      },
+    },
+    data() {
+      return {
+        tab2: 'general',
+      };
+    },
+  };
 </script>
 <style scoped lang="scss">
-::v-deep .v-tabs-bar {
-  margin-left: 24px;
-  margin-right: 24px;
-}
-.theme--light.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-icon {
-  fill: rgba(0, 0, 0, 0.54);
-}
-.theme--light.v-tabs > .v-tabs-bar .v-tab.v-tab--active > .v-icon {
-  fill: #444;
-}
+  ::v-deep .v-tabs-bar {
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+  .theme--light.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-icon {
+    fill: rgba(0, 0, 0, 0.54);
+  }
+  .theme--light.v-tabs > .v-tabs-bar .v-tab.v-tab--active > .v-icon {
+    fill: #444;
+  }
 </style>

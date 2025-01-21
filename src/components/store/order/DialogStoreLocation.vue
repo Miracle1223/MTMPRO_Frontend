@@ -28,125 +28,125 @@
 </template>
 
 <script lang="ts">
-import { isNotNullish } from "@/utils/utils";
-import { mapGetters } from "vuex";
+  import { isNotNullish } from '@/utils/utils';
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    locations: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      locations: {
+        type: Array,
+        default: () => [],
+      },
+      storeLocation: {
+        type: Object,
+        default: () => {},
+      },
+      orderId: {
+        type: Number,
+        default: 0,
+      },
+      locationMenu: {
+        type: Boolean,
+        default: false,
+      },
     },
-    storeLocation: {
-      type: Object,
-      default: () => {},
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        savingLocation: false,
+        location: -1,
+      };
     },
-    orderId: {
-      type: Number,
-      default: 0,
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    locationMenu: {
-      type: Boolean,
-      default: false,
+    mounted() {
+      this.updateForm();
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      savingLocation: false,
-      location: -1,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  mounted() {
-    this.updateForm();
-  },
-  watch: {
-    storeLocation() {
-      if (this.storeLocation) {
-        this.updateForm();
-      }
-    },
-    locationMenu() {
-      if (this.locationMenu) {
-        this.savingLocation = false;
-        this.updateForm();
-      }
-    },
-  },
-  methods: {
-    updateForm() {
-      const index = this.locations.findIndex(
-        (location) => location.id == this.storeLocation.id
-      );
-      if (index != -1) {
-        this.location = index;
-      } else {
-        this.location = undefined;
-      }
-    },
-    resetForm() {
-      this.savingLocation = false;
-      this.locationId = null;
-    },
-    async assignLocation() {
-      const vm = this;
-      if (isNotNullish(vm.location)) {
-        const payload = {
-          locationId: vm.locations[vm.location].id,
-        };
-        try {
-          vm.savingLocation = true;
-
-          const resp = await vm.$http.put(
-            `/orders/store-location/${vm.orderId}`,
-            payload
-          );
-
-          const obj = {
-            message: "Shipping location updated",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          vm.$emit("updated", resp.data);
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+    watch: {
+      storeLocation() {
+        if (this.storeLocation) {
+          this.updateForm();
         }
+      },
+      locationMenu() {
+        if (this.locationMenu) {
+          this.savingLocation = false;
+          this.updateForm();
+        }
+      },
+    },
+    methods: {
+      updateForm() {
+        const index = this.locations.findIndex(
+          (location) => location.id == this.storeLocation.id
+        );
+        if (index != -1) {
+          this.location = index;
+        } else {
+          this.location = undefined;
+        }
+      },
+      resetForm() {
+        this.savingLocation = false;
+        this.locationId = null;
+      },
+      async assignLocation() {
+        const vm = this;
+        if (isNotNullish(vm.location)) {
+          const payload = {
+            locationId: vm.locations[vm.location].id,
+          };
+          try {
+            vm.savingLocation = true;
 
-        vm.savingLocation = false;
-      }
+            const resp = await vm.$http.put(
+              `/orders/store-location/${vm.orderId}`,
+              payload
+            );
+
+            const obj = {
+              message: 'Shipping location updated',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.resetForm();
+            vm.$emit('updated', resp.data);
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+
+          vm.savingLocation = false;
+        }
+      },
+      handleEnter() {
+        this.createLocation();
+      },
     },
-    handleEnter() {
-      this.createLocation();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-list-item::v-deep {
-  border-radius: 3px;
-  &::before {
-    border-radius: 3px !important;
-  }
-  &.v-item--active {
-    background: $highlight-background-color !important;
-    outline: thin solid var(--v-primary-base);
-
+  .v-list-item::v-deep {
+    border-radius: 3px;
     &::before {
-      background: transparent !important;
-      opacity: 0 !important;
       border-radius: 3px !important;
     }
+    &.v-item--active {
+      background: $highlight-background-color !important;
+      outline: thin solid var(--v-primary-base);
+
+      &::before {
+        background: transparent !important;
+        opacity: 0 !important;
+        border-radius: 3px !important;
+      }
+    }
   }
-}
 </style>

@@ -21,9 +21,9 @@
         <v-row class="d-flex align-center mx-1 mb-8">
           <div>
             And
-            <span class="font-weight-bold" style="text-transform: lowercase">{{
-              !isVisible | visible
-            }}</span>
+            <span class="font-weight-bold" style="text-transform: lowercase">
+              {{ !isVisible | visible }}
+            </span>
             this field if the selected option
           </div>
           <v-select
@@ -153,174 +153,174 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import _ from "lodash";
-import { formInputRules } from "@/utils/utils";
-import { filters } from "@/utils/filters";
-import { generateLogicString, parseLogicString } from "@/utils/logicUtils";
+  import { mapGetters } from 'vuex';
+  import _ from 'lodash';
+  import { formInputRules } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import { generateLogicString, parseLogicString } from '@/utils/logicUtils';
 
-export default {
-  props: {
-    activator: String,
-    saveFieldHandler: {
-      type: Function,
-      default: () => {},
+  export default {
+    props: {
+      activator: String,
+      saveFieldHandler: {
+        type: Function,
+        default: () => {},
+      },
+      fields: {
+        type: Array,
+        default: () => [],
+      },
+      fieldId: {
+        type: Number,
+        default: 0,
+      },
     },
-    fields: {
-      type: Array,
-      default: () => [],
+    filters,
+    data() {
+      return {
+        dialog: false,
+        name: '',
+        rules: formInputRules,
+        field: null,
+        visibleItems: [
+          { value: false, text: 'Hide' },
+          { value: true, text: 'Show' },
+        ],
+        chosenItems: [
+          { value: 1, text: 'is' },
+          { value: 2, text: 'is not' },
+          { value: 3, text: 'is any of' },
+        ],
+        booleanOptions: [{ value: 'Yes' }, { value: 'No' }],
+        isVisible: false,
+        isChosen: 1,
+        isAlwaysVisible: false,
+        curOptionIndex: -1,
+        curFieldIndex: -1,
+        isInit: false,
+      };
     },
-    fieldId: {
-      type: Number,
-      default: 0,
+    watch: {
+      isChosen(v) {
+        if (!this.isInit) {
+          if (v == 3) {
+            this.curOptionIndex = [];
+          } else {
+            this.curOptionIndex = -1;
+          }
+        }
+        this.isInit = false;
+      },
     },
-  },
-  filters,
-  data() {
-    return {
-      dialog: false,
-      name: "",
-      rules: formInputRules,
-      field: null,
-      visibleItems: [
-        { value: false, text: "Hide" },
-        { value: true, text: "Show" },
-      ],
-      chosenItems: [
-        { value: 1, text: "is" },
-        { value: 2, text: "is not" },
-        { value: 3, text: "is any of" },
-      ],
-      booleanOptions: [{ value: "Yes" }, { value: "No" }],
-      isVisible: false,
-      isChosen: 1,
-      isAlwaysVisible: false,
-      curOptionIndex: -1,
-      curFieldIndex: -1,
-      isInit: false,
-    };
-  },
-  watch: {
-    isChosen(v) {
-      if (!this.isInit) {
-        if (v == 3) {
-          this.curOptionIndex = [];
+    computed: {
+      ...mapGetters(['storeId']),
+      curFields() {
+        return this.fields.filter(
+          (field) =>
+            (field.inputType == 'SINGLE_SELECT' ||
+              field.inputType == 'MULTI_SELECT' ||
+              field.inputType == 'BOOLEAN') &&
+            field.id !== this.fieldId
+        );
+      },
+      curFieldId() {
+        const curField = this.curFields[this.curFieldIndex];
+        if (!curField) {
+          return 0;
+        }
+        return curField.id;
+      },
+      curOptions() {
+        const curField = this.curFields[this.curFieldIndex];
+        if (!curField) {
+          return [];
+        }
+        if (curField.inputType == 'BOOLEAN') {
+          return this.booleanOptions;
+        }
+        return curField.options;
+      },
+      curOptionName() {
+        if (this.isChosen == 3) {
+          let options = this.curOptionIndex.map(
+            (index) => this.curOptions[index] && this.curOptions[index].value
+          );
+          return JSON.stringify(options);
         } else {
-          this.curOptionIndex = -1;
+          const curOption = this.curOptions[this.curOptionIndex];
+          if (!curOption) {
+            return '';
+          }
+          return curOption.value;
         }
-      }
-      this.isInit = false;
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    curFields() {
-      return this.fields.filter(
-        (field) =>
-          (field.inputType == "SINGLE_SELECT" ||
-            field.inputType == "MULTI_SELECT" ||
-            field.inputType == "BOOLEAN") &&
-          field.id !== this.fieldId
-      );
-    },
-    curFieldId() {
-      const curField = this.curFields[this.curFieldIndex];
-      if (!curField) {
-        return 0;
-      }
-      return curField.id;
-    },
-    curOptions() {
-      const curField = this.curFields[this.curFieldIndex];
-      if (!curField) {
-        return [];
-      }
-      if (curField.inputType == "BOOLEAN") {
-        return this.booleanOptions;
-      }
-      return curField.options;
-    },
-    curOptionName() {
-      if (this.isChosen == 3) {
-        let options = this.curOptionIndex.map(
-          (index) => this.curOptions[index] && this.curOptions[index].value
-        );
-        return JSON.stringify(options);
-      } else {
-        const curOption = this.curOptions[this.curOptionIndex];
-        if (!curOption) {
-          return "";
-        }
-        return curOption.value;
-      }
-    },
-  },
-  methods: {
-    open(field) {
-      this.resetForm();
-      this.field = field;
-      // this.curOptionIndex = -1;
-      // this.curFieldIndex = -1;
+    methods: {
+      open(field) {
+        this.resetForm();
+        this.field = field;
+        // this.curOptionIndex = -1;
+        // this.curFieldIndex = -1;
 
-      const obj = parseLogicString(field.logic);
-      this.isVisible = obj.isVisible;
-      this.isChosen = obj.isChosen;
-      this.isAlwaysVisible = obj.isAlwaysVisible;
-      this.curFieldIndex = this.curFields.findIndex(
-        (field) => field.id == obj.fieldId
-      );
-      this.isInit = true;
-      if (this.isChosen == 3) {
-        if (Array.isArray(obj.optionName)) {
-          this.curOptionIndex = obj.optionName
-            .map((option) =>
-              this.curOptions.findIndex((op) => op.value == option)
-            )
-            .filter((el) => el != -1);
-        }
-      } else {
-        this.curOptionIndex = this.curOptions.findIndex(
-          (option) => option.value == obj.optionName
+        const obj = parseLogicString(field.logic);
+        this.isVisible = obj.isVisible;
+        this.isChosen = obj.isChosen;
+        this.isAlwaysVisible = obj.isAlwaysVisible;
+        this.curFieldIndex = this.curFields.findIndex(
+          (field) => field.id == obj.fieldId
         );
-      }
-      this.dialog = true;
+        this.isInit = true;
+        if (this.isChosen == 3) {
+          if (Array.isArray(obj.optionName)) {
+            this.curOptionIndex = obj.optionName
+              .map((option) =>
+                this.curOptions.findIndex((op) => op.value == option)
+              )
+              .filter((el) => el != -1);
+          }
+        } else {
+          this.curOptionIndex = this.curOptions.findIndex(
+            (option) => option.value == obj.optionName
+          );
+        }
+        this.dialog = true;
+      },
+      resetForm() {
+        this.field = null;
+        this.name = '';
+        this.isVisible = false;
+        this.isChosen = true;
+        this.isAlwaysVisible = true;
+        this.$refs.form && this.$refs.form.reset();
+      },
+      getLogicString() {
+        this.$emit(
+          'logic',
+          generateLogicString({
+            isVisible: this.isVisible,
+            isChosen: this.isChosen,
+            isAlwaysVisible: this.isAlwaysVisible,
+            fieldId: this.curFieldId,
+            optionName: this.curOptionName,
+          })
+        );
+        this.field = null;
+        this.name = '';
+        this.$refs.form && this.$refs.form.reset();
+        this.dialog = false;
+      },
     },
-    resetForm() {
-      this.field = null;
-      this.name = "";
-      this.isVisible = false;
-      this.isChosen = true;
-      this.isAlwaysVisible = true;
-      this.$refs.form && this.$refs.form.reset();
-    },
-    getLogicString() {
-      this.$emit(
-        "logic",
-        generateLogicString({
-          isVisible: this.isVisible,
-          isChosen: this.isChosen,
-          isAlwaysVisible: this.isAlwaysVisible,
-          fieldId: this.curFieldId,
-          optionName: this.curOptionName,
-        })
-      );
-      this.field = null;
-      this.name = "";
-      this.$refs.form && this.$refs.form.reset();
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-select {
-  width: 120px;
-  flex-grow: 0;
-}
-.select-list::v-deep .v-list-item {
-  border-radius: 5px;
-  &:before {
-    border-radius: 5px;
+  .v-select {
+    width: 120px;
+    flex-grow: 0;
   }
-}
+  .select-list::v-deep .v-list-item {
+    border-radius: 5px;
+    &:before {
+      border-radius: 5px;
+    }
+  }
 </style>

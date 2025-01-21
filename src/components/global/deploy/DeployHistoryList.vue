@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title class="headline">
       <v-row>
-        <v-col> Deploy versions </v-col>
+        <v-col>Deploy versions</v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn color="primary" @click="addNewDeployVersion">
@@ -59,56 +59,56 @@
 </template>
 
 <script lang="ts">
-export default {
-  data() {
-    return {
-      deployHistories: null,
-      headers: [
-        { text: "Name", value: "name" },
-        { text: "", value: "action", align: "right" },
-      ],
-      search: "",
-      editedIndex: -1,
-      allStores: null,
-    };
-  },
-  async created() {
-    await this.getData();
-  },
-  methods: {
-    async getData() {
-      this.deployHistories = null;
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/deploy-history");
-        this.deployHistories = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    data() {
+      return {
+        deployHistories: null,
+        headers: [
+          { text: 'Name', value: 'name' },
+          { text: '', value: 'action', align: 'right' },
+        ],
+        search: '',
+        editedIndex: -1,
+        allStores: null,
+      };
     },
-    async addNewDeployVersion() {
-      try {
-        await this.$http.post("/deploy-history/generate");
-        const obj = {
-          message: "New version deployed.",
-          color: "info",
-        };
-        this.$root.openSnackbar(obj);
-        this.getData();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+    async created() {
+      await this.getData();
     },
-  },
-};
+    methods: {
+      async getData() {
+        this.deployHistories = null;
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/deploy-history');
+          this.deployHistories = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async addNewDeployVersion() {
+        try {
+          await this.$http.post('/deploy-history/generate');
+          const obj = {
+            message: 'New version deployed.',
+            color: 'info',
+          };
+          this.$root.openSnackbar(obj);
+          this.getData();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

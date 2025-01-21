@@ -1,9 +1,9 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title class="headline"
-        >{{ editing ? "Edit" : "New" }} Fabric Supplier</v-card-title
-      >
+      <v-card-title class="headline">
+        {{ editing ? 'Edit' : 'New' }} Fabric Supplier
+      </v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-text-field
@@ -73,7 +73,7 @@
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn depressed @click="resetForm"> Cancel </v-btn>
+          <v-btn depressed @click="resetForm">Cancel</v-btn>
           <v-btn
             color="primary"
             @click="editing ? saveFabricSource() : createFabricSource()"
@@ -88,175 +88,175 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
-const defaultForm = Object.freeze({
-  name: "",
-  isGlobal: true,
-  storeId: [],
-});
-export default {
-  props: {
-    activator: String,
-    selectedStores: {
-      type: Array,
-      default: () => [],
+  import { formInputRules } from '@/utils/utils';
+  const defaultForm = Object.freeze({
+    name: '',
+    isGlobal: true,
+    storeId: [],
+  });
+  export default {
+    props: {
+      activator: String,
+      selectedStores: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: true,
-      form: Object.assign({}, defaultForm),
-      stores: null,
-      editing: false,
-      savingFabricSource: false,
-      emailArray: [],
-    };
-  },
-  async created() {
-    if (this.$auth.isGlobalAdmin) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/stores");
-        this.stores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    }
-  },
-  watch: {
-    dialog(v) {
-      if (v && !this.editing) {
-        this.form.storeId = [];
-      }
+    data() {
+      return {
+        dialog: false,
+        valid: true,
+        form: Object.assign({}, defaultForm),
+        stores: null,
+        editing: false,
+        savingFabricSource: false,
+        emailArray: [],
+      };
     },
-  },
-  methods: {
-    open(editingFabricSource: any) {
-      this.editing = true;
-      this.dialog = true;
-
-      this.form = editingFabricSource;
-      if (this.selectedStores.length) {
-        let ids = [];
-        this.selectedStores.forEach((el: { store: { id: any } }) => {
-          ids.push(el.store.id);
-        });
-        this.form.storeId = ids;
-      }
-    },
-    isGlobalSwitched(val: boolean) {
-      if (!val && this.selectedStores && this.selectedStores.length) {
-        let ids = [];
-        this.selectedStores.forEach((el: { store: { id: any } }) => {
-          ids.push(el.store.id);
-        });
-        this.form.storeId = ids;
-      }
-    },
-    resetForm() {
-      this.savingFabricSource = false;
-      this.editing = false;
-      this.dialog = false;
-      this.fixedMail = "";
-      this.emailArray = [];
-      this.$refs.form.reset();
-    },
-    async createFabricSource() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.savingFabricSource = true;
-
-        // //If global switch is false but no store selected so byDefault make switch true
-        if (vm.form.storeId && !vm.form.storeId.length) {
-          vm.form.isGlobal = true;
-        }
-        const formData = {
-          name: vm.form.name,
-          isGlobal: vm.form.isGlobal,
-        };
-        if (!this.form.isGlobal) {
-          formData["fabricSourceStoreIds"] = this.form.storeId;
-        }
+    async created() {
+      if (this.$auth.isGlobalAdmin) {
+        const vm = this;
         try {
-          const resp = await vm.$http.post("/fabric-sources", formData);
-          const obj = {
-            message: "Fabric supplier created!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$refs.form.resetValidation();
-          this.form = Object.assign({}, defaultForm);
-          this.$emit("newFabricSourceCreated", resp.data);
-          vm.dialog = false;
+          const resp = await vm.$http.get('/stores');
+          this.stores = resp.data;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
-
-        vm.savingFabricSource = false;
       }
     },
-    async saveFabricSource() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.savingFabricSource = true;
-        try {
+    watch: {
+      dialog(v) {
+        if (v && !this.editing) {
+          this.form.storeId = [];
+        }
+      },
+    },
+    methods: {
+      open(editingFabricSource: any) {
+        this.editing = true;
+        this.dialog = true;
+
+        this.form = editingFabricSource;
+        if (this.selectedStores.length) {
+          let ids = [];
+          this.selectedStores.forEach((el: { store: { id: any } }) => {
+            ids.push(el.store.id);
+          });
+          this.form.storeId = ids;
+        }
+      },
+      isGlobalSwitched(val: boolean) {
+        if (!val && this.selectedStores && this.selectedStores.length) {
+          let ids = [];
+          this.selectedStores.forEach((el: { store: { id: any } }) => {
+            ids.push(el.store.id);
+          });
+          this.form.storeId = ids;
+        }
+      },
+      resetForm() {
+        this.savingFabricSource = false;
+        this.editing = false;
+        this.dialog = false;
+        this.fixedMail = '';
+        this.emailArray = [];
+        this.$refs.form.reset();
+      },
+      async createFabricSource() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.savingFabricSource = true;
+
+          // //If global switch is false but no store selected so byDefault make switch true
           if (vm.form.storeId && !vm.form.storeId.length) {
             vm.form.isGlobal = true;
           }
           const formData = {
-            id: vm.form.id,
             name: vm.form.name,
             isGlobal: vm.form.isGlobal,
           };
           if (!this.form.isGlobal) {
-            formData["fabricSourceStoreIds"] = this.form.storeId;
+            formData['fabricSourceStoreIds'] = this.form.storeId;
+          }
+          try {
+            const resp = await vm.$http.post('/fabric-sources', formData);
+            const obj = {
+              message: 'Fabric supplier created!',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.resetValidation();
+            this.form = Object.assign({}, defaultForm);
+            this.$emit('newFabricSourceCreated', resp.data);
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
           }
 
-          const resp = await vm.$http.put(`/fabric-sources`, formData);
-
-          vm.$refs.form.resetValidation();
-          vm.form = Object.assign({}, defaultForm);
-          vm.$emit("fabricSourceUpdated", resp.data);
-          vm.editing = false;
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+          vm.savingFabricSource = false;
         }
-        vm.savingFabricSource = false;
-      }
-    },
-  },
-  computed: {
-    rules() {
-      const vm = this;
-      return {
-        ...formInputRules,
+      },
+      async saveFabricSource() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.savingFabricSource = true;
+          try {
+            if (vm.form.storeId && !vm.form.storeId.length) {
+              vm.form.isGlobal = true;
+            }
+            const formData = {
+              id: vm.form.id,
+              name: vm.form.name,
+              isGlobal: vm.form.isGlobal,
+            };
+            if (!this.form.isGlobal) {
+              formData['fabricSourceStoreIds'] = this.form.storeId;
+            }
 
-        conditionallyRequired: (val: any) => {
-          return vm.editing
-            ? true
-            : vm.form.isGlobal
-            ? true
-            : vm.form.storeId
-            ? true
-            : "Store required";
-        },
-      };
+            const resp = await vm.$http.put(`/fabric-sources`, formData);
+
+            vm.$refs.form.resetValidation();
+            vm.form = Object.assign({}, defaultForm);
+            vm.$emit('fabricSourceUpdated', resp.data);
+            vm.editing = false;
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.savingFabricSource = false;
+        }
+      },
     },
-  },
-};
+    computed: {
+      rules() {
+        const vm = this;
+        return {
+          ...formInputRules,
+
+          conditionallyRequired: (val: any) => {
+            return vm.editing
+              ? true
+              : vm.form.isGlobal
+              ? true
+              : vm.form.storeId
+              ? true
+              : 'Store required';
+          },
+        };
+      },
+    },
+  };
 </script>
 <style scoped lang="scss"></style>

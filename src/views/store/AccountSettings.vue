@@ -15,9 +15,9 @@
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
           <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
-            <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
-              >Account Settings</v-card-text
-            >
+            <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text">
+              Account Settings
+            </v-card-text>
             <v-tab href="#general">General</v-tab>
             <v-tab href="#users">Users</v-tab>
             <v-tab href="#multi_stores">Locations</v-tab>
@@ -56,60 +56,60 @@
 </template>
 
 <script>
-import Users from "@/components/store/admin-settings/users/ManageUsers";
-import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
-import ManageAccountOption from "@/components/store/admin-settings/account-options/ManageAccountOption";
-import ManageBilling from "@/components/store/account-settings/ManageBilling";
-import GeneralSettings from "@/components/store/admin-settings/general/GeneralSettings.vue";
+  import Users from '@/components/store/admin-settings/users/ManageUsers';
+  import MultiStores from '@/components/store/admin-settings/multi-stores/MultiStores';
+  import ManageAccountOption from '@/components/store/admin-settings/account-options/ManageAccountOption';
+  import ManageBilling from '@/components/store/account-settings/ManageBilling';
+  import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
 
-export default {
-  name: "AdminSettings",
-  components: {
-    Users,
-    MultiStores,
-    ManageAccountOption,
-    ManageBilling,
-    GeneralSettings,
-  },
-  data() {
-    return {
-      loading: false,
-    };
-  },
-  // mounted() {
-  // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
-  // this.$emit("missing-fabric-pos-info", missingInfo);
+  export default {
+    name: 'AdminSettings',
+    components: {
+      Users,
+      MultiStores,
+      ManageAccountOption,
+      ManageBilling,
+      GeneralSettings,
+    },
+    data() {
+      return {
+        loading: false,
+      };
+    },
+    // mounted() {
+    // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+    // this.$emit("missing-fabric-pos-info", missingInfo);
 
-  // setTimeout(() => {
-  //   this.$refs.tabs.callSlider();
-  // }, 1000);
-  // },
-  computed: {
-    tab: {
-      set(tab) {
-        // if (tab === "manufacturers" && this.$refs.manufacturer) {
-        //   this.$refs.manufacturer.getManufacturers();
-        // } else if (tab === "email" && this.$refs.orderEmails) {
-        //   this.$refs.orderEmails.getEmails();
-        // } else if (tab === "template" && this.$refs.templates) {
-        //   this.$refs.templates.fetchForms();
-        // }
-        this.$router.replace({ query: { ...this.$route.query, tab } });
-      },
-      get() {
-        return this.$route.query.tab;
+    // setTimeout(() => {
+    //   this.$refs.tabs.callSlider();
+    // }, 1000);
+    // },
+    computed: {
+      tab: {
+        set(tab) {
+          // if (tab === "manufacturers" && this.$refs.manufacturer) {
+          //   this.$refs.manufacturer.getManufacturers();
+          // } else if (tab === "email" && this.$refs.orderEmails) {
+          //   this.$refs.orderEmails.getEmails();
+          // } else if (tab === "template" && this.$refs.templates) {
+          //   this.$refs.templates.fetchForms();
+          // }
+          this.$router.replace({ query: { ...this.$route.query, tab } });
+        },
+        get() {
+          return this.$route.query.tab;
+        },
       },
     },
-  },
-  methods: {},
-};
+    methods: {},
+  };
 </script>
 <style scoped lang="scss">
-.v-tabs.v-tabs--vertical .v-tab {
-  padding: 11px 20px 11px 20px;
-  min-width: 212px;
-}
-.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
-  margin-right: 16px;
-}
+  .v-tabs.v-tabs--vertical .v-tab {
+    padding: 11px 20px 11px 20px;
+    min-width: 212px;
+  }
+  .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+    margin-right: 16px;
+  }
 </style>

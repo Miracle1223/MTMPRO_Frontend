@@ -1,10 +1,10 @@
-import Vue from "vue";
-import auth0 from "auth0-js";
-import jwtDecode from "jwt-decode";
+import Vue from 'vue';
+import auth0 from 'auth0-js';
+import jwtDecode from 'jwt-decode';
 
-import { mapActions } from "vuex";
+import { mapActions } from 'vuex';
 
-import store from "../store";
+import store from '../store';
 /** Define a default action to perform after authentication */
 const DEFAULT_REDIRECT_CALLBACK = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
@@ -40,7 +40,7 @@ export const useAuth0 = ({
       };
     },
     methods: {
-      ...mapActions(["setStoreId", "setPortalId"]),
+      ...mapActions(['setStoreId', 'setPortalId']),
 
       async setData(authResult) {
         const resp = await fetch(
@@ -52,7 +52,7 @@ export const useAuth0 = ({
           }
         );
         if (resp.ok) {
-          this.error = "";
+          this.error = '';
           this.user = authResult.idTokenPayload;
           this.isAuthenticated = true;
           this.accessToken = authResult.accessToken;
@@ -62,7 +62,7 @@ export const useAuth0 = ({
         }
         if (resp.status === 403) {
           this.isDisabled = true;
-          this.clearData("Your account is disabled");
+          this.clearData('Your account is disabled');
         }
       },
       clearData(err) {
@@ -119,12 +119,12 @@ export const useAuth0 = ({
         clientID: options.clientId,
         audience: options.audience,
         redirectUri: redirectUri,
-        responseType: "token id_token",
+        responseType: 'token id_token',
         scope:
-          "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
+          'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
       });
 
-      if (window.location.hash.includes("access_token=")) {
+      if (window.location.hash.includes('access_token=')) {
         this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
             this.clearData(err);
@@ -153,7 +153,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproGlobalAdmin");
+        ].includes('mtmproGlobalAdmin');
       },
       isStoreOwner() {
         if (!this.accessTokenClaims) {
@@ -161,7 +161,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreOwner");
+        ].includes('mtmproStoreOwner');
       },
       isStoreAdmin() {
         if (!this.accessTokenClaims) {
@@ -169,7 +169,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreAdmin");
+        ].includes('mtmproStoreAdmin');
       },
       isStoreUser() {
         if (!this.accessTokenClaims) {
@@ -177,7 +177,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreUser");
+        ].includes('mtmproStoreUser');
       },
       isManufAdmin() {
         if (!this.accessTokenClaims) {
@@ -185,7 +185,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproManufAdmin");
+        ].includes('mtmproManufAdmin');
       },
       isManufRep() {
         if (!this.accessTokenClaims) {
@@ -193,7 +193,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproManufRep");
+        ].includes('mtmproManufRep');
       },
     },
     watch: {

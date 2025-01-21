@@ -40,8 +40,8 @@
         </v-card-text>
         <v-card-actions class="pt-6">
           <v-spacer></v-spacer>
-          <v-btn dark color="error" @click="removeItem"> Delete </v-btn>
-          <v-btn text @click="close"> Go back </v-btn>
+          <v-btn dark color="error" @click="removeItem">Delete</v-btn>
+          <v-btn text @click="close">Go back</v-btn>
         </v-card-actions>
       </template>
     </v-card>
@@ -49,37 +49,37 @@
 </template>
 
 <script>
-export default {
-  props: {
-    activator: String,
-    deleteForm: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      deleteForm: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      dataForDelete: null,
-      activeData: null,
-    };
-  },
-  methods: {
-    open(param, resp) {
-      this.activeData = resp;
-      this.dataForDelete = param;
-      this.isOpen = true;
+    data() {
+      return {
+        isOpen: false,
+        dataForDelete: null,
+        activeData: null,
+      };
     },
-    close() {
-      this.dataForDelete = null;
-      this.isOpen = false;
-      this.activeData = null;
+    methods: {
+      open(param, resp) {
+        this.activeData = resp;
+        this.dataForDelete = param;
+        this.isOpen = true;
+      },
+      close() {
+        this.dataForDelete = null;
+        this.isOpen = false;
+        this.activeData = null;
+      },
+      removeItem() {
+        this.$emit('deleteFormPermanently', this.dataForDelete);
+        this.close();
+      },
     },
-    removeItem() {
-      this.$emit("deleteFormPermanently", this.dataForDelete);
-      this.close();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

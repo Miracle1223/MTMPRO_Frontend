@@ -24,8 +24,7 @@
                 :value="dateFormat.value"
                 :label="dateFormat.label"
                 color="primary"
-              >
-              </v-radio>
+              ></v-radio>
             </v-radio-group>
           </div>
           <div class="mt-8">
@@ -41,65 +40,65 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
+  import { mapGetters, mapActions } from 'vuex';
 
-export default {
-  data() {
-    return {
-      isSaving: false,
-      dateFormat: "US",
-      dateFormats: [
-        { value: "US", label: "US (MM/DD/YY)" },
-        { value: "European", label: "European (DD/MM/YY)" },
-        { value: "ISO", label: "ISO (YY/MM/DD)" },
-      ],
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId", "storeDateFormat"]),
-  },
-  methods: {
-    ...mapActions(["setStore"]),
-    async fetchStore() {
+  export default {
+    data() {
+      return {
+        isSaving: false,
+        dateFormat: 'US',
+        dateFormats: [
+          { value: 'US', label: 'US (MM/DD/YY)' },
+          { value: 'European', label: 'European (DD/MM/YY)' },
+          { value: 'ISO', label: 'ISO (YY/MM/DD)' },
+        ],
+      };
+    },
+    computed: {
+      ...mapGetters(['storeId', 'storeDateFormat']),
+    },
+    methods: {
+      ...mapActions(['setStore']),
+      async fetchStore() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+          vm.setStore(resp.data);
+        } catch (error) {
+          return null;
+        }
+      },
+      async updateDateFormat() {
+        const vm = this;
+        vm.isSaving = true;
+        try {
+          const resp = await vm.$http.put(`/stores/date-format/${vm.storeId}`, {
+            dateFormat: vm.dateFormat,
+          });
+          const obj = {
+            message: 'Date Format updated',
+            color: 'info',
+          };
+          await vm.fetchStore();
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.isSaving = false;
+      },
+    },
+    watch: {
+      storeDateFormat() {
+        this.dateFormat = this.storeDateFormat;
+      },
+    },
+    mounted() {
       const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/${vm.storeId}`);
-        vm.setStore(resp.data);
-      } catch (error) {
-        return null;
-      }
+      vm.dateFormat = vm.storeDateFormat;
     },
-    async updateDateFormat() {
-      const vm = this;
-      vm.isSaving = true;
-      try {
-        const resp = await vm.$http.put(`/stores/date-format/${vm.storeId}`, {
-          dateFormat: vm.dateFormat,
-        });
-        const obj = {
-          message: "Date Format updated",
-          color: "info",
-        };
-        await vm.fetchStore();
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.isSaving = false;
-    },
-  },
-  watch: {
-    storeDateFormat() {
-      this.dateFormat = this.storeDateFormat;
-    },
-  },
-  mounted() {
-    const vm = this;
-    vm.dateFormat = vm.storeDateFormat;
-  },
-};
+  };
 </script>

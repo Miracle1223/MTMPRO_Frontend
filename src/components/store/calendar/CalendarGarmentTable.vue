@@ -129,7 +129,7 @@
               <v-list-item-icon class="mr-3">
                 <v-icon size="19">mdi-arrow-right-thin</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Go to Order </v-list-item-title>
+              <v-list-item-title>Go to Order</v-list-item-title>
             </v-list-item>
             <!-- Else open in new tab -->
             <v-list-item
@@ -140,15 +140,16 @@
               <v-list-item-icon class="mr-3">
                 <v-icon size="19">mdi-arrow-right-thin</v-icon>
               </v-list-item-icon>
-              <v-list-item-title
-                >Go to Order
+              <v-list-item-title>
+                Go to Order
                 <v-icon
                   class="ml-2"
                   style="margin-top: -2px"
                   size="16"
                   color="grey"
-                  >mdi-open-in-new</v-icon
                 >
+                  mdi-open-in-new
+                </v-icon>
               </v-list-item-title>
             </v-list-item>
             <!-- 
@@ -172,82 +173,82 @@
   </v-data-table>
 </template>
 <script>
-import { mapGetters, mapActions } from "vuex";
-import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
-import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+  import { mapGetters, mapActions } from 'vuex';
+  import CustomerPreviewCard from '@/components/store/CustomerPreviewCard';
+  import FabricOrderStatus from '@/components/store/garments/FabricOrderStatus';
 
-export default {
-  components: {
-    FabricOrderStatus,
-    CustomerPreviewCard,
-  },
-  props: {
-    headers: {
-      type: Array,
-      default: () => [],
+  export default {
+    components: {
+      FabricOrderStatus,
+      CustomerPreviewCard,
     },
-    shippingGarments: {
-      type: Array,
-      default: () => [],
+    props: {
+      headers: {
+        type: Array,
+        default: () => [],
+      },
+      shippingGarments: {
+        type: Array,
+        default: () => [],
+      },
+      tags: {
+        type: Array,
+        default: () => [],
+      },
     },
-    tags: {
-      type: Array,
-      default: () => [],
+    computed: {
+      ...mapGetters(['isPOEnabled', 'storeId']),
     },
-  },
-  computed: {
-    ...mapGetters(["isPOEnabled", "storeId"]),
-  },
-  data() {
-    return {
-      isStandAlone: false,
-    };
-  },
-  methods: {
-    ...mapActions({
-      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
-    }),
-    checkStandAlone() {
-      // Detects if device is in standalone mode
-      const isInStandaloneMode = () =>
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone ||
-        document.referrer.includes("android-app://");
+    data() {
+      return {
+        isStandAlone: false,
+      };
+    },
+    methods: {
+      ...mapActions({
+        fetchCustomerWithNoLoading: 'customer/fetchCustomerWithNoLoading',
+      }),
+      checkStandAlone() {
+        // Detects if device is in standalone mode
+        const isInStandaloneMode = () =>
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone ||
+          document.referrer.includes('android-app://');
 
-      // Checks if should display install popup notification:
-      if (isInStandaloneMode()) {
-        this.isStandAlone = true;
-      }
+        // Checks if should display install popup notification:
+        if (isInStandaloneMode()) {
+          this.isStandAlone = true;
+        }
+      },
+      async navToOrderDetailNewTab(order, customer_id) {
+        // localStorage.setItem("orderId", order.id);
+        const ntLink = this.$router.resolve(
+          `/orders/${this.storeId}/${order.aliasId}`
+        );
+        if (
+          this.ongoingCustomer &&
+          Object.keys(this.ongoingCustomer).length &&
+          this.ongoingCustomer.id === customer_id
+        ) {
+          window.open(ntLink.href, '_blank');
+        } else {
+          await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+          window.open(ntLink.href, '_blank');
+        }
+      },
+      async navToOrderDetail(order, customer_id) {
+        // localStorage.setItem("orderId", order.id);
+        if (
+          this.ongoingCustomer &&
+          Object.keys(this.ongoingCustomer).length &&
+          this.ongoingCustomer.id === customer_id
+        ) {
+          this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+        } else {
+          await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+          this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+        }
+      },
     },
-    async navToOrderDetailNewTab(order, customer_id) {
-      // localStorage.setItem("orderId", order.id);
-      const ntLink = this.$router.resolve(
-        `/orders/${this.storeId}/${order.aliasId}`
-      );
-      if (
-        this.ongoingCustomer &&
-        Object.keys(this.ongoingCustomer).length &&
-        this.ongoingCustomer.id === customer_id
-      ) {
-        window.open(ntLink.href, "_blank");
-      } else {
-        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
-        window.open(ntLink.href, "_blank");
-      }
-    },
-    async navToOrderDetail(order, customer_id) {
-      // localStorage.setItem("orderId", order.id);
-      if (
-        this.ongoingCustomer &&
-        Object.keys(this.ongoingCustomer).length &&
-        this.ongoingCustomer.id === customer_id
-      ) {
-        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-      } else {
-        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
-        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-      }
-    },
-  },
-};
+  };
 </script>

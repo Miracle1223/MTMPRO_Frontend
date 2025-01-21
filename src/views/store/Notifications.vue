@@ -37,14 +37,15 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-calendar-alert</v-icon
                 >
+                  mdi-calendar-alert
+                </v-icon>
                 Customer Need-By Date
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
+                <v-icon left size="16" color="grey darken-2">
+                  mdi-calendar-today
+                </v-icon>
                 Due Today
               </v-chip>
             </div>
@@ -58,14 +59,15 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-airplane-clock</v-icon
                 >
+                  mdi-airplane-clock
+                </v-icon>
                 Est Shipping Date
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
+                <v-icon left size="16" color="grey darken-2">
+                  mdi-calendar-today
+                </v-icon>
                 Due Today
               </v-chip>
             </div>
@@ -80,13 +82,15 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-clipboard-search-outline</v-icon
-                >Ready for Review
+                >
+                  mdi-clipboard-search-outline
+                </v-icon>
+                Ready for Review
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
+                <v-icon left size="16" color="grey darken-2">
+                  mdi-timer-outline
+                </v-icon>
                 3 days
               </v-chip>
             </div>
@@ -101,13 +105,15 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-content-cut</v-icon
-                >In Production
+                >
+                  mdi-content-cut
+                </v-icon>
+                In Production
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
+                <v-icon left size="16" color="grey darken-2">
+                  mdi-timer-outline
+                </v-icon>
                 20 days
               </v-chip>
             </div>
@@ -121,18 +127,20 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-tag</v-icon
-                >Alterations
+                >
+                  mdi-tag
+                </v-icon>
+                Alterations
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
+                <v-icon left size="16" color="grey darken-2">
+                  mdi-calendar-today
+                </v-icon>
                 Due Today
               </v-chip>
-              <v-icon class="mx-4" size="25" color="grey"
-                >mdi-arrow-right-thin</v-icon
-              >
+              <v-icon class="mx-4" size="25" color="grey">
+                mdi-arrow-right-thin
+              </v-icon>
               <v-chip label small dark color="#99567a">
                 <v-icon
                   size="16"
@@ -140,8 +148,10 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-tag-check</v-icon
-                >Alterations Ready
+                >
+                  mdi-tag-check
+                </v-icon>
+                Alterations Ready
               </v-chip>
             </div>
             <v-divider class="mt-2"></v-divider>
@@ -154,18 +164,20 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-airplane</v-icon
-                >Shipped from Mfr
+                >
+                  mdi-airplane
+                </v-icon>
+                Shipped from Mfr
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon size="16" left color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
+                <v-icon size="16" left color="grey darken-2">
+                  mdi-timer-outline
+                </v-icon>
                 4 days
               </v-chip>
-              <v-icon class="mx-4" size="25" color="grey"
-                >mdi-arrow-right-thin</v-icon
-              >
+              <v-icon class="mx-4" size="25" color="grey">
+                mdi-arrow-right-thin
+              </v-icon>
               <v-chip label small dark color="#705c94">
                 <v-icon
                   size="15"
@@ -173,8 +185,10 @@
                   style="opacity: 0.6"
                   left
                   class="mr-3"
-                  >mdi-package-variant</v-icon
-                >Received at Store
+                >
+                  mdi-package-variant
+                </v-icon>
+                Received at Store
               </v-chip>
             </div>
             <v-divider class="mt-2"></v-divider>
@@ -187,29 +201,29 @@
 </template>
 
 <script>
-export default {
-  components: {},
-  created() {},
-  data() {
-    return {
-      date: "2022-09-23",
-    };
-  },
-  computed: {},
-  methods: {
-    // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
-  },
-};
+  export default {
+    components: {},
+    created() {},
+    data() {
+      return {
+        date: '2022-09-23',
+      };
+    },
+    computed: {},
+    methods: {
+      // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-tbody tr {
-  .hover-icon {
-    opacity: 0;
-    margin-top: 4px;
+  tbody tr {
+    .hover-icon {
+      opacity: 0;
+      margin-top: 4px;
+    }
+    &:hover .hover-icon {
+      opacity: 1;
+    }
   }
-  &:hover .hover-icon {
-    opacity: 1;
-  }
-}
 </style>

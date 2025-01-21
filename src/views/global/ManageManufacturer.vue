@@ -39,7 +39,17 @@
               hide-details
               class="mt-0"
             ></v-switch>
-            <v-switch inset dense color="primary" v-model="form.isGlobal" :true-value="true" :false-value="false" label="Global" hide-details class="mt-0"></v-switch>
+            <v-switch
+              inset
+              dense
+              color="primary"
+              v-model="form.isGlobal"
+              :true-value="true"
+              :false-value="false"
+              label="Global"
+              hide-details
+              class="mt-0"
+            ></v-switch>
           </v-col>
           <v-col v-show="!form.isGlobal" cols="12">
             <v-autocomplete
@@ -67,9 +77,20 @@
             </v-chip>
           </v-tab>
           <v-tab-item value="orders" :transition="false">
-            <v-card-subtitle class="caps px-0">Required Email Recipient</v-card-subtitle>
-            <v-text-field placeholder="Email Address" class="mb-5" v-model="fixedMail" outlined hide-details style="max-width: 300px"></v-text-field>
-            <v-card-subtitle class="caps px-0 pb-0">Order Options</v-card-subtitle>
+            <v-card-subtitle class="caps px-0">
+              Required Email Recipient
+            </v-card-subtitle>
+            <v-text-field
+              placeholder="Email Address"
+              class="mb-5"
+              v-model="fixedMail"
+              outlined
+              hide-details
+              style="max-width: 300px"
+            ></v-text-field>
+            <v-card-subtitle class="caps px-0 pb-0">
+              Order Options
+            </v-card-subtitle>
             <v-switch
               inset
               dense
@@ -94,24 +115,62 @@
               hide-details
               class="mt-2 ml-n1"
             ></v-switch>
-            <v-card-subtitle class="caps px-0 pb-0 pt-6">Conversion</v-card-subtitle>
-            <v-radio-group v-model="form.isUserOption" dense hide-details class="mb-4 mt-2">
+            <v-card-subtitle class="caps px-0 pb-0 pt-6">
+              Conversion
+            </v-card-subtitle>
+            <v-radio-group
+              v-model="form.isUserOption"
+              dense
+              hide-details
+              class="mb-4 mt-2"
+            >
               <v-radio :value="1" label="User Selects" color="black"></v-radio>
-              <v-radio :value="2" label="Imperial (feet and Inches)" color="black"></v-radio>
-              <v-radio :value="3" label="Imperial (total inches)" color="black"></v-radio>
+              <v-radio
+                :value="2"
+                label="Imperial (feet and Inches)"
+                color="black"
+              ></v-radio>
+              <v-radio
+                :value="3"
+                label="Imperial (total inches)"
+                color="black"
+              ></v-radio>
               <v-radio :value="4" label="Metric" color="black"></v-radio>
             </v-radio-group>
           </v-tab-item>
           <v-tab-item value="portal" :transition="false">
-            <v-autocomplete label="Portal" :items="portals" item-text="name" item-value="id" v-model="form.portalId" outlined style="max-width: 300px"></v-autocomplete>
+            <v-autocomplete
+              label="Portal"
+              :items="portals"
+              item-text="name"
+              item-value="id"
+              v-model="form.portalId"
+              outlined
+              style="max-width: 300px"
+            ></v-autocomplete>
           </v-tab-item>
           <v-tab-item value="shipping" :transition="false">
-            <v-textarea v-model="form.shippingAddress" outlined placeholder="Shipping address" hide-details />
+            <v-textarea
+              v-model="form.shippingAddress"
+              outlined
+              placeholder="Shipping address"
+              hide-details
+            />
           </v-tab-item>
           <v-tab-item value="managed-form" :transition="false">
             <div>
-              <v-card-text :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
-                <v-btn color="primary" id="new-form" @click="$refs.addManagedFormsModal.open()" class="btn-xs-100" :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''">
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''
+                "
+              >
+                <v-btn
+                  color="primary"
+                  id="new-form"
+                  @click="$refs.addManagedFormsModal.open()"
+                  class="btn-xs-100"
+                  :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+                >
                   <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>
                   Add Managed Forms
                 </v-btn>
@@ -128,16 +187,34 @@
               <v-card-text>
                 <v-card max-width="650" flat>
                   <v-expansion-panels>
-                    <v-expansion-panel v-for="(item, index) in datafortable" :key="index">
+                    <v-expansion-panel
+                      v-for="(item, index) in datafortable"
+                      :key="index"
+                    >
                       <!-- Expansion Panel Header -->
                       <v-expansion-panel-header>
-                        <span v-if="item.garmentType">{{ item.garmentType.name }}</span>
+                        <span v-if="item.garmentType">
+                          {{ item.garmentType.name }}
+                        </span>
                         <span v-else>
                           {{ item.compositeGarmentType.name }}
                           (
-                          <span v-for="(gar, garIndex) in item.compositeGarmentType.garmentTypeData" :key="garIndex">
+                          <span
+                            v-for="(gar, garIndex) in item.compositeGarmentType
+                              .garmentTypeData"
+                            :key="garIndex"
+                          >
                             {{ gar.name }}
-                            <span v-if="garIndex !== item.compositeGarmentType.garmentTypeData.length - 1">,&nbsp;</span>
+                            <span
+                              v-if="
+                                garIndex !==
+                                item.compositeGarmentType.garmentTypeData
+                                  .length -
+                                  1
+                              "
+                            >
+                              ,&nbsp;
+                            </span>
                           </span>
                           )
                         </span>
@@ -148,7 +225,13 @@
                           <v-row class="my-4">
                             <v-col>Edit style options and measurements.</v-col>
                             <v-col>
-                              <v-btn v-if="item.garmentType" @click.stop="manageDefaultTemplate(item.garmentType, item)" color="primary">
+                              <v-btn
+                                v-if="item.garmentType"
+                                @click.stop="
+                                  manageDefaultTemplate(item.garmentType, item)
+                                "
+                                color="primary"
+                              >
                                 <v-icon size="14" left>mdi-tools</v-icon>
                                 Customize Form
                               </v-btn>
@@ -170,28 +253,53 @@
                             Automatically Generated
                             <v-tooltip bottom max-width="300">
                               <template v-slot:activator="{ on }">
-                                <v-icon size="15" class="ml-1" style="margin-top: -2px" v-on="on">mdi-information-outline</v-icon>
+                                <v-icon
+                                  size="15"
+                                  class="ml-1"
+                                  style="margin-top: -2px"
+                                  v-on="on"
+                                >
+                                  mdi-information-outline
+                                </v-icon>
                               </template>
                               <span>
-                                This form is automatically generated from the individual garments it uses. For example, a 2 Piece Suit is generated by combining Jacket
-                                and Pants forms.
+                                This form is automatically generated from the
+                                individual garments it uses. For example, a 2
+                                Piece Suit is generated by combining Jacket and
+                                Pants forms.
                               </span>
                             </v-tooltip>
                           </div>
                           <v-divider></v-divider>
                           <v-row class="my-4">
-                            <v-col>Show an option to request a basted fitting.</v-col>
+                            <v-col>
+                              Show an option to request a basted fitting.
+                            </v-col>
                             <v-col>
                               <v-radio-group
                                 v-model="item.tryonFittingOption"
-                                @change="updateOrderFormTryonFittingOption(item, index)"
+                                @change="
+                                  updateOrderFormTryonFittingOption(item, index)
+                                "
                                 dense
                                 hide-details
                                 class="mb-4 mt-2"
                               >
-                                <v-radio :value="1" label="User decides to show" color="black"></v-radio>
-                                <v-radio :value="2" label="Show" color="black"></v-radio>
-                                <v-radio :value="3" label="Do not show" color="black"></v-radio>
+                                <v-radio
+                                  :value="1"
+                                  label="User decides to show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="2"
+                                  label="Show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="3"
+                                  label="Do not show"
+                                  color="black"
+                                ></v-radio>
                               </v-radio-group>
                             </v-col>
                           </v-row>
@@ -199,8 +307,15 @@
                           <v-row class="mt-4 mb-1">
                             <v-col></v-col>
                             <v-col>
-                              <v-btn v-if="item.garmentType" outlined color="error" @click="checkDelete(item)">
-                                <v-icon size="15" left>mdi-trash-can-outline</v-icon>
+                              <v-btn
+                                v-if="item.garmentType"
+                                outlined
+                                color="error"
+                                @click="checkDelete(item)"
+                              >
+                                <v-icon size="15" left>
+                                  mdi-trash-can-outline
+                                </v-icon>
                                 Remove Garment
                               </v-btn>
                             </v-col>
@@ -212,15 +327,31 @@
                 </v-card>
                 <!-- Basted Fitting Name -->
                 <div>
-                  <v-radio-group v-if="isShowTryFittingType" v-model="form.tryonFittingType" dense hide-details class="pt-0 mt-4">
+                  <v-radio-group
+                    v-if="isShowTryFittingType"
+                    v-model="form.tryonFittingType"
+                    dense
+                    hide-details
+                    class="pt-0 mt-4"
+                  >
                     <!-- <v-radio
                       value="tryon"
                       label="Try-On Fitting"
                       color="primary"
                     >
                     </v-radio> -->
-                    <v-radio value="rag" label="Rag Fitting" color="primary" class="mt-0"></v-radio>
-                    <v-radio value="basted" label="Basted Fitting" color="primary" class="mt-0"></v-radio>
+                    <v-radio
+                      value="rag"
+                      label="Rag Fitting"
+                      color="primary"
+                      class="mt-0"
+                    ></v-radio>
+                    <v-radio
+                      value="basted"
+                      label="Basted Fitting"
+                      color="primary"
+                      class="mt-0"
+                    ></v-radio>
                   </v-radio-group>
                 </div>
               </v-card-text>
@@ -229,209 +360,127 @@
         </v-tabs>
       </v-form>
       <v-card-actions>
-        <v-btn color="primary" @click="saveManufacturer()" :loading="savingManufacturer" depressed>Save</v-btn>
+        <v-btn
+          color="primary"
+          @click="saveManufacturer()"
+          :loading="savingManufacturer"
+          depressed
+        >
+          Save
+        </v-btn>
       </v-card-actions>
     </v-card-text>
 
-    <add-managed-forms-with-id-modal @newForm="addNewForm" ref="addManagedFormsModal" :existingforms="forms" :manufacturer-id="id"></add-managed-forms-with-id-modal>
+    <add-managed-forms-with-id-modal
+      @newForm="addNewForm"
+      ref="addManagedFormsModal"
+      :existingforms="forms"
+      :manufacturer-id="id"
+    ></add-managed-forms-with-id-modal>
 
-    <delete-form-modal activator="#delete-form" ref="deleteFormModal" :deleteForm="deleteForm" @deleteFormPermanently="deleteFormPermanently"></delete-form-modal>
+    <delete-form-modal
+      activator="#delete-form"
+      ref="deleteFormModal"
+      :deleteForm="deleteForm"
+      @deleteFormPermanently="deleteFormPermanently"
+    ></delete-form-modal>
 
-    <manage-template :manufacturer="manufacturer" :garmentType="garmentType" @closed="handleClose" ref="mt" />
+    <manage-template
+      :manufacturer="manufacturer"
+      :garmentType="garmentType"
+      @closed="handleClose"
+      ref="mt"
+    />
   </v-container>
 </template>
 
 <script lang="ts">
-import { formInputRules, getOptions } from '@/utils/utils';
-import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal.vue';
-import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
-import AddManagedFormsWithIdModal from '@/components/global/managed-forms/AddManagedFormsWithIdModal.vue';
+  import { formInputRules, getOptions } from '@/utils/utils';
+  import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal.vue';
+  import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
+  import AddManagedFormsWithIdModal from '@/components/global/managed-forms/AddManagedFormsWithIdModal.vue';
 
-const defaultForm = Object.freeze({
-  name: '',
-  image: null,
-  isSearchable: true,
-  isGlobal: true,
-  isRequiredFieldEnabled: false,
-  showMeasurementType: false,
-  shippingAddress: '',
-  storeId: [],
-  isUserOption: 1,
-  tryonFittingOption: '',
-  tryonFittingType: '',
-  portalId: null,
-});
-export default {
-  components: {
-    AddManagedFormsWithIdModal,
-    ManageTemplate,
-    DeleteFormModal,
-  },
-  data() {
-    return {
-      valid: true,
-      form: Object.assign({}, defaultForm),
-      stores: null,
-      editing: false,
-      savingManufacturer: false,
-      emails: null,
-      allStores: null,
-      emailArray: [],
-      fixedMail: '',
-      manufName: '',
-      portals: [],
-      tryonFittingOptions: [],
+  const defaultForm = Object.freeze({
+    name: '',
+    image: null,
+    isSearchable: true,
+    isGlobal: true,
+    isRequiredFieldEnabled: false,
+    showMeasurementType: false,
+    shippingAddress: '',
+    storeId: [],
+    isUserOption: 1,
+    tryonFittingOption: '',
+    tryonFittingType: '',
+    portalId: null,
+  });
+  export default {
+    components: {
+      AddManagedFormsWithIdModal,
+      ManageTemplate,
+      DeleteFormModal,
+    },
+    data() {
+      return {
+        valid: true,
+        form: Object.assign({}, defaultForm),
+        stores: null,
+        editing: false,
+        savingManufacturer: false,
+        emails: null,
+        allStores: null,
+        emailArray: [],
+        fixedMail: '',
+        manufName: '',
+        portals: [],
+        tryonFittingOptions: [],
 
-      headers: [
-        { text: 'Garment Form', value: 'garmentName' },
-        { text: '', value: 'action', sortable: false, align: 'right' },
-      ],
-      search: '',
-      deleteForm: false,
-      manufacturer: null,
-      garmentType: null,
-      forms: [],
-      formsfortable: [],
-      scrollTop: 0,
-    };
-  },
-  async created() {
-    if (this.$auth.isGlobalAdmin) {
-      const vm = this;
-      if (this.$route.path != `/manufacturers/${vm.id}`) {
-        this.$router.push(`/manufacturers/${vm.id}`);
-      }
-      try {
-        const resp = await vm.$http.get('/stores');
-        this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
-
-        const manuResp = await vm.$http.get(`/manufacturers/${vm.id}`);
-        const manu = manuResp.data;
-
-        const storeId = manu.store ? manu.store.id : null;
-        await this.getEmails(storeId, manu.id);
-        await this.getAllStores(manu.id);
-
-        if (this.emails && this.emails.length) {
-          this.fixedMail = this.emails[0].email;
+        headers: [
+          { text: 'Garment Form', value: 'garmentName' },
+          { text: '', value: 'action', sortable: false, align: 'right' },
+        ],
+        search: '',
+        deleteForm: false,
+        manufacturer: null,
+        garmentType: null,
+        forms: [],
+        formsfortable: [],
+        scrollTop: 0,
+      };
+    },
+    async created() {
+      if (this.$auth.isGlobalAdmin) {
+        const vm = this;
+        if (this.$route.path != `/manufacturers/${vm.id}`) {
+          this.$router.push(`/manufacturers/${vm.id}`);
         }
-        manu.portalId = manu.portal?.id || null;
-        this.form = manu;
-        if (this.allStores.length) {
-          let ids = [];
-          this.allStores.forEach((el: { store: { id: any } }) => {
-            ids.push(el.store.id);
-          });
-          this.form.storeId = ids;
-        }
-        this.manufName = this.form.name;
-        this.getPortals();
-
-        this.fetchForms();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    }
-  },
-  methods: {
-    async getEmails(storeId, param) {
-      try {
-        const resp = await this.$http.get(`/manufacturers/email/${storeId}/${param}`);
-        this.emails = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async getAllStores(payload) {
-      try {
-        const resp = await this.$http.get(`manufacturers/stores/${payload}`);
-        this.allStores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async getPortals() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get('/m/portals');
-        vm.portals = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    isGlobalSwitched(val: boolean) {
-      if (!val && this.selectedStores && this.selectedStores.length) {
-        let ids = [];
-        this.selectedStores.forEach((el: { store: { id: any } }) => {
-          ids.push(el.store.id);
-        });
-        this.form.storeId = ids;
-      }
-    },
-    async saveManufacturer() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.savingManufacturer = true;
         try {
-          if (this.fixedMail) {
-            this.emailArray[0] = this.fixedMail;
-          } else {
-            this.emailArray = [];
-          }
-          let formData: {
-            [x: string]: any;
-            manuId?: any;
-            storeId?: null;
-            //            ActiveStatus?: any;
-            email?: any;
-            name?: any;
-          };
+          const resp = await vm.$http.get('/stores');
+          this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
 
-          if (this.manufName !== this.form.name) {
-            formData = {
-              manuId: vm.form.id,
-              storeId: null,
-              //              ActiveStatus: vm.form.ActiveStatus,
-              email: this.emailArray,
-              name: this.form.name,
-              portalId: this.form.portalId,
-            };
-          } else {
-            formData = {
-              manuId: vm.form.id,
-              storeId: null,
-              //              ActiveStatus: vm.form.ActiveStatus,
-              email: this.emailArray,
-              portalId: this.form.portalId,
-            };
+          const manuResp = await vm.$http.get(`/manufacturers/${vm.id}`);
+          const manu = manuResp.data;
+
+          const storeId = manu.store ? manu.store.id : null;
+          await this.getEmails(storeId, manu.id);
+          await this.getAllStores(manu.id);
+
+          if (this.emails && this.emails.length) {
+            this.fixedMail = this.emails[0].email;
           }
-          if (!this.form.isGlobal) {
-            formData['manuStoresIds'] = this.form.storeId;
+          manu.portalId = manu.portal?.id || null;
+          this.form = manu;
+          if (this.allStores.length) {
+            let ids = [];
+            this.allStores.forEach((el: { store: { id: any } }) => {
+              ids.push(el.store.id);
+            });
+            this.form.storeId = ids;
           }
-          formData['isUserOption'] = this.form.isUserOption;
-          formData['isSearchable'] = this.form.isSearchable;
-          formData['shippingAddress'] = this.form.shippingAddress;
-          formData['isRequiredFieldEnabled'] = this.form.isRequiredFieldEnabled;
-          formData['showMeasurementType'] = this.form.showMeasurementType;
-          formData['tryonFittingOption'] = this.form.tryonFittingOption;
-          formData['tryonFittingType'] = this.form.tryonFittingType;
-          const resp = await vm.$http.put(`/manufacturers/email`, formData);
+          this.manufName = this.form.name;
+          this.getPortals();
+
+          this.fetchForms();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -439,189 +488,316 @@ export default {
           };
           vm.$root.openSnackbar(obj);
         }
-        vm.savingManufacturer = false;
       }
     },
-    async fetchForms() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/forms?manufacturerId=${vm.id}`);
-        vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.formsfortable = resp.data;
-        vm.tryonFittingOptions = getOptions(this.form);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async crudForm(param, operation) {
-      const payload = {
-        formId: '',
-        twoPieceId: [],
-        threePieceId: [],
-      };
-      this.formsfortable.forEach((el) => {
-        if ((param.id === el.id && param.manufacturer.id === el.manufacturer.id) || (el.compositeGarmentType && param.manufacturer.id === el.manufacturer.id)) {
-          if (el.compositeGarmentType) {
-            const parentLength = el.compositeGarmentType.garmentTypeData.length;
-            el.compositeGarmentType.garmentTypeData.forEach((ele) => {
-              if (ele.id === param.garmentType.id) {
-                if (parentLength === 2) {
-                  payload.twoPieceId.push(el.id);
-                } else {
-                  payload.threePieceId.push(el.id);
-                }
-              }
-            });
-          } else {
-            payload.formId = el.id;
-          }
-        }
-      });
-      try {
-        const resp = await this.$http.post(`/forms/${operation}`, payload);
-        return resp;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    addNewForm(item) {
-      item.forEach((item) => {
-        this.forms.push(item);
-        this.formsfortable.push(item);
-      });
-      const list = this.forms.map((el) => el.manufacturer.name);
-      const dupl = list.reduce((list, item, index, array) => {
-        if (array.indexOf(item, index + 1) !== -1 && list.indexOf(item) === -1) {
-          list.push(item);
-        }
-        return list;
-      }, []);
-      if (dupl && dupl.length) {
-        this.fetchForms();
-      }
-    },
-    manageDefaultTemplate(gt, item) {
-      this.scrollTop = window.document.documentElement.scrollTop;
-      this.$router.push(`/manufacturers/${this.id}/edit`);
-      this.garmentType = item.garmentName;
-      this.manufacturer = item.manufacturer;
-      this.$refs.mt.open(gt, item);
-    },
-    async checkDelete(param) {
-      this.deleteForm = false;
-      const data = await this.crudForm(param, 'check');
-      let response = null;
-      if (data.data === 'Success') {
-        this.deleteForm = true;
-      } else if (data.data === 'Active Forms') {
-        response = data.data;
-      } else if (data.data === 'Active Templates') {
-        response = data.data;
-      }
-      this.$refs.deleteFormModal.open(param, response);
-    },
-    async deleteFormPermanently(param) {
-      const data = await this.crudForm(param, 'delete');
-      const obj = {
-        message: `${data.data}`,
-        color: 'success',
-      };
-      this.$root.openSnackbar(obj);
-      await this.fetchForms();
-    },
-    handleClose() {
-      this.$router.push(`/manufacturers/${this.id}`);
-      this.fetchForms();
-      this.$nextTick(() => {
-        window.document.documentElement.scrollTop = this.scrollTop;
-      });
-    },
-    async updateOrderFormTryonFittingOption(item, index) {
-      const vm = this;
-      try {
-        await vm.$http.put(`/manufacturers/tryon-fitting-option/${vm.form.id}`, {
-          gId: item.garmentType ? item.garmentType.id : null,
-          cId: !item.garmentType ? item.compositeGarmentType.id : null,
-          op: item.tryonFittingOption,
-        });
-        if (!this.tryonFittingOptions[index]) {
-          this.tryonFittingOptions[index] = {
-            gId: item.garmentType ? item.garmentType.id : null,
-            cId: !item.garmentType ? item.compositeGarmentType.id : null,
-            op: item.tryonFittingOption,
+    methods: {
+      async getEmails(storeId, param) {
+        try {
+          const resp = await this.$http.get(
+            `/manufacturers/email/${storeId}/${param}`
+          );
+          this.emails = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
-        } else {
-          this.tryonFittingOptions[index].op = item.tryonFittingOption;
+          this.$root.openSnackbar(obj);
         }
+      },
+      async getAllStores(payload) {
+        try {
+          const resp = await this.$http.get(`manufacturers/stores/${payload}`);
+          this.allStores = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async getPortals() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/m/portals');
+          vm.portals = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      isGlobalSwitched(val: boolean) {
+        if (!val && this.selectedStores && this.selectedStores.length) {
+          let ids = [];
+          this.selectedStores.forEach((el: { store: { id: any } }) => {
+            ids.push(el.store.id);
+          });
+          this.form.storeId = ids;
+        }
+      },
+      async saveManufacturer() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.savingManufacturer = true;
+          try {
+            if (this.fixedMail) {
+              this.emailArray[0] = this.fixedMail;
+            } else {
+              this.emailArray = [];
+            }
+            let formData: {
+              [x: string]: any;
+              manuId?: any;
+              storeId?: null;
+              //            ActiveStatus?: any;
+              email?: any;
+              name?: any;
+            };
+
+            if (this.manufName !== this.form.name) {
+              formData = {
+                manuId: vm.form.id,
+                storeId: null,
+                //              ActiveStatus: vm.form.ActiveStatus,
+                email: this.emailArray,
+                name: this.form.name,
+                portalId: this.form.portalId,
+              };
+            } else {
+              formData = {
+                manuId: vm.form.id,
+                storeId: null,
+                //              ActiveStatus: vm.form.ActiveStatus,
+                email: this.emailArray,
+                portalId: this.form.portalId,
+              };
+            }
+            if (!this.form.isGlobal) {
+              formData['manuStoresIds'] = this.form.storeId;
+            }
+            formData['isUserOption'] = this.form.isUserOption;
+            formData['isSearchable'] = this.form.isSearchable;
+            formData['shippingAddress'] = this.form.shippingAddress;
+            formData['isRequiredFieldEnabled'] =
+              this.form.isRequiredFieldEnabled;
+            formData['showMeasurementType'] = this.form.showMeasurementType;
+            formData['tryonFittingOption'] = this.form.tryonFittingOption;
+            formData['tryonFittingType'] = this.form.tryonFittingType;
+            const resp = await vm.$http.put(`/manufacturers/email`, formData);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.savingManufacturer = false;
+        }
+      },
+      async fetchForms() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/forms?manufacturerId=${vm.id}`);
+          vm.forms = resp.data.filter((el) => el.garmentType);
+          vm.formsfortable = resp.data;
+          vm.tryonFittingOptions = getOptions(this.form);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async crudForm(param, operation) {
+        const payload = {
+          formId: '',
+          twoPieceId: [],
+          threePieceId: [],
+        };
+        this.formsfortable.forEach((el) => {
+          if (
+            (param.id === el.id &&
+              param.manufacturer.id === el.manufacturer.id) ||
+            (el.compositeGarmentType &&
+              param.manufacturer.id === el.manufacturer.id)
+          ) {
+            if (el.compositeGarmentType) {
+              const parentLength =
+                el.compositeGarmentType.garmentTypeData.length;
+              el.compositeGarmentType.garmentTypeData.forEach((ele) => {
+                if (ele.id === param.garmentType.id) {
+                  if (parentLength === 2) {
+                    payload.twoPieceId.push(el.id);
+                  } else {
+                    payload.threePieceId.push(el.id);
+                  }
+                }
+              });
+            } else {
+              payload.formId = el.id;
+            }
+          }
+        });
+        try {
+          const resp = await this.$http.post(`/forms/${operation}`, payload);
+          return resp;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      addNewForm(item) {
+        item.forEach((item) => {
+          this.forms.push(item);
+          this.formsfortable.push(item);
+        });
+        const list = this.forms.map((el) => el.manufacturer.name);
+        const dupl = list.reduce((list, item, index, array) => {
+          if (
+            array.indexOf(item, index + 1) !== -1 &&
+            list.indexOf(item) === -1
+          ) {
+            list.push(item);
+          }
+          return list;
+        }, []);
+        if (dupl && dupl.length) {
+          this.fetchForms();
+        }
+      },
+      manageDefaultTemplate(gt, item) {
+        this.scrollTop = window.document.documentElement.scrollTop;
+        this.$router.push(`/manufacturers/${this.id}/edit`);
+        this.garmentType = item.garmentName;
+        this.manufacturer = item.manufacturer;
+        this.$refs.mt.open(gt, item);
+      },
+      async checkDelete(param) {
+        this.deleteForm = false;
+        const data = await this.crudForm(param, 'check');
+        let response = null;
+        if (data.data === 'Success') {
+          this.deleteForm = true;
+        } else if (data.data === 'Active Forms') {
+          response = data.data;
+        } else if (data.data === 'Active Templates') {
+          response = data.data;
+        }
+        this.$refs.deleteFormModal.open(param, response);
+      },
+      async deleteFormPermanently(param) {
+        const data = await this.crudForm(param, 'delete');
         const obj = {
-          message: `Option updated`,
+          message: `${data.data}`,
           color: 'success',
         };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response?.data?.message || error?.response?.statusText || error.message}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-  computed: {
-    id() {
-      return Number(this.$route.params.id);
-    },
-    rules() {
-      const vm = this;
-      return {
-        ...formInputRules,
-
-        conditionallyRequired: true,
-      };
-    },
-    datafortable() {
-      const options = getOptions(this.form);
-      this.formsfortable.forEach((el) => {
-        el.tryonFittingOption = 1;
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-          const option = options.find((e) => e.gId === el.garmentType.id);
-          if (option) {
-            el.tryonFittingOption = option.op;
+        this.$root.openSnackbar(obj);
+        await this.fetchForms();
+      },
+      handleClose() {
+        this.$router.push(`/manufacturers/${this.id}`);
+        this.fetchForms();
+        this.$nextTick(() => {
+          window.document.documentElement.scrollTop = this.scrollTop;
+        });
+      },
+      async updateOrderFormTryonFittingOption(item, index) {
+        const vm = this;
+        try {
+          await vm.$http.put(
+            `/manufacturers/tryon-fitting-option/${vm.form.id}`,
+            {
+              gId: item.garmentType ? item.garmentType.id : null,
+              cId: !item.garmentType ? item.compositeGarmentType.id : null,
+              op: item.tryonFittingOption,
+            }
+          );
+          if (!this.tryonFittingOptions[index]) {
+            this.tryonFittingOptions[index] = {
+              gId: item.garmentType ? item.garmentType.id : null,
+              cId: !item.garmentType ? item.compositeGarmentType.id : null,
+              op: item.tryonFittingOption,
+            };
+          } else {
+            this.tryonFittingOptions[index].op = item.tryonFittingOption;
           }
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-          const option = options.find((e) => e.cId === el.compositeGarmentType.id);
-          if (option) {
-            el.tryonFittingOption = option.op;
-          }
+          const obj = {
+            message: `Option updated`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${
+              error.response?.data?.message ||
+              error?.response?.statusText ||
+              error.message
+            }`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      });
-      this.formsfortable.sort((a, b) => a.garmentName.localeCompare(b.garmentName));
-      return this.formsfortable;
+      },
     },
-    isShowTryFittingType() {
-      return this.tryonFittingOptions.some((fo) => fo.op === 2);
+    computed: {
+      id() {
+        return Number(this.$route.params.id);
+      },
+      rules() {
+        const vm = this;
+        return {
+          ...formInputRules,
+
+          conditionallyRequired: true,
+        };
+      },
+      datafortable() {
+        const options = getOptions(this.form);
+        this.formsfortable.forEach((el) => {
+          el.tryonFittingOption = 1;
+          if (el.garmentType) {
+            el.garmentName = el.garmentType.name;
+            const option = options.find((e) => e.gId === el.garmentType.id);
+            if (option) {
+              el.tryonFittingOption = option.op;
+            }
+          } else {
+            el.garmentName = el.compositeGarmentType.name;
+            const option = options.find(
+              (e) => e.cId === el.compositeGarmentType.id
+            );
+            if (option) {
+              el.tryonFittingOption = option.op;
+            }
+          }
+        });
+        this.formsfortable.sort((a, b) =>
+          a.garmentName.localeCompare(b.garmentName)
+        );
+        return this.formsfortable;
+      },
+      isShowTryFittingType() {
+        return this.tryonFittingOptions.some((fo) => fo.op === 2);
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-tabs::v-deep .v-slide-group__content {
-  margin-left: 0;
-}
-.theme--light.v-chip:not(.v-chip--active) {
-  background: #f6f6f6;
-}
-.v-window__container {
-  overflow: visible;
-}
+  .v-tabs::v-deep .v-slide-group__content {
+    margin-left: 0;
+  }
+  .theme--light.v-chip:not(.v-chip--active) {
+    background: #f6f6f6;
+  }
+  .v-window__container {
+    overflow: visible;
+  }
 </style>

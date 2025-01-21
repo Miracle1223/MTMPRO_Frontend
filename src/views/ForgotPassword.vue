@@ -67,86 +67,86 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
-import VSnackbars from "v-snackbars";
+  import { formInputRules } from '@/utils/utils';
+  import VSnackbars from 'v-snackbars';
 
-export default {
-  components: {
-    VSnackbars,
-  },
-  data() {
-    return {
-      isValid: false,
-      rules: formInputRules,
-      messages: [],
-      snackbarMessage: null,
-      snackbarColor: null,
-      timeout: null,
-      email: "",
-      loading: false,
-      isSent: false,
-    };
-  },
-  methods: {
-    openSnackbar(obj) {
-      const vm = this;
-      vm.snackbarMessage = obj.message;
-      vm.snackbarColor = obj.color;
-      if (obj.timeout) {
-        vm.timeout = obj.timeout;
-      }
-      // vm.snackbarVisible = true;
-      this.messages.push(obj.message);
-      setTimeout(() => {
-        vm.resetSnackbar();
-      }, vm.timeout);
+  export default {
+    components: {
+      VSnackbars,
     },
-    resetSnackbar() {
-      this.snackbarMessage = null;
-      this.snackbarColor = null;
-      this.timeout = 4000;
+    data() {
+      return {
+        isValid: false,
+        rules: formInputRules,
+        messages: [],
+        snackbarMessage: null,
+        snackbarColor: null,
+        timeout: null,
+        email: '',
+        loading: false,
+        isSent: false,
+      };
     },
-    async handleForgotPassword() {
-      const vm = this;
-      this.loading = true;
-      try {
-        await vm.$http.post(`stores/user/forgot-password`, {
-          email: vm.email,
-        });
-        this.openSnackbar({
-          message: "Password reset link sent to your email",
-          color: "success",
-          timeout: 4000,
-        });
-        this.isSent = true;
-      } catch (error) {
-        console.log(error);
-        this.openSnackbar({
-          message: error.description,
-          color: "error",
-          timeout: 4000,
-        });
-      }
-      this.loading = false;
+    methods: {
+      openSnackbar(obj) {
+        const vm = this;
+        vm.snackbarMessage = obj.message;
+        vm.snackbarColor = obj.color;
+        if (obj.timeout) {
+          vm.timeout = obj.timeout;
+        }
+        // vm.snackbarVisible = true;
+        this.messages.push(obj.message);
+        setTimeout(() => {
+          vm.resetSnackbar();
+        }, vm.timeout);
+      },
+      resetSnackbar() {
+        this.snackbarMessage = null;
+        this.snackbarColor = null;
+        this.timeout = 4000;
+      },
+      async handleForgotPassword() {
+        const vm = this;
+        this.loading = true;
+        try {
+          await vm.$http.post(`stores/user/forgot-password`, {
+            email: vm.email,
+          });
+          this.openSnackbar({
+            message: 'Password reset link sent to your email',
+            color: 'success',
+            timeout: 4000,
+          });
+          this.isSent = true;
+        } catch (error) {
+          console.log(error);
+          this.openSnackbar({
+            message: error.description,
+            color: 'error',
+            timeout: 4000,
+          });
+        }
+        this.loading = false;
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.bg-image {
-  background-size: cover;
-  background-position: center center;
-}
+  .bg-image {
+    background-size: cover;
+    background-position: center center;
+  }
 
-.container::v-deep {
-  max-width: -webkit-fill-available;
-  height: -webkit-fill-available;
-}
+  .container::v-deep {
+    max-width: -webkit-fill-available;
+    height: -webkit-fill-available;
+  }
 
-.onboarding-image {
-  background-size: cover;
-  background-position: center center;
-  background-image: url("/public/bg_basted.webp");
-}
+  .onboarding-image {
+    background-size: cover;
+    background-position: center center;
+    background-image: url('/public/bg_basted.webp');
+  }
 </style>

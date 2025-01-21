@@ -86,68 +86,68 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  name: "ManageGeneral",
-  components: {},
-  data() {
-    return {
-      archivedDays: "",
-      completedGarments: [],
-    };
-  },
-  mounted() {
-    this.getArchivedDays();
-  },
-  computed: {
-    ...mapGetters(["portalId"]),
-  },
-  methods: {
-    async getArchivedDays() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/m/portals/archived/${vm.portalId}`);
-        vm.archivedDays = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
+  export default {
+    name: 'ManageGeneral',
+    components: {},
+    data() {
+      return {
+        archivedDays: '',
+        completedGarments: [],
+      };
     },
-    async updateArchivedDays() {
-      const vm = this;
-      if (vm.archivedDays < 0 || vm.archivedDays > 30) {
-        const obj = {
-          message: "This value should be within 0 ~ 30 days.",
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
-      try {
-        await vm.$http.put(`/m/portals/archived/${vm.portalId}`, {
-          archivedDays: vm.archivedDays,
-        });
-        const obj = {
-          message: "Archived timer updated",
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
+    mounted() {
+      this.getArchivedDays();
     },
-  },
-};
+    computed: {
+      ...mapGetters(['portalId']),
+    },
+    methods: {
+      async getArchivedDays() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/m/portals/archived/${vm.portalId}`);
+          vm.archivedDays = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      async updateArchivedDays() {
+        const vm = this;
+        if (vm.archivedDays < 0 || vm.archivedDays > 30) {
+          const obj = {
+            message: 'This value should be within 0 ~ 30 days.',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+        try {
+          await vm.$http.put(`/m/portals/archived/${vm.portalId}`, {
+            archivedDays: vm.archivedDays,
+          });
+          const obj = {
+            message: 'Archived timer updated',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+    },
+  };
 </script>
 
 <style lang="scss" scoped></style>

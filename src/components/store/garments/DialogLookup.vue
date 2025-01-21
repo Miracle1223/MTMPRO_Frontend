@@ -25,41 +25,41 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    isLoading: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      isLoading: {
+        type: Boolean,
+        default: false,
+      },
+      selectedCount: {
+        type: Number,
+        default: 0,
+      },
+      totalCount: {
+        type: Number,
+        default: 0,
+      },
     },
-    selectedCount: {
-      type: Number,
-      default: 0,
+    data() {
+      return {
+        isOpen: false,
+        item: null,
+      };
     },
-    totalCount: {
-      type: Number,
-      default: 0,
+    methods: {
+      open(item) {
+        this.isOpen = true;
+        this.item = item;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      lookupOrder() {
+        this.isOpen = false;
+        this.$emit('lookup', this.item);
+      },
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      item: null,
-    };
-  },
-  methods: {
-    open(item) {
-      this.isOpen = true;
-      this.item = item;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    lookupOrder() {
-      this.isOpen = false;
-      this.$emit("lookup", this.item);
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

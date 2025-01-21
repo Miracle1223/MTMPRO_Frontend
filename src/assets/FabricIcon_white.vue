@@ -13,7 +13,7 @@
   </svg>
 </template>
 <style scoped>
-.fillClass {
-  fill: white;
-}
+  .fillClass {
+    fill: white;
+  }
 </style>

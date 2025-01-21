@@ -1,6 +1,6 @@
 const state = {
-  message: "",
-  color: "",
+  message: '',
+  color: '',
 };
 const mutations = {
   showMessage(state, payload) {

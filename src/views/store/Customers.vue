@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="pt-2 pb-0"> Customers </v-card-title>
+      <v-card-title class="pt-2 pb-0">Customers</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pt-4 pb-1"
@@ -106,7 +106,8 @@
           id="add-customer"
           class="ml-auto"
         >
-          <v-icon dark left size="16">mdi-plus</v-icon>Add Customer
+          <v-icon dark left size="16">mdi-plus</v-icon>
+          Add Customer
         </v-btn>
         <v-btn
           elevation="1"
@@ -114,7 +115,8 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-3'"
         >
-          <v-icon dark left size="17">mdi-expand-all</v-icon>Add Multiple
+          <v-icon dark left size="17">mdi-expand-all</v-icon>
+          Add Multiple
         </v-btn>
       </v-card-text>
       <v-card-text>
@@ -138,15 +140,15 @@
               >
                 <img :src="updateAvatarURL(item.profilePicUrl)" />
               </v-avatar>
-              <v-icon v-else size="42" color="grey lighten-3"
-                >mdi-account-circle</v-icon
-              >
+              <v-icon v-else size="42" color="grey lighten-3">
+                mdi-account-circle
+              </v-icon>
             </div>
           </template>
           <template v-slot:[`item.userName`]="{ item }">
             <router-link :to="'/customers/' + item.id + '?tab=orders'">
-              {{ item | name }}</router-link
-            >
+              {{ item | name }}
+            </router-link>
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate }}</span>
@@ -179,8 +181,9 @@
                   <span
                     style="text-transform: lowercase"
                     class="grey--text text--darken-1"
-                    >{{ item.phonePrimaryType }}</span
                   >
+                    {{ item.phonePrimaryType }}
+                  </span>
                 </v-chip>
               </div>
               <div v-if="item.phoneSecondary" class="d-flex align-center">
@@ -195,8 +198,9 @@
                   <span
                     style="text-transform: lowercase"
                     class="grey--text text--darken-1"
-                    >{{ item.phoneSecondaryType }}</span
                   >
+                    {{ item.phoneSecondaryType }}
+                  </span>
                 </v-chip>
               </div>
             </div>
@@ -220,10 +224,9 @@
                     />
                   </v-avatar>
                 </template>
-                <span
-                  >{{ user.storeUserFirstName }}
-                  {{ user.storeUserLastName }}</span
-                >
+                <span>
+                  {{ user.storeUserFirstName }} {{ user.storeUserLastName }}
+                </span>
               </v-tooltip>
             </div>
           </template>
@@ -255,389 +258,391 @@
 </template>
 
 <script>
-import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
-import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
-//import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
-import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
-import _ from "lodash";
+  import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
+  import DialogCustomerQuickAdd from '@/components/store/DialogCustomerQuickAdd';
+  //import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
+  import { mapGetters, mapActions } from 'vuex';
+  import { filters } from '@/utils/filters';
+  import _ from 'lodash';
 
-export default {
-  components: {
-    DialogCustomerInfo,
-    DialogCustomerQuickAdd,
-    // CustomerPreviewCard,
-  },
-  async created() {
-    await this.fetchCustomer();
-    await this.fetchStoreTags();
-    await this.getStoreUsers();
-  },
-  mounted() {
-    if (this.isAddModal) {
-      this.setAddModal(false);
-      this.$refs.DialogCustomerInfo.open();
-    }
-    if (!this.hasAdminAccess) {
-      this.headers = this.headers.filter((item) => item.value !== "user");
-    }
-  },
-  data() {
-    return {
-      customers: [],
-      search: "",
-      headers: [
-        {
-          text: "",
-          value: "userAvatar",
-          sortable: true,
-          width: "1%",
-        },
+  export default {
+    components: {
+      DialogCustomerInfo,
+      DialogCustomerQuickAdd,
+      // CustomerPreviewCard,
+    },
+    async created() {
+      await this.fetchCustomer();
+      await this.fetchStoreTags();
+      await this.getStoreUsers();
+    },
+    mounted() {
+      if (this.isAddModal) {
+        this.setAddModal(false);
+        this.$refs.DialogCustomerInfo.open();
+      }
+      if (!this.hasAdminAccess) {
+        this.headers = this.headers.filter((item) => item.value !== 'user');
+      }
+    },
+    data() {
+      return {
+        customers: [],
+        search: '',
+        headers: [
+          {
+            text: '',
+            value: 'userAvatar',
+            sortable: true,
+            width: '1%',
+          },
 
-        { text: "Name", value: "userName", sortable: true },
-        // {
-        //   text: "Location",
-        //   value: "originStoreLocationId",
-        //   sortable: true,
-        // },
-        // {
-        //   text: "Assignment",
-        //   value: "originStoreLocationId",
-        //   sortable: true,
-        // },
-        // {
-        //   text: "Last Order",
-        //   value: "lastOrderDate",
-        //   sortable: true,
-        //   width: "100px",
-        // },
-        // { text: "Last Order #", value: "lastOrderNo", sortable: true },
-        { text: "Email", value: "userEmail", sortable: false },
-        { text: "Phone", value: "userPhone", sortable: false },
-        { text: "Assigned", value: "user", sortable: false },
-        { value: "action", sortable: false, width: "1%" },
-      ],
-      selectedTags: [],
-      tags: [],
-      selectedAssignee: "",
-      users: [],
-    };
-  },
-  computed: {
-    ...mapGetters({
-      storeId: "storeId",
-      isAddModal: "customer/isAddModal",
-    }),
-    hasAdminAccess() {
-      return (
-        this.$auth.isGlobalAdmin ||
-        this.$auth.isStoreOwner ||
-        this.$auth.isStoreAdmin
-      );
+          { text: 'Name', value: 'userName', sortable: true },
+          // {
+          //   text: "Location",
+          //   value: "originStoreLocationId",
+          //   sortable: true,
+          // },
+          // {
+          //   text: "Assignment",
+          //   value: "originStoreLocationId",
+          //   sortable: true,
+          // },
+          // {
+          //   text: "Last Order",
+          //   value: "lastOrderDate",
+          //   sortable: true,
+          //   width: "100px",
+          // },
+          // { text: "Last Order #", value: "lastOrderNo", sortable: true },
+          { text: 'Email', value: 'userEmail', sortable: false },
+          { text: 'Phone', value: 'userPhone', sortable: false },
+          { text: 'Assigned', value: 'user', sortable: false },
+          { value: 'action', sortable: false, width: '1%' },
+        ],
+        selectedTags: [],
+        tags: [],
+        selectedAssignee: '',
+        users: [],
+      };
     },
-    filteredCustomers() {
-      const vm = this;
-      let customers = this.customers;
-      if (vm.search) {
-        const lowerSearch = vm.search.toLowerCase();
-        const fullName = lowerSearch.split(" ");
-        const firstName = fullName[0];
-        const lastName = fullName[fullName.length - 1];
-        customers = this.customers.filter((cust) => {
-          return (
-            cust.firstName.toLowerCase().includes(lowerSearch) ||
-            cust.lastName.toLowerCase().includes(lowerSearch) ||
-            (cust.firstName.toLowerCase().includes(firstName) &&
-              cust.lastName.toLowerCase().includes(lastName))
-          );
-        });
-      }
-      if (vm.selectedTags.length) {
-        customers = customers.filter((cust) => {
-          return cust.tags.some((tag) => {
-            return this.selectedTags.find((tagId) => tag.tagId == tagId);
-          });
-        });
-      }
-      if (vm.selectedAssignee) {
-        customers = customers.filter((cust) => {
-          if (vm.selectedAssignee === "unassigned") {
-            return !cust.user?.length;
-          }
-          return cust.user?.some((user) => user.userId === vm.selectedAssignee);
-        });
-      }
-      return customers;
-    },
-    usersWithUnassigned() {
-      return [
-        ...this.users,
-        { id: "unassigned-divider", name: "", picture: null },
-        { id: "unassigned", name: "Unassigned", picture: null },
-      ];
-    },
-  },
-  methods: {
-    ...mapActions({
-      setLoading: "setLoading",
-      setAddModal: "customer/setAddModal",
-    }),
-    selectItem(item) {
-      this.$router.push({ path: `/customers/${item.id}` });
-    },
-    clickAssignee(assignee) {
-      if (this.selectedAssignee === assignee) {
-        this.selectedAssignee = "";
-      } else {
-        this.selectedAssignee = assignee;
-      }
-    },
-    updateAvatarURL(url) {
-      const dynamicWidth =
-        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    manageDefaultTemplate(gt) {
-      this.$refs.mt.open(gt);
-    },
-    addNewCustomer(cust) {
-      if (!cust.isUserDeActive) {
-        this.customers.push(cust);
-        this.$router.push("/customers/" + cust.id + "?tab=orders");
-      } else {
-        const obj = {
-          message:
-            "Please contact your company administrator to see your customers",
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async fetchStoreTags() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
-        vm.tags = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-
-    async fetchCustomer() {
-      const vm = this;
-      vm.setLoading(true);
-      try {
-        const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-        vm.customers = resp.data;
-        vm.customers.forEach((el) => {
-          // Existing processing for each customer
-          if (el.lastOrderDate && el.lastOrderDate.length > 10) {
-            el.lastOrderDate = el.lastOrderDate.substring(0, 10);
-          }
-          if (el.lastOrderDate) {
-            el.lastOrderDate = new Date(el.lastOrderDate);
-          }
-          el.userName = el.firstName + " " + el.lastName;
-
-          // New logic for originStoreLocation
-          // el.originStoreLocationId = el.originStoreLocation
-          //   ? el.originStoreLocation.id
-          //   : null;
-        });
-
-        // Existing sorting and localStorage logic
-        vm.customers.sort((a, b) => {
-          if (!a.lastOrderDate) {
-            return 1;
-          } else if (!b.lastOrderDate) {
-            return -1;
-          }
-          return (
-            new Date(b.lastOrderDate).getTime() -
-            new Date(a.lastOrderDate).getTime()
-          );
-        });
-        if (resp.data.length) {
-          localStorage.setItem("storeName", resp.data[0].store.name);
-          window.dispatchEvent(
-            new CustomEvent("storeName-ls", {
-              detail: {
-                storage: localStorage.getItem("storeName"),
-              },
-            })
-          );
-        }
-
-        vm.setLoading(false);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getStoreUsers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/users/${this.storeId}?custId=${this.id}`
+    computed: {
+      ...mapGetters({
+        storeId: 'storeId',
+        isAddModal: 'customer/isAddModal',
+      }),
+      hasAdminAccess() {
+        return (
+          this.$auth.isGlobalAdmin ||
+          this.$auth.isStoreOwner ||
+          this.$auth.isStoreAdmin
         );
-        let filteredData = [];
-        resp.data.forEach((el) => {
-          let obj = {};
-          if (
-            el.app_metadata &&
-            el.app_metadata.roles &&
-            el.app_metadata.roles.length
-          ) {
-            obj["name"] =
-              el.user_metadata.firstName + " " + el.user_metadata.lastName;
-            obj["id"] = el.user_id;
-            obj["role"] = el.app_metadata.roles[0];
-            obj["picture"] = el.picture || "";
-            filteredData.push(obj);
-            if (el.checked) {
-              this.selectedAssignee.push(obj);
+      },
+      filteredCustomers() {
+        const vm = this;
+        let customers = this.customers;
+        if (vm.search) {
+          const lowerSearch = vm.search.toLowerCase();
+          const fullName = lowerSearch.split(' ');
+          const firstName = fullName[0];
+          const lastName = fullName[fullName.length - 1];
+          customers = this.customers.filter((cust) => {
+            return (
+              cust.firstName.toLowerCase().includes(lowerSearch) ||
+              cust.lastName.toLowerCase().includes(lowerSearch) ||
+              (cust.firstName.toLowerCase().includes(firstName) &&
+                cust.lastName.toLowerCase().includes(lastName))
+            );
+          });
+        }
+        if (vm.selectedTags.length) {
+          customers = customers.filter((cust) => {
+            return cust.tags.some((tag) => {
+              return this.selectedTags.find((tagId) => tag.tagId == tagId);
+            });
+          });
+        }
+        if (vm.selectedAssignee) {
+          customers = customers.filter((cust) => {
+            if (vm.selectedAssignee === 'unassigned') {
+              return !cust.user?.length;
             }
+            return cust.user?.some(
+              (user) => user.userId === vm.selectedAssignee
+            );
+          });
+        }
+        return customers;
+      },
+      usersWithUnassigned() {
+        return [
+          ...this.users,
+          { id: 'unassigned-divider', name: '', picture: null },
+          { id: 'unassigned', name: 'Unassigned', picture: null },
+        ];
+      },
+    },
+    methods: {
+      ...mapActions({
+        setLoading: 'setLoading',
+        setAddModal: 'customer/setAddModal',
+      }),
+      selectItem(item) {
+        this.$router.push({ path: `/customers/${item.id}` });
+      },
+      clickAssignee(assignee) {
+        if (this.selectedAssignee === assignee) {
+          this.selectedAssignee = '';
+        } else {
+          this.selectedAssignee = assignee;
+        }
+      },
+      updateAvatarURL(url) {
+        const dynamicWidth =
+          'c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      manageDefaultTemplate(gt) {
+        this.$refs.mt.open(gt);
+      },
+      addNewCustomer(cust) {
+        if (!cust.isUserDeActive) {
+          this.customers.push(cust);
+          this.$router.push('/customers/' + cust.id + '?tab=orders');
+        } else {
+          const obj = {
+            message:
+              'Please contact your company administrator to see your customers',
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async fetchStoreTags() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+          vm.tags = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+
+      async fetchCustomer() {
+        const vm = this;
+        vm.setLoading(true);
+        try {
+          const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+          vm.customers = resp.data;
+          vm.customers.forEach((el) => {
+            // Existing processing for each customer
+            if (el.lastOrderDate && el.lastOrderDate.length > 10) {
+              el.lastOrderDate = el.lastOrderDate.substring(0, 10);
+            }
+            if (el.lastOrderDate) {
+              el.lastOrderDate = new Date(el.lastOrderDate);
+            }
+            el.userName = el.firstName + ' ' + el.lastName;
+
+            // New logic for originStoreLocation
+            // el.originStoreLocationId = el.originStoreLocation
+            //   ? el.originStoreLocation.id
+            //   : null;
+          });
+
+          // Existing sorting and localStorage logic
+          vm.customers.sort((a, b) => {
+            if (!a.lastOrderDate) {
+              return 1;
+            } else if (!b.lastOrderDate) {
+              return -1;
+            }
+            return (
+              new Date(b.lastOrderDate).getTime() -
+              new Date(a.lastOrderDate).getTime()
+            );
+          });
+          if (resp.data.length) {
+            localStorage.setItem('storeName', resp.data[0].store.name);
+            window.dispatchEvent(
+              new CustomEvent('storeName-ls', {
+                detail: {
+                  storage: localStorage.getItem('storeName'),
+                },
+              })
+            );
           }
-        });
-        this.users = filteredData;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+
+          vm.setLoading(false);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/users/${this.storeId}?custId=${this.id}`
+          );
+          let filteredData = [];
+          resp.data.forEach((el) => {
+            let obj = {};
+            if (
+              el.app_metadata &&
+              el.app_metadata.roles &&
+              el.app_metadata.roles.length
+            ) {
+              obj['name'] =
+                el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+              obj['id'] = el.user_id;
+              obj['role'] = el.app_metadata.roles[0];
+              obj['picture'] = el.picture || '';
+              filteredData.push(obj);
+              if (el.checked) {
+                this.selectedAssignee.push(obj);
+              }
+            }
+          });
+          this.users = filteredData;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async handleReloadCustomers(selectedTags) {
+        this.fetchCustomer();
+        this.fetchStoreTags();
+        this.getStoreUsers();
+        this.selectedTags = selectedTags.map((item) => item.id);
+      },
     },
-    async handleReloadCustomers(selectedTags) {
-      this.fetchCustomer();
-      this.fetchStoreTags();
-      this.getStoreUsers();
-      this.selectedTags = selectedTags.map((item) => item.id);
-    },
-  },
-  filters,
-};
+    filters,
+  };
 </script>
 
 <style scoped lang="scss">
-.search-tags::v-deep i {
-  font-size: 18px !important;
-  color: rgba(0, 0, 0, 0.6) !important;
-}
-
-.v-chip.phone-chip::v-deep {
-  // margin-left: 16px;
-  margin-top: -1px;
-  padding-left: 6px;
-  padding-right: 6px;
-  height: 18px !important;
-}
-
-.v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
-  padding: 6px 16px;
-  // cursor: pointer;
-}
-
-.v-autocomplete.search-tags::v-deep {
-  max-width: fit-content;
-
-  &.add-to-selection input {
-    max-width: 12px;
-    min-width: 0;
+  .search-tags::v-deep i {
+    font-size: 18px !important;
+    color: rgba(0, 0, 0, 0.6) !important;
   }
 
-  input {
-    padding: 18px 0 18px 4px !important;
-    margin-top: 1px;
+  .v-chip.phone-chip::v-deep {
+    // margin-left: 16px;
+    margin-top: -1px;
+    padding-left: 6px;
+    padding-right: 6px;
+    height: 18px !important;
   }
 
-  .v-chip {
-    position: relative;
-    display: inline-block;
-    padding: 0 10px !important;
-    font-size: 0.875rem;
-    font-weight: 400;
-    border-radius: 5px;
-    background: #504156 !important;
-    color: #fff !important;
-    height: 24px !important;
-
-    .v-icon {
-      color: rgba(255, 255, 255, 0.9);
-    }
+  .v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
+    padding: 6px 16px;
+    // cursor: pointer;
   }
-}
 
-.v-list::v-deep {
-  .v-list-item {
-    min-height: 38px;
+  .v-autocomplete.search-tags::v-deep {
+    max-width: fit-content;
 
-    .v-list-item__action {
-      margin: 6px 12px 6px -4px;
+    &.add-to-selection input {
+      max-width: 12px;
+      min-width: 0;
     }
 
-    .v-list-item__title {
-      padding: 0;
+    input {
+      padding: 18px 0 18px 4px !important;
+      margin-top: 1px;
+    }
+
+    .v-chip {
+      position: relative;
+      display: inline-block;
+      padding: 0 10px !important;
       font-size: 0.875rem;
       font-weight: 400;
-    }
+      border-radius: 5px;
+      background: #504156 !important;
+      color: #fff !important;
+      height: 24px !important;
 
-    i.mdi-checkbox-marked {
-      color: #504156 !important;
-    }
-
-    &.v-list-item--active .v-list-item__title {
-      color: #504156 !important;
+      .v-icon {
+        color: rgba(255, 255, 255, 0.9);
+      }
     }
   }
-}
 
-.phone-type {
-  text-transform: lowercase;
-  margin-left: 4px;
-  color: rgba(0, 0, 0, 0.6);
-}
+  .v-list::v-deep {
+    .v-list-item {
+      min-height: 38px;
 
-.divider-list-item {
-  height: 12px !important;
-  min-height: 12px !important;
-  padding: 0;
-  margin: 0;
-}
+      .v-list-item__action {
+        margin: 6px 12px 6px -4px;
+      }
 
-.user-avatars {
-  display: flex;
-  align-items: center;
-  position: relative;
+      .v-list-item__title {
+        padding: 0;
+        font-size: 0.875rem;
+        font-weight: 400;
+      }
 
-  .user-avatar {
+      i.mdi-checkbox-marked {
+        color: #504156 !important;
+      }
+
+      &.v-list-item--active .v-list-item__title {
+        color: #504156 !important;
+      }
+    }
+  }
+
+  .phone-type {
+    text-transform: lowercase;
+    margin-left: 4px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .divider-list-item {
+    height: 12px !important;
+    min-height: 12px !important;
+    padding: 0;
+    margin: 0;
+  }
+
+  .user-avatars {
+    display: flex;
+    align-items: center;
     position: relative;
-    margin-left: -8px;
-    border: 2px solid white;
-    background-color: white;
-    cursor: pointer;
 
-    &:hover {
-      z-index: 1;
-    }
+    .user-avatar {
+      position: relative;
+      margin-left: -8px;
+      border: 2px solid white;
+      background-color: white;
+      cursor: pointer;
 
-    &.active-user {
-      z-index: 2;
-      outline: 2px solid var(--v-primary-base);
+      &:hover {
+        z-index: 1;
+      }
+
+      &.active-user {
+        z-index: 2;
+        outline: 2px solid var(--v-primary-base);
+      }
     }
   }
-}
 </style>

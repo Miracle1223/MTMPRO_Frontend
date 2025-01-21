@@ -1,4 +1,4 @@
-import { getInstance } from "./index";
+import { getInstance } from './index';
 
 export const authGuard = (to, from, next) => {
   const authService = getInstance();
@@ -9,7 +9,7 @@ export const authGuard = (to, from, next) => {
     }
 
     // Otherwise, log in
-    return next("/signin");
+    return next('/signin');
   };
 
   // If loading has already finished, check our auth state using `fn()`
@@ -18,7 +18,7 @@ export const authGuard = (to, from, next) => {
   }
 
   // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("authLoading", (loading) => {
+  authService.$watch('authLoading', (loading) => {
     if (loading === false) {
       return fn();
     }

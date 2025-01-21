@@ -1,34 +1,34 @@
-import Vue from "vue";
-import App from "./App.vue";
-import "./registerServiceWorker";
-import router from "./router";
-import store from "./store";
-import vuetify from "./plugins/vuetify";
-import { http } from "./plugins/http";
-import { TiptapVuetifyPlugin } from "tiptap-vuetify";
-import VoerroTagsInput from "@voerro/vue-tagsinput";
-import "tiptap-vuetify/dist/main.css";
+import Vue from 'vue';
+import App from './App.vue';
+import './registerServiceWorker';
+import router from './router';
+import store from './store';
+import vuetify from './plugins/vuetify';
+import { http } from './plugins/http';
+import { TiptapVuetifyPlugin } from 'tiptap-vuetify';
+import VoerroTagsInput from '@voerro/vue-tagsinput';
+import 'tiptap-vuetify/dist/main.css';
 // import "vuetify/dist/vuetify.min.css";
-import "./scss/custom-reset.css";
-import "material-design-icons-iconfont/dist/material-design-icons.css";
-import "@voerro/vue-tagsinput/dist/style.css";
-import VueHtmlToPaper from "vue-html-to-paper";
-import "./scss/style.scss";
-import jwtDecode from "jwt-decode";
-import VueApexCharts from "vue-apexcharts";
-import DateSpan from "@/components/utility/DateSpan.vue";
+import './scss/custom-reset.css';
+import 'material-design-icons-iconfont/dist/material-design-icons.css';
+import '@voerro/vue-tagsinput/dist/style.css';
+import VueHtmlToPaper from 'vue-html-to-paper';
+import './scss/style.scss';
+import jwtDecode from 'jwt-decode';
+import VueApexCharts from 'vue-apexcharts';
+import DateSpan from '@/components/utility/DateSpan.vue';
 
 // Register DateSpan as a global component
-Vue.component("DateSpan", DateSpan);
+Vue.component('DateSpan', DateSpan);
 
 Vue.use(VueHtmlToPaper);
-Vue.component("tags-input", VoerroTagsInput);
+Vue.component('tags-input', VoerroTagsInput);
 Vue.use(TiptapVuetifyPlugin, {
   vuetify,
-  iconsGroup: "md",
+  iconsGroup: 'md',
 });
 
-import { Auth0Plugin } from "./auth";
+import { Auth0Plugin } from './auth';
 Vue.prototype.$http = http;
 
 Vue.use(Auth0Plugin, {
@@ -41,27 +41,27 @@ Vue.use(Auth0Plugin, {
       (appState && appState.targetUrl) || window.location.pathname;
     // if trying to nav to support site route, nav to route
 
-    if (targetUrl.includes("support-site")) {
+    if (targetUrl.includes('support-site')) {
       return router.push(targetUrl);
     }
     // if authed & not going to support site, determine whether user
     // should be routed to global dash or store customers
     else if ($auth.isAuthenticated) {
       if ($auth.isGlobalAdmin) {
-        if (targetUrl === "/") {
-          return router.push({ name: "manage-stores" });
+        if (targetUrl === '/') {
+          return router.push({ name: 'manage-stores' });
         }
       } else if (
         $auth.isStoreOwner ||
         $auth.isStoreAdmin ||
         $auth.isStoreUser
       ) {
-        if (targetUrl === "/") {
-          return router.push({ name: "home-store" });
+        if (targetUrl === '/') {
+          return router.push({ name: 'home-store' });
         }
       } else if ($auth.isManufAdmin || $auth.isManufRep) {
-        if (targetUrl === "/") {
-          return router.push({ name: "dashboard-manufacturer" });
+        if (targetUrl === '/') {
+          return router.push({ name: 'dashboard-manufacturer' });
         }
       }
     }
@@ -69,7 +69,7 @@ Vue.use(Auth0Plugin, {
   },
 });
 Vue.use(VueApexCharts);
-Vue.component("apexchart", VueApexCharts);
+Vue.component('apexchart', VueApexCharts);
 Vue.config.productionTip = false;
 new Vue({
   router,
@@ -82,9 +82,9 @@ new Vue({
     };
   },
   created() {
-    document.title = "MTMPRO";
+    document.title = 'MTMPRO';
     this.$http.interceptors.request.use((config) => {
-      config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
+      config.headers['Authorization'] = 'Bearer ' + this.$auth.accessToken;
       return config;
     });
     this.$http.interceptors.response.use(
@@ -100,8 +100,8 @@ new Vue({
           }
           this.$auth.accessToken = await this.$auth.getTokenSilently();
           this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
-          error.config.headers["Authorization"] =
-            "Bearer " + this.$auth.accessToken;
+          error.config.headers['Authorization'] =
+            'Bearer ' + this.$auth.accessToken;
           error.config.baseURL = undefined;
           this.failureCount += 1;
           return Promise.resolve(this.$http.request(error.config));
@@ -143,4 +143,4 @@ new Vue({
       this.$children[0].$children[0].$children[0].openPrompt(obj);
     },
   },
-}).$mount("#app");
+}).$mount('#app');

@@ -1,11 +1,12 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-2"> Connected Measurements</v-card-title>
+      <v-card-title class="headline pb-2">Connected Measurements</v-card-title>
       <v-card-text>
         Automatically copy measurements across different garments and
         manufacturers.
-        <router-link to="/help/248" class="underline">Learn more</router-link>.
+        <router-link to="/help/248" class="underline">Learn more</router-link>
+        .
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
@@ -20,7 +21,8 @@
             class="mb-1"
             @click="$refs.upgradeModal.open()"
           >
-            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade
+            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>
+            Upgrade
           </v-btn>
         </div>
         <div class="mt-3">
@@ -51,7 +53,8 @@
             color="primary"
             class="mb-6"
           >
-            <v-icon left size="16" dark>mdi-plus</v-icon>Add Connection
+            <v-icon left size="16" dark>mdi-plus</v-icon>
+            Add Connection
           </v-btn>
           <!-- <v-text-field
           placeholder="Search Templates"
@@ -72,8 +75,8 @@
             hide-default-footer
           >
             <template v-slot:[`item.type`]="{ item }">
-              <span v-if="item.type == 'measurements'">Measurement</span
-              ><span v-else>Single Select</span>
+              <span v-if="item.type == 'measurements'">Measurement</span>
+              <span v-else>Single Select</span>
             </template>
 
             <template v-slot:[`item.action`]="{ item }">
@@ -103,14 +106,12 @@
         ref="addLinkedMeasurementsModal"
         :items="items"
         @added="fetchLinkedMeasurements"
-      >
-      </add-linked-measurement-modal>
+      ></add-linked-measurement-modal>
       <edit-linked-measurement-modal
         ref="editLinkedMeasurementsModal"
         :items="items"
         @updated="fetchLinkedMeasurements"
-      >
-      </edit-linked-measurement-modal>
+      ></edit-linked-measurement-modal>
       <dialog-delete-item
         :item="'template'"
         :isLoading="loadingRemove"
@@ -123,97 +124,97 @@
 </template>
 
 <script>
-import AddLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue";
-import EditLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { mapActions, mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import UpgradeModal from "@/components/store/UpgradeModal";
+  import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
+  import EditLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
+  import { mapActions, mapGetters } from 'vuex';
+  import mixin from '@/utils/mixin';
+  import UpgradeModal from '@/components/store/UpgradeModal';
 
-export default {
-  name: "manageLinkedMeasurements",
-  mixins: [mixin],
-  components: {
-    AddLinkedMeasurementModal,
-    EditLinkedMeasurementModal,
-    DialogDeleteItem,
-    UpgradeModal,
-  },
-  data() {
-    return {
-      headers: [
-        { text: "Connection Name", value: "name" },
-        { text: "Type", value: "type" },
-        { value: "action", sortable: false, align: "right" },
-      ],
-      items: [],
-      curItem: {},
-      loadingRemove: false,
-    };
-  },
-  created() {
-    this.fetchLinkedMeasurements();
-  },
-  mounted() {
-    if (this.isOpenModalInSettings) {
-      this.$refs.addLinkedMeasurementsModal.open();
-      this.setOpenModalInSettings(false);
-    }
-  },
-  computed: {
-    ...mapGetters(["storeId", "isLinkedEnabled", "isOpenModalInSettings"]),
-  },
-  methods: {
-    ...mapActions(["setOpenModalInSettings"]),
-    deleteLinkedMeasurement(param) {
-      this.curItem = {};
-      this.curItem = param;
-      this.$refs.removeModal.open();
+  export default {
+    name: 'manageLinkedMeasurements',
+    mixins: [mixin],
+    components: {
+      AddLinkedMeasurementModal,
+      EditLinkedMeasurementModal,
+      DialogDeleteItem,
+      UpgradeModal,
     },
-    editLinkedMeasurement(item) {
-      this.$refs.editLinkedMeasurementsModal.open(item);
+    data() {
+      return {
+        headers: [
+          { text: 'Connection Name', value: 'name' },
+          { text: 'Type', value: 'type' },
+          { value: 'action', sortable: false, align: 'right' },
+        ],
+        items: [],
+        curItem: {},
+        loadingRemove: false,
+      };
     },
-    async fetchLinkedMeasurements() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(
-          `/linked-measurement?storeId=${vm.storeId}`
-        );
-        vm.items = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+    created() {
+      this.fetchLinkedMeasurements();
+    },
+    mounted() {
+      if (this.isOpenModalInSettings) {
+        this.$refs.addLinkedMeasurementsModal.open();
+        this.setOpenModalInSettings(false);
       }
     },
-    async removeLinkedMeasurement() {
-      const vm = this;
-      try {
-        vm.loadingRemove = true;
-        await vm.$http.delete(`/linked-measurement/${vm.curItem.id}`);
-        const obj = {
-          message: "Successfully deleted",
-          color: "success",
-        };
-        vm.loadingRemove = false;
-        vm.$root.openSnackbar(obj);
-        vm.$refs.removeModal.cancel();
-        vm.fetchLinkedMeasurements();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    computed: {
+      ...mapGetters(['storeId', 'isLinkedEnabled', 'isOpenModalInSettings']),
     },
-    close() {
-      this.templateMode = false;
+    methods: {
+      ...mapActions(['setOpenModalInSettings']),
+      deleteLinkedMeasurement(param) {
+        this.curItem = {};
+        this.curItem = param;
+        this.$refs.removeModal.open();
+      },
+      editLinkedMeasurement(item) {
+        this.$refs.editLinkedMeasurementsModal.open(item);
+      },
+      async fetchLinkedMeasurements() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/linked-measurement?storeId=${vm.storeId}`
+          );
+          vm.items = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async removeLinkedMeasurement() {
+        const vm = this;
+        try {
+          vm.loadingRemove = true;
+          await vm.$http.delete(`/linked-measurement/${vm.curItem.id}`);
+          const obj = {
+            message: 'Successfully deleted',
+            color: 'success',
+          };
+          vm.loadingRemove = false;
+          vm.$root.openSnackbar(obj);
+          vm.$refs.removeModal.cancel();
+          vm.fetchLinkedMeasurements();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      close() {
+        this.templateMode = false;
+      },
     },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped></style>

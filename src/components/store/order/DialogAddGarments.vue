@@ -13,14 +13,16 @@
       <v-tabs v-model="tab" fixed-tabs>
         <v-tab href="#new" class="px-2">
           <!-- <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon> -->
-          <v-icon size="18" class="mr-2" style="margin-top: -3px"
-            >mdi-star-four-points-outline</v-icon
-          >New</v-tab
-        >
-        <v-tab href="#duplicate" class="px-2" id="reorder"
-          ><v-icon class="mr-2" style="margin-top: -2px" size="19"
-            >mdi-share-all-outline</v-icon
-          >Reorder
+          <v-icon size="18" class="mr-2" style="margin-top: -3px">
+            mdi-star-four-points-outline
+          </v-icon>
+          New
+        </v-tab>
+        <v-tab href="#duplicate" class="px-2" id="reorder">
+          <v-icon class="mr-2" style="margin-top: -2px" size="19">
+            mdi-share-all-outline
+          </v-icon>
+          Reorder
         </v-tab>
         <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
       </v-tabs>
@@ -36,7 +38,8 @@
                 <v-menu offset-y left>
                   <template v-slot:activator="{ on, attrs }">
                     <v-btn text small v-bind="attrs" v-on="on">
-                      <v-icon size="19" left>mdi-sort-ascending</v-icon>Sort
+                      <v-icon size="19" left>mdi-sort-ascending</v-icon>
+                      Sort
                     </v-btn>
                   </template>
                   <v-list class="padded">
@@ -89,9 +92,11 @@
                             @click="handleChangePinStatus(manu, index)"
                             class="mr-3"
                           >
-                            <v-icon size="18">{{
-                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
-                            }}</v-icon>
+                            <v-icon size="18">
+                              {{
+                                manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
+                              }}
+                            </v-icon>
                           </v-btn>
                         </template>
                         <div class="d-flex align-center">
@@ -159,9 +164,11 @@
                             @click="handleChangePinStatus(manu, index)"
                             class="mr-3"
                           >
-                            <v-icon size="17">{{
-                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
-                            }}</v-icon>
+                            <v-icon size="17">
+                              {{
+                                manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
+                              }}
+                            </v-icon>
                           </v-btn>
                         </template>
                         <div class="d-flex align-center">
@@ -232,10 +239,12 @@
                           size="74"
                           color="grey"
                           class="swatch"
-                          ><img
+                        >
+                          <img
                             :src="UpdateFabricURL(manu.garmentImage)"
                             class="img-optimize"
-                        /></v-avatar>
+                          />
+                        </v-avatar>
                         <v-avatar
                           v-else
                           tile
@@ -349,7 +358,8 @@
             elevation="0"
             id="add-to-order"
           >
-            Add to Order<span class="item-count">{{ selectedItems }}</span>
+            Add to Order
+            <span class="item-count">{{ selectedItems }}</span>
           </v-btn>
           <v-btn
             text
@@ -365,587 +375,588 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import { filters } from "@/utils/filters";
-export default {
-  props: {
-    activator: String,
-    order: Object,
-  },
-  data() {
-    return {
-      panel: [],
-      isOpen: false,
-      isLoading: false,
-      quantity: [],
-      items: [],
-      duplicateGarments: [],
-      selectedItems: 0,
-      manufacturers: null,
-      tab: null,
-      expandedPanels: [],
-      sortOptions: [
-        { label: "by garment type", value: "garment-type" },
-        { label: "by make", value: "manufacturer" },
-      ],
-      sortBy: "garment-type",
-    };
-  },
-  mounted() {
-    this.getSortByOption();
-    this.getGarments();
-    document.addEventListener("keydown", this.addToOrderKey);
-    document.addEventListener("keydown", this.toggleExpandWithNumber);
-  },
-  beforeDestroy() {
-    document.removeEventListener("keydown", this.addToOrderKey);
-    document.addEventListener("keydown", this.toggleExpandWithNumber);
-  },
-  computed: {
-    ...mapGetters(["storeId", "isGarmentShortcutEnabled", "ongoingCustomer"]),
-    disableAddButton() {
-      if (this.selectedItems === 0) {
-        return true;
-      } else {
-        return false;
-      }
+  import { mapGetters } from 'vuex';
+  import { filters } from '@/utils/filters';
+  export default {
+    props: {
+      activator: String,
+      order: Object,
     },
-    itemsByGarmentType() {
-      const retItems = [];
-      this.items.forEach((item) => {
-        const existingItem = retItems.find(
-          (r) => r.garmentType === item.garmentType
-        );
-        if (existingItem) {
-          existingItem.manufacturer.push(item);
-        } else {
-          retItems.push({
-            garmentType: item.garmentType,
-            manufacturer: [item],
-          });
-        }
-      });
-      retItems.forEach((item) => {
-        item.manufacturer.sort((a, b) =>
-          a.manufacturer.localeCompare(b.manufacturer)
-        );
-      });
-      retItems.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
-      return retItems;
-    },
-    itemsByManufacturer() {
-      const retItems = [];
-      this.items.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
-      this.items.forEach((item) => {
-        const existingItem = retItems.find(
-          (r) => r.manufacturer === item.manufacturer
-        );
-        if (existingItem) {
-          existingItem.items.push(item);
-        } else {
-          retItems.push({
-            manufacturer: item.manufacturer,
-            items: [item],
-          });
-        }
-      });
-      retItems.sort((a, b) => a.manufacturer.localeCompare(b.manufacturer));
-      return retItems;
-    },
-  },
-  methods: {
-    isExpanded(index) {
-      return this.expandedPanels.includes(index);
-    },
-    togglePanel(item) {
-      const currentIndex = this.expandedPanels.indexOf(item);
-      if (currentIndex !== -1) {
-        this.expandedPanels.splice(currentIndex, 1); // Close panel if already open
-      } else {
-        this.expandedPanels.push(item); // Expand panel if closed
-      }
-    },
-    toggleExpandWithNumber(event) {
-      const keyNumber = Number(event.key);
-      if (
-        !isNaN(keyNumber) &&
-        keyNumber >= 1 &&
-        keyNumber <= this.items.length
-      ) {
-        this.togglePanel(keyNumber - 1);
-      }
-    },
-    addToOrderKey(e) {
-      if (e.key === "Enter" && this.selectedItems !== 0) {
-        e.preventDefault();
-        this.addToOrder();
-      }
-    },
-    open() {
-      this.isOpen = true;
-      this.getDuplicateTabCards();
-    },
-    closeModal() {
-      // reset quantity
-      if (this.items && this.items.length) {
-        this.items.forEach((element) => {
-          element.quantity = 0;
-        });
-      }
-      this.selectedItems = 0;
-      this.panel = [];
-      this.isOpen = false;
-      // Close all panels
-      this.expandedPanels = [];
-    },
-    UpdateFabricURL(url) {
-      const dynamicWidth = "w_200,f_auto/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    async handleChangePinStatus(item, index) {
-      const vm = this;
-      try {
-        const isPinned = !item.isPinned;
-        item.isPinLoading = true;
-        vm.items.splice(index, 1, vm.items[index]);
-        await vm.$http.post(`/forms/pin/${vm.storeId}/${item.formId}`, {
-          isPinned,
-        });
-        item.isPinned = isPinned;
-
-        if (isPinned) {
-          vm.$root.openSnackbar({
-            message: "Garment pinned successfully",
-            color: "success",
-          });
-        }
-
-        vm.$emit("pinGarment");
-      } catch (error) {
-        const obj = {
-          message: `${
-            error.response.data?.message || error.response.statusText
-          }`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-
-      item.isPinLoading = false;
-      vm.items.splice(index, 1, vm.items[index]);
-    },
-    async getSortByOption() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/garment-sort-by/${vm.$auth.user.sub}`
-        );
-        if (resp.data.garmentSortBy) {
-          vm.sortBy = resp.data.garmentSortBy;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateSortByOption(sortBy) {
-      const vm = this;
-      try {
-        vm.sortBy = sortBy;
-        vm.expandedPanels = [];
-        await vm.$http.post(`/stores/garment-sort-by/${vm.$auth.user.sub}`, {
-          garmentSortBy: sortBy,
-        });
-
-        vm.$root.openSnackbar({ message: "Sort preference saved" });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getGarments() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
-        const respManu = await vm.$http.get("/manufacturers");
-        const respShows = await vm.$http.get(
-          `/manufacturers/show/${vm.storeId}`
-        );
-        let manuShows = respShows.data;
-        vm.manufacturers = respManu.data.filter((manu) => {
-          const manuShow = manuShows.find((item) => item.manu.id == manu.id);
-          if (!manuShow) {
-            return true;
-          }
-          return manuShow.isShow;
-        });
-        resp.data = resp.data.filter((form) => {
-          if (form.isDisabled) {
-            return false;
-          }
-          const manuShow = manuShows.find(
-            (item) => item.manu.id == form.manufacturer.id
-          );
-          if (!manuShow) {
-            return true;
-          }
-          return manuShow.isShow;
-        });
-
-        vm.manufacturers.forEach((el) => {
-          el["showName"] = "";
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === vm.storeId) {
-                el.showName = ele.displayName;
-              }
-            });
-          } else {
-            el.showName = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
-          }
-        });
-        resp.data.forEach((el) => {
-          const manus = vm.manufacturers.filter(
-            (ele) =>
-              ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
-          );
-          el.manufacturer = manus[0];
-        });
-        const forms = [];
-        resp.data.forEach((element) => {
-          forms.push({
-            garmentType:
-              element.garmentType?.name || element.compositeGarmentType?.name,
-            manufacturer: element.manufacturer.showName,
-            manufacturerIsGlobal: element.manufacturer.isGlobal,
-            formId: element.id,
-            quantity: 0,
-            isPinned: element.isPinned,
-          });
-        });
-
-        vm.items = forms;
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getDuplicateTabCards() {
-      const vm = this;
-      try {
-        const respo = await vm.$http.get(
-          `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
-        );
-        let data = [];
-        respo.data.forEach((ele) => {
-          let obj = {};
-          if (ele.form) {
-            obj["id"] = ele.id;
-            obj["garmentTypeName"] = ele.form.garmentType
-              ? ele.form.garmentType.name
-              : ele.form.compositeGarmentType.name;
-            obj["garmentNumber"] = ele.garmentNumber;
-            obj["garmentImage"] = ele.garmentImage;
-            obj["createdDate"] = ele.createdDate;
-            obj["manufacturer"] = ele.form.manufacturer.name;
-            obj["isDisabled"] = ele.form.isDisabled;
-            data.push(obj);
-          }
-        });
-        let output = [];
-        data.forEach(function (item) {
-          let existing = output.filter(function (v, i) {
-            return v.garmentTypeName == item.garmentTypeName;
-          });
-          if (existing.length) {
-            let existingIndex = output.indexOf(existing[0]);
-            output[existingIndex].manufacturer = output[
-              existingIndex
-            ].manufacturer.concat({
-              id: item.id,
-              garmentNumber: item.garmentNumber,
-              garmentImage: item.garmentImage,
-              createdDate: item.createdDate,
-              manufacturer: item.manufacturer,
-              isDisabled: item.isDisabled,
-              quantity: 0,
-            });
-          } else {
-            if (typeof item.manufacturer == "string") {
-              item.manufacturer = [
-                {
-                  id: item.id,
-                  garmentNumber: item.garmentNumber,
-                  garmentImage: item.garmentImage,
-                  createdDate: item.createdDate,
-                  manufacturer: item.manufacturer,
-                  isDisabled: item.isDisabled,
-                  quantity: 0,
-                },
-              ];
-            }
-            delete item.id;
-            delete item.garmentNumber;
-            delete item.garmentImage;
-            delete item.createdDate;
-            delete item.isDisabled;
-            output.push(item);
-          }
-        });
-        output.forEach((el) => {
-          el.manufacturer = el.manufacturer.sort((a, b) => {
-            {
-              if (a.createdDate < b.createdDate) {
-                return 1;
-              }
-              if (a.createdDate > b.createdDate) {
-                return -1;
-              }
-              if (a.manufacturer < b.manufacturer) {
-                return -1;
-              }
-              if (a.manufacturer > b.manufacturer) {
-                return 1;
-              }
-              return 0;
-            }
-          });
-        });
-        output.sort(function (a, b) {
-          if (a.garmentTypeName < b.garmentTypeName) {
-            return -1;
-          }
-          if (a.garmentTypeName > b.garmentTypeName) {
-            return 1;
-          }
-          return 0;
-        });
-        vm.duplicateGarments = output;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async addToOrder() {
-      const vm = this;
-      vm.isLoading = true;
-      let formItems = [];
-      let duplicateItems = [];
-      let arr_quantity = [];
-      let arr_formId = [];
-      let FormObj = {};
-      FormObj["orderId"] = vm.order.id;
-      FormObj["priority"] = "STANDARD";
-      FormObj["status"] = "NEW";
-      FormObj["customId"] = vm.order.customId;
-      FormObj["storeId"] = vm.storeId;
-      FormObj["createdBy"] = vm.$auth.user.picture;
-      vm.items.forEach((item) => {
-        if (item.quantity) {
-          arr_quantity.push(item.quantity);
-          arr_formId.push(item.formId);
-        }
-        FormObj["quantity"] = arr_quantity;
-        FormObj["garmentFormId"] = arr_formId;
-      });
-      formItems.push(FormObj);
-      vm.duplicateGarments.forEach((item) => {
-        item.manufacturer.forEach((element) => {
-          let DuplicateObj = { garmentId: "", quantity: 0 };
-          if (element.quantity) {
-            DuplicateObj.garmentId = element.id;
-            DuplicateObj.quantity = element.quantity;
-            duplicateItems.push(DuplicateObj);
-          }
-        });
-      });
-      const payload = {
-        data: duplicateItems,
-        orderId: vm.order.id,
+    data() {
+      return {
+        panel: [],
+        isOpen: false,
+        isLoading: false,
+        quantity: [],
+        items: [],
+        duplicateGarments: [],
+        selectedItems: 0,
+        manufacturers: null,
+        tab: null,
+        expandedPanels: [],
+        sortOptions: [
+          { label: 'by garment type', value: 'garment-type' },
+          { label: 'by make', value: 'manufacturer' },
+        ],
+        sortBy: 'garment-type',
       };
-      try {
-        if (duplicateItems && duplicateItems.length && vm.order) {
-          const resp = await vm.$http.post(
-            "/garment/duplicate/multiple",
-            payload
+    },
+    mounted() {
+      this.getSortByOption();
+      this.getGarments();
+      document.addEventListener('keydown', this.addToOrderKey);
+      document.addEventListener('keydown', this.toggleExpandWithNumber);
+    },
+    beforeDestroy() {
+      document.removeEventListener('keydown', this.addToOrderKey);
+      document.addEventListener('keydown', this.toggleExpandWithNumber);
+    },
+    computed: {
+      ...mapGetters(['storeId', 'isGarmentShortcutEnabled', 'ongoingCustomer']),
+      disableAddButton() {
+        if (this.selectedItems === 0) {
+          return true;
+        } else {
+          return false;
+        }
+      },
+      itemsByGarmentType() {
+        const retItems = [];
+        this.items.forEach((item) => {
+          const existingItem = retItems.find(
+            (r) => r.garmentType === item.garmentType
           );
-          if (
-            resp.data ===
-            "Some duplicate garments could not be added to this order"
-          ) {
-            const obj = {
-              message: resp.data,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
+          if (existingItem) {
+            existingItem.manufacturer.push(item);
+          } else {
+            retItems.push({
+              garmentType: item.garmentType,
+              manufacturer: [item],
+            });
           }
+        });
+        retItems.forEach((item) => {
+          item.manufacturer.sort((a, b) =>
+            a.manufacturer.localeCompare(b.manufacturer)
+          );
+        });
+        retItems.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
+        return retItems;
+      },
+      itemsByManufacturer() {
+        const retItems = [];
+        this.items.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
+        this.items.forEach((item) => {
+          const existingItem = retItems.find(
+            (r) => r.manufacturer === item.manufacturer
+          );
+          if (existingItem) {
+            existingItem.items.push(item);
+          } else {
+            retItems.push({
+              manufacturer: item.manufacturer,
+              items: [item],
+            });
+          }
+        });
+        retItems.sort((a, b) => a.manufacturer.localeCompare(b.manufacturer));
+        return retItems;
+      },
+    },
+    methods: {
+      isExpanded(index) {
+        return this.expandedPanels.includes(index);
+      },
+      togglePanel(item) {
+        const currentIndex = this.expandedPanels.indexOf(item);
+        if (currentIndex !== -1) {
+          this.expandedPanels.splice(currentIndex, 1); // Close panel if already open
+        } else {
+          this.expandedPanels.push(item); // Expand panel if closed
+        }
+      },
+      toggleExpandWithNumber(event) {
+        const keyNumber = Number(event.key);
+        if (
+          !isNaN(keyNumber) &&
+          keyNumber >= 1 &&
+          keyNumber <= this.items.length
+        ) {
+          this.togglePanel(keyNumber - 1);
+        }
+      },
+      addToOrderKey(e) {
+        if (e.key === 'Enter' && this.selectedItems !== 0) {
+          e.preventDefault();
+          this.addToOrder();
+        }
+      },
+      open() {
+        this.isOpen = true;
+        this.getDuplicateTabCards();
+      },
+      closeModal() {
+        // reset quantity
+        if (this.items && this.items.length) {
+          this.items.forEach((element) => {
+            element.quantity = 0;
+          });
+        }
+        this.selectedItems = 0;
+        this.panel = [];
+        this.isOpen = false;
+        // Close all panels
+        this.expandedPanels = [];
+      },
+      UpdateFabricURL(url) {
+        const dynamicWidth = 'w_200,f_auto/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      async handleChangePinStatus(item, index) {
+        const vm = this;
+        try {
+          const isPinned = !item.isPinned;
+          item.isPinLoading = true;
+          vm.items.splice(index, 1, vm.items[index]);
+          await vm.$http.post(`/forms/pin/${vm.storeId}/${item.formId}`, {
+            isPinned,
+          });
+          item.isPinned = isPinned;
+
+          if (isPinned) {
+            vm.$root.openSnackbar({
+              message: 'Garment pinned successfully',
+              color: 'success',
+            });
+          }
+
+          vm.$emit('pinGarment');
+        } catch (error) {
+          const obj = {
+            message: `${
+              error.response.data?.message || error.response.statusText
+            }`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
 
-        if (formItems[0].quantity && formItems[0].quantity.length) {
-          await vm.$http.post("/garment", formItems[0]);
+        item.isPinLoading = false;
+        vm.items.splice(index, 1, vm.items[index]);
+      },
+      async getSortByOption() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/garment-sort-by/${vm.$auth.user.sub}`
+          );
+          if (resp.data.garmentSortBy) {
+            vm.sortBy = resp.data.garmentSortBy;
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-        vm.$emit("garments", true);
-        vm.isLoading = false;
-        vm.closeModal();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
+      },
+      async updateSortByOption(sortBy) {
+        const vm = this;
+        try {
+          vm.sortBy = sortBy;
+          vm.expandedPanels = [];
+          await vm.$http.post(`/stores/garment-sort-by/${vm.$auth.user.sub}`, {
+            garmentSortBy: sortBy,
+          });
+
+          vm.$root.openSnackbar({ message: 'Sort preference saved' });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getGarments() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+          const respManu = await vm.$http.get('/manufacturers');
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          let manuShows = respShows.data;
+          vm.manufacturers = respManu.data.filter((manu) => {
+            const manuShow = manuShows.find((item) => item.manu.id == manu.id);
+            if (!manuShow) {
+              return true;
+            }
+            return manuShow.isShow;
+          });
+          resp.data = resp.data.filter((form) => {
+            if (form.isDisabled) {
+              return false;
+            }
+            const manuShow = manuShows.find(
+              (item) => item.manu.id == form.manufacturer.id
+            );
+            if (!manuShow) {
+              return true;
+            }
+            return manuShow.isShow;
+          });
+
+          vm.manufacturers.forEach((el) => {
+            el['showName'] = '';
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === vm.storeId) {
+                  el.showName = ele.displayName;
+                }
+              });
+            } else {
+              el.showName = el.name;
+            }
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+          resp.data.forEach((el) => {
+            const manus = vm.manufacturers.filter(
+              (ele) =>
+                ele.id === el.manufacturer.id &&
+                ele.name === el.manufacturer.name
+            );
+            el.manufacturer = manus[0];
+          });
+          const forms = [];
+          resp.data.forEach((element) => {
+            forms.push({
+              garmentType:
+                element.garmentType?.name || element.compositeGarmentType?.name,
+              manufacturer: element.manufacturer.showName,
+              manufacturerIsGlobal: element.manufacturer.isGlobal,
+              formId: element.id,
+              quantity: 0,
+              isPinned: element.isPinned,
+            });
+          });
+
+          vm.items = forms;
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getDuplicateTabCards() {
+        const vm = this;
+        try {
+          const respo = await vm.$http.get(
+            `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
+          );
+          let data = [];
+          respo.data.forEach((ele) => {
+            let obj = {};
+            if (ele.form) {
+              obj['id'] = ele.id;
+              obj['garmentTypeName'] = ele.form.garmentType
+                ? ele.form.garmentType.name
+                : ele.form.compositeGarmentType.name;
+              obj['garmentNumber'] = ele.garmentNumber;
+              obj['garmentImage'] = ele.garmentImage;
+              obj['createdDate'] = ele.createdDate;
+              obj['manufacturer'] = ele.form.manufacturer.name;
+              obj['isDisabled'] = ele.form.isDisabled;
+              data.push(obj);
+            }
+          });
+          let output = [];
+          data.forEach(function (item) {
+            let existing = output.filter(function (v, i) {
+              return v.garmentTypeName == item.garmentTypeName;
+            });
+            if (existing.length) {
+              let existingIndex = output.indexOf(existing[0]);
+              output[existingIndex].manufacturer = output[
+                existingIndex
+              ].manufacturer.concat({
+                id: item.id,
+                garmentNumber: item.garmentNumber,
+                garmentImage: item.garmentImage,
+                createdDate: item.createdDate,
+                manufacturer: item.manufacturer,
+                isDisabled: item.isDisabled,
+                quantity: 0,
+              });
+            } else {
+              if (typeof item.manufacturer == 'string') {
+                item.manufacturer = [
+                  {
+                    id: item.id,
+                    garmentNumber: item.garmentNumber,
+                    garmentImage: item.garmentImage,
+                    createdDate: item.createdDate,
+                    manufacturer: item.manufacturer,
+                    isDisabled: item.isDisabled,
+                    quantity: 0,
+                  },
+                ];
+              }
+              delete item.id;
+              delete item.garmentNumber;
+              delete item.garmentImage;
+              delete item.createdDate;
+              delete item.isDisabled;
+              output.push(item);
+            }
+          });
+          output.forEach((el) => {
+            el.manufacturer = el.manufacturer.sort((a, b) => {
+              {
+                if (a.createdDate < b.createdDate) {
+                  return 1;
+                }
+                if (a.createdDate > b.createdDate) {
+                  return -1;
+                }
+                if (a.manufacturer < b.manufacturer) {
+                  return -1;
+                }
+                if (a.manufacturer > b.manufacturer) {
+                  return 1;
+                }
+                return 0;
+              }
+            });
+          });
+          output.sort(function (a, b) {
+            if (a.garmentTypeName < b.garmentTypeName) {
+              return -1;
+            }
+            if (a.garmentTypeName > b.garmentTypeName) {
+              return 1;
+            }
+            return 0;
+          });
+          vm.duplicateGarments = output;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async addToOrder() {
+        const vm = this;
+        vm.isLoading = true;
+        let formItems = [];
+        let duplicateItems = [];
+        let arr_quantity = [];
+        let arr_formId = [];
+        let FormObj = {};
+        FormObj['orderId'] = vm.order.id;
+        FormObj['priority'] = 'STANDARD';
+        FormObj['status'] = 'NEW';
+        FormObj['customId'] = vm.order.customId;
+        FormObj['storeId'] = vm.storeId;
+        FormObj['createdBy'] = vm.$auth.user.picture;
+        vm.items.forEach((item) => {
+          if (item.quantity) {
+            arr_quantity.push(item.quantity);
+            arr_formId.push(item.formId);
+          }
+          FormObj['quantity'] = arr_quantity;
+          FormObj['garmentFormId'] = arr_formId;
+        });
+        formItems.push(FormObj);
+        vm.duplicateGarments.forEach((item) => {
+          item.manufacturer.forEach((element) => {
+            let DuplicateObj = { garmentId: '', quantity: 0 };
+            if (element.quantity) {
+              DuplicateObj.garmentId = element.id;
+              DuplicateObj.quantity = element.quantity;
+              duplicateItems.push(DuplicateObj);
+            }
+          });
+        });
+        const payload = {
+          data: duplicateItems,
+          orderId: vm.order.id,
         };
-        vm.$root.openSnackbar(obj);
-        vm.isLoading = false;
-      }
+        try {
+          if (duplicateItems && duplicateItems.length && vm.order) {
+            const resp = await vm.$http.post(
+              '/garment/duplicate/multiple',
+              payload
+            );
+            if (
+              resp.data ===
+              'Some duplicate garments could not be added to this order'
+            ) {
+              const obj = {
+                message: resp.data,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          }
+
+          if (formItems[0].quantity && formItems[0].quantity.length) {
+            await vm.$http.post('/garment', formItems[0]);
+          }
+          vm.$emit('garments', true);
+          vm.isLoading = false;
+          vm.closeModal();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isLoading = false;
+        }
+      },
     },
-  },
-  filters,
-};
+    filters,
+  };
 </script>
 <style scoped lang="scss">
-.v-chip.v-size--x-small.keyboard-hint::v-deep {
-  color: white;
+  .v-chip.v-size--x-small.keyboard-hint::v-deep {
+    color: white;
 
-  &.hint-light {
-    color: inherit;
-    background-color: #f0f0f0 !important;
-  }
-}
-
-@-moz-keyframes spin {
-  100% {
-    -moz-transform: rotate(360deg);
-  }
-}
-
-@-webkit-keyframes spin {
-  100% {
-    -webkit-transform: rotate(360deg);
-  }
-}
-
-@keyframes spin {
-  100% {
-    -webkit-transform: rotate(360deg);
-    transform: rotate(360deg);
-  }
-}
-
-.v-tabs::v-deep {
-  .v-tab,
-  .v-tabs-bar {
-    height: 54px !important;
-    margin-bottom: 16px;
-  }
-
-  .v-slide-group__content {
-    margin-left: 0;
-  }
-}
-
-.manf-panel::v-deep {
-  > .v-expansion-panel-content__wrap {
-    padding: 4px 0 !important;
-  }
-
-  .manf-row {
-    &:hover {
-      background: $hover-row-background-color;
-    }
-
-    &:not(:last-of-type) {
-      border-bottom: 1px solid #eee;
+    &.hint-light {
+      color: inherit;
+      background-color: #f0f0f0 !important;
     }
   }
-}
 
-.dup-panel::v-deep {
-  .dup-row:not(:first-of-type) {
-    border-top: 1px solid #eee;
+  @-moz-keyframes spin {
+    100% {
+      -moz-transform: rotate(360deg);
+    }
   }
 
-  .dup-row-right {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    .dup-row-content {
+  @-webkit-keyframes spin {
+    100% {
+      -webkit-transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spin {
+    100% {
+      -webkit-transform: rotate(360deg);
+      transform: rotate(360deg);
+    }
+  }
+
+  .v-tabs::v-deep {
+    .v-tab,
+    .v-tabs-bar {
+      height: 54px !important;
+      margin-bottom: 16px;
+    }
+
+    .v-slide-group__content {
+      margin-left: 0;
+    }
+  }
+
+  .manf-panel::v-deep {
+    > .v-expansion-panel-content__wrap {
+      padding: 4px 0 !important;
+    }
+
+    .manf-row {
+      &:hover {
+        background: $hover-row-background-color;
+      }
+
+      &:not(:last-of-type) {
+        border-bottom: 1px solid #eee;
+      }
+    }
+  }
+
+  .dup-panel::v-deep {
+    .dup-row:not(:first-of-type) {
+      border-top: 1px solid #eee;
+    }
+
+    .dup-row-right {
       flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      .dup-row-content {
+        flex-grow: 1;
+      }
+    }
+
+    .v-expansion-panel-content__wrap {
+      padding: 0;
     }
   }
 
-  .v-expansion-panel-content__wrap {
-    padding: 0;
+  nav::v-deep {
+    .v-navigation-drawer__append {
+      z-index: 1 !important;
+    }
+
+    .v-navigation-drawer__content {
+      overflow-y: scroll;
+    }
   }
-}
 
-nav::v-deep {
-  .v-navigation-drawer__append {
-    z-index: 1 !important;
+  .v-expansion-panels:not(.v-expansion-panels--accordion):not(
+      .v-expansion-panels--tile
+    )
+    > .v-expansion-panel--active {
+    -webkit-box-shadow:
+      0px 3px 1px -2px rgb(0 0 0 / 20%),
+      0px 2px 2px 0px rgb(0 0 0 / 14%),
+      0px 1px 5px 0px rgb(0 0 0 / 12%);
+    box-shadow:
+      0px 3px 1px -2px rgb(0 0 0 / 20%),
+      0px 2px 2px 0px rgb(0 0 0 / 14%),
+      0px 1px 5px 0px rgb(0 0 0 / 12%);
   }
 
-  .v-navigation-drawer__content {
-    overflow-y: scroll;
+  .custom-text-field {
+    //input field
+    width: 40px;
+    min-height: 30px;
+    background: #d3d3d33d;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    &:focus {
+      outline: none;
+    }
   }
-}
 
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(
-    .v-expansion-panels--tile
-  )
-  > .v-expansion-panel--active {
-  -webkit-box-shadow:
-    0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%),
-    0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow:
-    0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%),
-    0px 1px 5px 0px rgb(0 0 0 / 12%);
-}
-
-.custom-text-field {
-  //input field
-  width: 40px;
-  min-height: 30px;
-  background: #d3d3d33d;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-
-  &:focus {
-    outline: none;
+  .div-overflow {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 134px;
+    overflow-x: hidden;
   }
-}
 
-.div-overflow {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 134px;
-  overflow-x: hidden;
-}
-
-@media only screen and (max-width: 600px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
+  @media only screen and (max-width: 600px) {
+    .v-dialog__content::v-deep .v-dialog {
+      min-height: 100vh !important;
+      min-width: 100% !important;
+    }
   }
-}
 </style>

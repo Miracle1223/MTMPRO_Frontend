@@ -61,70 +61,70 @@
         >
           Delete Customer
         </v-btn>
-        <v-btn text @click="cancel"> Go Back </v-btn>
+        <v-btn text @click="cancel">Go Back</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    isLoading: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      isLoading: {
+        type: Boolean,
+        default: false,
+      },
+      headerText: {
+        type: String,
+        default: 'Delete this item?',
+      },
+      bodyText: {
+        type: String,
+        default: 'This action cannot be undone.',
+      },
     },
-    headerText: {
-      type: String,
-      default: "Delete this item?",
+    data() {
+      return {
+        isOpen: false,
+        promptContact: false,
+        promptOrders: false,
+        promptMeasurements: false,
+        confirmInputText: '',
+        firstName: '',
+        lastName: '',
+        orders: 0,
+      };
     },
-    bodyText: {
-      type: String,
-      default: "This action cannot be undone.",
+    computed: {
+      isConfirmed() {
+        return this.confirmInputText == 'DELETE';
+      },
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      promptContact: false,
-      promptOrders: false,
-      promptMeasurements: false,
-      confirmInputText: "",
-      firstName: "",
-      lastName: "",
-      orders: 0,
-    };
-  },
-  computed: {
-    isConfirmed() {
-      return this.confirmInputText == "DELETE";
+    methods: {
+      open(customer) {
+        console.log(customer);
+        this.isOpen = true;
+        this.firstName = customer.firstName;
+        this.lastName = customer.lastName;
+        this.orders = customer.orderCount;
+      },
+      cancel() {
+        this.isOpen = false;
+        setTimeout(() => {
+          this.promptContact = false;
+          this.promptOrders = false;
+          this.promptMeasurements = false;
+          this.confirmInputText = '';
+          this.firstName = '';
+          this.lastName = '';
+          this.orders = 0;
+        }, 200);
+      },
+      removeItem() {
+        this.$emit('delete');
+      },
     },
-  },
-  methods: {
-    open(customer) {
-      console.log(customer);
-      this.isOpen = true;
-      this.firstName = customer.firstName;
-      this.lastName = customer.lastName;
-      this.orders = customer.orderCount;
-    },
-    cancel() {
-      this.isOpen = false;
-      setTimeout(() => {
-        this.promptContact = false;
-        this.promptOrders = false;
-        this.promptMeasurements = false;
-        this.confirmInputText = "";
-        this.firstName = "";
-        this.lastName = "";
-        this.orders = 0;
-      }, 200);
-    },
-    removeItem() {
-      this.$emit("delete");
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

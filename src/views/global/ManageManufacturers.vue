@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import ManufacturerList from "@/components/global/manufacturers/ManufacturerList.vue";
-export default {
-  components: {
-    ManufacturerList,
-  },
-};
+  import ManufacturerList from '@/components/global/manufacturers/ManufacturerList.vue';
+  export default {
+    components: {
+      ManufacturerList,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

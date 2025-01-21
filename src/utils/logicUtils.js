@@ -1,10 +1,10 @@
 const checkCondition = (curField, obj) => {
   const index =
     curField.selectedItem ||
-    (curField.inputType != "MULTI_SELECT" && curField.value) ||
-    (curField.inputType == "MULTI_SELECT" && curField.value);
-  if (curField.inputType == "BOOLEAN") {
-    const value = index == "true" || index == true ? "Yes" : "No";
+    (curField.inputType != 'MULTI_SELECT' && curField.value) ||
+    (curField.inputType == 'MULTI_SELECT' && curField.value);
+  if (curField.inputType == 'BOOLEAN') {
+    const value = index == 'true' || index == true ? 'Yes' : 'No';
     if (obj.isChosen == 2 && !value) {
       return true;
     }
@@ -108,9 +108,9 @@ const checkVisibleFields = (fields, isPreview = false) => {
     field.isVisible = nodes[index][2];
     if (!field.isVisible && !field.isReadonlyField) {
       if (isPreview) {
-        field.selectedItem = "";
+        field.selectedItem = '';
       } else {
-        field.selected = "";
+        field.selected = '';
       }
     }
   });
@@ -118,8 +118,8 @@ const checkVisibleFields = (fields, isPreview = false) => {
 
 const checkConditionForForm = (curField, obj) => {
   const index = curField.selected;
-  if (curField.inputType == "BOOLEAN") {
-    const value = index == "true" || index == true ? "Yes" : "No";
+  if (curField.inputType == 'BOOLEAN') {
+    const value = index == 'true' || index == true ? 'Yes' : 'No';
     if (obj.isChosen == 2 && !value) {
       return true;
     }
@@ -184,7 +184,7 @@ const generateLogicString = function ({
   isChosen = 1,
   isAlwaysVisible = true,
   fieldId = 0,
-  optionName = "",
+  optionName = '',
 }) {
   const arr = [isVisible, isChosen, isAlwaysVisible, fieldId, optionName];
 
@@ -239,7 +239,7 @@ const parseLogicString = function (str) {
     }
     res.optionName = data;
   } else {
-    res.optionName = obj[4] || "";
+    res.optionName = obj[4] || '';
   }
   return res;
 };

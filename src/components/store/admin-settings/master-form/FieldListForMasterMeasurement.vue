@@ -38,8 +38,9 @@
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
-      >
+        <v-icon left size="16">mdi-plus</v-icon>
+        Add Field
+      </v-btn>
     </div>
 
     <!-- Form Notice -->
@@ -77,7 +78,8 @@
             This measurement form is empty. Add a field to get started.
           </div>
           <v-btn outlined color="primary" @click="createNewField()">
-            <v-icon left size="16">mdi-plus</v-icon>Add Field
+            <v-icon left size="16">mdi-plus</v-icon>
+            Add Field
           </v-btn>
         </v-card-text>
       </v-card>
@@ -115,11 +117,12 @@
             "
             size="21"
             class="hover-icon"
-            >mdi-plus-box</v-icon
           >
-          <v-fade-transition
-            ><div v-show="hoverTopField1" class="divider"></div
-          ></v-fade-transition>
+            mdi-plus-box
+          </v-icon>
+          <v-fade-transition>
+            <div v-show="hoverTopField1" class="divider"></div>
+          </v-fade-transition>
         </div>
         <draggable
           :list="fields"
@@ -148,9 +151,9 @@
                   @mouseup="dragItem = false"
                   @mouseleave="dragItem = false"
                 >
-                  <v-icon class="handle move" size="22" color="grey"
-                    >mdi-drag-vertical</v-icon
-                  >
+                  <v-icon class="handle move" size="22" color="grey">
+                    mdi-drag-vertical
+                  </v-icon>
                 </v-list-item-icon>
                 <v-list-item-content
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
@@ -164,8 +167,9 @@
                             size="22"
                             style="transform: rotate(90deg)"
                             v-on="on"
-                            >mdi-call-merge</v-icon
                           >
+                            mdi-call-merge
+                          </v-icon>
                         </div>
                       </template>
                       <span>Logic Enabled</span>
@@ -176,11 +180,12 @@
                           :class="{
                             'font-weight-bold': field.inputType == 'SECTION',
                           }"
-                          >{{ field.name }}</span
                         >
-                        <span v-if="field.required" style="margin-left: 1px"
-                          >*</span
-                        >
+                          {{ field.name }}
+                        </span>
+                        <span v-if="field.required" style="margin-left: 1px">
+                          *
+                        </span>
                         <span
                           v-if="clonedField && field.name === clonedField.name"
                         >
@@ -218,7 +223,8 @@
                 <!-- field type -->
                 <v-list-item-content
                   v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
-                  ><v-list-item-title class="grey--text">
+                >
+                  <v-list-item-title class="grey--text">
                     <div v-if="field.inputType == 'ALPHA_NUM'">Text</div>
                     <div v-else-if="field.inputType == 'TEXT'">
                       Formatted Notes
@@ -248,13 +254,14 @@
                     <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
                       Alteration
                     </div>
-                  </v-list-item-title></v-list-item-content
-                >
+                  </v-list-item-title>
+                </v-list-item-content>
                 <v-list-item-icon
                   class="field-buttons"
                   :class="{ 'hover-toggle': !isIos && !isMobile }"
                   v-if="$vuetify.breakpoint.smAndUp"
-                  ><div v-if="!drag && !dragItem">
+                >
+                  <div v-if="!drag && !dragItem">
                     <v-btn class="mr-2" @click="editField(field)" small>
                       <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
@@ -285,7 +292,8 @@
                     id="copy-option-button"
                     class="mr-4"
                     @click="copyField(field)"
-                    ><v-icon size="18">mdi-content-copy</v-icon>
+                  >
+                    <v-icon size="18">mdi-content-copy</v-icon>
                   </v-btn>
                   <v-btn
                     icon
@@ -293,7 +301,8 @@
                     id="edit-option-button"
                     class="mr-4"
                     @click="editField(field)"
-                    ><v-icon size="18">mdi-pencil</v-icon>
+                  >
+                    <v-icon size="18">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn
                     icon
@@ -305,8 +314,8 @@
                   >
                     <v-icon size="18" color="error">
                       mdi-trash-can-outline
-                    </v-icon></v-btn
-                  >
+                    </v-icon>
+                  </v-btn>
                 </v-list-item-icon>
               </v-list-item>
               <!-- Add Field Icon Between -->
@@ -333,8 +342,9 @@
                   "
                   size="21"
                   class="hover-icon"
-                  >mdi-plus-box</v-icon
                 >
+                  mdi-plus-box
+                </v-icon>
                 <v-fade-transition>
                   <div
                     class="divider"
@@ -359,8 +369,7 @@
         isMMField
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
-      >
-      </field-modal>
+      ></field-modal>
       <dialog-delete-item
         :isLoading="loadingRemove"
         :item="'field'"
@@ -372,259 +381,259 @@
 </template>
 
 <script>
-import FieldModal from "@/components/form-builder/DialogEditField.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem";
-import AddMeasurementFieldModal from "@/components/form-builder/AddMeasurementFieldModal";
-import { inputTypeMap } from "@/utils/utils";
-import draggable from "vuedraggable";
-import { mapGetters } from "vuex";
-import _ from "lodash";
-import checkApp from "@/utils/checkApp";
+  import FieldModal from '@/components/form-builder/DialogEditField.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem';
+  import AddMeasurementFieldModal from '@/components/form-builder/AddMeasurementFieldModal';
+  import { inputTypeMap } from '@/utils/utils';
+  import draggable from 'vuedraggable';
+  import { mapGetters } from 'vuex';
+  import _ from 'lodash';
+  import checkApp from '@/utils/checkApp';
 
-export default {
-  mixins: [checkApp],
-  components: {
-    FieldModal,
-    draggable,
-    DialogDeleteItem,
-    AddMeasurementFieldModal,
-  },
-  props: {
-    fields: {
-      type: Array,
-      default: () => [],
+  export default {
+    mixins: [checkApp],
+    components: {
+      FieldModal,
+      draggable,
+      DialogDeleteItem,
+      AddMeasurementFieldModal,
     },
-    topFields: {
-      type: Array,
-      default: () => [],
-    },
-    newFieldObject: {
-      type: Object,
-      default: () => {},
-    },
-    formId: Number,
-    isDisplayPostureFieldValue: {
-      type: Boolean,
-      default: () => false,
-    },
-    garmentType: String,
-    manufacturerName: String,
-  },
-  data() {
-    return {
-      isDisplayPostureField: false,
-      drag: false,
-      highlightHint: false,
-      dragItem: false,
-      hoverMenu: false,
-      loadingRemove: false,
-      fieldToBeRemoved: null,
-      fieldModalOpened: false,
-      hoverAddField: false,
-      addFieldAfter: null,
-      hideFieldHint: false,
-      hoverTopField: false,
-      hoverTopField1: false,
-      clonedField: null,
-    };
-  },
-  mounted() {
-    const vm = this;
-    this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-    // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
-    this.$watch(
-      () => {
-        return vm.$refs.fieldModal && vm.$refs.fieldModal.isOpen;
+    props: {
+      fields: {
+        type: Array,
+        default: () => [],
       },
-      (v) => {
-        vm.fieldModalOpened = v;
-      }
-    );
-    this.setOverflowOnVWindow();
-  },
-  computed: {
-    ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
-    isGarmentTypePage() {
-      return this.$route.name == "garment-types";
+      topFields: {
+        type: Array,
+        default: () => [],
+      },
+      newFieldObject: {
+        type: Object,
+        default: () => {},
+      },
+      formId: Number,
+      isDisplayPostureFieldValue: {
+        type: Boolean,
+        default: () => false,
+      },
+      garmentType: String,
+      manufacturerName: String,
     },
-  },
-  methods: {
-    setOverflowOnVWindow() {
-      const vWindowElement = document.querySelector(".v-window");
-      if (vWindowElement) {
-        vWindowElement.style.overflow = "auto";
-      }
+    data() {
+      return {
+        isDisplayPostureField: false,
+        drag: false,
+        highlightHint: false,
+        dragItem: false,
+        hoverMenu: false,
+        loadingRemove: false,
+        fieldToBeRemoved: null,
+        fieldModalOpened: false,
+        hoverAddField: false,
+        addFieldAfter: null,
+        hideFieldHint: false,
+        hoverTopField: false,
+        hoverTopField1: false,
+        clonedField: null,
+      };
     },
-    activePreviewMode() {
-      this.$emit("enable-preview");
-    },
-    editField(field) {
-      this.$refs.fieldModal.open(field, 2);
-    },
-    copyField(val) {
-      this.addFieldAfter = val;
-      const field = _.cloneDeep(val);
-      field.name += " (cloned)";
-      field.sortOrder += 1;
-      field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-      this.$refs.fieldModal.openForSave(field);
-    },
-    fieldUpdate(field, changes) {
-      let fields = field.isTopField ? [...this.topFields] : [...this.fields];
-      fields.forEach((el) => {
-        if (el.id === field.id) {
-          el.name = field.name;
-          el.inputType = field.inputType;
-          el.options = field.options;
-          el.mfCode = field.mfCode;
-          el.extraMfCode = field.extraMfCode;
-          el.extra = field.extra;
-          el.hint = field.hint;
-          el.required = field.required;
-          el.logic = field.logic;
-          el.isHideEmpty = field.isHideEmpty;
-          el.isDividedByTwo = field.isDividedByTwo;
-          el.measurementType = field.measurementType;
-        }
-        const change = changes.find((f) => f.fieldId == el.id);
-        if (change) {
-          el.logic = change.logic;
-        }
-      });
-    },
-    addField(field) {
-      if (this.$auth.isGlobalAdmin) {
-        this.$set(field, "createdBy", "mtmproGlobalAdmin");
-      } else if (this.$auth.isStoreOwner) {
-        this.$set(field, "createdBy", "mtmproStoreOwner");
-      } else if (this.$auth.isStoreAdmin) {
-        this.$set(field, "createdBy", "mtmproStoreAdmin");
-      } else {
-        this.$set(field, "createdBy", "mtmproStoreUser");
-      }
-      if (this.addFieldAfter) {
-        this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
-      } else {
-        this.fields.unshift(field);
-      }
-      this.$emit("updateSortOrder", field);
-      this.addFieldAfter = null;
-    },
-    removeField() {
-      // when clicked remove --removeModal
-      this.loadingRemove = true;
-      const field = this.fieldToBeRemoved;
-      this.$emit("deletefield", field);
-      this.fieldToBeRemoved = null;
-    },
-    resetRemovePrompt() {
-      // being called via parent ( ManageTemplate.vue )
-      this.loadingRemove = false;
-      this.$refs.removeModal.cancel();
-    },
-    createNewField() {
-      const field = { ...this.newFieldObject };
-      field.options = [...field.options];
-      this.$refs.fieldModal.open(field, 2);
-    },
-    addFieldInBetween(val) {
-      this.addFieldAfter = val;
-      const field = { ...this.newFieldObject };
-      field.options = [...field.options];
-      field["sortOrder"] = val.sortOrder + 1;
-      this.$refs.fieldModal.open(field, 2);
-    },
-    updateDragSortOrder() {
-      this.fields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-      });
-      this.$emit("updatedSortOrder");
-    },
-    async applyMeasurementField(fieldId) {
+    mounted() {
       const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
+      this.isDisplayPostureField = this.isDisplayPostureFieldValue;
+      // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
+      this.$watch(
+        () => {
+          return vm.$refs.fieldModal && vm.$refs.fieldModal.isOpen;
+        },
+        (v) => {
+          vm.fieldModalOpened = v;
         }
-        const payload = {
-          fieldId,
-          ids,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo
-            ? vm.parentGarInfo.manufacturer.id
-            : null,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-        };
-        await vm.$http.post("/forms/apply-field", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      );
+      this.setOverflowOnVWindow();
     },
-    async applyMultipleMeasurementField(fieldIds) {
-      const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
+    computed: {
+      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
+      isGarmentTypePage() {
+        return this.$route.name == 'garment-types';
+      },
+    },
+    methods: {
+      setOverflowOnVWindow() {
+        const vWindowElement = document.querySelector('.v-window');
+        if (vWindowElement) {
+          vWindowElement.style.overflow = 'auto';
         }
-        const payload = {
-          fieldIds: fieldIds.map((el) => el.id),
-          ids,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo
-            ? vm.parentGarInfo.manufacturer.id
-            : null,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-        };
-        await vm.$http.post("/forms/apply-fields", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      },
+      activePreviewMode() {
+        this.$emit('enable-preview');
+      },
+      editField(field) {
+        this.$refs.fieldModal.open(field, 2);
+      },
+      copyField(val) {
+        this.addFieldAfter = val;
+        const field = _.cloneDeep(val);
+        field.name += ' (cloned)';
+        field.sortOrder += 1;
+        field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
+        this.$refs.fieldModal.openForSave(field);
+      },
+      fieldUpdate(field, changes) {
+        let fields = field.isTopField ? [...this.topFields] : [...this.fields];
+        fields.forEach((el) => {
+          if (el.id === field.id) {
+            el.name = field.name;
+            el.inputType = field.inputType;
+            el.options = field.options;
+            el.mfCode = field.mfCode;
+            el.extraMfCode = field.extraMfCode;
+            el.extra = field.extra;
+            el.hint = field.hint;
+            el.required = field.required;
+            el.logic = field.logic;
+            el.isHideEmpty = field.isHideEmpty;
+            el.isDividedByTwo = field.isDividedByTwo;
+            el.measurementType = field.measurementType;
+          }
+          const change = changes.find((f) => f.fieldId == el.id);
+          if (change) {
+            el.logic = change.logic;
+          }
+        });
+      },
+      addField(field) {
+        if (this.$auth.isGlobalAdmin) {
+          this.$set(field, 'createdBy', 'mtmproGlobalAdmin');
+        } else if (this.$auth.isStoreOwner) {
+          this.$set(field, 'createdBy', 'mtmproStoreOwner');
+        } else if (this.$auth.isStoreAdmin) {
+          this.$set(field, 'createdBy', 'mtmproStoreAdmin');
+        } else {
+          this.$set(field, 'createdBy', 'mtmproStoreUser');
+        }
+        if (this.addFieldAfter) {
+          this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
+        } else {
+          this.fields.unshift(field);
+        }
+        this.$emit('updateSortOrder', field);
+        this.addFieldAfter = null;
+      },
+      removeField() {
+        // when clicked remove --removeModal
+        this.loadingRemove = true;
+        const field = this.fieldToBeRemoved;
+        this.$emit('deletefield', field);
+        this.fieldToBeRemoved = null;
+      },
+      resetRemovePrompt() {
+        // being called via parent ( ManageTemplate.vue )
+        this.loadingRemove = false;
+        this.$refs.removeModal.cancel();
+      },
+      createNewField() {
+        const field = { ...this.newFieldObject };
+        field.options = [...field.options];
+        this.$refs.fieldModal.open(field, 2);
+      },
+      addFieldInBetween(val) {
+        this.addFieldAfter = val;
+        const field = { ...this.newFieldObject };
+        field.options = [...field.options];
+        field['sortOrder'] = val.sortOrder + 1;
+        this.$refs.fieldModal.open(field, 2);
+      },
+      updateDragSortOrder() {
+        this.fields.forEach((el, index) => {
+          el.sortOrder = index + 1;
+        });
+        this.$emit('updatedSortOrder');
+      },
+      async applyMeasurementField(fieldId) {
+        const vm = this;
+        try {
+          const ids = vm.fields.map((field) => field.id);
+          let globalStatus = true;
+          if (vm.$route.name === 'admin-settings') {
+            globalStatus = false;
+          }
+          const payload = {
+            fieldId,
+            ids,
+            storeId: vm.storeId,
+            manufacturerId: vm.parentGarInfo
+              ? vm.parentGarInfo.manufacturer.id
+              : null,
+            garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+            globalStatus,
+          };
+          await vm.$http.post('/forms/apply-field', payload);
+          vm.$emit('fetch-fields');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async applyMultipleMeasurementField(fieldIds) {
+        const vm = this;
+        try {
+          const ids = vm.fields.map((field) => field.id);
+          let globalStatus = true;
+          if (vm.$route.name === 'admin-settings') {
+            globalStatus = false;
+          }
+          const payload = {
+            fieldIds: fieldIds.map((el) => el.id),
+            ids,
+            storeId: vm.storeId,
+            manufacturerId: vm.parentGarInfo
+              ? vm.parentGarInfo.manufacturer.id
+              : null,
+            garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+            globalStatus,
+          };
+          await vm.$http.post('/forms/apply-fields', payload);
+          vm.$emit('fetch-fields');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-  filters: {
-    inputType(v) {
-      return inputTypeMap[v];
+    filters: {
+      inputType(v) {
+        return inputTypeMap[v];
+      },
     },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-.slide-element {
-  //for posture section animation
-  // overflow: hidden;
-  transition: max-height 500ms ease;
-  max-height: 0px;
-  transition-delay: 0.7s;
+  .slide-element {
+    //for posture section animation
+    // overflow: hidden;
+    transition: max-height 500ms ease;
+    max-height: 0px;
+    transition-delay: 0.7s;
 
-  &.open {
-    max-height: 10000px;
-    transition-delay: 0s;
+    &.open {
+      max-height: 10000px;
+      transition-delay: 0s;
+    }
   }
-}
-.form-item::v-deep {
-  .hover-toggle {
-    visibility: hidden;
+  .form-item::v-deep {
+    .hover-toggle {
+      visibility: hidden;
+    }
+    &:hover .hover-toggle {
+      visibility: visible;
+    }
   }
-  &:hover .hover-toggle {
-    visibility: visible;
-  }
-}
 </style>

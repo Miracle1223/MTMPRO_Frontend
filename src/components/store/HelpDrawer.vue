@@ -50,8 +50,9 @@
                 <a
                   href="https://my.mtmpro.com/support-site#/107"
                   target="_blank"
-                  >Customizing order forms</a
                 >
+                  Customizing order forms
+                </a>
               </li>
               <!-- <li>Required fields</li> -->
               <!-- <li>Manufacturer codes</li> -->
@@ -59,22 +60,25 @@
                 <a
                   href="https://my.mtmpro.com/support-site#/109"
                   target="_blank"
-                  >Creating templates</a
                 >
+                  Creating templates
+                </a>
               </li>
               <li>
                 <a
                   href="https://my.mtmpro.com/support-site#/127"
                   target="_blank"
-                  >Setup for sending orders</a
                 >
+                  Setup for sending orders
+                </a>
               </li>
               <li>
                 <a
                   href="https://my.mtmpro.com/support-site#/187"
                   target="_blank"
-                  >Managing users</a
                 >
+                  Managing users
+                </a>
               </li>
 
               <!-- <li>Customer permissions</li>   -->
@@ -85,9 +89,9 @@
         <v-card-text class="hover-links">
           <ul>
             <li>
-              <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
-                >Download the mobile app</a
-              >
+              <a href="https://my.mtmpro.com/support-site#/37" target="_blank">
+                Download the mobile app
+              </a>
             </li>
             <!-- <li>Add or edit a customer</li>
             <li>Customer profile</li>
@@ -95,15 +99,15 @@
             <li>Recording measurements</li>
             <li>Designing garments</li> -->
             <li>
-              <a href="https://my.mtmpro.com/support-site#/130" target="_blank"
-                >Duplicating garments</a
-              >
+              <a href="https://my.mtmpro.com/support-site#/130" target="_blank">
+                Duplicating garments
+              </a>
             </li>
             <!-- <li>Manage your profile</li> -->
             <li>
-              <a href="https://my.mtmpro.com/support-site#/54" target="_blank"
-                >Locking garments</a
-              >
+              <a href="https://my.mtmpro.com/support-site#/54" target="_blank">
+                Locking garments
+              </a>
             </li>
           </ul>
         </v-card-text>
@@ -111,9 +115,9 @@
         <v-card-text class="hover-links">
           <ul>
             <li>
-              <a href="https://my.mtmpro.com/support-site#/83" target="_blank"
-                >View release notes</a
-              >
+              <a href="https://my.mtmpro.com/support-site#/83" target="_blank">
+                View release notes
+              </a>
             </li>
           </ul>
         </v-card-text>
@@ -139,43 +143,43 @@
 </template>
 
 <script>
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
-      setTimeout(() => {
-        this.$refs.scrolldiv.focus();
-      }, 200);
+  export default {
+    props: {
+      activator: String,
     },
-    close() {
-      this.isOpen = false;
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-  },
-};
+    methods: {
+      open() {
+        this.isOpen = true;
+        setTimeout(() => {
+          this.$refs.scrolldiv.focus();
+        }, 200);
+      },
+      close() {
+        this.isOpen = false;
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.this-screen-card {
-  border: 2px solid;
-}
-nav::v-deep .v-navigation-drawer__append {
-  z-index: 1 !important;
-}
-@media only screen and (max-width: 540px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
-    .v-sheet.v-card {
-      border-radius: 0px !important;
+  .this-screen-card {
+    border: 2px solid;
+  }
+  nav::v-deep .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+  @media only screen and (max-width: 540px) {
+    .v-dialog__content::v-deep .v-dialog {
+      min-height: 100vh !important;
+      min-width: 100% !important;
+      .v-sheet.v-card {
+        border-radius: 0px !important;
+      }
     }
   }
-}
 </style>

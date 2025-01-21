@@ -23,59 +23,59 @@
 </template>
 
 <script lang="ts">
-// import VSnackbars from "v-snackbars";
-export default {
-  props: {
-    timeout: {
-      default: 10 * 7000, //7 seconds
-    },
-  },
-  // components: { VSnackbars },
-  data() {
-    return {
-      isOpen: false,
-      currentTime: 0,
-      obj: {
-        message: "download",
-        color: "success",
-        timeout: 30000,
-        isDownload: true,
+  // import VSnackbars from "v-snackbars";
+  export default {
+    props: {
+      timeout: {
+        default: 10 * 7000, //7 seconds
       },
-    };
-  },
-  methods: {
-    open() {
-      // this.isOpen = true;
-      // this.syncPbar();
-      this.$root.openSnackbar(this.obj);
     },
-    close() {
-      this.$root.removeSnackbar(this.obj);
+    // components: { VSnackbars },
+    data() {
+      return {
+        isOpen: false,
+        currentTime: 0,
+        obj: {
+          message: 'download',
+          color: 'success',
+          timeout: 30000,
+          isDownload: true,
+        },
+      };
     },
-    syncPbar() {
-      //Create a timeout every 100 miliseconds
-      setTimeout(() => {
-        //Increment the time counter by 100
-        this.currentTime += 500;
+    methods: {
+      open() {
+        // this.isOpen = true;
+        // this.syncPbar();
+        this.$root.openSnackbar(this.obj);
+      },
+      close() {
+        this.$root.removeSnackbar(this.obj);
+      },
+      syncPbar() {
+        //Create a timeout every 100 miliseconds
+        setTimeout(() => {
+          //Increment the time counter by 100
+          this.currentTime += 500;
 
-        //If our current time is larger than the timeout
-        if (this.timeout <= this.currentTime) {
-          //Wait 500 miliseconds for the dom to catch up, then reset the snackbar
-          setTimeout(() => {
-            this.currentTime = 0; // reset the current time
-          }, 500);
-        } else {
-          //Recursivly update the progress bar
-          this.syncPbar();
-        }
-      }, 100);
+          //If our current time is larger than the timeout
+          if (this.timeout <= this.currentTime) {
+            //Wait 500 miliseconds for the dom to catch up, then reset the snackbar
+            setTimeout(() => {
+              this.currentTime = 0; // reset the current time
+            }, 500);
+          } else {
+            //Recursivly update the progress bar
+            this.syncPbar();
+          }
+        }, 100);
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-progress-linear {
-  border-top-left-radius: 3px;
-  border-top-right-radius: 3px;
-}
+  .v-progress-linear {
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+  }
 </style>

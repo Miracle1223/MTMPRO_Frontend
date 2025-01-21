@@ -18,9 +18,10 @@
             color="upgrade"
             to="account?tab=billing"
             class="ml-auto"
-            >Manage Billing</v-btn
-          ></v-card-text
-        >
+          >
+            Manage Billing
+          </v-btn>
+        </v-card-text>
       </div>
     </v-card-text>
     <v-card flat :disabled="!isMultiStoreEnabled">
@@ -34,16 +35,17 @@
             :block="$vuetify.breakpoint.xs"
             elevation="1"
           >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add Location
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Location
           </v-btn>
           <div class="grey--text ml-3 font-italic">
             There
-            {{ remainLocations === 1 && hasAvailableLocations ? "is" : "are" }}
-            {{ !hasAvailableLocations ? "no" : remainLocations }} available
+            {{ remainLocations === 1 && hasAvailableLocations ? 'is' : 'are' }}
+            {{ !hasAvailableLocations ? 'no' : remainLocations }} available
             {{
               remainLocations === 1 && hasAvailableLocations
-                ? "location"
-                : "locations"
+                ? 'location'
+                : 'locations'
             }}
             remaining
           </div>
@@ -65,9 +67,10 @@
               class="mr-2"
               @click="$refs.addStoreLocationModal.open(item)"
             >
-              <v-icon size="14" left color="primary" style="margin-right: 2px"
-                >mdi-cursor-text</v-icon
-              >Rename
+              <v-icon size="14" left color="primary" style="margin-right: 2px">
+                mdi-cursor-text
+              </v-icon>
+              Rename
             </v-btn>
 
             <v-btn icon small color="error" @click="showDeleteModal(item)">
@@ -79,11 +82,10 @@
 
       <v-divider class="ml-6"></v-divider>
       <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
-      <v-card-text
-        >Assign a location to each user. The assigned location will
-        automatically be applied to new customers and orders created by the
-        user.</v-card-text
-      >
+      <v-card-text>
+        Assign a location to each user. The assigned location will automatically
+        be applied to new customers and orders created by the user.
+      </v-card-text>
       <v-card-text class="pt-0 pb-10">
         <v-data-table
           :headers="headers1"
@@ -123,9 +125,9 @@
       <v-divider class="ml-6"></v-divider>
       <v-row class="pb-7">
         <v-col class="col-md-5">
-          <v-card-title class="pt-10 pb-2"
-            >Default Shipping Location</v-card-title
-          >
+          <v-card-title class="pt-10 pb-2">
+            Default Shipping Location
+          </v-card-title>
           <v-card-text>
             <p>
               Set a default 'Ship To' location on all new orders. Users can
@@ -134,8 +136,8 @@
             <p>
               If left empty, the default 'Ship To' location will be the location
               assigned to the user that creates the order.
-            </p></v-card-text
-          >
+            </p>
+          </v-card-text>
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-12">
@@ -174,206 +176,208 @@
 </template>
 
 <script>
-import AddStoreLocationModal from "@/components/store/admin-settings/multi-stores/AddStoreLocationModal";
-import AssignStoreLocationModal from "@/components/store/admin-settings/multi-stores/AssignStoreLocationModal";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { mapGetters } from "vuex";
-export default {
-  components: {
-    AddStoreLocationModal,
-    AssignStoreLocationModal,
-    DialogDeleteItem,
-  },
-  data() {
-    return {
-      headers: [
-        { text: "Location Name", value: "location" },
-        { value: "action", align: "right", sortable: false },
-      ],
-      headers1: [
-        { value: "avatar", align: "left", sortable: false, width: "30px" },
-        { text: "Name", value: "name" },
-        { text: "Account Type", value: "type" },
-        { text: "Assigned Location", value: "userLocation" },
-        { value: "action", align: "right", sortable: false },
-      ],
-      locations: [],
-      users: [],
-      userLocations: [],
-      loadingRemove: false,
-      deletingLocationId: null,
-      locationId: null,
-    };
-  },
-  async mounted() {
-    this.getStoreLocations();
-    this.getAssignedUsers();
-  },
-  methods: {
-    async getAssignedUsers() {
-      await this.getStoreUsers();
-      await this.getUserToStoreLocations();
+  import AddStoreLocationModal from '@/components/store/admin-settings/multi-stores/AddStoreLocationModal';
+  import AssignStoreLocationModal from '@/components/store/admin-settings/multi-stores/AssignStoreLocationModal';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
+  import { mapGetters } from 'vuex';
+  export default {
+    components: {
+      AddStoreLocationModal,
+      AssignStoreLocationModal,
+      DialogDeleteItem,
     },
-    async getStoreLocations() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/store-location/${vm.storeId}`);
-        vm.locations = resp.data;
-        const location = vm.locations.find((el) => el.isPreloadedLocation);
-        if (location) {
-          vm.locationId = location.id;
-        } else {
-          vm.locationId = null;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    data() {
+      return {
+        headers: [
+          { text: 'Location Name', value: 'location' },
+          { value: 'action', align: 'right', sortable: false },
+        ],
+        headers1: [
+          { value: 'avatar', align: 'left', sortable: false, width: '30px' },
+          { text: 'Name', value: 'name' },
+          { text: 'Account Type', value: 'type' },
+          { text: 'Assigned Location', value: 'userLocation' },
+          { value: 'action', align: 'right', sortable: false },
+        ],
+        locations: [],
+        users: [],
+        userLocations: [],
+        loadingRemove: false,
+        deletingLocationId: null,
+        locationId: null,
+      };
     },
-    async handleChangePreloadedLocationId() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.put(
-          `/stores/store-location/preload/${vm.storeId}`,
-          {
-            locationId: vm.locationId,
-          }
-        );
-        const obj = {
-          message: "Location is updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.getStoreLocations();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    async mounted() {
+      this.getStoreLocations();
+      this.getAssignedUsers();
     },
-    async showDeleteModal(item) {
-      this.deletingLocationId = item.id;
-      this.loadingRemove = false;
-      this.$refs.removeModal.open();
-    },
-    async remoteStore() {
-      const vm = this;
-
-      try {
-        vm.loadingRemove = true;
-        await vm.$http.delete(
-          `/stores/store-location/${vm.deletingLocationId}`
-        );
-        const obj = {
-          message: `The store is deleted`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
-      await vm.getStoreLocations();
-    },
-    async getStoreUsers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
-        let filteredData = [];
-
-        resp.data.forEach((el) => {
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
-          obj["avatar"] = el.picture;
-          obj["noAvatar"] = el.user_metadata.firstName
-            .substring(0, 2)
-            .toUpperCase();
-          obj["type"] = "";
-          if (
-            el.app_metadata.roles &&
-            (el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
-              el.app_metadata.roles[0] === "mtmproGlobalAdmin")
-          ) {
-            obj.type = "Admin";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreOwner"
-          ) {
-            obj.type = "Account Owner";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreUser"
-          ) {
-            obj.type = "Associate";
-          } else {
-            obj.type = "Other";
-          }
-          obj["isActive"] =
-            obj.type !== "Associate" ? true : el.isActive ? true : false;
-          obj.isOrderSubmission = el.isOrderSubmission;
-          obj.blocked = el.blocked ? true : false;
-          obj.userLocation = null;
-          filteredData.push(obj);
-        });
-
-        this.users = filteredData.filter((el) => !el.blocked);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getUserToStoreLocations() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/user-to-store-location/${vm.storeId}`
-        );
-        vm.userLocations = resp.data;
-        for (const user of vm.users) {
-          const userLocation = vm.userLocations.find(
-            (el) => el.userId == user.id
+    methods: {
+      async getAssignedUsers() {
+        await this.getStoreUsers();
+        await this.getUserToStoreLocations();
+      },
+      async getStoreLocations() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/store-location/${vm.storeId}`
           );
-          if (userLocation) {
-            user.userLocation = userLocation;
+          vm.locations = resp.data;
+          const location = vm.locations.find((el) => el.isPreloadedLocation);
+          if (location) {
+            vm.locationId = location.id;
+          } else {
+            vm.locationId = null;
           }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      },
+      async handleChangePreloadedLocationId() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.put(
+            `/stores/store-location/preload/${vm.storeId}`,
+            {
+              locationId: vm.locationId,
+            }
+          );
+          const obj = {
+            message: 'Location is updated',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.getStoreLocations();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async showDeleteModal(item) {
+        this.deletingLocationId = item.id;
+        this.loadingRemove = false;
+        this.$refs.removeModal.open();
+      },
+      async remoteStore() {
+        const vm = this;
+
+        try {
+          vm.loadingRemove = true;
+          await vm.$http.delete(
+            `/stores/store-location/${vm.deletingLocationId}`
+          );
+          const obj = {
+            message: `The store is deleted`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.loadingRemove = false;
+        vm.$refs.removeModal.cancel();
+        await vm.getStoreLocations();
+      },
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
+          let filteredData = [];
+
+          resp.data.forEach((el) => {
+            let obj = {};
+            obj['name'] =
+              el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['id'] = el.user_id;
+            obj['avatar'] = el.picture;
+            obj['noAvatar'] = el.user_metadata.firstName
+              .substring(0, 2)
+              .toUpperCase();
+            obj['type'] = '';
+            if (
+              el.app_metadata.roles &&
+              (el.app_metadata.roles[0] === 'mtmproStoreAdmin' ||
+                el.app_metadata.roles[0] === 'mtmproGlobalAdmin')
+            ) {
+              obj.type = 'Admin';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreOwner'
+            ) {
+              obj.type = 'Account Owner';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreUser'
+            ) {
+              obj.type = 'Associate';
+            } else {
+              obj.type = 'Other';
+            }
+            obj['isActive'] =
+              obj.type !== 'Associate' ? true : el.isActive ? true : false;
+            obj.isOrderSubmission = el.isOrderSubmission;
+            obj.blocked = el.blocked ? true : false;
+            obj.userLocation = null;
+            filteredData.push(obj);
+          });
+
+          this.users = filteredData.filter((el) => !el.blocked);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getUserToStoreLocations() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/user-to-store-location/${vm.storeId}`
+          );
+          vm.userLocations = resp.data;
+          for (const user of vm.users) {
+            const userLocation = vm.userLocations.find(
+              (el) => el.userId == user.id
+            );
+            if (userLocation) {
+              user.userLocation = userLocation;
+            }
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["store", "storeId", "isMultiStoreEnabled"]),
-    permittedLocations() {
-      return this.store && this.store.permittedLocations;
+    computed: {
+      ...mapGetters(['store', 'storeId', 'isMultiStoreEnabled']),
+      permittedLocations() {
+        return this.store && this.store.permittedLocations;
+      },
+      remainLocations() {
+        return this.permittedLocations - this.locations.length;
+      },
+      hasAvailableLocations() {
+        return this.permittedLocations > this.locations.length;
+      },
     },
-    remainLocations() {
-      return this.permittedLocations - this.locations.length;
-    },
-    hasAvailableLocations() {
-      return this.permittedLocations > this.locations.length;
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

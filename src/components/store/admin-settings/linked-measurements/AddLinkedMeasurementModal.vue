@@ -12,9 +12,9 @@
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
         <v-row>
           <v-col class="col-md-5 col-sm-5 col-xs-12 col-12">
-            <v-card-subtitle class="caps pt-0 pb-2 px-0"
-              >Connection Name</v-card-subtitle
-            >
+            <v-card-subtitle class="caps pt-0 pb-2 px-0">
+              Connection Name
+            </v-card-subtitle>
             <v-form
               ref="form"
               autocomplete="off"
@@ -35,9 +35,9 @@
           </v-col>
           <v-spacer></v-spacer>
           <v-col class="col-md-6 col-sm-6 col-xs-12 col-12">
-            <v-card-subtitle class="caps pb-2 pt-0 px-0"
-              >Connection Type</v-card-subtitle
-            >
+            <v-card-subtitle class="caps pb-2 pt-0 px-0">
+              Connection Type
+            </v-card-subtitle>
             <v-radio-group
               v-model="option"
               dense
@@ -51,9 +51,9 @@
                   label="Measurement"
                   class="font-weight-bold"
                 ></v-radio>
-                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer"
-                  >For number values</v-card-text
-                >
+                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer">
+                  For number values
+                </v-card-text>
               </div>
               <div style="width: 50%">
                 <v-radio
@@ -61,9 +61,9 @@
                   label="Single Select"
                   class="font-weight-bold"
                 ></v-radio>
-                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer"
-                  >For selectable options</v-card-text
-                >
+                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer">
+                  For selectable options
+                </v-card-text>
               </div>
             </v-radio-group>
           </v-col>
@@ -77,7 +77,7 @@
           color="primary"
         >
           <v-icon left size="16" dark>mdi-plus</v-icon>
-          Add {{ option == "options" ? "Option" : "Measurement" }}
+          Add {{ option == 'options' ? 'Option' : 'Measurement' }}
         </v-btn>
 
         <v-data-table
@@ -127,167 +127,167 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import AddMeasurementToLinkModal from "@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue";
-import AddOptionToLinkModal from "@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue";
-import { formInputRules } from "@/utils/utils";
+  import { mapGetters } from 'vuex';
+  import AddMeasurementToLinkModal from '@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue';
+  import AddOptionToLinkModal from '@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue';
+  import { formInputRules } from '@/utils/utils';
 
-export default {
-  components: {
-    AddMeasurementToLinkModal,
-    AddOptionToLinkModal,
-  },
-  props: {
-    activator: String,
-    items: {
-      type: Array,
-      default: () => [],
+  export default {
+    components: {
+      AddMeasurementToLinkModal,
+      AddOptionToLinkModal,
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: true,
-      saving: false,
-      option: "measurements",
-      headersForMeasurement: [
-        { text: "Manufacturer", value: "manuName", width: "40%" },
-        { text: "Garment", value: "garmentTypeName", width: "30%" },
-        { text: "Measurement", value: "fieldName", width: "30%" },
-        { value: "action", sortable: false, align: "right", width: "50px" },
-      ],
-      headersForOption: [
-        { text: "Manufacturer", value: "manuName", width: "40%" },
-        { text: "Garment", value: "garmentTypeName", width: "20%" },
-        { text: "Field", value: "fieldName", width: "20%" },
-        { text: "Option", value: "optionName", width: "20%" },
-        { value: "action", sortable: false, align: "right", width: "50px" },
-      ],
-      linkName: "",
-      dataForMeasurement: [],
-      dataForOption: [],
-      rules: formInputRules,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    headers() {
-      return this.option == "options"
-        ? this.headersForOption
-        : this.headersForMeasurement;
+    props: {
+      activator: String,
+      items: {
+        type: Array,
+        default: () => [],
+      },
     },
-    dataforTable() {
-      return this.option == "options"
-        ? this.dataForOption
-        : this.dataForMeasurement;
-    },
-  },
-  methods: {
-    open() {
-      this.dialog = true;
-      this.init();
-    },
-    init() {
-      this.option = "measurements";
-      this.linkName = "";
-      this.valid = true;
-      this.dataForMeasurement = [];
-      this.dataForOption = [];
-      this.saving = false;
-      this.$refs.form && this.$refs.form.reset();
-    },
-    openAddModal() {
-      if (this.option == "options") {
-        this.$refs.addOptionToLinkModal.open(this.getAllOptionIds());
-      } else {
-        this.$refs.addMeasurementToLinkModal.open(this.getAllFieldIds());
-      }
-    },
-    addMeasurement(item) {
-      this.dataForMeasurement.push(item);
-    },
-    addOption(item) {
-      this.dataForOption.push(item);
-    },
-    removeItem(item) {
-      const index = this.dataforTable.indexOf(item);
-      if (index >= 0) {
-        this.dataforTable.splice(index, 1);
-      }
-    },
-    async saveLinkedMeasurement() {
-      const vm = this;
-      try {
-        if (!vm.$refs.form.validate()) {
-          return;
-        }
-        if (!vm.dataforTable.length || !vm.linkName) {
-          return;
-        }
-        const payload = {
-          name: vm.linkName,
-          type: vm.option,
-          storeId: vm.storeId,
-          fieldIds: [],
-          optionIds: [],
-        };
-        payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
-        if (vm.option == "options") {
-          payload.optionIds = vm.dataforTable.map(
-            (item) => item.option && item.option.id
-          );
-        }
-        vm.saving = true;
-        await vm.$http.post("/linked-measurement", { payload });
-        const obj = {
-          message: "Successfully added",
-          color: "success",
-        };
-        vm.saving = false;
-        vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-        vm.$emit("added");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    getFieldIds() {
-      return this.items.reduce(
-        (fieldIds, { fields }) => [
-          ...fieldIds,
-          ...fields.map(({ field }) => field.id),
+    data() {
+      return {
+        dialog: false,
+        valid: true,
+        saving: false,
+        option: 'measurements',
+        headersForMeasurement: [
+          { text: 'Manufacturer', value: 'manuName', width: '40%' },
+          { text: 'Garment', value: 'garmentTypeName', width: '30%' },
+          { text: 'Measurement', value: 'fieldName', width: '30%' },
+          { value: 'action', sortable: false, align: 'right', width: '50px' },
         ],
-        []
-      );
-    },
-    getAllFieldIds() {
-      return [
-        ...this.getFieldIds(),
-        ...this.dataforTable.map(({ field }) => field.id),
-      ];
-    },
-    getOptionIds() {
-      return this.items.reduce(
-        (optionIds, { fields }) => [
-          ...optionIds,
-          ...fields.map(({ fieldOption }) => fieldOption && fieldOption.id),
+        headersForOption: [
+          { text: 'Manufacturer', value: 'manuName', width: '40%' },
+          { text: 'Garment', value: 'garmentTypeName', width: '20%' },
+          { text: 'Field', value: 'fieldName', width: '20%' },
+          { text: 'Option', value: 'optionName', width: '20%' },
+          { value: 'action', sortable: false, align: 'right', width: '50px' },
         ],
-        []
-      );
+        linkName: '',
+        dataForMeasurement: [],
+        dataForOption: [],
+        rules: formInputRules,
+      };
     },
-    getAllOptionIds() {
-      return [
-        ...this.getOptionIds(),
-        ...this.dataforTable.map(
-          ({ fieldOption }) => fieldOption && fieldOption.id
-        ),
-      ];
+    computed: {
+      ...mapGetters(['storeId']),
+      headers() {
+        return this.option == 'options'
+          ? this.headersForOption
+          : this.headersForMeasurement;
+      },
+      dataforTable() {
+        return this.option == 'options'
+          ? this.dataForOption
+          : this.dataForMeasurement;
+      },
     },
-  },
-};
+    methods: {
+      open() {
+        this.dialog = true;
+        this.init();
+      },
+      init() {
+        this.option = 'measurements';
+        this.linkName = '';
+        this.valid = true;
+        this.dataForMeasurement = [];
+        this.dataForOption = [];
+        this.saving = false;
+        this.$refs.form && this.$refs.form.reset();
+      },
+      openAddModal() {
+        if (this.option == 'options') {
+          this.$refs.addOptionToLinkModal.open(this.getAllOptionIds());
+        } else {
+          this.$refs.addMeasurementToLinkModal.open(this.getAllFieldIds());
+        }
+      },
+      addMeasurement(item) {
+        this.dataForMeasurement.push(item);
+      },
+      addOption(item) {
+        this.dataForOption.push(item);
+      },
+      removeItem(item) {
+        const index = this.dataforTable.indexOf(item);
+        if (index >= 0) {
+          this.dataforTable.splice(index, 1);
+        }
+      },
+      async saveLinkedMeasurement() {
+        const vm = this;
+        try {
+          if (!vm.$refs.form.validate()) {
+            return;
+          }
+          if (!vm.dataforTable.length || !vm.linkName) {
+            return;
+          }
+          const payload = {
+            name: vm.linkName,
+            type: vm.option,
+            storeId: vm.storeId,
+            fieldIds: [],
+            optionIds: [],
+          };
+          payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
+          if (vm.option == 'options') {
+            payload.optionIds = vm.dataforTable.map(
+              (item) => item.option && item.option.id
+            );
+          }
+          vm.saving = true;
+          await vm.$http.post('/linked-measurement', { payload });
+          const obj = {
+            message: 'Successfully added',
+            color: 'success',
+          };
+          vm.saving = false;
+          vm.$root.openSnackbar(obj);
+          vm.dialog = false;
+          vm.$emit('added');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      getFieldIds() {
+        return this.items.reduce(
+          (fieldIds, { fields }) => [
+            ...fieldIds,
+            ...fields.map(({ field }) => field.id),
+          ],
+          []
+        );
+      },
+      getAllFieldIds() {
+        return [
+          ...this.getFieldIds(),
+          ...this.dataforTable.map(({ field }) => field.id),
+        ];
+      },
+      getOptionIds() {
+        return this.items.reduce(
+          (optionIds, { fields }) => [
+            ...optionIds,
+            ...fields.map(({ fieldOption }) => fieldOption && fieldOption.id),
+          ],
+          []
+        );
+      },
+      getAllOptionIds() {
+        return [
+          ...this.getOptionIds(),
+          ...this.dataforTable.map(
+            ({ fieldOption }) => fieldOption && fieldOption.id
+          ),
+        ];
+      },
+    },
+  };
 </script>
 <style scoped lang="scss"></style>

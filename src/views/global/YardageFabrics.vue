@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import YardageFabricList from "@/components/global/yardage-fabrics/YardageFabricList.vue";
-export default {
-  components: {
-    YardageFabricList,
-  },
-};
+  import YardageFabricList from '@/components/global/yardage-fabrics/YardageFabricList.vue';
+  export default {
+    components: {
+      YardageFabricList,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

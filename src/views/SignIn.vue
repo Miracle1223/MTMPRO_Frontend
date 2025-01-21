@@ -70,9 +70,7 @@
               Sign In
             </v-btn>
             <div class="mt-4">
-              <a href="/forgot-password" class="underline">
-                Forgot password?
-              </a>
+              <a href="/forgot-password" class="underline">Forgot password?</a>
             </div>
           </v-card-text>
           <v-card-text v-if="$auth.isDisabled" class="notice-error error--text">
@@ -99,129 +97,129 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
-import VSnackbars from "v-snackbars";
+  import { formInputRules } from '@/utils/utils';
+  import VSnackbars from 'v-snackbars';
 
-export default {
-  components: {
-    VSnackbars,
-  },
-  data() {
-    return {
-      rules: formInputRules,
-      messages: [],
-      snackbarMessage: null,
-      snackbarColor: null,
-      timeout: null,
-      email: "",
-      password: "",
-      showPassword: false,
-      valid_password: false,
-      loading: false,
-      autofilled: false,
-      emailChanged: false,
-      passwordChanged: false,
-    };
-  },
-  mounted() {
-    // Function to detect iOS devices
-    const isIOS = () => {
-      return (
-        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-        typeof (window as any).MSStream === "undefined"
-      );
-    };
+  export default {
+    components: {
+      VSnackbars,
+    },
+    data() {
+      return {
+        rules: formInputRules,
+        messages: [],
+        snackbarMessage: null,
+        snackbarColor: null,
+        timeout: null,
+        email: '',
+        password: '',
+        showPassword: false,
+        valid_password: false,
+        loading: false,
+        autofilled: false,
+        emailChanged: false,
+        passwordChanged: false,
+      };
+    },
+    mounted() {
+      // Function to detect iOS devices
+      const isIOS = () => {
+        return (
+          /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+          typeof (window as any).MSStream === 'undefined'
+        );
+      };
 
-    // Allow Safari on iOS to handle autofill without interference
-    if (!isIOS()) {
-      setTimeout(() => {
-        const els = document.querySelectorAll("input:-webkit-autofill");
-        els.forEach((el) => {
-          const label = el.parentElement.querySelector("label");
-          if (label) {
-            label.classList.add("v-label--active");
-          }
-        });
-        this.autofilled = true;
-      }, 1000); // Adjust the delay if necessary
-    }
-  },
-  watch: {
-    email(newVal) {
-      if (this.autofilled && newVal === "") {
-        this.emailChanged = true;
-      } else {
-        this.emailChanged = false;
+      // Allow Safari on iOS to handle autofill without interference
+      if (!isIOS()) {
+        setTimeout(() => {
+          const els = document.querySelectorAll('input:-webkit-autofill');
+          els.forEach((el) => {
+            const label = el.parentElement.querySelector('label');
+            if (label) {
+              label.classList.add('v-label--active');
+            }
+          });
+          this.autofilled = true;
+        }, 1000); // Adjust the delay if necessary
       }
     },
-    password(newVal) {
-      if (this.autofilled && newVal === "") {
-        this.passwordChanged = true;
-      } else {
-        this.passwordChanged = false;
-      }
+    watch: {
+      email(newVal) {
+        if (this.autofilled && newVal === '') {
+          this.emailChanged = true;
+        } else {
+          this.emailChanged = false;
+        }
+      },
+      password(newVal) {
+        if (this.autofilled && newVal === '') {
+          this.passwordChanged = true;
+        } else {
+          this.passwordChanged = false;
+        }
+      },
     },
-  },
-  methods: {
-    openSnackbar(obj) {
-      const vm = this;
-      vm.snackbarMessage = obj.message;
-      vm.snackbarColor = obj.color;
-      if (obj.timeout) {
-        vm.timeout = obj.timeout;
-      }
-      // vm.snackbarVisible = true;
-      this.messages.push(obj.message);
-      setTimeout(() => {
-        vm.resetSnackbar();
-      }, vm.timeout);
-    },
-    resetSnackbar() {
-      this.snackbarMessage = null;
-      this.snackbarColor = null;
-      this.timeout = 4000;
-    },
-    async handleSignIn() {
-      if (this.rules.email(this.email) !== true) {
-        this.openSnackbar({
-          message: this.rules.email(this.email),
-          color: "error",
-          timeout: 4000,
-        });
-        return;
-      }
+    methods: {
+      openSnackbar(obj) {
+        const vm = this;
+        vm.snackbarMessage = obj.message;
+        vm.snackbarColor = obj.color;
+        if (obj.timeout) {
+          vm.timeout = obj.timeout;
+        }
+        // vm.snackbarVisible = true;
+        this.messages.push(obj.message);
+        setTimeout(() => {
+          vm.resetSnackbar();
+        }, vm.timeout);
+      },
+      resetSnackbar() {
+        this.snackbarMessage = null;
+        this.snackbarColor = null;
+        this.timeout = 4000;
+      },
+      async handleSignIn() {
+        if (this.rules.email(this.email) !== true) {
+          this.openSnackbar({
+            message: this.rules.email(this.email),
+            color: 'error',
+            timeout: 4000,
+          });
+          return;
+        }
 
-      this.loading = true;
-      try {
-        await this.$auth.loginWithCredentials(this.email, this.password);
-      } catch (error) {
-        console.log(error);
-        this.openSnackbar({
-          message: error.description,
-          color: "error",
-          timeout: 4000,
-        });
-      }
-      this.loading = false;
+        this.loading = true;
+        try {
+          await this.$auth.loginWithCredentials(this.email, this.password);
+        } catch (error) {
+          console.log(error);
+          this.openSnackbar({
+            message: error.description,
+            color: 'error',
+            timeout: 4000,
+          });
+        }
+        this.loading = false;
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.bg-image {
-  background-size: cover;
-  background-position: center center;
-}
+  .bg-image {
+    background-size: cover;
+    background-position: center center;
+  }
 
-.container::v-deep {
-  max-width: -webkit-fill-available;
-  height: -webkit-fill-available;
-}
+  .container::v-deep {
+    max-width: -webkit-fill-available;
+    height: -webkit-fill-available;
+  }
 
-.onboarding-image {
-  background-size: cover;
-  background-position: center center;
-  background-image: url("/public/bg_basted.webp");
-}
+  .onboarding-image {
+    background-size: cover;
+    background-position: center center;
+    background-image: url('/public/bg_basted.webp');
+  }
 </style>

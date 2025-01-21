@@ -27,8 +27,7 @@
                 :value="true"
                 label="Allow fabrics for this manufacturer"
                 color="primary"
-              >
-              </v-radio>
+              ></v-radio>
               <div class="ml-8">
                 <v-card-text class="pa-0">
                   Max number of fabrics that can be added to garments from
@@ -74,8 +73,7 @@
                 label="Do not allow fabrics for this manufacturer"
                 color="primary"
                 class="mt-6"
-              >
-              </v-radio>
+              ></v-radio>
             </v-radio-group>
 
             <div class="mt-10">
@@ -93,9 +91,9 @@
               <p>
                 Select how fabrics are ordered when creating garments for
                 {{ manu.name }}. Multiple options can be true.
-                <a href="http://my.mtmpro.com/help/161" class="underline"
-                  >Learn more</a
-                >
+                <a href="http://my.mtmpro.com/help/161" class="underline">
+                  Learn more
+                </a>
               </p>
             </v-card-text>
           </v-col>
@@ -120,8 +118,9 @@
                     style="max-width: fit-content"
                     dark
                     class="grey darken-2 mb-2 mt-1 pointer"
-                    >Manufacturer Supplied</v-chip
                   >
+                    Manufacturer Supplied
+                  </v-chip>
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
                     {{ manu.name }} provides their own proprietary fabric
                     collections
@@ -156,8 +155,9 @@
                     style="max-width: fit-content"
                     dark
                     class="grey darken-2 mb-2 mt-1 pointer"
-                    >Manufacturer Ordered</v-chip
                   >
+                    Manufacturer Ordered
+                  </v-chip>
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
                     {{ manu.name }} orders fabric for you
                   </div>
@@ -258,10 +258,10 @@
                           </template>
                         </v-autocomplete>
                       </v-form>
-                    </div></v-card-text
-                  >
-                </v-card></v-slide-y-reverse-transition
-              >
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </v-slide-y-reverse-transition>
               <!-- CMT Switch -->
               <div class="d-flex flex-row">
                 <v-switch
@@ -271,8 +271,7 @@
                   hide-details
                   class="mt-1 pt-0"
                   color="primary darken-1"
-                >
-                </v-switch>
+                ></v-switch>
                 <div
                   class="d-flex flex-column cursor-pointer"
                   @click="hasCMTFabrics = !hasCMTFabrics"
@@ -283,21 +282,23 @@
                     style="max-width: fit-content"
                     dark
                     class="grey darken-2 mb-2 mt-1 pointer"
-                    >Purchase Order Required</v-chip
                   >
+                    Purchase Order Required
+                  </v-chip>
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
                     You order fabric directly from fabric suppliers using
                     purchase orders
                   </div>
                   <div class="explainer-text">
                     You send purchase orders to your mills and fabric
-                    distributors to be shipped to {{ manu.name }} for CMT
-                    production.
+                    distributors to be shipped to
+                    {{ manu.name }} for CMT production.
                     <div class="mt-3">
-                      <router-link class="underline" to="/settings?tab=fabrics"
-                        >CMT fabrics are managed in the CMT Fabric Supplier
-                        settings</router-link
-                      >.
+                      <router-link class="underline" to="/settings?tab=fabrics">
+                        CMT fabrics are managed in the CMT Fabric Supplier
+                        settings
+                      </router-link>
+                      .
                     </div>
                   </div>
                 </div>
@@ -338,9 +339,10 @@
                             disabled
                             color="grey"
                           ></v-checkbox>
-                        </div> </template
-                      ><span>Supplier field cannot be changed</span></v-tooltip
-                    >
+                        </div>
+                      </template>
+                      <span>Supplier field cannot be changed</span>
+                    </v-tooltip>
                   </v-list-item-content>
                   <v-list-item-content>
                     <v-slide-x-transition>
@@ -351,8 +353,9 @@
                         class="mt-0 pt-0"
                         hide-details
                         color="error"
-                      ></v-checkbox> </v-slide-x-transition
-                  ></v-list-item-content>
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
                 </v-list-item>
                 <v-list-item
                   class="px-0 list-item-border-bottom"
@@ -364,8 +367,8 @@
                       label="Collection"
                       class="mt-0 pt-0"
                       hide-details
-                    ></v-checkbox
-                  ></v-list-item-content>
+                    ></v-checkbox>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <v-slide-x-transition>
                       <v-checkbox
@@ -396,20 +399,22 @@
                             disabled
                             color="grey"
                           ></v-checkbox>
-                        </div> </template
-                      ><span>Fabric # field cannot be changed</span></v-tooltip
-                    >
+                        </div>
+                      </template>
+                      <span>Fabric # field cannot be changed</span>
+                    </v-tooltip>
                   </v-list-item-content>
-                  <v-list-item-content
-                    ><v-slide-x-transition>
+                  <v-list-item-content>
+                    <v-slide-x-transition>
                       <v-checkbox
                         v-model="fabNumberRequired"
                         label="Required"
                         class="mt-0 pt-0"
                         hide-details
                         color="error"
-                      ></v-checkbox></v-slide-x-transition
-                  ></v-list-item-content>
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
                 </v-list-item>
                 <v-list-item
                   class="px-0 list-item-border-bottom"
@@ -421,10 +426,10 @@
                       label="Description"
                       class="mt-0 pt-0"
                       hide-details
-                    ></v-checkbox
-                  ></v-list-item-content>
-                  <v-list-item-content
-                    ><v-slide-x-transition>
+                    ></v-checkbox>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    <v-slide-x-transition>
                       <v-checkbox
                         v-if="fabDesc"
                         v-model="fabDescRequired"
@@ -432,8 +437,9 @@
                         class="mt-0 pt-0"
                         hide-details
                         color="error"
-                      ></v-checkbox> </v-slide-x-transition
-                  ></v-list-item-content>
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
                 </v-list-item>
 
                 <v-list-item
@@ -448,8 +454,8 @@
                       hide-details
                     ></v-checkbox>
                   </v-list-item-content>
-                  <v-list-item-content
-                    ><v-slide-x-transition>
+                  <v-list-item-content>
+                    <v-slide-x-transition>
                       <v-checkbox
                         v-if="fabComposition"
                         v-model="fabCompositionRequired"
@@ -457,8 +463,9 @@
                         class="mt-0 pt-0"
                         hide-details
                         color="error"
-                      ></v-checkbox> </v-slide-x-transition
-                  ></v-list-item-content>
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
                 </v-list-item>
 
                 <v-list-item
@@ -490,14 +497,12 @@
                             :value="0"
                             label="Show Length for 'Purchase Order Required'  only"
                             color="primary"
-                          >
-                          </v-radio>
+                          ></v-radio>
                           <v-radio
                             :value="1"
                             label="Show Length for both 'Manufacturer Ordered' and 'Purchase Order Required'"
                             color="primary"
-                          >
-                          </v-radio>
+                          ></v-radio>
                         </v-radio-group>
                       </div>
                     </v-slide-y-transition>
@@ -511,8 +516,9 @@
                         class="mt-0"
                         hide-details
                         color="error"
-                      ></v-checkbox> </v-slide-x-transition
-                    ><v-slide-y-transition>
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                    <v-slide-y-transition>
                       <div
                         v-if="
                           fabLength &&
@@ -533,14 +539,12 @@
                             :value="0"
                             label="Make required for 'Purchase Order Required' only"
                             color="error"
-                          >
-                          </v-radio>
+                          ></v-radio>
                           <v-radio
                             :value="1"
                             label="Make required for both 'Manufacturer Ordered' and 'Purchase Order Required'"
                             color="error"
-                          >
-                          </v-radio>
+                          ></v-radio>
                         </v-radio-group>
                       </div>
                     </v-slide-y-transition>
@@ -548,7 +552,7 @@
                 </v-list-item>
               </v-list>
               <div class="mt-8">
-                <v-btn depressed @click="saveSettings()"> Save </v-btn>
+                <v-btn depressed @click="saveSettings()">Save</v-btn>
               </div>
             </v-card-text>
           </v-col>
@@ -565,289 +569,289 @@
 </template>
 
 <script lang="ts">
-// import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
-import { mapGetters } from "vuex";
-// import { openSupportSite } from "@/utils/supportSite.js";
-export default {
-  // components: {
-  //   AddManufacturerFabricModal,
-  // },
-  props: {
-    manu: {
-      type: Object,
-      default: () => {},
+  // import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
+  import { mapGetters } from 'vuex';
+  // import { openSupportSite } from "@/utils/supportSite.js";
+  export default {
+    // components: {
+    //   AddManufacturerFabricModal,
+    // },
+    props: {
+      manu: {
+        type: Object,
+        default: () => {},
+      },
     },
-  },
-  data() {
-    return {
-      hasCMTFabrics: true,
-      hasManufacturerFabrics: true,
-      hasManufacturerOrderedFabrics: true,
-      showFabricSourceList: false,
-      showFabricSection: false,
-      fabSupplier: true,
-      fabSupplierRequired: false,
-      fabCollection: false,
-      fabCollectionRequired: false,
-      fabNumber: true,
-      fabNumberRequired: false,
-      fabDesc: true,
-      fabDescRequired: false,
-      fabComposition: false,
-      fabCompositionRequired: false,
-      fabLength: true,
-      fabLengthRequired: false,
-      fabLengthRequiredType: 0,
-      fabLengthDisplayType: 0,
-      show: false,
-      show1: false,
-      curFabricSource: null,
-      valid: false,
-      searchInput: "",
-      fabricSourceId: null,
-      fabricSources: [],
-      isAllowFabric: true,
-      fabricCount: 2,
-    };
-  },
-  mounted() {
-    this.hasCMTFabrics = this.manu.hasCMTFabrics;
-    this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
-    this.hasManufacturerOrderedFabrics =
-      this.manu.hasManufacturerOrderedFabrics;
-    this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
-    this.showFabricSection = this.manu.isAllowFabric;
-    this.isAllowFabric = this.manu.isAllowFabric;
-    this.fabricCount = this.manu.fabricCount;
+    data() {
+      return {
+        hasCMTFabrics: true,
+        hasManufacturerFabrics: true,
+        hasManufacturerOrderedFabrics: true,
+        showFabricSourceList: false,
+        showFabricSection: false,
+        fabSupplier: true,
+        fabSupplierRequired: false,
+        fabCollection: false,
+        fabCollectionRequired: false,
+        fabNumber: true,
+        fabNumberRequired: false,
+        fabDesc: true,
+        fabDescRequired: false,
+        fabComposition: false,
+        fabCompositionRequired: false,
+        fabLength: true,
+        fabLengthRequired: false,
+        fabLengthRequiredType: 0,
+        fabLengthDisplayType: 0,
+        show: false,
+        show1: false,
+        curFabricSource: null,
+        valid: false,
+        searchInput: '',
+        fabricSourceId: null,
+        fabricSources: [],
+        isAllowFabric: true,
+        fabricCount: 2,
+      };
+    },
+    mounted() {
+      this.hasCMTFabrics = this.manu.hasCMTFabrics;
+      this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
+      this.hasManufacturerOrderedFabrics =
+        this.manu.hasManufacturerOrderedFabrics;
+      this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
+      this.showFabricSection = this.manu.isAllowFabric;
+      this.isAllowFabric = this.manu.isAllowFabric;
+      this.fabricCount = this.manu.fabricCount;
 
-    try {
-      const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
-      this.fabSupplier = fabricFieldOption.fabSupplier;
-      this.fabSupplierRequired = fabricFieldOption.fabSupplierRequired;
-      this.fabCollection = fabricFieldOption.fabCollection;
-      this.fabCollectionRequired = fabricFieldOption.fabCollectionRequired;
-      this.fabNumber = fabricFieldOption.fabNumber;
-      this.fabNumberRequired = fabricFieldOption.fabNumberRequired;
-      this.fabDesc = fabricFieldOption.fabDesc;
-      this.fabDescRequired = fabricFieldOption.fabDescRequired;
-      this.fabComposition = fabricFieldOption.fabComposition;
-      this.fabCompositionRequired = fabricFieldOption.fabCompositionRequired;
-      this.fabLength = fabricFieldOption.fabLength;
-      this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
-      this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
-      this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType || 0;
-    } catch (error) {
-      console.log("Failed to parse fabric option", error);
-    }
-    this.fetchFabricSources();
-    this.$root.$on("update-fabrics", () => {
-      this.$forceUpdate();
-    });
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    hasSupplier() {
-      return this.hasCMTFabrics || this.hasManufacturerOrderedFabrics;
-    },
-    hasError() {
-      return !this.fabricSourceId;
-    },
-    sortedArray() {
-      function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      }
-      let searchResult = [];
-      if (this.searchInput) {
-        searchResult = this.fabricSources.filter((f) =>
-          f.name.toLowerCase().includes(this.searchInput.toLowerCase())
-        );
-      }
-      return searchResult.slice(0, 4).sort(compare);
-    },
-    fabricSourceAlreadyExisting() {
-      return (
-        this.fabricSourceId &&
-        this.manu.manufacturerFabrics.some(
-          (el) => el.fabricSource.id == this.fabricSourceId
-        )
-      );
-    },
-  },
-  watch: {
-    hasSupplier() {
-      this.fabSupplier = this.hasSupplier;
-    },
-  },
-  methods: {
-    async saveSettings() {
-      const vm = this;
       try {
-        const payload = {
-          storeId: vm.storeId,
-          hasCMTFabrics: vm.hasCMTFabrics,
-          hasManufacturerFabrics: vm.hasManufacturerFabrics,
-          hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
-          fabricFieldOption: JSON.stringify({
-            fabSupplier: vm.fabSupplier,
-            fabSupplierRequired: vm.fabSupplierRequired,
-            fabCollection: vm.fabCollection,
-            fabCollectionRequired: vm.fabCollectionRequired,
-            fabNumber: vm.fabNumber,
-            fabNumberRequired: vm.fabNumberRequired,
-            fabDesc: vm.fabDesc,
-            fabDescRequired: vm.fabDescRequired,
-            fabComposition: vm.fabComposition,
-            fabCompositionRequired: vm.fabCompositionRequired,
-            fabLength: vm.fabLength,
-            fabLengthRequired: vm.fabLengthRequired,
-            fabLengthRequiredType: vm.fabLengthRequiredType,
-            fabLengthDisplayType: vm.fabLengthDisplayType,
-          }),
-          isAllowFabric: vm.isAllowFabric,
-          fabricCount: vm.fabricCount,
-        };
-        await vm.$http.put(
-          "/manufacturers/fabric-option/" + vm.manu.id,
-          payload
-        );
-        vm.showFabricSourceList = vm.hasManufacturerOrderedFabrics;
-        vm.showFabricSection = vm.isAllowFabric;
-
-        const obj = {
-          message: "Fabric option updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
+        this.fabSupplier = fabricFieldOption.fabSupplier;
+        this.fabSupplierRequired = fabricFieldOption.fabSupplierRequired;
+        this.fabCollection = fabricFieldOption.fabCollection;
+        this.fabCollectionRequired = fabricFieldOption.fabCollectionRequired;
+        this.fabNumber = fabricFieldOption.fabNumber;
+        this.fabNumberRequired = fabricFieldOption.fabNumberRequired;
+        this.fabDesc = fabricFieldOption.fabDesc;
+        this.fabDescRequired = fabricFieldOption.fabDescRequired;
+        this.fabComposition = fabricFieldOption.fabComposition;
+        this.fabCompositionRequired = fabricFieldOption.fabCompositionRequired;
+        this.fabLength = fabricFieldOption.fabLength;
+        this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
+        this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+        this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType || 0;
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        console.log('Failed to parse fabric option', error);
       }
+      this.fetchFabricSources();
+      this.$root.$on('update-fabrics', () => {
+        this.$forceUpdate();
+      });
     },
-    handleShowSupplierModal() {
-      this.$refs.fabricModal.open();
-    },
-    updateInfo() {
-      this.$root.$emit("update-manu");
-    },
-    async fetchFabricSources() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/store/${this.storeId}`
-        );
-        resp.data.sort((fs1, fs2) => {
-          if (fs1.name < fs2.name) {
-            return -1;
-          } else if (fs1.name > fs2.name) {
-            return 1;
-          }
+    computed: {
+      ...mapGetters(['storeId']),
+      hasSupplier() {
+        return this.hasCMTFabrics || this.hasManufacturerOrderedFabrics;
+      },
+      hasError() {
+        return !this.fabricSourceId;
+      },
+      sortedArray() {
+        function compare(a, b) {
+          if (a.name < b.name) return -1;
+          if (a.name > b.name) return 1;
           return 0;
-        });
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async removeFabricSource(item) {
-      const vm = this;
-      try {
-        await vm.$http.delete(`/manufacturers/fabrics/${item.id}`);
-
-        const obj = {
-          message: "Fabric source deleted",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.updateInfo();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    handleClickEdit(item) {
-      this.$refs.fabricModal.open(item);
-    },
-    handleEnter() {},
-    async selectFabricSource() {
-      const vm = this;
-
-      if (
-        vm.$refs.form.validate() &&
-        vm.fabricSourceId &&
-        !vm.fabricSourceAlreadyExisting
-      ) {
-        try {
-          vm.savingFabricSource = true;
-          await vm.$http.post(
-            `/manufacturers/fabrics/${vm.storeId}/${vm.manu.id}/${vm.fabricSourceId}`
+        }
+        let searchResult = [];
+        if (this.searchInput) {
+          searchResult = this.fabricSources.filter((f) =>
+            f.name.toLowerCase().includes(this.searchInput.toLowerCase())
           );
+        }
+        return searchResult.slice(0, 4).sort(compare);
+      },
+      fabricSourceAlreadyExisting() {
+        return (
+          this.fabricSourceId &&
+          this.manu.manufacturerFabrics.some(
+            (el) => el.fabricSource.id == this.fabricSourceId
+          )
+        );
+      },
+    },
+    watch: {
+      hasSupplier() {
+        this.fabSupplier = this.hasSupplier;
+      },
+    },
+    methods: {
+      async saveSettings() {
+        const vm = this;
+        try {
+          const payload = {
+            storeId: vm.storeId,
+            hasCMTFabrics: vm.hasCMTFabrics,
+            hasManufacturerFabrics: vm.hasManufacturerFabrics,
+            hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
+            fabricFieldOption: JSON.stringify({
+              fabSupplier: vm.fabSupplier,
+              fabSupplierRequired: vm.fabSupplierRequired,
+              fabCollection: vm.fabCollection,
+              fabCollectionRequired: vm.fabCollectionRequired,
+              fabNumber: vm.fabNumber,
+              fabNumberRequired: vm.fabNumberRequired,
+              fabDesc: vm.fabDesc,
+              fabDescRequired: vm.fabDescRequired,
+              fabComposition: vm.fabComposition,
+              fabCompositionRequired: vm.fabCompositionRequired,
+              fabLength: vm.fabLength,
+              fabLengthRequired: vm.fabLengthRequired,
+              fabLengthRequiredType: vm.fabLengthRequiredType,
+              fabLengthDisplayType: vm.fabLengthDisplayType,
+            }),
+            isAllowFabric: vm.isAllowFabric,
+            fabricCount: vm.fabricCount,
+          };
+          await vm.$http.put(
+            '/manufacturers/fabric-option/' + vm.manu.id,
+            payload
+          );
+          vm.showFabricSourceList = vm.hasManufacturerOrderedFabrics;
+          vm.showFabricSection = vm.isAllowFabric;
+
           const obj = {
-            message: "Fabric supplier added",
-            color: "success",
+            message: 'Fabric option updated',
+            color: 'success',
           };
           vm.$root.openSnackbar(obj);
-          vm.$root.$emit("update-manu");
-          vm.fabricSourceId = null;
         } catch (error) {
           const obj = {
-            message: "Already existing fabric source",
-            color: "error",
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      handleShowSupplierModal() {
+        this.$refs.fabricModal.open();
+      },
+      updateInfo() {
+        this.$root.$emit('update-manu');
+      },
+      async fetchFabricSources() {
+        try {
+          const resp = await this.$http.get(
+            `/fabric-sources/store/${this.storeId}`
+          );
+          resp.data.sort((fs1, fs2) => {
+            if (fs1.name < fs2.name) {
+              return -1;
+            } else if (fs1.name > fs2.name) {
+              return 1;
+            }
+            return 0;
+          });
+          this.fabricSources = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async removeFabricSource(item) {
+        const vm = this;
+        try {
+          await vm.$http.delete(`/manufacturers/fabrics/${item.id}`);
 
-        vm.savingFabricSource = false;
-      }
+          const obj = {
+            message: 'Fabric source deleted',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.updateInfo();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      handleClickEdit(item) {
+        this.$refs.fabricModal.open(item);
+      },
+      handleEnter() {},
+      async selectFabricSource() {
+        const vm = this;
+
+        if (
+          vm.$refs.form.validate() &&
+          vm.fabricSourceId &&
+          !vm.fabricSourceAlreadyExisting
+        ) {
+          try {
+            vm.savingFabricSource = true;
+            await vm.$http.post(
+              `/manufacturers/fabrics/${vm.storeId}/${vm.manu.id}/${vm.fabricSourceId}`
+            );
+            const obj = {
+              message: 'Fabric supplier added',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$root.$emit('update-manu');
+            vm.fabricSourceId = null;
+          } catch (error) {
+            const obj = {
+              message: 'Already existing fabric source',
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+
+          vm.savingFabricSource = false;
+        }
+      },
+      handlePlus() {
+        if (this.fabricCount == 3) {
+          return;
+        }
+        this.fabricCount++;
+      },
+      handleMinus() {
+        if (this.fabricCount == 1) {
+          return;
+        }
+        this.fabricCount--;
+      },
+      handleAllowFabricChange() {
+        if (this.isAllowFabric) {
+          this.fabricCount = 2;
+        } else {
+          this.fabricCount = 0;
+        }
+      },
     },
-    handlePlus() {
-      if (this.fabricCount == 3) {
-        return;
-      }
-      this.fabricCount++;
-    },
-    handleMinus() {
-      if (this.fabricCount == 1) {
-        return;
-      }
-      this.fabricCount--;
-    },
-    handleAllowFabricChange() {
-      if (this.isAllowFabric) {
-        this.fabricCount = 2;
-      } else {
-        this.fabricCount = 0;
-      }
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.overflow-card,
-.overflow-card * {
-  overflow: visible;
-}
-
-.v-list-item::v-deep {
-  min-height: 40px;
-
-  .v-list-item__content {
-    padding-top: 4px;
-    padding-bottom: 4px;
+  .overflow-card,
+  .overflow-card * {
+    overflow: visible;
   }
-}
 
-.disable-tooltip-wrapper {
-  max-width: fit-content;
-}
+  .v-list-item::v-deep {
+    min-height: 40px;
+
+    .v-list-item__content {
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+  }
+
+  .disable-tooltip-wrapper {
+    max-width: fit-content;
+  }
 </style>

@@ -8,8 +8,8 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card class="pa-2">
-      <v-card-title class="justify-space-between pt-3"
-        >Check and Submit Garments
+      <v-card-title class="justify-space-between pt-3">
+        Check and Submit Garments
         <v-btn icon @click="cancel" small class="ml-3">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
@@ -42,8 +42,9 @@
                 class="mr-3"
                 color="error"
                 style="margin-top: -1px"
-                >mdi-cog-box</v-icon
               >
+                mdi-cog-box
+              </v-icon>
             </div>
             <div>
               <!-- Fabric Reply Missing Emails -->
@@ -55,10 +56,12 @@
                     to="/settings?tab=fabricPos"
                     target="_blank"
                     class="underline"
-                    >Go to settings</router-link
-                  ><v-icon size="16" color="grey" class="ml-1"
-                    >mdi-open-in-new</v-icon
                   >
+                    Go to settings
+                  </router-link>
+                  <v-icon size="16" color="grey" class="ml-1">
+                    mdi-open-in-new
+                  </v-icon>
                 </span>
               </p>
               <!-- Garment Mfr Missing Emails -->
@@ -79,11 +82,13 @@
                     to="/settings?tab=manufacturers"
                     target="_blank"
                     class="underline"
-                    >Go to settings</router-link
-                  ><v-icon size="16" color="grey" class="ml-1"
-                    >mdi-open-in-new</v-icon
-                  ></span
-                >
+                  >
+                    Go to settings
+                  </router-link>
+                  <v-icon size="16" color="grey" class="ml-1">
+                    mdi-open-in-new
+                  </v-icon>
+                </span>
               </p>
               <!-- Garment Missing Return Email -->
               <p v-if="!companyMails">
@@ -94,11 +99,13 @@
                     to="/settings?tab=manufacturers"
                     target="_blank"
                     class="underline"
-                    >Go to settings</router-link
-                  ><v-icon size="16" color="grey" class="ml-1"
-                    >mdi-open-in-new</v-icon
-                  ></span
-                >
+                  >
+                    Go to settings
+                  </router-link>
+                  <v-icon size="16" color="grey" class="ml-1">
+                    mdi-open-in-new
+                  </v-icon>
+                </span>
               </p>
               <!-- Missing Mfr Shipping Info -->
               <p
@@ -112,18 +119,20 @@
                 "
               >
                 There is missing shipping information for
-                {{ missingShippingInformationManufs.join(", ") }} in the
+                {{ missingShippingInformationManufs.join(', ') }} in the
                 settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
                     to="/settings?tab=fabricPos"
                     target="_blank"
                     class="underline"
-                    >Go to settings</router-link
-                  ><v-icon size="16" color="grey" class="ml-1"
-                    >mdi-open-in-new</v-icon
-                  ></span
-                >
+                  >
+                    Go to settings
+                  </router-link>
+                  <v-icon size="16" color="grey" class="ml-1">
+                    mdi-open-in-new
+                  </v-icon>
+                </span>
                 <!-- Add shipping information -->
               </p>
             </div>
@@ -170,9 +179,9 @@
               <div class="selector-instruction-text" style="max-width: 60px">
                 Submit Garment
               </div>
-              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)"
-                >mdi-arrow-down-thin</v-icon
-              >
+              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)">
+                mdi-arrow-down-thin
+              </v-icon>
             </div>
             <div
               class="d-flex flex-column justify-center"
@@ -182,9 +191,9 @@
                 <div>Add</div>
                 <div>Fabric PO</div>
               </div>
-              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)"
-                >mdi-arrow-down-thin</v-icon
-              >
+              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)">
+                mdi-arrow-down-thin
+              </v-icon>
             </div>
           </div>
         </div>
@@ -287,9 +296,9 @@
                     class="pa-0 mb-1 group-title"
                     :class="{ 'title-no-fabric': !isPOEnabled }"
                   >
-                    <span v-if="items[0].manufacturer.showDisplayName">{{
-                      items[0].manufacturer.showDisplayName
-                    }}</span>
+                    <span v-if="items[0].manufacturer.showDisplayName">
+                      {{ items[0].manufacturer.showDisplayName }}
+                    </span>
                     <span v-else>{{ group }}</span>
                   </v-card-title>
                 </div>
@@ -306,7 +315,7 @@
               <div
                 :style="
                   isPOEnabled && !checkRequiredField(item)
-                    ? 'margin-right: 48px'
+                    ? 'margin-right: 43px'
                     : isPOEnabled && checkRequiredField(item)
                     ? 'margin-right: 44px'
                     : 'margin-right: 8px'
@@ -332,8 +341,9 @@
                         color="error"
                         class="cursor-default"
                         style="margin-left: 2px"
-                        >mdi-alert</v-icon
                       >
+                        mdi-alert
+                      </v-icon>
                       <v-icon
                         v-else
                         size="20"
@@ -341,19 +351,20 @@
                         color="error"
                         class="cursor-default"
                         style="margin-left: 2px"
-                        >mdi-cog-box</v-icon
                       >
+                        mdi-cog-box
+                      </v-icon>
                     </template>
                     <span v-if="checkRequiredField(item)">
                       Required fields missing
                     </span>
-                    <span v-else-if="!companyMails"
-                      >The reply email for order sending is missing in the
-                      settings.</span
-                    >
-                    <span v-else
-                      >The manufacturer email is missing in the settings.</span
-                    >
+                    <span v-else-if="!companyMails">
+                      The reply email for order sending is missing in the
+                      settings.
+                    </span>
+                    <span v-else>
+                      The manufacturer email is missing in the settings.
+                    </span>
                   </v-tooltip>
                 </div>
                 <!-- If already submitted -->
@@ -364,12 +375,13 @@
                   class="cursor-default"
                 >
                   <v-icon
-                    size="20"
+                    size="19"
                     class="cursor-default check-color-match"
                     style="margin: 0 1px 0 3px"
                     disabled
-                    >mdi-checkbox-blank-off-outline</v-icon
                   >
+                    mdi-checkbox-blank-off-outline
+                  </v-icon>
                 </div>
                 <!-- checkbox -->
                 <v-simple-checkbox
@@ -403,8 +415,9 @@
                         v-on="{ ...onTooltip }"
                         color="error"
                         class="cursor-default"
-                        >mdi-alert</v-icon
                       >
+                        mdi-alert
+                      </v-icon>
                     </template>
                     <!-- Fabric 1 -->
                     <div
@@ -420,21 +433,23 @@
                           item.fabric_number2 ||
                           item.fabric_length2
                         "
-                        >Fabric 1 is missing&nbsp;</span
                       >
+                        Fabric 1 is missing&nbsp;
+                      </span>
                       <span
                         v-show="
                           !item.fabric_source_id2 &&
                           !item.fabric_number2 &&
                           !item.fabric_length2
                         "
-                        >Missing&nbsp;</span
                       >
-                      <span v-show="!item.fabric_source_id">Supplier</span
-                      ><span v-show="!item.fabric_number"
-                        ><span v-show="!item.fabric_source_id">,</span
-                        >&nbsp;Fabric #</span
-                      >
+                        Missing&nbsp;
+                      </span>
+                      <span v-show="!item.fabric_source_id">Supplier</span>
+                      <span v-show="!item.fabric_number">
+                        <span v-show="!item.fabric_source_id">,</span>
+                        &nbsp;Fabric #
+                      </span>
                       <!-- Fab 1 length - is required -->
                       <span
                         v-show="
@@ -445,9 +460,10 @@
                         <span
                           v-show="!item.fabric_number || !item.fabric_source_id"
                         >
-                          &nbsp;and&nbsp;</span
-                        >Length</span
-                      >
+                          &nbsp;and&nbsp;
+                        </span>
+                        Length
+                      </span>
                     </div>
                     <!-- Fabric 2 -->
                     <div
@@ -476,24 +492,29 @@
                           !item.fabric_number2 &&
                           !item.fabric_length2
                         "
-                        >Missing&nbsp;</span
                       >
-                      <span v-show="!item.fabric_source_id2">Supplier</span
-                      ><span v-show="!item.fabric_number2"
-                        ><span v-show="!item.fabric_source_id2">,</span
-                        >&nbsp;Fabric #</span
-                      ><span
+                        Missing&nbsp;
+                      </span>
+                      <span v-show="!item.fabric_source_id2">Supplier</span>
+                      <span v-show="!item.fabric_number2">
+                        <span v-show="!item.fabric_source_id2">,</span>
+                        &nbsp;Fabric #
+                      </span>
+                      <span
                         v-show="
                           (!item.fabric_source_id2 && !item.fabric_length2) ||
                           !isInStock(item)
                         "
-                        ><span
+                      >
+                        <span
                           v-show="
                             !item.fabric_number2 || !item.fabric_source_id2
                           "
-                          >&nbsp;and&nbsp;</span
-                        >Length</span
-                      >
+                        >
+                          &nbsp;and&nbsp;
+                        </span>
+                        Length
+                      </span>
                     </div>
                   </v-tooltip>
                 </div>
@@ -507,14 +528,13 @@
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
                       <div v-on="{ ...onTooltip }">
-                        <v-icon size="20" class="check-color-match" disabled
-                          >mdi-checkbox-blank-off-outline</v-icon
-                        >
+                        <v-icon size="19" class="check-color-match" disabled>
+                          mdi-checkbox-blank-off-outline
+                        </v-icon>
                       </div>
                     </template>
-                    Manufacturer supplied fabric. No purchase order is
-                    required.</v-tooltip
-                  >
+                    Manufacturer supplied fabric. No purchase order is required.
+                  </v-tooltip>
                 </div>
                 <!-- Setting - Missing Manuf Shipping Info -->
                 <div
@@ -532,11 +552,12 @@
                         v-on="{ ...onTooltip }"
                         color="error"
                         class="cursor-default"
-                        >mdi-cog-box</v-icon
                       >
+                        mdi-cog-box
+                      </v-icon>
                     </template>
-                    <span
-                      >Missing shipping address for
+                    <span>
+                      Missing shipping address for
                       {{
                         item.manufacturer.showDisplayName
                           ? item.manufacturer.showDisplayName
@@ -559,8 +580,9 @@
                         v-on="{ ...onTooltip }"
                         color="error "
                         class="cursor-default"
-                        >mdi-cog-box</v-icon
                       >
+                        mdi-cog-box
+                      </v-icon>
                     </template>
                     <span>
                       {{
@@ -587,8 +609,9 @@
                         v-on="{ ...onTooltip }"
                         color="error "
                         class="cursor-default"
-                        >mdi-cog-box</v-icon
                       >
+                        mdi-cog-box
+                      </v-icon>
                     </template>
                     <span>The reply address is missing in the settings.</span>
                   </v-tooltip>
@@ -645,30 +668,33 @@
                 class="my-2 swatch rounded"
               >
                 <img :src="Image(item.fabric_image3)" />
-              </v-avatar></div
-          ></template>
+              </v-avatar>
+            </div>
+          </template>
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <div class="d-flex flex-column">
               <div class="w-100">
-                <span> {{ item.fabric_source }}</span>
+                <span>{{ item.fabric_source }}</span>
                 <span
                   v-if="item.fabric_number"
                   :class="{ 'ml-1': item.fabric_source }"
-                  >{{ item.fabric_number }}</span
-                ><span>{{ item.fabric_quantity }}</span>
+                >
+                  {{ item.fabric_number }}
+                </span>
+                <span>{{ item.fabric_quantity }}</span>
               </div>
               <div class="w-100">
-                <span> {{ item.fabric_source2 }}</span>
-                <span v-if="item.fabric_number2" class="ml-1">{{
-                  item.fabric_number2
-                }}</span>
+                <span>{{ item.fabric_source2 }}</span>
+                <span v-if="item.fabric_number2" class="ml-1">
+                  {{ item.fabric_number2 }}
+                </span>
               </div>
               <div class="w-100">
-                <span> {{ item.fabric_source3 }}</span>
-                <span v-if="item.fabric_number3" class="ml-1">{{
-                  item.fabric_number3
-                }}</span>
+                <span>{{ item.fabric_source3 }}</span>
+                <span v-if="item.fabric_number3" class="ml-1">
+                  {{ item.fabric_number3 }}
+                </span>
               </div>
             </div>
             <!-- Show No Fabric Supplier -->
@@ -681,9 +707,9 @@
                 !item.fabric_number2
               "
             >
-              <span class="grey--text font-italic"
-                >No fabric supplier selected</span
-              >
+              <span class="grey--text font-italic">
+                No fabric supplier selected
+              </span>
             </div>
           </template>
           <!-- Expand Content -->
@@ -706,9 +732,9 @@
                   "
                 >
                   <div class="mt-n1" style="padding-left: 6px">
-                    <v-icon size="21" color="blue darken-2"
-                      >mdi-arrow-right-bottom</v-icon
-                    >
+                    <v-icon size="21" color="blue darken-2">
+                      mdi-arrow-right-bottom
+                    </v-icon>
                   </div>
                   <div class="ml-2">
                     This garment was previously submitted on
@@ -741,16 +767,17 @@
                 "
                 size="18"
                 class="mr-2"
-                >{{
-                  selectedCount === 0
-                    ? "mdi-checkbox-blank-outline"
-                    : selectedCount < availableGarmentsToSubmit
-                    ? "mdi-checkbox-intermediate-variant"
-                    : selectedCount === availableGarmentsToSubmit
-                    ? "mdi-checkbox-marked-outline"
-                    : ""
-                }}</v-icon
               >
+                {{
+                  selectedCount === 0
+                    ? 'mdi-checkbox-blank-outline'
+                    : selectedCount < availableGarmentsToSubmit
+                    ? 'mdi-checkbox-intermediate-variant'
+                    : selectedCount === availableGarmentsToSubmit
+                    ? 'mdi-checkbox-marked-outline'
+                    : ''
+                }}
+              </v-icon>
               <div
                 class=""
                 :class="
@@ -782,16 +809,17 @@
                 "
                 size="18"
                 class="mr-2"
-                >{{
-                  selectedCountPO === 0
-                    ? "mdi-checkbox-blank-outline"
-                    : selectedCountPO < totalFabricPO
-                    ? "mdi-checkbox-intermediate-variant"
-                    : selectedCountPO === totalFabricPO
-                    ? "mdi-checkbox-marked-outline"
-                    : ""
-                }}</v-icon
               >
+                {{
+                  selectedCountPO === 0
+                    ? 'mdi-checkbox-blank-outline'
+                    : selectedCountPO < totalFabricPO
+                    ? 'mdi-checkbox-intermediate-variant'
+                    : selectedCountPO === totalFabricPO
+                    ? 'mdi-checkbox-marked-outline'
+                    : ''
+                }}
+              </v-icon>
               <div
                 class="grey--text"
                 :class="
@@ -820,8 +848,8 @@
               block
             >
               <v-icon left class="mr-2">mdi-send-outline</v-icon>
-              Submit</v-btn
-            >
+              Submit
+            </v-btn>
           </div>
         </v-card-text>
       </v-card-actions>
@@ -879,570 +907,654 @@
         </v-btn>
       </v-card-actions> -->
     </v-card>
-    <order-confirmation-modal ref="orderConfirmation" :loader="isSubmitting" />
+    <order-confirmation-modal
+      ref="orderConfirmation"
+      :orderStatus="submittingStatus"
+      :garment-count="selectedCount"
+      :fabric-count="selectedCountPO"
+      :isLoading="isSubmitting"
+      @close="handleCloseOrderConfirmationMoal"
+    />
   </v-dialog>
 </template>
 
 <script>
-import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
-import { mapGetters } from "vuex";
-import { isNotNullish } from "@/utils/utils";
-import { filters } from "@/utils/filters";
-import _ from "lodash";
+  import OrderConfirmationModal from './OrderConfirmationModal.vue';
+  import { mapGetters } from 'vuex';
+  import { isNotNullish, addDelay } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import { INITIAL_ORDER_SUBMITTING_STATUS, STATUS } from '@/utils/constant';
+  import _ from 'lodash';
 
-export default {
-  components: { OrderConfirmationModal },
-  props: {
-    activator: String,
-    orderId: Number,
-    submitOrderData: {
-      type: Array,
-      default: () => [],
+  export default {
+    components: { OrderConfirmationModal },
+    props: {
+      activator: String,
+      orderId: Number,
+      submitOrderData: {
+        type: Array,
+        default: () => [],
+      },
+      customer: {
+        type: Object,
+        default: () => {},
+      },
     },
-    customer: {
-      type: Object,
-      default: () => {},
+    data() {
+      return {
+        isOpen: false,
+        isLoading: false,
+        isSubmitting: false,
+        showStatusModal: true,
+        disableBtn: true,
+        headers: [
+          {
+            text: '',
+            value: 'action',
+            sortable: false,
+            width: '1%',
+          },
+          {
+            text: '',
+            value: 'garmentTypeName',
+            sortable: false,
+            width: '30%',
+          },
+          {
+            text: '',
+            value: 'fabricImage',
+            sortable: false,
+            width: '1%',
+            align: 'right',
+          },
+          {
+            text: '',
+            value: 'fabricDetails',
+            sortable: false,
+            width: '300px',
+          },
+          {
+            text: '',
+            value: 'garmentNumber',
+            sortable: false,
+            width: '30%',
+          },
+        ],
+        headerCheckbox: [],
+        headerCheckboxPO: [],
+        toggleBtn: false,
+        booleanForHeaderWatch: true,
+        booleanForHeaderPOWatch: true,
+        companyMails: null,
+        manufMails: null,
+        carbonType: null,
+        storeName: localStorage.getItem('storeName') || '',
+        availableManufMails: [],
+        availableManufIds: [],
+        fabricSourceEmails: [],
+        shippingAddresses: [],
+        fabricShippings: [],
+        manufacturers: [],
+        submittingStatus: { ...INITIAL_ORDER_SUBMITTING_STATUS },
+      };
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      isLoading: false,
-      isSubmitting: false,
-      disableBtn: true,
-      headers: [
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          width: "1%",
-        },
-        {
-          text: "",
-          value: "garmentTypeName",
-          sortable: false,
-          width: "30%",
-        },
-        {
-          text: "",
-          value: "fabricImage",
-          sortable: false,
-          width: "1%",
-          align: "right",
-        },
-        {
-          text: "",
-          value: "fabricDetails",
-          sortable: false,
-          width: "300px",
-        },
-        {
-          text: "",
-          value: "garmentNumber",
-          sortable: false,
-          width: "30%",
-        },
-      ],
-      headerCheckbox: [],
-      headerCheckboxPO: [],
-      toggleBtn: false,
-      booleanForHeaderWatch: true,
-      booleanForHeaderPOWatch: true,
-      companyMails: null,
-      manufMails: null,
-      carbonType: null,
-      storeName: localStorage.getItem("storeName") || "",
-      availableManufMails: [],
-      availableManufIds: [],
-      fabricSourceEmails: [],
-      shippingAddresses: [],
-      fabricShippings: [],
-      manufacturers: [],
-    };
-  },
-  methods: {
-    async open() {
-      await this.getManufacturers();
-      await this.getEmails();
-      await this.fetchSelectedFabricSourceEmails();
-      await this.fetchShippingAddresses(
-        this.submitOrderData.map((item) => item.manufacturer.id)
-      );
-      await this.fetchSpecialShippingAddresses(
-        this.submitOrderData.map((item) => item.manufacturer.id)
-      );
-      this.isOpen = true;
-      this.headerCheckbox = [];
-      this.headerCheckboxPO = [];
-      this.booleanForHeaderWatch = true;
-      this.booleanForHeaderPOWatch = true;
-      this.toggleBtn = false;
-      this.isSubmitting = false;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    Image(val) {
-      let img = require("../../../assets/imgs/fabric_bg.png");
-      if (val) {
-        img = val;
-      }
-      return img;
-    },
-    selectAll() {
-      if (this.submitOrderData.length > 0) {
-        this.submitOrderData.map((param) => {
-          this.selectItem(param, "Table");
-          this.selectItemPO(param, "Table");
-        });
-      }
-    },
-    selectItemBoth(param, call) {
-      this.selectItem(param, call);
-      this.selectItemPO(param, call);
-    },
-    selectItem(param, call) {
-      if (
-        this.companyMails &&
-        this.availableManufMails.includes(param.manufacturer.name) &&
-        !this.checkRequiredField(param)
-      ) {
-        if (call === "Table") {
-          this.submitOrderData.forEach((el) => {
-            if (el.id === param.id && !el.submittedDate) {
-              el.action = !param.action;
-              this.checkHeaderBox(el);
-            }
+    methods: {
+      async open() {
+        await this.getManufacturers();
+        await this.getEmails();
+        await this.fetchSelectedFabricSourceEmails();
+        await this.fetchShippingAddresses(
+          this.submitOrderData.map((item) => item.manufacturer.id)
+        );
+        await this.fetchSpecialShippingAddresses(
+          this.submitOrderData.map((item) => item.manufacturer.id)
+        );
+        this.isOpen = true;
+        this.headerCheckbox = [];
+        this.headerCheckboxPO = [];
+        this.booleanForHeaderWatch = true;
+        this.booleanForHeaderPOWatch = true;
+        this.toggleBtn = false;
+        this.isSubmitting = false;
+        this.showStatusModal = false;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      Image(val) {
+        let img = require('../../../assets/imgs/fabric_bg.png');
+        if (val) {
+          img = val;
+        }
+        return img;
+      },
+      selectAll() {
+        if (this.submitOrderData.length > 0) {
+          this.submitOrderData.map((param) => {
+            this.selectItem(param, 'Table');
+            this.selectItemPO(param, 'Table');
           });
-        } else {
-          this.checkHeaderBox(param);
         }
-      }
-    },
-    selectItemPO(param, call) {
-      if (
-        this.companyMails &&
-        this.availableManufMails.includes(param.manufacturer.name)
-      ) {
-        if (call === "Table") {
-          this.submitOrderData.forEach((el) => {
-            if (el.id === param.id) {
-              if (param.action_po == false && !this.getPOEnabled(el)) {
-                return;
-              }
-              el.action_po = !param.action_po;
-              this.checkHeaderBoxPO(el);
-            }
-          });
-        } else {
-          this.checkHeaderBoxPO(param);
-        }
-      }
-    },
-    async getManufacturers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
-        vm.manufacturers = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async continueSending() {
-      try {
-        this.isSubmitting = true;
-        if (this.selectedCountPO) {
-          await this.sendToFabricPO();
-          this.cancel();
-        }
-        if (!this.selectedCount) {
-          this.isSubmitting = false;
-          return;
-        }
-        this.$refs.orderConfirmation.open();
-        this.cancel();
-        const filteredArray = this.submitOrderData.filter((el) => el.action);
-        let garments = [];
-        let toEmails = [];
-        let lockGarmentIds = [],
-          portalManuIds = [];
-        filteredArray.forEach((el) => {
-          let obj = {};
-          obj["garmentId"] = el.id ? el.id : "--";
-          obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
-          obj["priority"] = el.priority ? el.priority : "--";
-          obj["needBy"] = el.needBy ? filters.filteredDate(el.needBy) : "--";
-          obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
-          obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
-          obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
-          obj["fabricQty"] = el.fabric_quantity ? el.fabric_quantity : "--";
-          obj["manufacturerID"] = el.manufacturer.id
-            ? el.manufacturer.id
-            : "--";
-          obj["manufacturerName"] = el.manufacturer.name
-            ? el.manufacturer.name
-            : "--";
-          // send only unlocked garment to lock
-          if (el.garmentStatus !== "locked") {
-            lockGarmentIds.push(obj.garmentId);
-          }
-          garments.push(obj);
-          const hasPortal = !!el.manufacturer.portal;
-          if (hasPortal && el.submittedDate) {
-            return;
-          }
-          const getEmail = this.manufMails.filter(
-            (ele) => ele.manu.id === el.manufacturer.id
-          );
-          if (getEmail && getEmail.length) {
-            getEmail.forEach((mail) => {
-              if (
-                !toEmails.find(
-                  (element) =>
-                    element.manufId === mail.manu.id &&
-                    element.email === mail.email
-                )
-              ) {
-                toEmails.push({
-                  email: mail.email,
-                  manufId: mail.manu.id,
-                  carbonType: mail.carbonType,
-                  hasPortal,
-                });
+      },
+      selectItemBoth(param, call) {
+        this.selectItem(param, call);
+        this.selectItemPO(param, call);
+      },
+      selectItem(param, call) {
+        if (
+          this.companyMails &&
+          this.availableManufMails.includes(param.manufacturer.name) &&
+          !this.checkRequiredField(param)
+        ) {
+          if (call === 'Table') {
+            this.submitOrderData.forEach((el) => {
+              if (el.id === param.id && !el.submittedDate) {
+                el.action = !param.action;
+                this.checkHeaderBox(el);
               }
             });
-          } else if (hasPortal) {
-            portalManuIds.push(el.manufacturer.id);
-          }
-        });
-        const customerName =
-          this.customer.firstName + " " + this.customer.lastName;
-        const currentDate = new Date().toISOString().substr(0, 10);
-
-        const uniqueManu = [
-          ...new Set([
-            ...toEmails.map((item) => item.manufId),
-            ...portalManuIds,
-          ]),
-        ]; // [ 'A', 'B']
-
-        for (const data of uniqueManu) {
-          const isPortalManufacturer = toEmails.some(
-            (el) => el.manufId == data && el.hasPortal
-          );
-          let filteredGarments = [];
-          garments.forEach((garment) => {
-            if (garment.manufacturerID === data) {
-              filteredGarments.push(garment);
-            }
-          });
-          let filteredToEmails = [];
-          let filteredOnlyEmails = [];
-          toEmails.forEach((mail) => {
-            if (mail.manufId === data) {
-              filteredToEmails.push(mail);
-              filteredOnlyEmails.push(mail.email);
-            }
-          });
-
-          const checkBCC = (obj) => obj.carbonType === "bcc";
-
-          if (filteredToEmails.some(checkBCC)) this.carbonType = "bcc";
-          else this.carbonType = "cc";
-
-          let hasMeasurements = false;
-          let manufacturerName = "";
-          if (filteredGarments.length) {
-            const garmentId =
-              filteredGarments[filteredGarments.length - 1].garmentId;
-            const resp1 = await this.$http.get(
-              `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
-            );
-            hasMeasurements = resp1.data;
-            manufacturerName = filteredGarments[0].manufacturerName;
-          }
-
-          const payload = {
-            replyEmail: this.companyMails ? this.companyMails.email : "--",
-            location: window.location.origin,
-            to: filteredOnlyEmails,
-            carbonType: this.carbonType,
-            adminEmail: this.companyMails ? this.companyMails.email : "--",
-            storeId: this.storeId,
-            storeName: this.storeName,
-            customerName: customerName,
-            date: filters.filteredDate(currentDate),
-            garments: filteredGarments, //,
-            hasMeasurements,
-            manufacturerName,
-            isPortalManufacturer,
-            clothier:
-              this.$auth.user["https://api.mtmpro.com/firstName"] +
-              " " +
-              this.$auth.user["https://api.mtmpro.com/lastName"],
-            //token: "Bearer " + this.$auth.accessToken,
-            //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
-          };
-          const headers = {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + this.$auth.accessToken,
-          };
-          try {
-            await this.$http.post(
-              `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-              payload,
-              { headers: headers }
-            );
-            this.updateGarmentStatus(garments);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            this.$root.openSnackbar(obj);
+          } else {
+            this.checkHeaderBox(param);
           }
         }
-
+      },
+      selectItemPO(param, call) {
+        if (
+          this.companyMails &&
+          this.availableManufMails.includes(param.manufacturer.name)
+        ) {
+          if (call === 'Table') {
+            this.submitOrderData.forEach((el) => {
+              if (el.id === param.id) {
+                if (param.action_po == false && !this.getPOEnabled(el)) {
+                  return;
+                }
+                el.action_po = !param.action_po;
+                this.checkHeaderBoxPO(el);
+              }
+            });
+          } else {
+            this.checkHeaderBoxPO(param);
+          }
+        }
+      },
+      async getManufacturers() {
+        const vm = this;
         try {
-          if (lockGarmentIds.length) {
-            await this.$http.post(`garment/lock-multiple`, {
-              custId: this.customer.id,
-              storeId: this.storeId,
-              garments: lockGarmentIds,
-              createdBy: this.$auth.user.picture,
-            });
-          }
+          const resp = await vm.$http.get(
+            `/manufacturers?storeId=${vm.storeId}`
+          );
+          vm.manufacturers = resp.data;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      initializeSubmittingStatus() {
+        this.submittingStatus = { ...INITIAL_ORDER_SUBMITTING_STATUS };
+        if (!this.selectedCountPO) {
+          this.submittingStatus.addingFabrics = STATUS.NOT_AVAILABLE;
+        }
+      },
+      checkSubmitStatus() {
+        const isSuccess =
+          this.submittingStatus.lockingGarmentData !== STATUS.FAILURE &&
+          this.submittingStatus.sendingToManufacturerPortal !==
+            STATUS.FAILURE &&
+          this.submittingStatus.compilingAndEmailing !== STATUS.FAILURE &&
+          this.submittingStatus.updatingStatuses !== STATUS.FAILURE &&
+          this.submittingStatus.addingFabrics !== STATUS.FAILURE;
+        this.submittingStatus.checkingSystem = isSuccess
+          ? STATUS.SUCCESS
+          : STATUS.FAILURE;
+      },
+      async continueSending() {
+        try {
+          this.isSubmitting = true;
+          this.initializeSubmittingStatus();
+          if (this.selectedCount) {
+            this.showStatusModal = true;
+            this.isOpen = false;
+            this.submittingStatus.compilingAndEmailing = STATUS.LOADING;
+            this.$refs.orderConfirmation.open();
+            const filteredArray = this.submitOrderData.filter(
+              (el) => el.action
+            );
+            let garments = [];
+            let toEmails = [];
+            let lockGarmentIds = [],
+              portalManuIds = [];
+            filteredArray.forEach((el) => {
+              let obj = {};
+              obj['garmentId'] = el.id ? el.id : '--';
+              obj['garmentName'] = el.garmentTypeName
+                ? el.garmentTypeName
+                : '--';
+              obj['priority'] = el.priority ? el.priority : '--';
+              obj['needBy'] = el.needBy
+                ? filters.filteredDate(el.needBy)
+                : '--';
+              obj['garmentNumber'] = el.garmentNumber ? el.garmentNumber : '--';
+              obj['fabricSource'] = el.fabric_source ? el.fabric_source : '--';
+              obj['fabricNumber'] = el.fabric_number ? el.fabric_number : '--';
+              obj['fabricQty'] = el.fabric_quantity ? el.fabric_quantity : '--';
+              obj['manufacturerID'] = el.manufacturer.id
+                ? el.manufacturer.id
+                : '--';
+              obj['manufacturerName'] = el.manufacturer.name
+                ? el.manufacturer.name
+                : '--';
+              // send only unlocked garment to lock
+              if (el.garmentStatus !== 'locked') {
+                lockGarmentIds.push(obj.garmentId);
+              }
+              garments.push(obj);
+              const hasPortal = !!el.manufacturer.portal;
+              if (hasPortal && el.submittedDate) {
+                return;
+              }
+              const getEmail = this.manufMails.filter(
+                (ele) => ele.manu.id === el.manufacturer.id
+              );
+              if (getEmail && getEmail.length) {
+                getEmail.forEach((mail) => {
+                  if (
+                    !toEmails.find(
+                      (element) =>
+                        element.manufId === mail.manu.id &&
+                        element.email === mail.email
+                    )
+                  ) {
+                    toEmails.push({
+                      email: mail.email,
+                      manufId: mail.manu.id,
+                      carbonType: mail.carbonType,
+                      hasPortal,
+                    });
+                  }
+                });
+              } else if (hasPortal) {
+                portalManuIds.push(el.manufacturer.id);
+              }
+            });
+            const customerName =
+              this.customer.firstName + ' ' + this.customer.lastName;
+            const currentDate = new Date().toISOString().substr(0, 10);
+
+            const uniqueManu = [
+              ...new Set([
+                ...toEmails.map((item) => item.manufId),
+                ...portalManuIds,
+              ]),
+            ]; // [ 'A', 'B']
+
+            for (const data of uniqueManu) {
+              const isPortalManufacturer = toEmails.some(
+                (el) => el.manufId == data && el.hasPortal
+              );
+              let filteredGarments = [];
+              garments.forEach((garment) => {
+                if (garment.manufacturerID === data) {
+                  filteredGarments.push(garment);
+                }
+              });
+              let filteredToEmails = [];
+              let filteredOnlyEmails = [];
+              toEmails.forEach((mail) => {
+                if (mail.manufId === data) {
+                  filteredToEmails.push(mail);
+                  filteredOnlyEmails.push(mail.email);
+                }
+              });
+
+              const checkBCC = (obj) => obj.carbonType === 'bcc';
+
+              if (filteredToEmails.some(checkBCC)) this.carbonType = 'bcc';
+              else this.carbonType = 'cc';
+
+              let hasMeasurements = false;
+              let manufacturerName = '';
+              if (filteredGarments.length) {
+                const garmentId =
+                  filteredGarments[filteredGarments.length - 1].garmentId;
+                const resp1 = await this.$http.get(
+                  `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
+                );
+                hasMeasurements = resp1.data;
+                manufacturerName = filteredGarments[0].manufacturerName;
+              }
+
+              const payload = {
+                replyEmail: this.companyMails ? this.companyMails.email : '--',
+                location: window.location.origin,
+                to: filteredOnlyEmails,
+                carbonType: this.carbonType,
+                adminEmail: this.companyMails ? this.companyMails.email : '--',
+                storeId: this.storeId,
+                storeName: this.storeName,
+                customerName: customerName,
+                date: filters.filteredDate(currentDate),
+                garments: filteredGarments, //,
+                hasMeasurements,
+                manufacturerName,
+                isPortalManufacturer,
+                clothier:
+                  this.$auth.user['https://api.mtmpro.com/firstName'] +
+                  ' ' +
+                  this.$auth.user['https://api.mtmpro.com/lastName'],
+                //token: "Bearer " + this.$auth.accessToken,
+                //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
+              };
+              const headers = {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + this.$auth.accessToken,
+              };
+              try {
+                await this.$http.post(
+                  `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+                  payload,
+                  { headers: headers }
+                );
+                this.submittingStatus.compilingAndEmailingSuccessCount++;
+              } catch (error) {
+                console.error('email', error);
+                this.submittingStatus.compilingAndEmailingFailureCount++;
+              }
+            }
+            this.submittingStatus.compilingAndEmailing = this.submittingStatus
+              .compilingAndEmailingFailureCount
+              ? STATUS.FAILURE
+              : STATUS.SUCCESS;
+
+            if (this.submittingStatus.compilingAndEmailing === STATUS.SUCCESS) {
+              try {
+                this.submittingStatus.lockingGarmentData = STATUS.LOADING;
+                await addDelay(1000);
+                if (lockGarmentIds.length) {
+                  await this.$http.post(`garment/lock-multiple`, {
+                    custId: this.customer.id,
+                    storeId: this.storeId,
+                    garments: lockGarmentIds,
+                    createdBy: this.$auth.user.picture,
+                  });
+                }
+                this.submittingStatus.lockingGarmentData = STATUS.SUCCESS;
+              } catch (error) {
+                this.submittingStatus.lockingGarmentData = STATUS.FAILURE;
+                console.error('locking', error);
+              }
+
+              this.submittingStatus.updatingStatuses = STATUS.LOADING;
+              await addDelay(1000);
+              const isUpdateStatusSuccess =
+                await this.updateGarmentStatus(garments);
+              this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
+                ? STATUS.SUCCESS
+                : STATUS.FAILURE;
+            }
+          }
+          if (this.selectedCountPO) {
+            this.submittingStatus.addingFabrics = STATUS.LOADING;
+            await addDelay(1000);
+            const isSuccess = await this.sendToFabricPO();
+            this.submittingStatus.addingFabrics = isSuccess
+              ? STATUS.SUCCESS
+              : STATUS.FAILURE;
+            if (!this.selectedCount) {
+              this.cancel();
+            }
+          }
+          this.$emit('updateCard');
+        } catch (error) {
+          console.log(error);
+        }
+        this.submittingStatus.checkingSystem = STATUS.LOADING;
+        await addDelay(1000);
+        this.checkSubmitStatus();
+        await addDelay(2000);
+        this.isSubmitting = false;
+      },
+      handleCloseOrderConfirmationMoal() {
+        this.showStatusModal = false;
+        this.cancel();
+      },
+      checkHeaderBox(param) {
+        this.booleanForHeaderWatch = false;
+        if (param.action) {
+          const filteredArray = this.submitOrderData.filter(
+            (el) =>
+              param.manufacturer.id === el.manufacturer.id &&
+              !el.action &&
+              !el.submittedDate
+          );
+          if (!filteredArray.length) {
+            this.headerCheckbox.push(param.manufacturer.name);
+          }
+        } else {
+          const filteredArray = this.headerCheckbox.filter(
+            (el) => param.manufacturer.name === el
+          );
+          if (filteredArray.length) {
+            const resultArray = this.headerCheckbox.filter(
+              (el) => param.manufacturer.name !== el
+            );
+            this.headerCheckbox = resultArray;
+          }
+        }
+        setTimeout(() => {
+          this.booleanForHeaderWatch = true;
+        }, 1000);
+      },
+      checkHeaderBoxPO(param) {
+        this.booleanForHeaderPOWatch = false;
+        if (param.action_po) {
+          const filteredArray = this.submitOrderData.filter(
+            (el) =>
+              param.manufacturer.id === el.manufacturer.id &&
+              !el.action_po &&
+              ((!el.is_stock_1 && el.fabric_source_id) ||
+                (!el.is_stock_2 && el.fabric_source_id2))
+          );
+          if (!filteredArray.length) {
+            this.headerCheckboxPO.push(param.manufacturer.name);
+          }
+        } else {
+          const filteredArray = this.headerCheckboxPO.filter(
+            (el) => param.manufacturer.name === el
+          );
+          if (filteredArray.length) {
+            const resultArray = this.headerCheckboxPO.filter(
+              (el) => param.manufacturer.name !== el
+            );
+            this.headerCheckboxPO = resultArray;
+          }
+        }
+        setTimeout(() => {
+          this.booleanForHeaderPOWatch = true;
+        }, 1000);
+      },
+      async getEmails() {
+        try {
+          const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+          const respo = await this.$http.get(
+            `/manufacturers/email/${this.storeId}`
+          );
+
+          this.companyMails = resp.data.length ? resp.data[0] : null;
+          this.manufMails = respo.data.emails;
+          if (!this.storeName) {
+            this.storeName = respo.data.storeData[0].name;
+          }
+          this.manufMails.forEach((el) => {
+            if (!this.availableManufMails.includes(el.manu.name)) {
+              this.availableManufMails.push(el.manu.name);
+            }
+            if (!this.availableManufIds.includes(el.manu.id)) {
+              this.availableManufIds.push(el.manu.id);
+            }
+          });
+          this.manufacturers.forEach((el) => {
+            if (!el.portal) {
+              return;
+            }
+            if (!this.availableManufMails.includes(el.name)) {
+              this.availableManufMails.push(el.name);
+            }
+            if (!this.availableManufIds.includes(el.id)) {
+              this.availableManufIds.push(el.id);
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
           this.$root.openSnackbar(obj);
         }
-        this.$emit("updateCard");
-      } catch (error) {
-        console.log(error);
-      }
-      this.isSubmitting = false;
-    },
-    checkHeaderBox(param) {
-      this.booleanForHeaderWatch = false;
-      if (param.action) {
-        const filteredArray = this.submitOrderData.filter(
-          (el) =>
-            param.manufacturer.id === el.manufacturer.id &&
-            !el.action &&
-            !el.submittedDate
-        );
-        if (!filteredArray.length) {
-          this.headerCheckbox.push(param.manufacturer.name);
-        }
-      } else {
-        const filteredArray = this.headerCheckbox.filter(
-          (el) => param.manufacturer.name === el
-        );
-        if (filteredArray.length) {
-          const resultArray = this.headerCheckbox.filter(
-            (el) => param.manufacturer.name !== el
-          );
-          this.headerCheckbox = resultArray;
-        }
-      }
-      setTimeout(() => {
-        this.booleanForHeaderWatch = true;
-      }, 1000);
-    },
-    checkHeaderBoxPO(param) {
-      this.booleanForHeaderPOWatch = false;
-      if (param.action_po) {
-        const filteredArray = this.submitOrderData.filter(
-          (el) =>
-            param.manufacturer.id === el.manufacturer.id &&
-            !el.action_po &&
-            ((!el.is_stock_1 && el.fabric_source_id) ||
-              (!el.is_stock_2 && el.fabric_source_id2))
-        );
-        if (!filteredArray.length) {
-          this.headerCheckboxPO.push(param.manufacturer.name);
-        }
-      } else {
-        const filteredArray = this.headerCheckboxPO.filter(
-          (el) => param.manufacturer.name === el
-        );
-        if (filteredArray.length) {
-          const resultArray = this.headerCheckboxPO.filter(
-            (el) => param.manufacturer.name !== el
-          );
-          this.headerCheckboxPO = resultArray;
-        }
-      }
-      setTimeout(() => {
-        this.booleanForHeaderPOWatch = true;
-      }, 1000);
-    },
-    async getEmails() {
-      try {
-        const resp = await this.$http.get(`/stores/email/${this.storeId}`);
-        const respo = await this.$http.get(
-          `/manufacturers/email/${this.storeId}`
-        );
-
-        this.companyMails = resp.data.length ? resp.data[0] : null;
-        this.manufMails = respo.data.emails;
-        if (!this.storeName) {
-          this.storeName = respo.data.storeData[0].name;
-        }
-        this.manufMails.forEach((el) => {
-          if (!this.availableManufMails.includes(el.manu.name)) {
-            this.availableManufMails.push(el.manu.name);
-          }
-          if (!this.availableManufIds.includes(el.manu.id)) {
-            this.availableManufIds.push(el.manu.id);
-          }
+      },
+      async updateGarmentStatus(param) {
+        let idArray = [];
+        param.forEach((el) => {
+          idArray.push(el.garmentId);
         });
-        this.manufacturers.forEach((el) => {
-          if (!el.portal) {
-            return;
-          }
-          if (!this.availableManufMails.includes(el.name)) {
-            this.availableManufMails.push(el.name);
-          }
-          if (!this.availableManufIds.includes(el.id)) {
-            this.availableManufIds.push(el.id);
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async updateGarmentStatus(param) {
-      let idArray = [];
-      param.forEach((el) => {
-        idArray.push(el.garmentId);
-      });
-      try {
-        const payload = {
-          productionStatus: "Submitted",
-          submittedUser: this.$auth.user.sub,
-          submittedDate: new Date(),
-          ids: idArray,
-        };
-        await this.$http.post("/garment/prodStatus", payload);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async sendToFabricPO() {
-      try {
-        this.isLoading = true;
-        const filteredArray = this.submitOrderData
-          .filter((el) => el.action_po)
-          .map((el) => {
-            const obj = {
-              garmentId: el.id,
-              manuId: el.manufacturer.id,
-            };
-            return obj;
-          });
-        const payload = {
-          storeId: this.storeId,
-          poList: filteredArray,
-        };
-        const resp = await this.$http.post("/fabric-po/create", payload);
+        try {
+          const payload = {
+            productionStatus: 'Submitted',
+            submittedUser: this.$auth.user.sub,
+            submittedDate: new Date(),
+            ids: idArray,
+          };
+          await this.$http.post('/garment/prodStatus', payload);
+          return true;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      async sendToFabricPO() {
+        try {
+          this.isLoading = true;
+          const filteredArray = this.submitOrderData
+            .filter((el) => el.action_po)
+            .map((el) => {
+              const obj = {
+                garmentId: el.id,
+                manuId: el.manufacturer.id,
+              };
+              return obj;
+            });
+          const payload = {
+            storeId: this.storeId,
+            poList: filteredArray,
+          };
+          const resp = await this.$http.post('/fabric-po/create', payload);
 
-        if (resp.data) {
-          const { message, purchasedFabrics } = resp.data;
-          const msgs = [];
-          purchasedFabrics.forEach((pf) => {
-            const garment = this.submitOrderData.find(
-              (garment) => garment.id == pf.garmentId
-            );
-
-            if (garment) {
-              msgs.push(
-                garment.fabric_source +
-                  " " +
-                  garment.fabric_number +
-                  " was already sent in PO #" +
-                  pf.fabricPO.aliasId +
-                  " on " +
-                  filters.filteredDate(new Date(pf.fabricPO.createdDate))
+          if (resp.data) {
+            const { message, purchasedFabrics } = resp.data;
+            const msgs = [];
+            purchasedFabrics.forEach((pf) => {
+              const garment = this.submitOrderData.find(
+                (garment) => garment.id == pf.garmentId
               );
-            }
-          });
 
-          msgs.forEach((msg) => {
-            const obj = {
-              message: msg,
-              color: "error",
-            };
-            this.$root.openSnackbar(obj);
-          });
+              if (garment) {
+                msgs.push(
+                  garment.fabric_source +
+                    ' ' +
+                    garment.fabric_number +
+                    ' was already sent in PO #' +
+                    pf.fabricPO.aliasId +
+                    ' on ' +
+                    filters.filteredDate(new Date(pf.fabricPO.createdDate))
+                );
+              }
+            });
+
+            msgs.forEach((msg) => {
+              const obj = {
+                message: msg,
+                color: 'error',
+              };
+              this.$root.openSnackbar(obj);
+            });
+          }
+          this.isLoading = false;
+          return true;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+          return false;
         }
-        this.isLoading = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async fetchSelectedFabricSourceEmails() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/email/${this.storeId}`
-        );
+      },
+      async fetchSelectedFabricSourceEmails() {
+        try {
+          const resp = await this.$http.get(
+            `/fabric-sources/email/${this.storeId}`
+          );
 
-        this.fabricSourceEmails = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    hasEmails(item) {
-      let hasEmail1 = this.fabricSourceEmails.some((sourceEmail) => {
-        return (
-          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id
-        );
-      });
-      let hasEmail2 = this.fabricSourceEmails.some((sourceEmail) => {
-        return (
-          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id2
-        );
-      });
-      let hasEmail3 = this.fabricSourceEmails.some((sourceEmail) => {
-        return (
-          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id3
-        );
-      });
+          this.fabricSourceEmails = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      hasEmails(item) {
+        let hasEmail1 = this.fabricSourceEmails.some((sourceEmail) => {
+          return (
+            sourceEmail.fs2storeSelected.fabricSource.id ==
+            item.fabric_source_id
+          );
+        });
+        let hasEmail2 = this.fabricSourceEmails.some((sourceEmail) => {
+          return (
+            sourceEmail.fs2storeSelected.fabricSource.id ==
+            item.fabric_source_id2
+          );
+        });
+        let hasEmail3 = this.fabricSourceEmails.some((sourceEmail) => {
+          return (
+            sourceEmail.fs2storeSelected.fabricSource.id ==
+            item.fabric_source_id3
+          );
+        });
 
-      // in case of one fabric
-      if (!item.fabric_source_id2) {
-        if (item.is_stock_1) {
+        // in case of one fabric
+        if (!item.fabric_source_id2) {
+          if (item.is_stock_1) {
+            return true;
+          }
+          return hasEmail1;
+        }
+
+        // in case of two fabrics
+        if (!item.fabric_source_id3) {
+          if (item.is_stock_1 && item.is_stock_2) {
+            return false;
+          }
+          if (!item.is_stock_1 && !hasEmail1) {
+            return false;
+          }
+          if (!item.is_stock_2 && !hasEmail2) {
+            return false;
+          }
           return true;
         }
-        return hasEmail1;
-      }
 
-      // in case of two fabrics
-      if (!item.fabric_source_id3) {
-        if (item.is_stock_1 && item.is_stock_2) {
+        // in case of three fabrics
+        if (item.is_stock_1 && item.is_stock_2 && item.is_stock_3) {
           return false;
         }
         if (!item.is_stock_1 && !hasEmail1) {
@@ -1451,513 +1563,506 @@ export default {
         if (!item.is_stock_2 && !hasEmail2) {
           return false;
         }
+        if (!item.is_stock_3 && !hasEmail3) {
+          return false;
+        }
         return true;
-      }
-
-      // in case of three fabrics
-      if (item.is_stock_1 && item.is_stock_2 && item.is_stock_3) {
-        return false;
-      }
-      if (!item.is_stock_1 && !hasEmail1) {
-        return false;
-      }
-      if (!item.is_stock_2 && !hasEmail2) {
-        return false;
-      }
-      if (!item.is_stock_3 && !hasEmail3) {
-        return false;
-      }
-      return true;
-    },
-    async fetchShippingAddresses(manuIds) {
-      try {
-        const resp = await this.$http.post(
-          `/manufacturers/shipping-address?storeId=${this.storeId}`,
-          {
-            manuIds,
-          }
-        );
-        this.shippingAddresses = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    hasShippingInfo(manuId) {
-      const hasShippingInfo = this.shippingAddresses.some((shipping) => {
-        return shipping.manu.id == manuId && !!shipping.shippingAddress;
-      });
-      const hasSpecialShippingInfo = this.fabricShippings.some((shipping) => {
-        return shipping.manu.id == manuId && !!shipping.shippingAddress;
-      });
-      return hasShippingInfo || hasSpecialShippingInfo;
-    },
-    hasFabricInfo(item) {
-      let firstFabric =
-        isNotNullish(item.fabric_source_id) &&
-        !!item.fabric_number &&
-        (item.fabric_length || item.is_stock_1);
-      let secondFabric =
-        isNotNullish(item.fabric_source_id2) &&
-        !!item.fabric_number2 &&
-        (item.fabric_length2 || item.is_stock_2);
-      let thirdFabric =
-        isNotNullish(item.fabric_source_id3) &&
-        !!item.fabric_number3 &&
-        (item.fabric_length3 || item.is_stock_3);
-      if (item.fabric_source_id3) {
-        return firstFabric && secondFabric && thirdFabric;
-      } else if (item.fabric_source_id2) {
-        return firstFabric && secondFabric;
-      } else {
-        return firstFabric;
-      }
-    },
-    countFabricIssue(item) {
-      let firstFabric =
-        (isNotNullish(item.fabric_source_id) &&
-          !!item.fabric_number &&
-          item.fabric_length) ||
-        item.is_stock_1;
-      let secondFabric =
-        (isNotNullish(item.fabric_source_id2) &&
-          !!item.fabric_number2 &&
-          item.fabric_length2) ||
-        item.is_stock_2;
-      let count = 0;
-      if (item.fabric_source_id) {
-        count = firstFabric == false;
-      }
-      if (item.fabric_source_id2) {
-        return count + (secondFabric == false);
-      } else {
-        return count;
-      }
-    },
-    getTotalFabricIssue() {
-      let total = 0;
-      this.submitOrderData.forEach((item) => {
-        total += this.countFabricIssue(item);
-      });
-      return total;
-    },
-    getPOEnabled(item) {
-      if (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) {
-        return false;
-      }
-
-      if (!this.hasEmails(item)) {
-        return false;
-      }
-
-      if (
-        !this.companyMails ||
-        !this.availableManufMails.includes(item.manufacturer.name) ||
-        (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) ||
-        !this.storeReplyEmail ||
-        !this.hasFabricInfo(item)
-      ) {
-        return false;
-      }
-      return true;
-    },
-    isInStock(item) {
-      if (!item.fabric_source2) {
-        return item.is_stock_1;
-      }
-      if (!item.fabric_source3) {
-        return item.is_stock_1 && item.is_stock_2;
-      }
-      return item.is_stock_1 && item.is_stock_2 && item.is_stock_3;
-    },
-    // handleClickGroup(group) {
-    //   if (this.$refs[`checkbox${group}1`]) {
-    //     this.$refs[`checkbox${group}1`].onClick();
-    //   }
-    //   if (this.$refs[`checkbox${group}2`]) {
-    //     this.$refs[`checkbox${group}2`].onClick();
-    //   }
-    // },
-    // handleCheckbox(e) {
-    //   if (e) {
-    //     e.stopPropagation();
-    //   }
-    // },
-    async fetchSpecialShippingAddresses(manuIds) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.post(
-          `/fabric-sources/special-shipping/${vm.storeId}`,
-          {
-            manuIds,
-          }
-        );
-        vm.fabricShippings = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    checkRequiredField(item) {
-      if (!item.isRequiredFieldEnabled && !item.isRequiredFieldEnabled1) {
-        return false;
-      }
-      if (
-        (item.statusDesign === "NEW" || item.statusDesign === "NONE") &&
-        (item.statusMeasurement === "NEW" || item.statusMeasurement === "NONE")
-      ) {
-        return true;
-      }
-      return (
-        item.statusDesign === "REQUIRED" ||
-        item.statusMeasurement === "REQUIRED"
-      );
-    },
-  },
-  watch: {
-    toggleBtn(val) {
-      this.disableBtn = !val;
-    },
-    headerCheckbox(newVal, oldVal) {
-      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
-        const removedManuf = oldVal.filter((i) => !newVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === removedManuf[0]) {
-            el.action = false;
-          }
-        });
-      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
-        const addedManuf = newVal.filter((i) => !oldVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === addedManuf[0] && !el.submittedDate) {
-            el.action = true;
-          }
-        });
-      }
-    },
-    headerCheckboxPO(newVal, oldVal) {
-      if (newVal.length < oldVal.length && this.booleanForHeaderPOWatch) {
-        const removedManuf = oldVal.filter((i) => !newVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === removedManuf[0]) {
-            el.action_po = false;
-          }
-        });
-      } else if (
-        newVal.length > oldVal.length &&
-        this.booleanForHeaderPOWatch
-      ) {
-        const addedManuf = newVal.filter((i) => !oldVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === addedManuf[0]) {
-            if (this.getPOEnabled(el)) {
-              el.action_po = true;
+      },
+      async fetchShippingAddresses(manuIds) {
+        try {
+          const resp = await this.$http.post(
+            `/manufacturers/shipping-address?storeId=${this.storeId}`,
+            {
+              manuIds,
             }
+          );
+          this.shippingAddresses = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      hasShippingInfo(manuId) {
+        const hasShippingInfo = this.shippingAddresses.some((shipping) => {
+          return shipping.manu.id == manuId && !!shipping.shippingAddress;
+        });
+        const hasSpecialShippingInfo = this.fabricShippings.some((shipping) => {
+          return shipping.manu.id == manuId && !!shipping.shippingAddress;
+        });
+        return hasShippingInfo || hasSpecialShippingInfo;
+      },
+      hasFabricInfo(item) {
+        let firstFabric =
+          isNotNullish(item.fabric_source_id) &&
+          !!item.fabric_number &&
+          (item.fabric_length || item.is_stock_1);
+        let secondFabric =
+          isNotNullish(item.fabric_source_id2) &&
+          !!item.fabric_number2 &&
+          (item.fabric_length2 || item.is_stock_2);
+        let thirdFabric =
+          isNotNullish(item.fabric_source_id3) &&
+          !!item.fabric_number3 &&
+          (item.fabric_length3 || item.is_stock_3);
+        if (item.fabric_source_id3) {
+          return firstFabric && secondFabric && thirdFabric;
+        } else if (item.fabric_source_id2) {
+          return firstFabric && secondFabric;
+        } else {
+          return firstFabric;
+        }
+      },
+      countFabricIssue(item) {
+        let firstFabric =
+          (isNotNullish(item.fabric_source_id) &&
+            !!item.fabric_number &&
+            item.fabric_length) ||
+          item.is_stock_1;
+        let secondFabric =
+          (isNotNullish(item.fabric_source_id2) &&
+            !!item.fabric_number2 &&
+            item.fabric_length2) ||
+          item.is_stock_2;
+        let count = 0;
+        if (item.fabric_source_id) {
+          count = firstFabric == false;
+        }
+        if (item.fabric_source_id2) {
+          return count + (secondFabric == false);
+        } else {
+          return count;
+        }
+      },
+      getTotalFabricIssue() {
+        let total = 0;
+        this.submitOrderData.forEach((item) => {
+          total += this.countFabricIssue(item);
+        });
+        return total;
+      },
+      getPOEnabled(item) {
+        if (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) {
+          return false;
+        }
+
+        if (!this.hasEmails(item)) {
+          return false;
+        }
+
+        if (
+          !this.companyMails ||
+          !this.availableManufMails.includes(item.manufacturer.name) ||
+          (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) ||
+          !this.storeReplyEmail ||
+          !this.hasFabricInfo(item)
+        ) {
+          return false;
+        }
+        return true;
+      },
+      isInStock(item) {
+        if (!item.fabric_source2) {
+          return item.is_stock_1;
+        }
+        if (!item.fabric_source3) {
+          return item.is_stock_1 && item.is_stock_2;
+        }
+        return item.is_stock_1 && item.is_stock_2 && item.is_stock_3;
+      },
+      // handleClickGroup(group) {
+      //   if (this.$refs[`checkbox${group}1`]) {
+      //     this.$refs[`checkbox${group}1`].onClick();
+      //   }
+      //   if (this.$refs[`checkbox${group}2`]) {
+      //     this.$refs[`checkbox${group}2`].onClick();
+      //   }
+      // },
+      // handleCheckbox(e) {
+      //   if (e) {
+      //     e.stopPropagation();
+      //   }
+      // },
+      async fetchSpecialShippingAddresses(manuIds) {
+        const vm = this;
+        try {
+          const resp = await vm.$http.post(
+            `/fabric-sources/special-shipping/${vm.storeId}`,
+            {
+              manuIds,
+            }
+          );
+          vm.fabricShippings = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      checkRequiredField(item) {
+        if (!item.isRequiredFieldEnabled && !item.isRequiredFieldEnabled1) {
+          return false;
+        }
+        if (
+          item.statusDesign === 'NEW' ||
+          item.statusDesign === 'NONE' ||
+          item.statusMeasurement === 'NEW' ||
+          item.statusMeasurement === 'NONE'
+        ) {
+          return true;
+        }
+        return (
+          item.statusDesign === 'REQUIRED' ||
+          item.statusMeasurement === 'REQUIRED'
+        );
+      },
+    },
+    watch: {
+      toggleBtn(val) {
+        this.disableBtn = !val;
+      },
+      headerCheckbox(newVal, oldVal) {
+        if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
+          const removedManuf = oldVal.filter((i) => !newVal.includes(i));
+          this.submitOrderData.forEach((el) => {
+            if (el.manufacturer.name === removedManuf[0]) {
+              el.action = false;
+            }
+          });
+        } else if (
+          newVal.length > oldVal.length &&
+          this.booleanForHeaderWatch
+        ) {
+          const addedManuf = newVal.filter((i) => !oldVal.includes(i));
+          this.submitOrderData.forEach((el) => {
+            if (el.manufacturer.name === addedManuf[0] && !el.submittedDate) {
+              el.action = true;
+            }
+          });
+        }
+      },
+      headerCheckboxPO(newVal, oldVal) {
+        if (newVal.length < oldVal.length && this.booleanForHeaderPOWatch) {
+          const removedManuf = oldVal.filter((i) => !newVal.includes(i));
+          this.submitOrderData.forEach((el) => {
+            if (el.manufacturer.name === removedManuf[0]) {
+              el.action_po = false;
+            }
+          });
+        } else if (
+          newVal.length > oldVal.length &&
+          this.booleanForHeaderPOWatch
+        ) {
+          const addedManuf = newVal.filter((i) => !oldVal.includes(i));
+          this.submitOrderData.forEach((el) => {
+            if (el.manufacturer.name === addedManuf[0]) {
+              if (this.getPOEnabled(el)) {
+                el.action_po = true;
+              }
+            }
+          });
+        }
+        this.$forceUpdate();
+      },
+    },
+    computed: {
+      ...mapGetters(['storeId', 'isPOEnabled', 'store']),
+      expanded() {
+        return this.submitOrderData.filter((el) => el.submittedDate);
+      },
+      missingShippingInformationManufs() {
+        const v = this.submitOrderData
+          .filter(
+            (item) =>
+              item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)
+          )
+          .map(
+            (item) =>
+              item.manufacturer.showDisplayName || item.manufacturer.name
+          );
+        return _.uniq(v);
+      },
+      storeReplyEmail() {
+        return this.store ? this.store.replyEmail : '';
+      },
+      selectedCount() {
+        const vm = this;
+        let filteredArray = [];
+        if (this.submitOrderData && this.submitOrderData.length) {
+          filteredArray = this.submitOrderData.filter((el) => el.action);
+        }
+        // if (!filteredArray.length) {
+        //   vm.toggleBtn = false;
+        // }
+        return filteredArray.length;
+      },
+      selectedCountPO() {
+        let filteredArray = [];
+        let totalCount = 0;
+        if (this.submitOrderData && this.submitOrderData.length) {
+          filteredArray = this.submitOrderData.filter((el) => el.action_po);
+        }
+        filteredArray.forEach((el) => {
+          if (!el.is_stock_1 && el.fabric_source_id) {
+            totalCount++;
+          }
+          if (!el.is_stock_2 && el.fabric_source_id2) {
+            totalCount++;
+          }
+          if (!el.is_stock_3 && el.fabric_source_id3) {
+            totalCount++;
           }
         });
-      }
-      this.$forceUpdate();
-    },
-  },
-  computed: {
-    ...mapGetters(["storeId", "isPOEnabled", "store"]),
-    expanded() {
-      return this.submitOrderData.filter((el) => el.submittedDate);
-    },
-    missingShippingInformationManufs() {
-      const v = this.submitOrderData
-        .filter(
-          (item) =>
-            item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)
-        )
-        .map(
-          (item) => item.manufacturer.showDisplayName || item.manufacturer.name
-        );
-      return _.uniq(v);
-    },
-    storeReplyEmail() {
-      return this.store ? this.store.replyEmail : "";
-    },
-    selectedCount() {
-      const vm = this;
-      let filteredArray = [];
-      if (this.submitOrderData && this.submitOrderData.length) {
-        filteredArray = this.submitOrderData.filter((el) => el.action);
-      }
-      // if (!filteredArray.length) {
-      //   vm.toggleBtn = false;
-      // }
-      return filteredArray.length;
-    },
-    selectedCountPO() {
-      let filteredArray = [];
-      let totalCount = 0;
-      if (this.submitOrderData && this.submitOrderData.length) {
-        filteredArray = this.submitOrderData.filter((el) => el.action_po);
-      }
-      filteredArray.forEach((el) => {
-        if (!el.is_stock_1 && el.fabric_source_id) {
-          totalCount++;
+        return totalCount;
+      },
+      totalFabricPO() {
+        let totalCount = 0;
+        this.submitOrderData.forEach((el) => {
+          if (!el.is_stock_1 && el.fabric_source_id) {
+            totalCount++;
+          }
+          if (!el.is_stock_2 && el.fabric_source_id2) {
+            totalCount++;
+          }
+          if (!el.is_stock_3 && el.fabric_source_id3) {
+            totalCount++;
+          }
+        });
+        return totalCount;
+      },
+      hasError() {
+        if (
+          !this.companyMails ||
+          this.submitOrderData.some(
+            (item) => !this.availableManufMails.includes(item.manufacturer.name)
+          )
+        ) {
+          return true;
         }
-        if (!el.is_stock_2 && el.fabric_source_id2) {
-          totalCount++;
+        if (this.isPOEnabled && !this.storeReplyEmail) {
+          return true;
         }
-        if (!el.is_stock_3 && el.fabric_source_id3) {
-          totalCount++;
+        if (
+          this.isPOEnabled &&
+          !this.submitOrderData.every(
+            (item) =>
+              !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
+          )
+        ) {
+          return true;
+        } else return false;
+        //   if (
+        //     this.isPOEnabled &&
+        //     !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
+        //     this.getTotalFabricIssue() > 0
+        //   ) {
+        //     return true;
+        //   }
+        //   return false;
+      },
+      hasError1() {
+        if (
+          !this.companyMails ||
+          this.submitOrderData.some(
+            (item) => !this.availableManufMails.includes(item.manufacturer.name)
+          )
+        ) {
+          return true;
         }
-      });
-      return totalCount;
-    },
-    totalFabricPO() {
-      let totalCount = 0;
-      this.submitOrderData.forEach((el) => {
-        if (!el.is_stock_1 && el.fabric_source_id) {
-          totalCount++;
+        if (this.isPOEnabled && !this.storeReplyEmail) {
+          return true;
         }
-        if (!el.is_stock_2 && el.fabric_source_id2) {
-          totalCount++;
+        if (
+          this.isPOEnabled &&
+          !this.submitOrderData.every(
+            (item) =>
+              !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
+          )
+        ) {
+          return true;
         }
-        if (!el.is_stock_3 && el.fabric_source_id3) {
-          totalCount++;
-        }
-      });
-      return totalCount;
+        return false;
+      },
+      availableGarmentsToSubmit() {
+        return this.submitOrderData.filter((el) => !el.submittedDate).length;
+      },
     },
-    hasError() {
-      if (
-        !this.companyMails ||
-        this.submitOrderData.some(
-          (item) => !this.availableManufMails.includes(item.manufacturer.name)
-        )
-      ) {
-        return true;
-      }
-      if (this.isPOEnabled && !this.storeReplyEmail) {
-        return true;
-      }
-      if (
-        this.isPOEnabled &&
-        !this.submitOrderData.every(
-          (item) =>
-            !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
-        )
-      ) {
-        return true;
-      } else return false;
-      //   if (
-      //     this.isPOEnabled &&
-      //     !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
-      //     this.getTotalFabricIssue() > 0
-      //   ) {
-      //     return true;
-      //   }
-      //   return false;
-    },
-    hasError1() {
-      if (
-        !this.companyMails ||
-        this.submitOrderData.some(
-          (item) => !this.availableManufMails.includes(item.manufacturer.name)
-        )
-      ) {
-        return true;
-      }
-      if (this.isPOEnabled && !this.storeReplyEmail) {
-        return true;
-      }
-      if (
-        this.isPOEnabled &&
-        !this.submitOrderData.every(
-          (item) =>
-            !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
-        )
-      ) {
-        return true;
-      }
-      return false;
-    },
-    availableGarmentsToSubmit() {
-      return this.submitOrderData.filter((el) => !el.submittedDate).length;
-    },
-  },
-  filters,
-};
+    filters,
+  };
 </script>
 
 <style scoped lang="scss">
-.garment-checkbox::v-deep .v-input--selection-controls__input {
-  margin-right: -6px;
-  margin-top: 0;
-}
-.v-icon.check-color-match::v-deep {
-  color: rgba(0, 0, 0, 0.46);
-  &.v-icon--disabled {
-    color: #d7d7d7 !important;
+  .garment-checkbox::v-deep .v-input--selection-controls__input {
+    margin-right: -6px;
+    margin-top: 0;
   }
-}
-.v-input.check-color-match::v-deep {
-  .theme--light.v-icon {
+  .v-icon.check-color-match::v-deep {
     color: rgba(0, 0, 0, 0.46);
+    &.v-icon--disabled {
+      color: #d7d7d7 !important;
+    }
   }
-  &.v-input--is-disabled {
-    color: #d7d7d7 !important;
+  .v-input.check-color-match::v-deep {
+    .theme--light.v-icon {
+      color: rgba(0, 0, 0, 0.46);
+    }
+    &.v-input--is-disabled {
+      color: #d7d7d7 !important;
+    }
   }
-}
-.notice-error p:last-of-type {
-  margin-bottom: 2px !important;
-}
-.submit-button::v-deep {
-  border: none !important;
+  .notice-error p:last-of-type {
+    margin-bottom: 2px !important;
+  }
+  .submit-button::v-deep {
+    border: none !important;
 
-  &:not(.v-btn--disabled) * {
-    color: white !important;
-  }
-  &.mobile {
-    height: fit-content;
-    padding: 9px 0 10px;
-  }
-  .v-btn__content {
-    z-index: 1;
-  }
-  &:not(.v-btn--disabled)::before,
-  &:not(.v-btn--disabled):hover::before {
-    content: "";
-    position: absolute;
-    background-image: linear-gradient(
-      325deg,
-      rgba(139, 188, 174, 1) 0%,
-      rgba(61, 125, 108, 1) 100%
-    ) !important;
-    opacity: 1;
-    // transition: opacity 0.3s linear;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-
-    border-radius: $btn-border-radius;
-    // animation: gradient 5s ease infinite;
-    // background-size: 400% 100%;
-  }
-  &:hover::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background: white;
-    opacity: 0.08 !important;
-  }
-
-  &.success {
-    background-color: transparent !important;
-    &::after {
+    &:not(.v-btn--disabled) * {
+      color: white !important;
+    }
+    &.mobile {
+      height: fit-content;
+      padding: 9px 0 10px;
+    }
+    .v-btn__content {
+      z-index: 1;
+    }
+    &:not(.v-btn--disabled)::before,
+    &:not(.v-btn--disabled):hover::before {
+      content: '';
+      position: absolute;
+      background-image: linear-gradient(
+        325deg,
+        rgba(139, 188, 174, 1) 0%,
+        rgba(61, 125, 108, 1) 100%
+      ) !important;
       opacity: 1;
+      // transition: opacity 0.3s linear;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+
+      border-radius: $btn-border-radius;
+      // animation: gradient 5s ease infinite;
+      // background-size: 400% 100%;
+    }
+    &:hover::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: white;
+      opacity: 0.08 !important;
+    }
+
+    &.success {
+      background-color: transparent !important;
+      &::after {
+        opacity: 1;
+      }
     }
   }
-}
-.notice-info i {
-  margin: auto;
-}
-.confirm-checkbox::v-deep .v-icon {
-  &::before,
-  &::after {
-    font-size: 20px;
+  .notice-info i {
+    margin: auto;
   }
-}
-
-// adjust height of check all
-.select-all::v-deep {
-  padding-left: 6px;
-  padding-right: 6px;
-  .v-input--selection-controls__input {
-    margin-bottom: 8px !important;
-  }
-}
-
-.selector-instruction-text {
-  font-size: 0.7rem;
-  line-height: 0.96rem;
-  letter-spacing: 0.016rem;
-  text-align: center;
-  color: rgba(0, 0, 0, 0.5);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.v-data-table::v-deep {
-  table {
-    // table-layout: fixed;
-    width: 100%;
-    border-collapse: collapse;
-
-    tbody > tr > td:not(.v-data-table__mobile-row) {
-      border-bottom: thin solid rgba(0, 0, 0, 0.06);
+  .confirm-checkbox::v-deep .v-icon {
+    &::before,
+    &::after {
+      font-size: 20px;
     }
   }
 
-  .v-data-table-header__sort-badge {
-    display: none;
+  // adjust height of check all
+  .select-all::v-deep {
+    padding-left: 6px;
+    padding-right: 6px;
+    .v-input--selection-controls__input {
+      margin-bottom: 8px !important;
+    }
   }
-  .v-row-group__header {
-    background: none !important;
-    td {
-      height: 72px !important;
-      .group-header {
+
+  .selector-instruction-text {
+    font-size: 0.7rem;
+    line-height: 0.96rem;
+    letter-spacing: 0.016rem;
+    text-align: center;
+    color: rgba(0, 0, 0, 0.5);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .v-data-table::v-deep {
+    table {
+      // table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+
+      tbody > tr > td:not(.v-data-table__mobile-row) {
+        border-bottom: thin solid rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    .v-data-table-header__sort-badge {
+      display: none;
+    }
+    .v-row-group__header {
+      background: none !important;
+      td {
         height: 72px !important;
-        .group-title {
-          margin-left: 140px;
-          font-size: 1.04rem !important;
-          &.title-no-fabric {
-            margin-left: 78px;
+        .group-header {
+          height: 72px !important;
+          .group-title {
+            margin-left: 140px;
+            font-size: 1.04rem !important;
+            &.title-no-fabric {
+              margin-left: 78px;
+            }
           }
         }
       }
     }
-  }
-  tr:not(.v-data-table__expanded__content):not(.v-row-group__header) {
-    cursor: pointer;
-    //expand row
-    td:first-of-type {
-      display: none;
+    tr:not(.v-data-table__expanded__content):not(.v-row-group__header) {
+      cursor: pointer;
+      //expand row
+      td:first-of-type {
+        display: none;
+      }
+      // checkboxes
+      td:nth-of-type(2) {
+        width: 1%;
+      }
+      // garment type
+      td:nth-of-type(3) {
+        width: 22%;
+      }
+      // fabric images
+      td:nth-of-type(4) {
+        width: fit-content;
+        max-width: 82px;
+      }
+      // fabric images
+      td:nth-of-type(5) {
+        width: 36%;
+      }
+      // garment #
+      td:last-of-type {
+        width: 25% !important;
+      }
     }
-    // checkboxes
-    td:nth-of-type(2) {
-      width: 1%;
-    }
-    // garment type
-    td:nth-of-type(3) {
-      width: 22%;
-    }
-    // fabric images
-    td:nth-of-type(4) {
-      width: fit-content;
-      max-width: 82px;
-    }
-    // fabric images
-    td:nth-of-type(5) {
-      width: 36%;
-    }
-    // garment #
-    td:last-of-type {
-      width: 25% !important;
-    }
-  }
-  tr.v-data-table__expanded__content {
-    box-shadow: none !important;
-    -webkit-box-shadow: none !important;
-    background: $notice-background-blue;
+    tr.v-data-table__expanded__content {
+      box-shadow: none !important;
+      -webkit-box-shadow: none !important;
+      background: $notice-background-blue;
 
-    td {
-      padding: 0 !important;
+      td {
+        padding: 0 !important;
+      }
     }
   }
-}
 </style>

@@ -14,8 +14,7 @@
                 v-model="form.gType"
                 @change="form.selected = []"
                 required
-              >
-              </v-select>
+              ></v-select>
             </v-col>
           </v-row>
           <v-row>
@@ -64,7 +63,7 @@
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="error" @click="resetForm"> Cancel </v-btn>
+          <v-btn color="error" @click="resetForm">Cancel</v-btn>
           <v-btn
             color="success"
             @click="createGarmentType"
@@ -88,111 +87,111 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
+  import { formInputRules } from '@/utils/utils';
 
-export default {
-  props: {
-    activator: String,
-    garmentTypes: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      garmentTypes: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    const defaultForm = Object.freeze({
-      name: "",
-      image: null,
-      gType: "single",
-      gTypeItems: ["single", "composite"],
-      selected: [],
-    });
-    return {
-      dialog: false,
-      valid: true,
-      form: Object.assign({}, defaultForm),
-      rules: formInputRules,
-      creatingGarmentType: false,
-      snackbar: false,
-      snackbarColor: null,
-      timeout: 4000,
-      createStatus: "",
-    };
-  },
-  methods: {
-    open() {
-      this.dialog = true;
+    data() {
+      const defaultForm = Object.freeze({
+        name: '',
+        image: null,
+        gType: 'single',
+        gTypeItems: ['single', 'composite'],
+        selected: [],
+      });
+      return {
+        dialog: false,
+        valid: true,
+        form: Object.assign({}, defaultForm),
+        rules: formInputRules,
+        creatingGarmentType: false,
+        snackbar: false,
+        snackbarColor: null,
+        timeout: 4000,
+        createStatus: '',
+      };
     },
-    resetForm() {
-      this.dialog = false;
-      this.$refs.form.reset();
-    },
-    async createGarmentType() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.creatingGarmentType = true;
-        const options = {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        };
-        var formData = new FormData();
-        formData.append("name", vm.form.name);
-        formData.append("image", vm.form.image);
-        var endpoint = "/garment-types";
-        if (vm.form.gType === "composite") {
-          if (vm.form.selected.length >= 2 && vm.form.selected.length <= 3) {
-            for (var i = 0; i < vm.form.selected.length; i++) {
-              formData.append("garmentTypeId[]", vm.form.selected[i]);
+    methods: {
+      open() {
+        this.dialog = true;
+      },
+      resetForm() {
+        this.dialog = false;
+        this.$refs.form.reset();
+      },
+      async createGarmentType() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.creatingGarmentType = true;
+          const options = {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          };
+          var formData = new FormData();
+          formData.append('name', vm.form.name);
+          formData.append('image', vm.form.image);
+          var endpoint = '/garment-types';
+          if (vm.form.gType === 'composite') {
+            if (vm.form.selected.length >= 2 && vm.form.selected.length <= 3) {
+              for (var i = 0; i < vm.form.selected.length; i++) {
+                formData.append('garmentTypeId[]', vm.form.selected[i]);
+              }
+              endpoint = '/garment-types/composite';
+            } else {
+              const obj = {
+                message: 'minimum two and maximum three should be selected',
+                color: 'blue',
+              };
+              this.$root.openSnackbar(obj);
+              vm.creatingGarmentType = false;
+              return;
             }
-            endpoint = "/garment-types/composite";
-          } else {
-            const obj = {
-              message: "minimum two and maximum three should be selected",
-              color: "blue",
-            };
-            this.$root.openSnackbar(obj);
-            vm.creatingGarmentType = false;
-            return;
           }
-        }
-        try {
-          const resp = await vm.$http.post(`${endpoint}`, formData, options);
-          const obj = {
-            message: "Garment type created!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
+          try {
+            const resp = await vm.$http.post(`${endpoint}`, formData, options);
+            const obj = {
+              message: 'Garment type created!',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
 
-          vm.$refs.form.reset();
-          vm.dialog = false;
-          vm.$emit("gtCreated", resp.data);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.dialog = false;
+            vm.$emit('gtCreated', resp.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.creatingGarmentType = false;
         }
-        vm.creatingGarmentType = false;
-      }
+      },
+      limiter(e) {
+        if (e.length > 3) {
+          const obj = {
+            message: 'minimum two and maximum three should be selected',
+            color: 'blue',
+          };
+          this.$root.openSnackbar(obj);
+          e.pop();
+        }
+      },
     },
-    limiter(e) {
-      if (e.length > 3) {
-        const obj = {
-          message: "minimum two and maximum three should be selected",
-          color: "blue",
-        };
-        this.$root.openSnackbar(obj);
-        e.pop();
-      }
+    computed: {
+      items() {
+        // return this.garmentTypes.filter(el => el.name).map(el => el.name)
+        return this.garmentTypes.filter((el) => el.name);
+      },
     },
-  },
-  computed: {
-    items() {
-      // return this.garmentTypes.filter(el => el.name).map(el => el.name)
-      return this.garmentTypes.filter((el) => el.name);
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

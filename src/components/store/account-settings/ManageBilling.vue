@@ -1,7 +1,7 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2"
-      >Account Billing
+    <v-card-title class="pb-2">
+      Account Billing
       <!-- <v-btn
           small
           icon
@@ -11,8 +11,8 @@
           <v-icon size="20">mdi-close</v-icon>
         </v-btn> -->
     </v-card-title>
-    <v-card-text class="pt-0"
-      ><p>
+    <v-card-text class="pt-0">
+      <p>
         The billing portal can be used to review your current subscription and
         update payment methods. Access is only available to Account Owners.
       </p>
@@ -29,23 +29,25 @@
               'https://billing.mtmpro.com/p/login/14keYce073Y8de8cMM'
             )
           "
-          >Continue<v-icon right dark size="16">mdi-open-in-new</v-icon></v-btn
         >
+          Continue
+          <v-icon right dark size="16">mdi-open-in-new</v-icon>
+        </v-btn>
       </div>
     </v-card-text>
   </v-card>
 </template>
 
 <script>
-export default {
-  data() {
-    return {};
-  },
-  methods: {
-    launchPortal(url) {
-      window.open(url, "_blank", "noreferrer");
-      this.close();
+  export default {
+    data() {
+      return {};
     },
-  },
-};
+    methods: {
+      launchPortal(url) {
+        window.open(url, '_blank', 'noreferrer');
+        this.close();
+      },
+    },
+  };
 </script>

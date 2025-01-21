@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import FabricSourceList from "@/components/global/fabric-sources/FabricSourceList.vue";
-export default {
-  components: {
-    FabricSourceList,
-  },
-};
+  import FabricSourceList from '@/components/global/fabric-sources/FabricSourceList.vue';
+  export default {
+    components: {
+      FabricSourceList,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

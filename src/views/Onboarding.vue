@@ -74,9 +74,9 @@
           <v-card-title class="pt-0 pb-4 d-flex justify-center">
             Create Your Account
           </v-card-title>
-          <v-card-text class="py-0 pb-6 grey--text text-center caption"
-            >All fields and profile photo are required</v-card-text
-          >
+          <v-card-text class="py-0 pb-6 grey--text text-center caption">
+            All fields and profile photo are required
+          </v-card-text>
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
@@ -89,8 +89,9 @@
                         v-if="!uploadedImg"
                         color="grey lighten-2"
                         size="172"
-                        >mdi-account-circle</v-icon
                       >
+                        mdi-account-circle
+                      </v-icon>
                       <!-- <v-card
                         height="100%"
                         width="100%"
@@ -124,9 +125,10 @@
                       text
                       class="primary--text text--darken-2"
                       @click="$refs.file.click()"
-                      ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
-                      Photo</v-btn
                     >
+                      <v-icon left>mdi-tray-arrow-up</v-icon>
+                      Upload Profile Photo
+                    </v-btn>
                   </div>
                 </div>
                 <!--Name-->
@@ -187,10 +189,11 @@
               <v-card-text
                 v-if="fieldsCompleteNoPhoto"
                 class="notice-error error--text mt-8 mb-n3 px-4 py-2 explainer"
-                ><v-icon size="17" class="mr-2">mdi-image-plus-outline</v-icon
-                >Please upload a profile photo to continue</v-card-text
-              ></v-slide-y-reverse-transition
-            >
+              >
+                <v-icon size="17" class="mr-2">mdi-image-plus-outline</v-icon>
+                Please upload a profile photo to continue
+              </v-card-text>
+            </v-slide-y-reverse-transition>
             <v-btn
               :loading="creating"
               :disabled="creating || !fieldsComplete"
@@ -233,273 +236,273 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
-import VSnackbars from "v-snackbars";
-import { mapActions } from "vuex";
-import ImageCropperModal from "@/components/ImageCropper.vue";
+  import { formInputRules } from '@/utils/utils';
+  import VSnackbars from 'v-snackbars';
+  import { mapActions } from 'vuex';
+  import ImageCropperModal from '@/components/ImageCropper.vue';
 
-export default {
-  components: {
-    VSnackbars,
-    ImageCropperModal,
-  },
-  data() {
-    return {
-      rules: formInputRules,
-      storeName: "",
-      replyTo: "email@address.com",
-      aliasId: "1234",
-      messages: [],
-      snackbarMessage: null,
-      snackbarColor: null,
-      timeout: null,
-      valid: false,
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      expired: false,
-      role: "nonAdmin",
-      storeId: null,
-      uploadedImg: null,
-      imgToUpload: null,
-      show1: false,
-      show2: false,
-      password_length: 0,
-      contains_eight_characters: false,
-      contains_number: false,
-      contains_uppercase: false,
-      contains_lowercase: false,
-      valid_password: false,
-      creating: false,
-      resetPassword: false,
-      resetData: null,
-      updating: false,
-    };
-  },
-  computed: {
-    fieldsComplete() {
-      return (
-        this.firstName &&
-        this.lastName &&
-        this.password &&
-        this.confirmPassword &&
-        this.uploadedImg
-      );
+  export default {
+    components: {
+      VSnackbars,
+      ImageCropperModal,
     },
-    fieldsCompleteNoPhoto() {
-      return (
-        this.firstName &&
-        this.lastName &&
-        this.password &&
-        this.confirmPassword &&
-        !this.uploadedImg
-      );
+    data() {
+      return {
+        rules: formInputRules,
+        storeName: '',
+        replyTo: 'email@address.com',
+        aliasId: '1234',
+        messages: [],
+        snackbarMessage: null,
+        snackbarColor: null,
+        timeout: null,
+        valid: false,
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        expired: false,
+        role: 'nonAdmin',
+        storeId: null,
+        uploadedImg: null,
+        imgToUpload: null,
+        show1: false,
+        show2: false,
+        password_length: 0,
+        contains_eight_characters: false,
+        contains_number: false,
+        contains_uppercase: false,
+        contains_lowercase: false,
+        valid_password: false,
+        creating: false,
+        resetPassword: false,
+        resetData: null,
+        updating: false,
+      };
     },
-    passwordFieldsComplete() {
-      return this.password && this.confirmPassword;
-    },
-    confirmPwd() {
-      return () =>
-        this.password === this.confirmPassword || "Passwords do not match";
-    },
-  },
-  mounted() {
-    this.getOnboardingData();
-    // this.confirmEmail();
-  },
-  methods: {
-    ...mapActions({
-      handleUserImageUpload: "measurement/handleUserImageUpload",
-    }),
-    async getOnboardingData() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `stores/user/get-onboarding-data?token=${vm.$route.query.token}`
+    computed: {
+      fieldsComplete() {
+        return (
+          this.firstName &&
+          this.lastName &&
+          this.password &&
+          this.confirmPassword &&
+          this.uploadedImg
         );
-        if (resp.data.resetPassword) {
-          vm.resetData = resp.data;
-          vm.resetPassword = true;
-          return;
-        }
-        vm.firstName = resp.data.firstName;
-        vm.lastName = resp.data.lastName;
-        vm.email = resp.data.email;
-        vm.role = resp.data.role;
-        vm.storeName = resp.data.store.name;
-        vm.storeId = resp.data.store.id;
-      } catch (error) {
-        vm.expired = true;
-        // const obj = {
-        //   message: `${error.response.statusText}`,
-        //   color: "error",
-        // };
-        // vm.openSnackbar(obj);
-      }
+      },
+      fieldsCompleteNoPhoto() {
+        return (
+          this.firstName &&
+          this.lastName &&
+          this.password &&
+          this.confirmPassword &&
+          !this.uploadedImg
+        );
+      },
+      passwordFieldsComplete() {
+        return this.password && this.confirmPassword;
+      },
+      confirmPwd() {
+        return () =>
+          this.password === this.confirmPassword || 'Passwords do not match';
+      },
     },
-    openSnackbar(obj) {
-      const vm = this;
-      vm.snackbarMessage = obj.message;
-      vm.snackbarColor = obj.color;
-      if (obj.timeout) {
-        vm.timeout = obj.timeout;
-      }
-      // vm.snackbarVisible = true;
-      this.messages.push(obj.message);
-      setTimeout(() => {
-        vm.resetSnackbar();
-      }, vm.timeout);
+    mounted() {
+      this.getOnboardingData();
+      // this.confirmEmail();
     },
-    resetSnackbar() {
-      this.snackbarMessage = null;
-      this.snackbarColor = null;
-      this.timeout = 4000;
-    },
-    async createAccount() {
-      const vm = this;
-      try {
-        if (vm.$refs.form.validate() && vm.imgToUpload) {
-          vm.creating = true;
-          let picture = "";
-          if (vm.imgToUpload) {
-            const image = await vm.handleUserImageUpload(vm.imgToUpload);
-            picture = image.imgUrl;
+    methods: {
+      ...mapActions({
+        handleUserImageUpload: 'measurement/handleUserImageUpload',
+      }),
+      async getOnboardingData() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `stores/user/get-onboarding-data?token=${vm.$route.query.token}`
+          );
+          if (resp.data.resetPassword) {
+            vm.resetData = resp.data;
+            vm.resetPassword = true;
+            return;
           }
+          vm.firstName = resp.data.firstName;
+          vm.lastName = resp.data.lastName;
+          vm.email = resp.data.email;
+          vm.role = resp.data.role;
+          vm.storeName = resp.data.store.name;
+          vm.storeId = resp.data.store.id;
+        } catch (error) {
+          vm.expired = true;
+          // const obj = {
+          //   message: `${error.response.statusText}`,
+          //   color: "error",
+          // };
+          // vm.openSnackbar(obj);
+        }
+      },
+      openSnackbar(obj) {
+        const vm = this;
+        vm.snackbarMessage = obj.message;
+        vm.snackbarColor = obj.color;
+        if (obj.timeout) {
+          vm.timeout = obj.timeout;
+        }
+        // vm.snackbarVisible = true;
+        this.messages.push(obj.message);
+        setTimeout(() => {
+          vm.resetSnackbar();
+        }, vm.timeout);
+      },
+      resetSnackbar() {
+        this.snackbarMessage = null;
+        this.snackbarColor = null;
+        this.timeout = 4000;
+      },
+      async createAccount() {
+        const vm = this;
+        try {
+          if (vm.$refs.form.validate() && vm.imgToUpload) {
+            vm.creating = true;
+            let picture = '';
+            if (vm.imgToUpload) {
+              const image = await vm.handleUserImageUpload(vm.imgToUpload);
+              picture = image.imgUrl;
+            }
+            await vm.$http.post(
+              `stores/user/create?token=${vm.$route.query.token}`,
+              {
+                firstName: vm.firstName,
+                lastName: vm.lastName,
+                email: vm.email,
+                storeId: vm.storeId,
+                password: vm.password,
+                role: vm.role,
+                picture,
+              }
+            );
+            const obj = {
+              message: 'Created successfully',
+              color: 'info',
+            };
+            vm.openSnackbar(obj);
+            vm.logout();
+          }
+        } catch (error) {
+          // vm.expired = true;
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.openSnackbar(obj);
+        }
+        vm.creating = false;
+      },
+      logout() {
+        this.$auth.logout({
+          returnTo: window.location.origin,
+        });
+        localStorage.removeItem('storeIdLocal');
+        localStorage.removeItem('portalIdLocal');
+        localStorage.removeItem('storeName');
+        localStorage.removeItem('orderId');
+      },
+      onFileChange(fieldName, file) {
+        const imageFile = file[0];
+
+        if (file.length > 0) {
+          const size = imageFile.size / this.maxSize / this.maxSize;
+          if (
+            !imageFile.type.match('image.*') &&
+            !imageFile.name.endsWith('.heic')
+          ) {
+            const obj = {
+              message: 'Please select an image file',
+              color: 'info',
+            };
+            this.$root.openSnackbar(obj);
+          } else if (size > 1) {
+            const obj = {
+              message: 'Your file is too big! Please select an image under 1MB',
+              color: 'info',
+            };
+            this.$root.openSnackbar(obj);
+          } else {
+            const imageURL = URL.createObjectURL(imageFile);
+            this.uploadedImg = imageURL;
+            this.imgToUpload = imageFile;
+          }
+          this.$refs.imageCropperModal.open(imageFile);
+        }
+      },
+      checkPassword() {
+        const pw = this.password;
+        this.password_length = pw.length;
+
+        if (this.password_length >= 6) {
+          this.contains_six_characters = true;
+        } else {
+          this.contains_six_characters = false;
+        }
+
+        if (this.contains_six_characters === true) {
+          this.valid_password = true;
+        } else {
+          this.valid_password = false;
+        }
+      },
+      async updUserDetails(val, imageFile = null) {
+        if (imageFile) {
+          this.uploadedImg = URL.createObjectURL(imageFile);
+          this.imgToUpload = imageFile;
+        }
+      },
+      async handleResetPassword() {
+        const vm = this;
+        try {
+          vm.updating = true;
           await vm.$http.post(
-            `stores/user/create?token=${vm.$route.query.token}`,
+            `stores/user/reset-password?token=${vm.$route.query.token}`,
             {
-              firstName: vm.firstName,
-              lastName: vm.lastName,
-              email: vm.email,
-              storeId: vm.storeId,
+              id: vm.resetData.userId,
               password: vm.password,
-              role: vm.role,
-              picture,
             }
           );
           const obj = {
-            message: "Created successfully",
-            color: "info",
+            message: 'Reset password successfully',
+            color: 'info',
           };
           vm.openSnackbar(obj);
-          vm.logout();
-        }
-      } catch (error) {
-        // vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
-      }
-      vm.creating = false;
-    },
-    logout() {
-      this.$auth.logout({
-        returnTo: window.location.origin,
-      });
-      localStorage.removeItem("storeIdLocal");
-      localStorage.removeItem("portalIdLocal");
-      localStorage.removeItem("storeName");
-      localStorage.removeItem("orderId");
-    },
-    onFileChange(fieldName, file) {
-      const imageFile = file[0];
-
-      if (file.length > 0) {
-        const size = imageFile.size / this.maxSize / this.maxSize;
-        if (
-          !imageFile.type.match("image.*") &&
-          !imageFile.name.endsWith(".heic")
-        ) {
+          setTimeout(() => {
+            vm.logout();
+          }, 3000);
+        } catch (error) {
+          // vm.expired = true;
           const obj = {
-            message: "Please select an image file",
-            color: "info",
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
-          this.$root.openSnackbar(obj);
-        } else if (size > 1) {
-          const obj = {
-            message: "Your file is too big! Please select an image under 1MB",
-            color: "info",
-          };
-          this.$root.openSnackbar(obj);
-        } else {
-          const imageURL = URL.createObjectURL(imageFile);
-          this.uploadedImg = imageURL;
-          this.imgToUpload = imageFile;
+          vm.openSnackbar(obj);
         }
-        this.$refs.imageCropperModal.open(imageFile);
-      }
+        vm.updating = false;
+      },
     },
-    checkPassword() {
-      const pw = this.password;
-      this.password_length = pw.length;
-
-      if (this.password_length >= 6) {
-        this.contains_six_characters = true;
-      } else {
-        this.contains_six_characters = false;
-      }
-
-      if (this.contains_six_characters === true) {
-        this.valid_password = true;
-      } else {
-        this.valid_password = false;
-      }
-    },
-    async updUserDetails(val, imageFile = null) {
-      if (imageFile) {
-        this.uploadedImg = URL.createObjectURL(imageFile);
-        this.imgToUpload = imageFile;
-      }
-    },
-    async handleResetPassword() {
-      const vm = this;
-      try {
-        vm.updating = true;
-        await vm.$http.post(
-          `stores/user/reset-password?token=${vm.$route.query.token}`,
-          {
-            id: vm.resetData.userId,
-            password: vm.password,
-          }
-        );
-        const obj = {
-          message: "Reset password successfully",
-          color: "info",
-        };
-        vm.openSnackbar(obj);
-        setTimeout(() => {
-          vm.logout();
-        }, 3000);
-      } catch (error) {
-        // vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
-      }
-      vm.updating = false;
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.bg-image {
-  background-size: cover;
-  background-position: center center;
-}
-.container::v-deep {
-  max-width: -webkit-fill-available;
-  height: -webkit-fill-available;
-}
-.onboarding-image {
-  background-size: cover;
-  background-position: center center;
-  background-image: url("/public/bg_basted.webp");
-}
+  .bg-image {
+    background-size: cover;
+    background-position: center center;
+  }
+  .container::v-deep {
+    max-width: -webkit-fill-available;
+    height: -webkit-fill-available;
+  }
+  .onboarding-image {
+    background-size: cover;
+    background-position: center center;
+    background-image: url('/public/bg_basted.webp');
+  }
 </style>
