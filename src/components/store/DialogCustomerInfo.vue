@@ -807,7 +807,7 @@
         this.isOpen = false;
       },
       async saveCustomer() {
-        if (this.$refs.form.validate()) {
+        if (this.$refs.form.validate() && !this.saving) {
           this.saving = true;
           const options = {
             headers: {
@@ -859,9 +859,9 @@
         const vm = this;
         const date = new Date().toISOString().substr(0, 10);
         const createdDate = vm.formatDate(date);
-        if (vm.$refs.form.validate()) {
-          await vm.saveCustomerFieldOption();
+        if (vm.$refs.form.validate() && !vm.saving1) {
           vm.saving1 = true;
+          await vm.saveCustomerFieldOption();
           const options = {
             headers: {
               'Content-Type': 'application/json',
@@ -912,14 +912,14 @@
               vm.$root.openSnackbar(obj);
             }
           }
+          vm.saving1 = false;
         }
-        vm.saving1 = false;
       },
       async saveCustomerAndMeasurements() {
         const vm = this;
-        if (vm.$refs.form.validate()) {
-          await vm.saveCustomerFieldOption();
+        if (vm.$refs.form.validate() && !vm.saving) {
           vm.saving = true;
+          await vm.saveCustomerFieldOption();
           const options = {
             headers: {
               'Content-Type': 'application/json',
@@ -986,8 +986,8 @@
               vm.$root.openSnackbar(obj);
             }
           }
+          vm.saving = false;
         }
-        vm.saving = false;
       },
       updatePhoneType(val, item) {
         if (!val) {
