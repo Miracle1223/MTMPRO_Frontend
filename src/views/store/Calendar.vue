@@ -57,15 +57,15 @@
                       left
                       class="mr-3"
                     >
-                      mdi-calendar-alert
+                      mdi-calendar-account
                     </v-icon>
-                    Customer Need-By Date
+                    Customer Need-By
                   </v-chip>
                   <v-chip label color="grey lighten-3" class="ml-2">
                     <v-icon left size="16" color="grey darken-2">
                       mdi-calendar-today
                     </v-icon>
-                    Due Today
+                    Due on this day
                   </v-chip>
                 </div>
                 <div
@@ -92,13 +92,13 @@
                     >
                       mdi-calendar-alert
                     </v-icon>
-                    Retailer Need-By Date
+                    Retailer Need-By
                   </v-chip>
                   <v-chip label color="grey lighten-3" class="ml-2">
                     <v-icon left size="16" color="grey darken-2">
                       mdi-calendar-today
                     </v-icon>
-                    Due Today
+                    Due on this day
                   </v-chip>
                 </div>
                 <div class="mb-8" v-if="retNeedByGarments.length" key="tr4">
