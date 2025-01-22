@@ -169,6 +169,7 @@
           NUMERIC_ALLOWANCE: 'Skin + Allowance',
           TRY_ON_ADJUSTMENT: 'Try-on ± Adjustment',
           FIXED_VALUE: 'Fixed Value',
+          ALTERATION_TYPE: 'Alteration',
         };
         return types[field.inputType] || '';
       },
