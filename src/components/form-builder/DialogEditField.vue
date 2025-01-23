@@ -2109,7 +2109,7 @@
 
         const altType = this.altTypes.includes(arr[4])
           ? arr[4]
-          : arr[4] === null || arr[4] === ''
+          : !arr[4]
           ? 'Take In / Let Out'
           : 'Custom Option';
         this.customAltUpper =
