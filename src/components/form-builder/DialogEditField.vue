@@ -580,24 +580,29 @@
                           :label="value"
                         ></v-radio>
                       </v-radio-group>
-                      <div v-if="altType === 'Custom Option'">
-                        <v-text-field
-                          class="mt-4"
-                          v-model="customAltUpper"
-                          label="Upper Value"
-                          dense
-                          hide-details
-                          tabindex="12"
-                        />
-                        <v-text-field
-                          class="mt-4"
-                          v-model="customAltLower"
-                          label="Lower Value"
-                          dense
-                          hide-details
-                          tabindex="12"
-                        />
-                      </div>
+                      <v-slide-y-transition>
+                        <div v-if="altType === 'Custom Option'" class="ml-6">
+                          <v-text-field
+                            class="mt-4"
+                            v-model="customAltUpper"
+                            label="Upper Value"
+                            hide-details
+                            tabindex="12"
+                            style="max-width: 200px"
+                            outlined
+                          />
+                          <v-text-field
+                            class="mt-4"
+                            v-model="customAltLower"
+                            label="Lower Value"
+                            dense
+                            hide-details
+                            tabindex="12"
+                            style="max-width: 200px"
+                            outlined
+                          />
+                        </div>
+                      </v-slide-y-transition>
                     </div>
                     <!-- Options and Gallery-->
                     <div

@@ -13,7 +13,7 @@
           indeterminate
           color="success"
           width="2"
-          size="20"
+          size="16"
         />
         <div class="status-icon-blank" v-else></div>
       </div>
@@ -31,10 +31,12 @@
         key="1"
       >
         <span v-if="successCount" class="success-label">
-          {{ successCount }} successful
+          {{ successCount }} manufacturer{{ successCount === 1 ? '' : 's' }}
+          successful
         </span>
         <span v-if="failureCount" class="failure-label">
-          {{ failureCount }} failed
+          {{ failureCount }} manufacturer{{ failureCount === 1 ? '' : 's' }}
+          failed
         </span>
       </div>
       <div
