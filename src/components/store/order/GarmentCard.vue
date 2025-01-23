@@ -2839,7 +2839,7 @@
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -2938,7 +2938,7 @@
           this.$emit('updateCard');
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -2958,7 +2958,7 @@
           this.$refs.removeModal.cancel();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -3019,7 +3019,7 @@
           return resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3035,7 +3035,7 @@
           return resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3185,7 +3185,7 @@
         } catch (error) {
           console.error('error', error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3226,7 +3226,7 @@
           vm.loadingRLModal = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3393,7 +3393,9 @@
             const resp = await vm.$http.post('measurement/master/solo', param);
           } catch (error) {
             const obj = {
-              message: `${error.response.statusText}`,
+              message: `${
+                error.response?.statusText ?? 'Something went wrong'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -3618,7 +3620,9 @@
             }
           } catch (error) {
             const obj = {
-              message: `${error.response.statusText}`,
+              message: `${
+                error.response?.statusText ?? 'Something went wrong'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -3649,7 +3653,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3669,7 +3673,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3921,7 +3925,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3962,7 +3966,7 @@
           this.updateCustomerToStore(resp);
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -4022,7 +4026,9 @@
             vm.garmentInfoData = resp.data;
           } catch (error) {
             const obj = {
-              message: `${error.response.statusText}`,
+              message: `${
+                error.response?.statusText ?? 'Something went wrong'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -4066,7 +4072,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -4203,7 +4209,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
