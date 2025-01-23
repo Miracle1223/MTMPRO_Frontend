@@ -17,7 +17,9 @@ export default {
             const FindItem = item.field.options.filter(
               (el) => val[0] === el.value
             );
-            splitedValue.push(FindItem[0].displayOrder);
+            if (FindItem?.length > 0) {
+              splitedValue.push(FindItem[0].displayOrder);
+            }
           }
         });
       } else if (value === '') {
