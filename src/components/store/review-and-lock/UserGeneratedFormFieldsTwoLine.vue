@@ -793,7 +793,7 @@
             field.selectedItem.forEach((element) => {
               if (!element.value) {
                 const selectedVal = element.split('->');
-                const option = field.options.find(
+                const option = field.options?.find(
                   (op) => op.value === selectedVal[0]
                 );
                 selectedArray.push({
