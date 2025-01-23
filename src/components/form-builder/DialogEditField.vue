@@ -580,6 +580,24 @@
                           :label="value"
                         ></v-radio>
                       </v-radio-group>
+                      <div v-if="altType === 'Custom Option'">
+                        <v-text-field
+                          class="mt-4"
+                          v-model="customAltUpper"
+                          label="Upper Value"
+                          dense
+                          hide-details
+                          tabindex="12"
+                        />
+                        <v-text-field
+                          class="mt-4"
+                          v-model="customAltLower"
+                          label="Lower Value"
+                          dense
+                          hide-details
+                          tabindex="12"
+                        />
+                      </div>
                     </div>
                     <!-- Options and Gallery-->
                     <div
@@ -1408,6 +1426,8 @@
         field: { name: '', inputType: null, options: [] },
         showInputTypes: false,
         showOptionTypes: false,
+        customAltUpper: '',
+        customAltLower: '',
         indicatorTypes: [
           { text: 'Skin', value: 'Skin' },
           { text: 'Finished', value: 'Finished' },
@@ -1495,6 +1515,7 @@
           'Raise / Deepen',
           'Narrow / Widen',
           'Right / Left',
+          'Custom Option',
         ],
         itemTypes: [
           {
@@ -2064,7 +2085,12 @@
         const display = this.isDisplaySearch ? 'display' : 'none';
         const showHint = this.isShowHint ? 'display' : 'none';
 
-        return `${gallery},${size},${display},${showHint},${this.altType},${this.isHideFixed}`;
+        const altType =
+          this.altType != 'Custom Option'
+            ? this.altType
+            : this.customAltUpper + ' / ' + this.customAltLower;
+
+        return `${gallery},${size},${display},${showHint},${altType},${this.isHideFixed}`;
       },
       parseExtraField(field) {
         const arr = (field.extra || '').split(',');
@@ -2075,7 +2101,18 @@
         this.gallerySize = arr[1] || 'md';
         this.isDisplaySearch = arr[2] == 'display';
         this.isShowHint = arr[3] == 'display';
-        this.altType = arr[4] || 'Take In / Let Out';
+
+        const altType = this.altTypes.includes(arr[4])
+          ? arr[4]
+          : arr[4] === null || arr[4] === ''
+          ? 'Take In / Let Out'
+          : 'Custom Option';
+        this.customAltUpper =
+          altType === 'Custom Option' ? arr[4].split(' / ')[0] : '';
+        this.customAltLower =
+          altType === 'Custom Option' ? arr[4].split(' / ')[1] : '';
+
+        this.altType = altType;
         if (arr[5] === 'true') {
           this.isHideFixed = true;
         } else {
