@@ -4,93 +4,77 @@
     <v-card-text>
       Manage your manufacturer's settings, order forms, and fabric options.
     </v-card-text>
-    <v-card-text class="pt-3">
-      <v-btn
-        id="new-form"
-        color="primary"
-        dark
-        @click="$refs.createModal.open()"
-        :block="$vuetify.breakpoint.xs"
-        class="mb-6"
-      >
-        <v-icon left size="16" dark>mdi-plus</v-icon>
-        Add Manufacturer
-      </v-btn>
-      <v-data-table
-        :headers="headers"
-        :items="manufacturers ? manufacturers : []"
-        :items-per-page="-1"
-        sort-by="name"
-        :loading="manufacturers === null"
-        no-data-text="Add an Order Form to view manufacturer options here."
-        :mobile-breakpoint="200"
-        hide-default-footer
-      >
-        <template v-slot:[`item.active`]="{ item }">
-          <active-chip :active="item.active"></active-chip>
-        </template>
-        <template v-slot:[`item.action`]="{ item }">
-          <v-menu offset-y transition="slide-y-transition" close-delay="200">
-            <template v-slot:activator="{ on, attrs }">
+    <div class="px-6">
+      <v-tabs v-model="activeTab" color="primary">
+        <v-tab>
+          <!-- <v-icon color="success" size="8" class="mr-2">mdi-circle</v-icon> -->
+          Active
+        </v-tab>
+        <v-tab>Inactive</v-tab>
+      </v-tabs>
+    </div>
+    <v-tabs-items v-model="activeTab">
+      <v-tab-item>
+        <v-card-text class="pt-0">
+          <v-data-table
+            :headers="headers"
+            :items="activeManufacturers"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="manufacturers === null"
+            no-data-text="No active manufacturers found."
+            :mobile-breakpoint="200"
+            hide-default-footer
+          >
+            <!-- <template v-slot:[`item.active`]="{ item }">
+              <active-chip :active="item.active"></active-chip>
+            </template> -->
+            <template v-slot:[`item.action`]="{ item }">
               <v-btn
-                v-bind="attrs"
-                v-on="on"
                 small
-                text
-                id="edit-forms"
-                v-if="!item.hasManagedForms && $vuetify.breakpoint.mdAndUp"
-                class="mr-2 primary--text"
-                @click="searchGarmentType = ''"
+                elevation="1"
+                id="manage-manufacturer"
+                @click="manageManu(item)"
               >
-                <v-icon size="17" left color="primary">mdi-menu-down</v-icon>
-                Edit Forms
+                <v-icon size="13" left>mdi-cog</v-icon>
+                Manage
               </v-btn>
             </template>
-            <template>
-              <form autocomplete="off">
-                <v-text-field
-                  v-if="item.garmentTypes.length > 5"
-                  v-model="searchGarmentType"
-                  autofocus
-                  clearable
-                  hide-details
-                  solo
-                  flat
-                  prepend-inner-icon="mdi-magnify"
-                  placeholder="Search"
-                ></v-text-field>
-              </form>
-              <v-list
-                dense
-                :class="
-                  item.garmentTypes.length > 5 ? 'pt-0 pb-1 mt-n1' : 'py-1'
-                "
-              >
-                <v-list-item
-                  class="pl-4 pr-10"
-                  v-for="(form, i) in getFilteredForms(item.garmentTypes)"
-                  :key="i"
-                  @click="manageDefaultTemplate(form.garmentType, form)"
-                >
-                  <v-list-item-title>
-                    {{ form.garmentType.name }}
-                  </v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </template>
-          </v-menu>
-          <v-btn
-            small
-            elevation="1"
-            id="manage-manufacturer"
-            @click="manageManu(item)"
+          </v-data-table>
+        </v-card-text>
+      </v-tab-item>
+
+      <v-tab-item>
+        <v-card-text class="pt-0">
+          <v-data-table
+            :headers="headers"
+            :items="inactiveManufacturers"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="manufacturers === null"
+            no-data-text="No inactive manufacturers found."
+            :mobile-breakpoint="200"
+            hide-default-footer
           >
-            <v-icon size="13" left>mdi-cog</v-icon>
-            Manage
-          </v-btn>
-        </template>
-      </v-data-table>
-    </v-card-text>
+            <!-- <template v-slot:[`item.active`]="{ item }">
+              <active-chip :active="item.active"></active-chip>
+            </template> -->
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                elevation="1"
+                id="manage-manufacturer"
+                @click="manageManu(item)"
+              >
+                <v-icon size="13" left>mdi-cog</v-icon>
+                Manage
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card-text>
+      </v-tab-item>
+    </v-tabs-items>
+
     <create-form-modal
       @newForm="addNewForm"
       @added="handleUpdate"
@@ -110,13 +94,13 @@
 <script lang="ts">
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue';
   import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
-  import ActiveChip from '@/components/ActiveChip.vue';
+  // import ActiveChip from '@/components/ActiveChip.vue';
   import { mapGetters, mapActions } from 'vuex';
   export default {
     components: {
       CreateFormModal,
       FormBuilder,
-      ActiveChip,
+      // ActiveChip,
     },
     data() {
       return {
@@ -124,9 +108,10 @@
         headers: [
           { text: 'Manufacturer', value: 'name' },
           { text: 'Custom Name', value: 'showName' },
-          { text: 'Status', value: 'active' },
+          // { text: 'Status', value: 'active' },
           { value: 'action', align: 'right', sortable: false },
         ],
+        activeTab: 0,
         search: '',
         editedIndex: -1,
         editingManu: null,
@@ -138,6 +123,15 @@
         garmentType: null,
         showManuCode: true,
       };
+    },
+    computed: {
+      ...mapGetters(['storeId', 'isOpenModalInSettings']),
+      activeManufacturers() {
+        return this.manufacturers?.filter((manu) => manu.active) || [];
+      },
+      inactiveManufacturers() {
+        return this.manufacturers?.filter((manu) => !manu.active) || [];
+      },
     },
     async mounted() {
       await this.fetchForms();
@@ -385,9 +379,6 @@
           this.manageManu(manu, true);
         }
       },
-    },
-    computed: {
-      ...mapGetters(['storeId', 'isOpenModalInSettings']),
     },
   };
 </script>
