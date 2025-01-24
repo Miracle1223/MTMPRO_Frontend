@@ -380,9 +380,6 @@
         }
       },
     },
-    computed: {
-      ...mapGetters(['storeId', 'isOpenModalInSettings']),
-    },
   };
 </script>
 
