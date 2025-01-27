@@ -4133,8 +4133,9 @@
             }
           }
         } catch (error) {
+          console.error('error', error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -4250,7 +4251,7 @@
       },
       UpdateCustomerURL(url) {
         const dynamicWidth =
-          'w_800,q_70,f_auto,e_auto_color,e_sharpen,e_blur_faces:500/';
+          'w_500,q_50,f_auto,e_auto_color,e_sharpen,e_blur_faces:500/';
         const position = url.indexOf('upload/') + 7;
         const output = [
           url.slice(0, position),
