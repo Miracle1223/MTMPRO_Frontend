@@ -122,20 +122,22 @@
           </template>
           <template v-slot:[`item.status`]="{ item }">
             <v-chip
-              small
+              x-small
               label
               v-if="item.status == 'Pending'"
               color="orange darken-1"
               dark
+              class="px-2"
             >
               Pending
             </v-chip>
             <v-chip
-              small
+              x-small
               label
               v-else-if="item.status == 'Hold'"
               color="grey darken-2"
               dark
+              class="px-2"
             >
               Hold
             </v-chip>
@@ -145,8 +147,9 @@
               v-else-if="item.status == 'Sent'"
               color="#a5bfbb"
               dark
+              class="px-2"
             >
-              Sent
+              Submitted
             </v-chip>
             <v-chip
               x-small
@@ -154,6 +157,7 @@
               v-else-if="item.status == 'Confirmed'"
               color="#4e847e"
               dark
+              class="px-2"
             >
               Confirmed
             </v-chip>
@@ -220,121 +224,126 @@
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-menu left offset-x>
-              <template v-slot:activator="{ on: onMenu }">
-                <v-btn
-                  icon
-                  :small="$vuetify.breakpoint.smAndUp"
-                  class="float-right"
-                  v-on="onMenu"
-                >
-                  <v-icon size="20">mdi-dots-vertical</v-icon>
-                </v-btn>
-              </template>
-              <v-card>
-                <v-list dense class="py-1">
-                  <v-list-item
-                    :disabled="!item.garment || !item.garment.order"
-                    class="pl-4 pr-10"
-                    @click="goToOrder(item)"
+            <div class="d-flex align-center justify-end w-100">
+              <v-btn
+                @click="showEditQuantityModal(item)"
+                v-if="item.status == 'Pending'"
+                class="mr-2"
+                small
+              >
+                <v-icon size="17" left>mdi-plus-minus-variant</v-icon>
+                Quantity
+              </v-btn>
+              <v-menu left offset-x>
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn
+                    icon
+                    :small="$vuetify.breakpoint.smAndUp"
+                    class="float-right"
+                    v-on="onMenu"
                   >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon
-                        size="18"
-                        :disabled="!item.garment || !item.garment.order"
-                      >
-                        mdi-arrow-right-thin
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Go to Order</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="showEditQuantityModal(item)"
-                    v-if="item.status == 'Pending'"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-plus-minus-variant</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Adjust Length</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="placeHold(item)"
-                    v-if="item.status == 'Hold' || item.status == 'Pending'"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19" v-if="item.status == 'Hold'">
-                        mdi-play-circle-outline
-                      </v-icon>
-                      <v-icon size="19" v-else>mdi-pause-circle-outline</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>
-                      {{
-                        item.status == 'Hold' ? 'Remove hold' : 'Place on Hold'
-                      }}
-                    </v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="markAsConfirmed(item)"
-                    v-if="item.status == 'Sent' && item.status != 'Confirmed'"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-check-all</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Mark as Confirmed</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    :disabled="!item.garment || !item.garment.order"
-                    @click="viewForm(item)"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon
-                        size="19"
-                        :disabled="!item.garment || !item.garment.order"
-                      >
-                        mdi-file-eye-outline
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Preview PDF</v-list-item-title>
-                  </v-list-item>
-                  <v-divider class="py-1" />
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="deletePurchasedFabric(item)"
-                    v-if="item.status != 'Sent' && item.status != 'Confirmed'"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="17" color="error">
-                        mdi-trash-can-outline
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title class="error--text">
-                      Delete Fabric
-                    </v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="deletePurchasedFabric(item)"
-                    v-else-if="
-                      $auth.isStoreOwner ||
-                      $auth.isStoreAdmin ||
-                      $auth.isGlobalAdmin
-                    "
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="17" color="error">
-                        mdi-trash-can-outline
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title class="error--text">
-                      Delete Fabric
-                    </v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-card>
-            </v-menu>
+                    <v-icon size="20">mdi-dots-vertical</v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-list dense class="py-1">
+                    <v-list-item
+                      :disabled="!item.garment || !item.garment.order"
+                      class="pl-4 pr-10"
+                      @click="goToOrder(item)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon
+                          size="18"
+                          :disabled="!item.garment || !item.garment.order"
+                        >
+                          mdi-arrow-right-thin
+                        </v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Go to Order</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="placeHold(item)"
+                      v-if="item.status == 'Hold' || item.status == 'Pending'"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19" v-if="item.status == 'Hold'">
+                          mdi-play-circle-outline
+                        </v-icon>
+                        <v-icon size="19" v-else>
+                          mdi-pause-circle-outline
+                        </v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>
+                        {{
+                          item.status == 'Hold'
+                            ? 'Remove hold'
+                            : 'Place on Hold'
+                        }}
+                      </v-list-item-title>
+                    </v-list-item>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="markAsConfirmed(item)"
+                      v-if="item.status == 'Sent' && item.status != 'Confirmed'"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-check-all</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Mark as Confirmed</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item
+                      :disabled="!item.garment || !item.garment.order"
+                      @click="viewForm(item)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon
+                          size="19"
+                          :disabled="!item.garment || !item.garment.order"
+                        >
+                          mdi-file-eye-outline
+                        </v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Preview PDF</v-list-item-title>
+                    </v-list-item>
+                    <v-divider class="py-1" />
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="deletePurchasedFabric(item)"
+                      v-if="item.status != 'Sent' && item.status != 'Confirmed'"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="17" color="error">
+                          mdi-trash-can-outline
+                        </v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title class="error--text">
+                        Delete Fabric
+                      </v-list-item-title>
+                    </v-list-item>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="deletePurchasedFabric(item)"
+                      v-else-if="
+                        $auth.isStoreOwner ||
+                        $auth.isStoreAdmin ||
+                        $auth.isGlobalAdmin
+                      "
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="17" color="error">
+                          mdi-trash-can-outline
+                        </v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title class="error--text">
+                        Delete Fabric
+                      </v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
+            </div>
           </template>
         </v-data-table>
       </v-card-text>
