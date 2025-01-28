@@ -2088,7 +2088,7 @@
             }
           );
 
-          const { total, garments, statuses, options, extra } = resp.data;
+          const { total, garments, statusCount, options, extra } = resp.data;
           this.isLoading = false;
           this.bAppend = false;
 
@@ -2117,7 +2117,7 @@
 
           this.total = total;
           this.updateManufactureShowName();
-          this.getCountsPerStatus(statuses);
+          this.getCountsPerStatus(statusCount);
         } catch (error) {
           this.handleError(error);
         }
@@ -2650,13 +2650,9 @@
         // await this.fetchGarmentType();
         // this.setGarForMeasurements(customerId);
       },
-      getCountsPerStatus(statuses) {
+      getCountsPerStatus(statusCount) {
         this.statuses.forEach((status) => {
-          status.count = statuses.reduce((cnt, statusWorkflow) => {
-            return (
-              cnt + (statusWorkflow.toUpperCase() === status.name.toUpperCase())
-            );
-          }, 0);
+          status.count = statusCount[status.name.toUpperCase()];
         });
       },
       updateManufactureShowName() {

@@ -3564,7 +3564,8 @@
       },
       checkLengthField(field) {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (!this.hasLengthField || !fabricFieldOption || !field.selected) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !field.selected) {
           return false;
         }
         const fs = this.fabricSources.find((el) => el.id === field.selected);
