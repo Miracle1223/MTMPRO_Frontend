@@ -239,7 +239,7 @@
         menuItems: [
           { separator: true, name: 'Manufacturers' },
           {
-            title: 'Manage Manufacturers',
+            title: 'Manufacturer Settings',
             path: 'manufacturers',
             icon: 'mdi-factory',
           },
