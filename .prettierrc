@@ -7,5 +7,6 @@
   "printWidth": 80,
   "trailingComma": "es5",
   "htmlWhitespaceSensitivity": "ignore",
-  "vueIndentScriptAndStyle": true
+  "vueIndentScriptAndStyle": true,
+  "endOfLine": "lf"
 }

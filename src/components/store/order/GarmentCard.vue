@@ -2351,11 +2351,8 @@
       },
       hasLengthField1() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric.fabric_source) {
           return false;
         }
         const fs = this.fabricSourcesForGarment.find(
@@ -2371,11 +2368,8 @@
       },
       hasLengthField2() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric2.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric2.fabric_source) {
           return false;
         }
         const fs = this.fabricSourcesForGarment.find(
@@ -2391,11 +2385,8 @@
       },
       hasLengthField3() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric3.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric3.fabric_source) {
           return false;
         }
         const fs = this.fabricSourcesForGarment.find(

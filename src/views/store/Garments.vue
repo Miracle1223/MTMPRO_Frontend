@@ -158,6 +158,7 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
+              nudge-left="245"
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
@@ -165,7 +166,7 @@
                   class="ml-12"
                   @click="showFilters = !showFilters"
                 >
-                  <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
+                  <v-icon left class="mr-2">mdi-filter-variant</v-icon>
                   Filters
                   <span
                     class="filters-indicator d-flex justify-center"
@@ -2088,7 +2089,7 @@
             }
           );
 
-          const { total, garments, statuses, options, extra } = resp.data;
+          const { total, garments, statusCount, options, extra } = resp.data;
           this.isLoading = false;
           this.bAppend = false;
 
@@ -2117,7 +2118,7 @@
 
           this.total = total;
           this.updateManufactureShowName();
-          this.getCountsPerStatus(statuses);
+          this.getCountsPerStatus(statusCount);
         } catch (error) {
           this.handleError(error);
         }
@@ -2650,13 +2651,9 @@
         // await this.fetchGarmentType();
         // this.setGarForMeasurements(customerId);
       },
-      getCountsPerStatus(statuses) {
+      getCountsPerStatus(statusCount) {
         this.statuses.forEach((status) => {
-          status.count = statuses.reduce((cnt, statusWorkflow) => {
-            return (
-              cnt + (statusWorkflow.toUpperCase() === status.name.toUpperCase())
-            );
-          }, 0);
+          status.count = statusCount[status.name.toUpperCase()];
         });
       },
       updateManufactureShowName() {
