@@ -1,10 +1,22 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2">Manufacturers</v-card-title>
+    <v-card-title class="headline pb-2">Manufacturer Settings</v-card-title>
     <v-card-text>
-      Manage your manufacturer's settings, order forms, and fabric options.
+      Access each manufacturers' settings to customize options, order forms,
+      fabric setup, and order submissions.
     </v-card-text>
     <div class="px-6">
+      <v-btn
+        id="new-form"
+        color="primary"
+        dark
+        @click="$refs.createModal.open()"
+        :block="$vuetify.breakpoint.xs"
+        class="mt-3 mb-6"
+      >
+        <v-icon left size="16" dark>mdi-plus</v-icon>
+        Add Manufacturer
+      </v-btn>
       <v-tabs v-model="activeTab" color="primary">
         <v-tab>
           <!-- <v-icon color="success" size="8" class="mr-2">mdi-circle</v-icon> -->
@@ -37,7 +49,7 @@
                 @click="manageManu(item)"
               >
                 <v-icon size="13" left>mdi-cog</v-icon>
-                Manage
+                Settings
               </v-btn>
             </template>
           </v-data-table>
