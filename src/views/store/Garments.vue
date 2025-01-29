@@ -158,6 +158,7 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
+              nudge-left="245"
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
@@ -165,7 +166,7 @@
                   class="ml-12"
                   @click="showFilters = !showFilters"
                 >
-                  <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
+                  <v-icon left class="mr-2">mdi-filter-variant</v-icon>
                   Filters
                   <span
                     class="filters-indicator d-flex justify-center"

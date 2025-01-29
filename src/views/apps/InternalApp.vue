@@ -318,7 +318,7 @@
 
         <!-- Add New Button -->
         <v-menu
-          right
+          left
           bottom
           offset-y
           v-if="$auth.isAuthenticated && storeId"
@@ -328,9 +328,9 @@
           <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
-            <div class="mr-5">
-              <v-btn depressed v-bind="attrs" v-on="on">
-                <v-icon left size="17">mdi-plus</v-icon>
+            <div class="mr-4">
+              <v-btn v-bind="attrs" v-on="on" text style="margin-top: 2px">
+                <v-icon left size="18">mdi-plus-circle</v-icon>
                 New
               </v-btn>
             </div>
