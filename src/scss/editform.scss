@@ -472,11 +472,11 @@ $divider: #f1f1f1;
   }
 
   .item-description::v-deep {
-    padding: 0;
+    padding: 0 8px;
     margin-top: 8px;
-    font-size: 0.9rem !important;
+    font-size: 0.825rem !important;
     color: rgba(0, 0, 0, 0.5) !important;
-    line-height: 1.2rem;
+    line-height: 1.3rem;
 
     ul {
       margin-left: -4px;
