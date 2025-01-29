@@ -341,14 +341,14 @@
                     >
                     </v-radio> -->
                     <v-radio
-                      value="rag"
-                      label="Rag Fitting"
+                      value="basted"
+                      label="Basted Fitting"
                       color="primary"
                       class="mt-0"
                     ></v-radio>
                     <v-radio
-                      value="basted"
-                      label="Basted Fitting"
+                      value="rag"
+                      label="Rag Fitting"
                       color="primary"
                       class="mt-0"
                     ></v-radio>
