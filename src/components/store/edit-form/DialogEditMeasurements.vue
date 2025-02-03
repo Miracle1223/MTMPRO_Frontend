@@ -1605,6 +1605,9 @@
       },
     },
     mounted() {
+      setTimeout(() => {
+        this.initialLoad = false;
+      }, 3000);
       this.setDefault();
       window.addEventListener('keydown', this.focusSearch);
       document.addEventListener('keydown', this.keyNav);
