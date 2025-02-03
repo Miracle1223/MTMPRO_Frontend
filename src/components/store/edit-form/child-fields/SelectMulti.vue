@@ -63,16 +63,11 @@
                 </v-icon>
 
                 <!-- Gallery Image -->
-                <div
+                <gallery-image
                   v-if="op.itemType !== 'WRITE_IN'"
-                  class="gallery-image-wrapper"
-                  :class="getGalleryImageClass(op)"
-                  :style="'background-image: url(' + op.image + ')'"
-                >
-                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)">
-                    mdi-image-off-outline
-                  </v-icon>
-                </div>
+                  :image="op.image"
+                  :gallerySize="gallerySize"
+                />
                 <v-card-text
                   class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
                   :class="[
@@ -219,11 +214,13 @@
   import { mapGetters } from 'vuex';
   import { getSelectOptionItems } from '@/utils/utils';
   import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
+  import GalleryImage from './components/GalleryImage.vue';
 
   export default {
     name: 'EditDesignMultipleSelectField',
     components: {
       WriteInOption,
+      GalleryImage,
     },
     mixins: [mixin],
     props: {
@@ -283,31 +280,6 @@
       },
     },
     methods: {
-      getGalleryImageClass(op) {
-        let classes = '';
-        if (!op.image) {
-          classes += 'no-gallery-image d-flex align-center justify-center ';
-        }
-        switch (this.gallerySize) {
-          case 'xs':
-            classes += 'xs';
-            break;
-          case 'sm':
-            classes += this.$vuetify.breakpoint.smAndDown
-              ? 'sm-breakpoint-small'
-              : 'sm';
-            break;
-          case 'md':
-            classes += 'md';
-            break;
-          case 'lg':
-            classes += 'lg';
-            break;
-          default:
-            break;
-        }
-        return classes.trim();
-      },
       getGalleryTextStyle(op) {
         if (op.itemType !== 'WRITE_IN') return '';
         let baseClass = 'mt-n4';
