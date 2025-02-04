@@ -1608,7 +1608,7 @@
       setTimeout(() => {
         this.initialLoad = false;
       }, 3000);
-      this.setDefault();
+      // this.setDefault();
       window.addEventListener('keydown', this.focusSearch);
       document.addEventListener('keydown', this.keyNav);
     },
@@ -2595,6 +2595,7 @@
           }
           this.setComponent();
         }
+        this.setCurrentComponent(this.item);
       },
       setComponent() {
         this.showComponent = false;
