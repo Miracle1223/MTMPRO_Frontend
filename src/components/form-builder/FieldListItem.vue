@@ -3,7 +3,13 @@
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
   >
-    <v-list-item-icon
+    <!--     :selectable="isSelectMultipleFieldsActive " -->
+
+    <v-list-item-icon>
+      <!-- isSelectMultipleFieldsActive -->
+      <v-simple-checkbox></v-simple-checkbox>
+    </v-list-item-icon>
+    <!-- <v-list-item-icon PUT V-ELSE HERE
       :class="{
         'hover-toggle': !isIos && !isMobile,
         hide: drag,
@@ -15,7 +21,7 @@
       <v-icon class="handle move" size="22" color="grey">
         mdi-drag-vertical
       </v-icon>
-    </v-list-item-icon>
+    </v-list-item-icon> -->
 
     <v-list-item-content class="py-0 name-content-wrapper">
       <div class="d-flex flex-row align-center">

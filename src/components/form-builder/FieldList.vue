@@ -1,5 +1,15 @@
 <template>
-  <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
+  <v-col
+    col="12"
+    class="col-xs-11 col-md-8 col-sm-10"
+    style="margin: 0 auto; position: relative"
+  >
+    <!-- Select Multiple Sticky Menu-->
+    <v-card elevation="12" style="position: sticky; top: 12px; z-index: 999">
+      <v-card-text>
+        <v-btn>Finish</v-btn>
+      </v-card-text>
+    </v-card>
     <!-- highlight plus icon div -->
     <div
       class="highlight-hint"
@@ -44,6 +54,14 @@
             <v-btn height="70" class="preview-" text @click="activePreviewMode">
               <v-icon size="22" class="mb-1">mdi-eye</v-icon>
               Preview Form
+            </v-btn>
+          </v-card>
+          <v-card outlined class="mt-2">
+            <v-btn height="70" class="preview-" text>
+              <v-icon size="20" class="mb-1">
+                mdi-checkbox-multiple-marked-outline
+              </v-icon>
+              Select Multiple
             </v-btn>
           </v-card>
         </div>
