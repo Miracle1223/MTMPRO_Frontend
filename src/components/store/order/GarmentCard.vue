@@ -1593,14 +1593,14 @@
       />
       <!-- Need By and Status Icons -->
       <v-chip
-        v-if="garment.expected_by"
+        v-if="garment.retNeedByDate"
         small
         label
         color="grey lighten-4"
         class="ml-1 px-2 grey--text text--darken-2"
         style="height: 26px"
       >
-        Need {{ garment.expected_by | filteredDate }}
+        Need {{ garment.retNeedByDate | filteredDate }}
       </v-chip>
       <StatusIcons :garment="garment" />
     </v-card-text>

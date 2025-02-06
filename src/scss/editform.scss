@@ -495,11 +495,16 @@ $divider: #f1f1f1;
 
   //gallery
   .gallery-image-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-size: contain;
     background-position: center;
     align-self: center;
     border-radius: 8px !important;
     margin-bottom: 8px;
+    overflow: hidden;
+    max-width: 100%;
 
     &.xs {
       height: 90px;

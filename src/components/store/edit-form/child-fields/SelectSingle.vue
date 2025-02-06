@@ -2,10 +2,9 @@
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
-      <div v-for="(data, gi) in selectOptions" :key="data" class="items-list">
+      <div v-for="(data, gi) in selectOptions" :key="gi" class="items-list">
         <v-card-subtitle
           v-if="data.header"
-          :key="'header' + gi"
           class="caps pl-0 pt-8 pb-0 list-header"
         >
           {{ data.header.value }}
@@ -15,7 +14,7 @@
             {{ data.header.mfCode }}
           </div>
         </v-card-subtitle>
-        <v-row class="mt-3 mb-7" :key="'row' + gi">
+        <v-row class="mt-3 mb-7">
           <template v-for="(op, index) in data.options">
             <v-col
               v-if="isVisible(op)"
@@ -72,16 +71,11 @@
                   </div>
                 </v-fade-transition>
                 <!-- Gallery Image -->
-                <div
+                <gallery-image
                   v-if="op.itemType !== 'WRITE_IN'"
-                  class="gallery-image-wrapper"
-                  :class="getGalleryImageClass(op)"
-                  :style="'background-image: url(' + op.image + ')'"
-                >
-                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)">
-                    mdi-image-off-outline
-                  </v-icon>
-                </div>
+                  :image="op.image"
+                  :gallerySize="gallerySize"
+                />
                 <v-card-text
                   class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
                   :class="[
@@ -301,6 +295,7 @@
   import { getSelectOptionItems, isNullish } from '@/utils/utils';
   import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
   import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
+  import GalleryImage from './components/GalleryImage.vue';
 
   export default {
     name: 'EditDesignSelectField',
@@ -308,6 +303,7 @@
       ConnectedMeasurementsChildFieldInfo,
       OverwriteModal,
       WriteInOption,
+      GalleryImage,
     },
     mixins: [mixin],
     props: {
@@ -456,31 +452,6 @@
     },
     methods: {
       ...mapActions(['setIsApplying']),
-      getGalleryImageClass(op) {
-        let classes = '';
-        if (!op.image) {
-          classes += 'no-gallery-image d-flex align-center justify-center ';
-        }
-        switch (this.gallerySize) {
-          case 'xs':
-            classes += 'xs';
-            break;
-          case 'sm':
-            classes += this.$vuetify.breakpoint.smAndDown
-              ? 'sm-breakpoint-small'
-              : 'sm';
-            break;
-          case 'md':
-            classes += 'md';
-            break;
-          case 'lg':
-            classes += 'lg';
-            break;
-          default:
-            break;
-        }
-        return classes.trim();
-      },
       getGalleryTextStyle(op) {
         if (op.itemType !== 'WRITE_IN') return '';
         let baseClass = 'mt-n4';
