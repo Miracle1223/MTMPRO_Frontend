@@ -3,13 +3,14 @@
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
   >
-    <!--     :selectable="isSelectMultipleFieldsActive " -->
-
-    <v-list-item-icon>
-      <!-- isSelectMultipleFieldsActive -->
-      <v-simple-checkbox></v-simple-checkbox>
+    <v-list-item-icon v-if="isSelectFieldActive">
+      <v-simple-checkbox
+        :value="isCheckboxSelected()"
+        @click="toggleCheckboxSelection"
+      ></v-simple-checkbox>
     </v-list-item-icon>
-    <!-- <v-list-item-icon PUT V-ELSE HERE
+    <v-list-item-icon
+      v-else
       :class="{
         'hover-toggle': !isIos && !isMobile,
         hide: drag,
@@ -21,7 +22,7 @@
       <v-icon class="handle move" size="22" color="grey">
         mdi-drag-vertical
       </v-icon>
-    </v-list-item-icon> -->
+    </v-list-item-icon>
 
     <v-list-item-content class="py-0 name-content-wrapper">
       <div class="d-flex flex-row align-center">
@@ -88,7 +89,7 @@
 
     <!-- action buttons for desktop -->
     <v-list-item-icon
-      v-if="$vuetify.breakpoint.smAndUp"
+      v-if="$vuetify.breakpoint.smAndUp && !isSelectFieldActive"
       :class="{
         'hover-toggle': !isIos && !isMobile,
         hide: drag || dragItem,
@@ -137,6 +138,13 @@
       dragItem: Boolean, // Pass from parent
       clonedField: Object,
       isLogicField: Boolean,
+      isSelectFieldActive: {
+        type: Boolean,
+        default: () => false,
+      },
+      allSelectedCheckedFields: {
+        type: Array,
+      },
     },
     computed: {
       localDragItem: {
@@ -149,6 +157,26 @@
       },
     },
     methods: {
+      isCheckboxSelected() {
+        return this.allSelectedCheckedFields.some(
+          (field) => field.fieldId === this.field.fieldId
+        );
+      },
+      toggleCheckboxSelection() {
+        const index = this.allSelectedCheckedFields.findIndex(
+          (field) => field.fieldId === this.field.fieldId
+        );
+        let newCheckedItems = [];
+        if (index !== -1) {
+          newCheckedItems = this.allSelectedCheckedFields.filter(
+            (_, i) => i !== index
+          );
+          this.$emit('update-selected-item', newCheckedItems);
+        } else {
+          newCheckedItems = [this.field, ...this.allSelectedCheckedFields];
+          this.$emit('update-selected-item', newCheckedItems);
+        }
+      },
       startDragItem() {
         this.localDragItem = true; // Use local computed property
       },

@@ -65,7 +65,7 @@
             >
               <v-container>
                 <v-row v-if="isReady">
-                  <field-list
+                  <field-list-for-style
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
@@ -77,7 +77,7 @@
                     :showManuCode="showManuCode"
                     :garment-type="garmentType"
                     :manufacturer-name="manufacturer.name"
-                  ></field-list>
+                  ></field-list-for-style>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -161,7 +161,7 @@
 </template>
 
 <script>
-  import FieldList from '@/components/form-builder/FieldList.vue';
+  import FieldListForStyle from '@/components/form-builder/FieldListForStyle.vue';
   import FieldListForMeasurement from '@/components/form-builder/FieldListForMeasurement.vue';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
   import EditDesignModal from '@/components/store/edit-form/DialogEditDesign';
@@ -173,7 +173,7 @@
 
   export default {
     components: {
-      FieldList,
+      FieldListForStyle,
       FieldListForMeasurement,
       EditMeasurementModal,
       EditDesignModal,

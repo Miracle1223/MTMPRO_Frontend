@@ -5,11 +5,10 @@
     style="margin: 0 auto; position: relative"
   >
     <!-- Select Multiple Sticky Menu-->
-    <v-card elevation="12" style="position: sticky; top: 12px; z-index: 999">
-      <v-card-text>
-        <v-btn>Finish</v-btn>
-      </v-card-text>
-    </v-card>
+    <select-multiple-sticky-menu
+      v-if="isSelectMultipleFieldsActive"
+      @finish="disableSelectMultipleMode()"
+    />
     <!-- highlight plus icon div -->
     <div
       class="highlight-hint"
@@ -49,22 +48,11 @@
       v-if="$vuetify.breakpoint.smAndUp && fields.length !== 0"
     >
       <div class="relative">
-        <div class="preview-btn-position">
-          <v-card outlined>
-            <v-btn height="70" class="preview-" text @click="activePreviewMode">
-              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-              Preview Form
-            </v-btn>
-          </v-card>
-          <v-card outlined class="mt-2">
-            <v-btn height="70" class="preview-" text>
-              <v-icon size="20" class="mb-1">
-                mdi-checkbox-multiple-marked-outline
-              </v-icon>
-              Select Multiple
-            </v-btn>
-          </v-card>
-        </div>
+        <sticky-buttons
+          :isSelectMultipleActive="isSelectMultipleFieldsActive"
+          @preview-form="activePreviewMode"
+          @select-multiple="activeSelectMultipleMode"
+        />
       </div>
     </div>
 
@@ -122,7 +110,7 @@
       >
         <!-- Add Field Between (top) -->
         <div
-          v-if="fields.length !== 0"
+          v-if="fields.length !== 0 && !isSelectMultipleFieldsActive"
           class="add-field-target"
           @mouseenter="
             hoverTopField = true;
@@ -135,7 +123,7 @@
           @click="createNewField"
         ></div>
         <div
-          v-if="fields.length !== 0"
+          v-if="(fields.length !== 0) & !isSelectMultipleFieldsActive"
           class="add-field-show"
           :class="{ hide: dragItem || drag }"
         >
@@ -176,6 +164,9 @@
                 :dragItem="dragItem"
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
+                :isSelectFieldActive="isSelectMultipleFieldsActive"
+                :allSelectedCheckedFields="multipleSelectedFields"
+                @update-selected-item="multipleSelectedFields = $event"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
@@ -183,6 +174,7 @@
               />
 
               <AddItemBetween
+                v-if="!isSelectMultipleFieldsActive"
                 :fieldId="field.id"
                 :dragItem="dragItem"
                 :drag="drag"
@@ -227,6 +219,8 @@
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
   import CopyStyleFieldModal from '@/components/form-builder/CopyStyleFieldModal';
   import AddStyleFieldModal from '@/components/form-builder/AddStyleFieldModal';
+  import StickyButtons from './StickyButtons.vue';
+  import SelectMultipleStickyMenu from './SelectMultipleStickyMenu.vue';
   import { inputTypeMap } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
@@ -243,6 +237,8 @@
       AddStyleFieldModal,
       FieldListItem,
       AddItemBetween,
+      StickyButtons,
+      SelectMultipleStickyMenu,
     },
     props: {
       currentStep: Number,
@@ -271,6 +267,8 @@
         hoverAddField: false,
         addFieldAfter: null,
         hoverTopField: false,
+        isSelectMultipleFieldsActive: false,
+        multipleSelectedFields: [],
       };
     },
     computed: {
@@ -288,6 +286,13 @@
       },
       activePreviewMode() {
         this.$emit('enable-preview');
+      },
+      activeSelectMultipleMode() {
+        this.isSelectMultipleFieldsActive = true;
+      },
+      disableSelectMultipleMode() {
+        this.multipleSelectedFields = [];
+        this.isSelectMultipleFieldsActive = false;
       },
       editField(field) {
         this.$refs.fieldModal.open(field, true);
