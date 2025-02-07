@@ -1,60 +1,62 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="550">
-    <v-card class="pa-4">
-      <div v-if="sizeMode === 'size-length'" key="1">
-        <div>
-          What is the number and length for this size? Example: '42 Reg'
+  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="400">
+    <v-card class="pa-1">
+      <v-card-title>Rename Try-On Size</v-card-title>
+      <v-card-text class="pt-0">
+        <div v-if="sizeMode === 'size-length'">
+          <div>What is the number and length for this size?</div>
+          <div class="mt-4 mb-5 d-flex align-center">
+            <v-text-field
+              autofocus
+              hide-details
+              outlined
+              v-on:keypress="isNumber($event)"
+              inputmode="decimal"
+              pattern="[0-9]*"
+              placeholder="Number"
+              v-model="size"
+              style="max-width: 200px"
+            ></v-text-field>
+            <v-select
+              class="text-capitalize ml-4"
+              placeholder="Length"
+              :items="filteredLengths"
+              v-model="length"
+              required
+              outlined
+              hide-details
+              :menu-props="{ offsetY: true }"
+              style="max-width: 200px"
+            ></v-select>
+          </div>
         </div>
-        <div class="mt-4 mb-5 d-flex align-center">
-          <v-text-field
-            autofocus
-            hide-details
-            outlined
-            v-on:keypress="isNumber($event)"
-            inputmode="decimal"
-            pattern="[0-9]*"
-            placeholder="Number"
-            v-model="size"
-            style="max-width: 200px"
-          ></v-text-field>
-          <v-select
-            class="text-capitalize ml-4"
-            placeholder="Length"
-            :items="filteredLengths"
-            v-model="length"
-            required
-            outlined
-            hide-details
-            :menu-props="{ offsetY: true }"
-            style="max-width: 200px"
-          ></v-select>
+        <div v-else>
+          <div>What is the name for this size?</div>
+          <div class="mt-4 mb-5 d-flex align-center">
+            <v-text-field
+              autofocus
+              outlined
+              placeholder="Custom Name"
+              v-model="customSize"
+              :rules="[() => isValidCustomSize]"
+              hide-details
+            ></v-text-field>
+          </div>
+          <v-scroll-y-transition>
+            <v-card-text
+              class="notice-error error--text text--darken-1 explainer py-2 px-4 mt-n1 mb-2"
+              v-if="!isValidCustomSize"
+            >
+              Size name already exists for
+              {{ selectedManufacturerGarmentLabel }}
+            </v-card-text>
+          </v-scroll-y-transition>
         </div>
-      </div>
-      <div v-else key="2">
-        <div>What is the custom name for this size?</div>
-        <div class="mt-4 mb-5 d-flex align-center">
-          <v-text-field
-            autofocus
-            outlined
-            placeholder="Custom Name"
-            v-model="customSize"
-            style="max-width: calc(100% - 24px)"
-            :rules="[() => isValidCustomSize]"
-            hide-details
-          ></v-text-field>
-        </div>
-        <div
-          class="mt-n2 notice-error py-2 px-4"
-          style="max-width: calc(100% - 24px)"
-          v-if="!isValidCustomSize"
-        >
-          Size name already exists for
-          {{ selectedManufacturerGarmentLabel }}
-        </div>
-      </div>
+      </v-card-text>
       <modal-buttons
-        @cancel="close()"
         :saveText="'Save'"
+        :disableBtn="!isValidCustomSize || !hasChanges"
+        @cancel="close()"
         @save="saveTemplateName"
       />
     </v-card>
@@ -170,6 +172,12 @@
       },
     },
     computed: {
+      hasChanges() {
+        if (this.sizeMode === 'size-length') {
+          return this.size !== this.orgSize || this.length !== this.orgLength;
+        }
+        return this.customSize.trim() !== this.orgSize.trim();
+      },
       selectedManufacturerGarmentLabel() {
         if (!this.garmentTypeId || !this.manufacturerId) return '';
         const manufacturer = this.manufacturers.find(
@@ -191,8 +199,16 @@
           .sort((a, b) => a.name.localeCompare(b.name));
       },
       isValidCustomSize() {
-        if (this.sizeMode === 'size-length' || this.customSize === this.orgSize)
+        if (this.sizeMode === 'size-length') {
+          return (
+            (this.size !== this.orgSize || this.length !== this.orgLength) &&
+            this.size !== '' &&
+            this.length !== ''
+          );
+        }
+        if (this.customSize === this.orgSize) {
           return true;
+        }
         if (!this.garmentTypeId || !this.manufacturerId) return false;
         const templates = this.templates.filter(
           (item) =>
@@ -200,7 +216,9 @@
             item.manufacturer.id === this.manufacturerId
         );
         return (
-          templates.findIndex((item) => item.size === this.customSize) === -1
+          templates.findIndex(
+            (item) => item.size === this.customSize.trim()
+          ) === -1
         );
       },
       filteredLengths() {
