@@ -92,7 +92,7 @@ html {
     bottom: 0;
     position: absolute;
     background: rgba(0, 0, 0, 0.32);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(4px);
     // -webkit-filter: blur(2px);
   }
 }
@@ -581,7 +581,7 @@ $notice-background-blue: #f2f8fe;
 $notice-background-red: #f8f2f2;
 
 .notice-info {
-  border-radius: $card-border-radius !important;
+  border-radius: $border-radius-root !important;
   background-color: $notice-background-blue !important;
   border: 1px solid #dce8f3 !important;
 
@@ -600,7 +600,7 @@ $notice-background-red: #f8f2f2;
 }
 
 .notice-error {
-  border-radius: $card-border-radius;
+  border-radius: $border-radius-root;
   background-color: $notice-background-red;
   border: 1px solid #ead8d8;
 

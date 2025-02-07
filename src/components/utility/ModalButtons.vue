@@ -1,23 +1,16 @@
 <template>
-  <v-card-actions>
+  <v-card-actions class="pt-0">
     <v-spacer></v-spacer>
     <v-btn
       :color="btnColor"
       @click="$emit('save')"
       :loading="loading"
-      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
       :disabled="disableBtn"
       depressed
     >
       {{ saveText }}
     </v-btn>
-    <v-btn
-      text
-      @click="$emit('cancel')"
-      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
-    >
-      Cancel
-    </v-btn>
+    <v-btn text @click="$emit('cancel')">Cancel</v-btn>
   </v-card-actions>
 </template>
 
