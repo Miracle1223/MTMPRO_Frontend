@@ -5,10 +5,12 @@
     style="margin: 0 auto; position: relative"
   >
     <!-- Select Multiple Sticky Menu-->
-    <select-multiple-sticky-menu
-      v-if="isSelectMultipleFieldsActive"
-      @finish="disableSelectMultipleMode()"
-    />
+    <v-slide-y-transition>
+      <select-multiple-sticky-menu
+        v-if="isSelectMultipleFieldsActive"
+        @finish="disableSelectMultipleMode()"
+      />
+    </v-slide-y-transition>
     <!-- highlight plus icon div -->
     <div
       class="highlight-hint"

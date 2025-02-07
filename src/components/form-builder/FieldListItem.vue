@@ -2,27 +2,34 @@
   <v-list-item
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
+    @[isSelectFieldActive&&`click`].stop="toggleCheckboxSelection"
+    :ripple="false"
   >
-    <v-list-item-icon v-if="isSelectFieldActive">
-      <v-simple-checkbox
-        :value="isCheckboxSelected()"
-        @click="toggleCheckboxSelection"
-      ></v-simple-checkbox>
-    </v-list-item-icon>
-    <v-list-item-icon
-      v-else
-      :class="{
-        'hover-toggle': !isIos && !isMobile,
-        hide: drag,
-      }"
-      @mousedown="startDragItem"
-      @mouseup="stopDragItem"
-      @mouseleave="stopDragItem"
-    >
-      <v-icon class="handle move" size="22" color="grey">
-        mdi-drag-vertical
-      </v-icon>
-    </v-list-item-icon>
+    <v-fade-transition hide-on-leave>
+      <v-list-item-icon v-if="isSelectFieldActive" key="1">
+        <v-simple-checkbox
+          :value="isCheckboxSelected()"
+          @click="toggleCheckboxSelection"
+          style="margin: 0 0 0 -4px"
+          color="primary"
+        ></v-simple-checkbox>
+      </v-list-item-icon>
+      <v-list-item-icon
+        v-else
+        key="2"
+        :class="{
+          'hover-toggle': !isIos && !isMobile,
+          hide: drag,
+        }"
+        @mousedown="startDragItem"
+        @mouseup="stopDragItem"
+        @mouseleave="stopDragItem"
+      >
+        <v-icon class="handle move" size="22" color="grey">
+          mdi-drag-vertical
+        </v-icon>
+      </v-list-item-icon>
+    </v-fade-transition>
 
     <v-list-item-content class="py-0 name-content-wrapper">
       <div class="d-flex flex-row align-center">
@@ -89,10 +96,10 @@
 
     <!-- action buttons for desktop -->
     <v-list-item-icon
-      v-if="$vuetify.breakpoint.smAndUp && !isSelectFieldActive"
+      v-if="$vuetify.breakpoint.smAndUp"
       :class="{
         'hover-toggle': !isIos && !isMobile,
-        hide: drag || dragItem,
+        hide: drag || dragItem || isSelectFieldActive,
       }"
       class="field-buttons"
     >
