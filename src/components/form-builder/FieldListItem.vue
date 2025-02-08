@@ -2,7 +2,7 @@
   <v-list-item
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
-    @[isSelectFieldActive&&`click`].stop="toggleCheckboxSelection"
+    @click.stop="isSelectFieldActive && toggleCheckboxSelection()"
     :ripple="false"
   >
     <v-fade-transition hide-on-leave>
@@ -166,12 +166,12 @@
     methods: {
       isCheckboxSelected() {
         return this.allSelectedCheckedFields.some(
-          (field) => field.fieldId === this.field.fieldId
+          (field) => field.id === this.field.id
         );
       },
       toggleCheckboxSelection() {
         const index = this.allSelectedCheckedFields.findIndex(
-          (field) => field.fieldId === this.field.fieldId
+          (field) => field.id === this.field.id
         );
         let newCheckedItems = [];
         if (index !== -1) {
