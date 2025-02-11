@@ -1786,7 +1786,7 @@
           return (this.garForMeasurement = []);
         }
       },
-      async openEMModal(item, emFor, bLinked = false) {
+      async openEMModal(item, emFor, bLinked = false, callback) {
         const vm = this;
         let formIds = [];
         let childfieldsData = [];
@@ -1962,6 +1962,9 @@
                 }, 0);
               }
             }
+          }
+          if (callback) {
+            callback();
           }
         } catch (error) {
           const obj = {
