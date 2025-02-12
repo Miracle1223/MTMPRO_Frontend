@@ -2112,11 +2112,7 @@
       },
       setDefault() {
         this.item = 0;
-        this.selectedChildElement = null;
-        if (this.childFields && this.childFields.length) {
-          this.selectedChildElement = this.childFields[0].form[0];
-          this.setComponent();
-        }
+        this.setCurrentComponent(0);
       },
       async getGTFS() {
         const vm = this;

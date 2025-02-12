@@ -368,7 +368,8 @@
                             !UserFilter ||
                             $auth.isGlobalAdmin ||
                             $auth.isStoreOwner ||
-                            $auth.isStoreAdmin
+                            $auth.isStoreAdmin ||
+                            ($auth.isStoreUser && fullAccess)
                           "
                           :items="users"
                           item-text="name"
@@ -1176,6 +1177,10 @@
       this.getStoreLocations();
       this.getSavedFilters(this.$auth.user.sub);
       this.getColumnSetting(this.$auth.user.sub);
+
+      if (this.$auth.isStoreUser) {
+        this.checkFullAccess();
+      }
     },
     mounted() {
       const wrapper = this.$refs.dataTable.$el.children[0];
@@ -1188,6 +1193,7 @@
         selectGarments: false,
         panel: 0,
         modelPlaceholder: null,
+        fullAccess: false,
         headers: [
           { id: 1, text: 'Date', value: 'created', width: 60, show: true },
           {
@@ -3422,6 +3428,19 @@
           return true;
         }
         return false;
+      },
+      async checkFullAccess() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/full-access/${vm.storeId}`);
+          vm.fullAccess = resp.data.hasFullAccess;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
     },
   };

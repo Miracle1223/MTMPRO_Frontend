@@ -34,7 +34,7 @@
       </v-col>
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
-          <div class="d-flex align-center pt-2 pb-7">
+          <div class="d-flex align-center pt-2 pb-2">
             <v-text-field
               v-model="displayName"
               placeholder="Custom Display Name"
@@ -45,12 +45,19 @@
             ></v-text-field>
             <v-btn
               depressed
+              :disabled="isDuplicateName"
               class="ml-3 primary--text"
               @click="saveDisplayName()"
             >
               Save
             </v-btn>
           </div>
+          <v-card-text
+            v-if="isDuplicateName"
+            class="explainer notice-error error--text"
+          >
+            This display name is already in use!
+          </v-card-text>
         </v-card-text>
       </v-col>
     </v-row>
@@ -340,9 +347,11 @@
         autoNumber: false,
         active: false,
         updatingUnit: false,
+        manufacturers: [],
       };
     },
     async mounted() {
+      this.getManufacturers();
       this.active = this.manu.active;
       if (this.manu.displayName && this.manu.displayName.length) {
         this.displayName = this.manu.showName;
@@ -362,6 +371,48 @@
     methods: {
       close() {
         this.displayName = '';
+      },
+      async getManufacturers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/manufacturers?storeId=${vm.storeId}`
+          );
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          resp.data.forEach((manu) => {
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
+            );
+            if (manuShow) {
+              manu.active = manuShow.isShow;
+            } else {
+              manu.active = true;
+            }
+          });
+          vm.manufacturers = resp.data;
+          vm.manufacturers.forEach((el) => {
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === vm.storeId) {
+                  el['showName'] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              el['showName'] = el.name;
+            }
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response?.statusText ?? error.message}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
       async saveDisplayName() {
         try {
@@ -504,6 +555,16 @@
       isConnectedToPortal() {
         if (this.manufacturer && this.manufacturer.portal) {
           return true;
+        }
+        return false;
+      },
+      isDuplicateName() {
+        if (this.manufacturers.length) {
+          return this.manufacturers.some(
+            (manu) =>
+              manu.id !== this.manufacturer.id &&
+              manu.showName === this.displayName
+          );
         }
         return false;
       },
