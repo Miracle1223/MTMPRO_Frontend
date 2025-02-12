@@ -211,6 +211,13 @@
                     placeholder="Custom Name (Optional)"
                     ref="customName"
                   ></v-text-field>
+                  <v-card-text
+                    v-if="isDuplicateName"
+                    style="max-width: 350px"
+                    class="explainer notice-error error--text mt-2"
+                  >
+                    This display name is already in use!
+                  </v-card-text>
                 </div>
                 <!-- Custom Name -->
                 <div class="mt-12 mb-3">
@@ -705,7 +712,10 @@
             color="primary"
             elevation="0"
             :disabled="
-              manufacturerId == null || manufacturerId == '' || manfAlreadyExist
+              manufacturerId == null ||
+              manufacturerId == '' ||
+              manfAlreadyExist ||
+              isDuplicateName
             "
             @click="formStep = 2"
             class="mr-2"
@@ -867,6 +877,14 @@
               pricePoint: popMfrInfo.pricePoint,
             };
           });
+      },
+      isDuplicateName() {
+        if (this.manufacturers.length) {
+          return this.manufacturers.some(
+            (manu) => manu.showName === this.customName
+          );
+        }
+        return false;
       },
       displayedItemCount() {
         return this.sortedArray.filter((manufacturer) =>
@@ -1311,6 +1329,22 @@
               .then(
                 Axios.spread((gtResp, manuResp) => {
                   vm.manufacturers = manuResp.data;
+                  vm.manufacturers.forEach((el) => {
+                    if (el.displayName && el.displayName.length) {
+                      el.displayName.forEach((ele) => {
+                        if (ele.storeId === vm.storeId) {
+                          el['showName'] = ele.displayName
+                            ? ele.displayName
+                            : null;
+                        }
+                      });
+                    } else {
+                      el['showName'] = el.name;
+                    }
+                    if (!el.showName) {
+                      el.showName = el.name;
+                    }
+                  });
                   vm.garmentTypes = gtResp.data.filter(
                     (el) => !el.garmentTypeData
                   );

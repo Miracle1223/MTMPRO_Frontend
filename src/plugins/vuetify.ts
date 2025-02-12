@@ -30,7 +30,7 @@ export default new Vuetify({
         anchor: '#455e90', //link color #56688c
         accent: '#333333', //#44607c
         primary: '#7d7a70', //837f72 7f7d78
-        secondary: '#2c2c2c', //292929 dark headers
+        secondary: '#1a1a1a', //292929 dark headers
         error: '#954345', //aa4345 red
         info: '#000000',
         success: '#458a77', //60a58b //3cae7f

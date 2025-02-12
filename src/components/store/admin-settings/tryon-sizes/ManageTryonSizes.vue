@@ -78,15 +78,18 @@
               <v-icon size="14" left>mdi-pencil</v-icon>
               Edit
             </v-btn>
-            <!-- <v-btn
+            <v-btn
               small
-              depressed
-              class="mr-2 primary--text"
+              elevation="1"
+              class="mr-2"
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
+              <v-icon size="14" left style="margin-right: 2px">
+                mdi-cursor-text
+              </v-icon>
               Rename
-            </v-btn> -->
+            </v-btn>
             <v-btn small elevation="1" class="mr-2" @click="copyTemplate(item)">
               <!-- <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
@@ -119,11 +122,14 @@
           ref="copyTemplateModal"
         />
       </v-card-text>
-      <measurement-edit-template-name-modal
+      <tryon-size-rename-template-modal
         activator="#manage-Template-Name"
+        :forms="forms"
+        :manufacturers="manufacturers"
+        :templates="items"
         @updateData="updateData"
         ref="editTemplateNameModal"
-      ></measurement-edit-template-name-modal>
+      ></tryon-size-rename-template-modal>
       <dialog-edit-measurement
         :garment="garment"
         :templateDetail="templateDetail"
@@ -153,7 +159,7 @@
 <script>
   import TryonSizeAddTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeAddTemplateModal.vue';
   import TryonSizeCopyTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeCopyTemplateModal.vue';
-  import MeasurementEditTemplateNameModal from '@/components/store/admin-settings/tryon-sizes/MeasurementEditTemplateNameModal.vue';
+  import TryonSizeRenameTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeRenameTemplateModal.vue';
   import DialogEditMeasurement from '@/components/store/edit-form/DialogEditMeasurements';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import { mapGetters } from 'vuex';
@@ -165,7 +171,7 @@
     components: {
       TryonSizeAddTemplateModal,
       TryonSizeCopyTemplateModal,
-      MeasurementEditTemplateNameModal,
+      TryonSizeRenameTemplateModal,
       DialogEditMeasurement,
       DialogDeleteItem,
     },
