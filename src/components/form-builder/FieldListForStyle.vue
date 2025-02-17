@@ -8,7 +8,9 @@
     <v-slide-y-transition>
       <select-multiple-sticky-menu
         v-if="isSelectMultipleFieldsActive"
-        @finish="disableSelectMultipleMode()"
+        :selectedFields="multipleSelectedFields"
+        @create-section="createSection()"
+        @close="disableSelectMultipleMode()"
       />
     </v-slide-y-transition>
     <!-- highlight plus icon div -->
@@ -147,43 +149,183 @@
           </v-fade-transition>
         </div>
         <draggable
-          :list="fields"
+          :list="sectionFields"
           animation="200"
           v-bind="{ animation: 200, scroll: true }"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
           force-fallback="true"
-          @change="updateDragSortOrder"
+          group="fields"
+          @change="updateDragSortOrder()"
         >
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
-            <div v-for="field in fields" :key="field.id" class="field">
+            <div v-for="field in sectionFields" :key="field.id" class="field">
               <!-- Field Item - Style -->
-              <FieldListItem
-                :field="field"
-                :drag="drag"
-                :dragItem="dragItem"
-                :clonedField="clonedField"
-                :isLogicField="isLogicField"
-                :isSelectFieldActive="isSelectMultipleFieldsActive"
-                :allSelectedCheckedFields="multipleSelectedFields"
-                @update-selected-item="multipleSelectedFields = $event"
-                @edit-field="editField"
-                @copy-field="copyField"
-                @update-drag-item="dragItem = $event"
-                @open-delete-dialog="openDeleteDialog"
-              />
-
-              <AddItemBetween
-                v-if="!isSelectMultipleFieldsActive"
-                :fieldId="field.id"
-                :dragItem="dragItem"
-                :drag="drag"
-                @add-field="addFieldInbetween(field)"
-                :highlightHint.sync="highlightHint"
-                :hoverAddField.sync="hoverAddField"
-              />
+              <div v-if="!field.wrapSection">
+                <FieldListItem
+                  :field="field"
+                  :drag="drag"
+                  :dragItem="dragItem"
+                  :clonedField="clonedField"
+                  :isLogicField="isLogicField"
+                  :isSelectFieldActive="isSelectMultipleFieldsActive"
+                  :allSelectedCheckedFields="multipleSelectedFields"
+                  @update-selected-item="multipleSelectedFields = $event"
+                  @edit-field="editField"
+                  @copy-field="copyField"
+                  @update-drag-item="dragItem = $event"
+                  @open-delete-dialog="openDeleteDialog"
+                />
+                <AddItemBetween
+                  v-if="!isSelectMultipleFieldsActive"
+                  :fieldId="field.id"
+                  :dragItem="dragItem"
+                  :drag="drag"
+                  @add-field="addFieldInbetween(field)"
+                  :highlightHint.sync="highlightHint"
+                  :hoverAddField.sync="hoverAddField"
+                />
+              </div>
+              <div v-else>
+                <v-card tile class="sub-field">
+                  <v-card-title class="formBuilderSection">
+                    <v-row class="d-flex align-center">
+                      <v-col class="text-left sub-field-header">
+                        <div class="d-flex">
+                          <v-icon
+                            @mousedown="dragItem = true"
+                            @mouseup="dragItem = false"
+                            @mouseleave="dragItem = false"
+                            class=""
+                            size="22"
+                            color="grey"
+                            :class="[
+                              {
+                                'hover-toggle': !isIos && !isMobile,
+                                hide: drag,
+                              },
+                              'handle move mr-4',
+                              'sub-field-drag',
+                            ]"
+                          >
+                            mdi-drag-vertical
+                          </v-icon>
+                          <div class="sub-field-title">
+                            {{ field.name }}
+                          </div>
+                        </div>
+                      </v-col>
+                      <v-col class="text-right d-flex justify-end">
+                        <v-btn
+                          class="mr-2"
+                          small
+                          icon
+                          @click="handleCollpasable(field.id)"
+                        >
+                          <v-icon color="white">
+                            {{
+                              sectionsCollapseIndex === field.id
+                                ? 'mdi-chevron-up'
+                                : 'mdi-chevron-down'
+                            }}
+                          </v-icon>
+                        </v-btn>
+                        <v-btn class="mr-2" small @click="updateSection(field)">
+                          <v-icon left size="14">mdi-form-textbox</v-icon>
+                          Rename
+                        </v-btn>
+                        <v-tooltip bottom :disabled="!field.subFields.length">
+                          <template v-slot:activator="{ on, attrs }">
+                            <div v-bind="attrs" v-on="on">
+                              <v-btn
+                                color="white"
+                                small
+                                class="error--text"
+                                @click="openDeleteDialog(field)"
+                                :disabled="!!field.subFields.length"
+                              >
+                                <v-icon left size="14" color="error">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                                Delete
+                              </v-btn>
+                            </div>
+                          </template>
+                          <span>
+                            This section cannot be deleted until all fields are
+                            removed.
+                          </span>
+                        </v-tooltip>
+                      </v-col>
+                    </v-row>
+                  </v-card-title>
+                  <v-card-text class="sub-field-text">
+                    <AddItemBetween
+                      v-if="!isSelectMultipleFieldsActive"
+                      :fieldId="field.id"
+                      :dragItem="dragItem"
+                      :drag="drag"
+                      @add-field="addFieldInSection(field, 'top')"
+                      :highlightHint.sync="highlightHint"
+                      :hoverAddField.sync="hoverAddField"
+                    />
+                    <v-collapse v-if="sectionsCollapseIndex === field.id">
+                      <draggable
+                        :list="field.subFields"
+                        animation="200"
+                        group="fields"
+                        v-bind="{ animation: 200, scroll: true }"
+                        @start="drag = true"
+                        @end="drag = false"
+                        handle=".handle"
+                        force-fallback="true"
+                        @change="updateSectionDragSortOrder($event, field)"
+                      >
+                        <div
+                          v-for="subField in field.subFields"
+                          :key="subField.id"
+                          class="field"
+                        >
+                          <FieldListItem
+                            :field="subField"
+                            :drag="drag"
+                            :dragItem="dragItem"
+                            :clonedField="clonedField"
+                            :isLogicField="isLogicField"
+                            :isSelectFieldActive="isSelectMultipleFieldsActive"
+                            :allSelectedCheckedFields="multipleSelectedFields"
+                            @update-selected-item="
+                              multipleSelectedFields = $event
+                            "
+                            @edit-field="editField"
+                            @copy-field="copyField"
+                            @update-drag-item="dragItem = $event"
+                            @open-delete-dialog="openDeleteDialog"
+                          />
+                          <AddItemBetween
+                            v-if="!isSelectMultipleFieldsActive"
+                            :fieldId="subField.id"
+                            :dragItem="dragItem"
+                            :drag="drag"
+                            @add-field="
+                              addFieldInSection(field, 'between', subField)
+                            "
+                            :highlightHint.sync="highlightHint"
+                            :hoverAddField.sync="hoverAddField"
+                          />
+                        </div>
+                      </draggable>
+                    </v-collapse>
+                  </v-card-text>
+                </v-card>
+                <div style="height: 32px" class="pl-14 d-flex align-center">
+                  <v-icon color="grey lighten-1" size="22">
+                    mdi-swap-vertical
+                  </v-icon>
+                </div>
+              </div>
             </div>
           </transition-group>
         </draggable>
@@ -210,6 +352,12 @@
         :item="'field'"
         @remove="removeField"
       />
+      <add-section-for-style-modal
+        ref="addSectionModal"
+        :selectedFields="multipleSelectedFields"
+        @fieldCreated="addField"
+        @fieldUpdated="fieldUpdate"
+      />
     </v-card>
   </v-col>
 </template>
@@ -223,6 +371,7 @@
   import AddStyleFieldModal from '@/components/form-builder/AddStyleFieldModal';
   import StickyButtons from './StickyButtons.vue';
   import SelectMultipleStickyMenu from './SelectMultipleStickyMenu.vue';
+  import AddSectionForStyleModal from '@/components/form-builder/AddSectionForStyleModal.vue';
   import { inputTypeMap } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
@@ -241,6 +390,7 @@
       AddItemBetween,
       StickyButtons,
       SelectMultipleStickyMenu,
+      AddSectionForStyleModal,
     },
     props: {
       currentStep: Number,
@@ -268,9 +418,12 @@
         fieldModalOpened: false,
         hoverAddField: false,
         addFieldAfter: null,
+        addFieldAfterInSection: null,
         hoverTopField: false,
         isSelectMultipleFieldsActive: false,
         multipleSelectedFields: [],
+        sectionsCollapseIndex: -1,
+        sectionFields: [],
       };
     },
     computed: {
@@ -279,7 +432,23 @@
         return this.$route.name == 'garment-types';
       },
     },
+    watch: {
+      fields: {
+        handler: function (newFieldVal) {
+          this.updateFieldSection(newFieldVal);
+        },
+        deep: true,
+        immediate: true,
+      },
+    },
     methods: {
+      handleCollpasable(id) {
+        if (!id) return;
+        if (this.sectionsCollapseIndex === id) this.sectionsCollapseIndex = -1;
+        else {
+          this.sectionsCollapseIndex = id;
+        }
+      },
       saveKey(e) {
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
@@ -291,10 +460,31 @@
       },
       activeSelectMultipleMode() {
         this.isSelectMultipleFieldsActive = true;
+        this.sectionsCollapseIndex = -1;
       },
       disableSelectMultipleMode() {
         this.multipleSelectedFields = [];
         this.isSelectMultipleFieldsActive = false;
+      },
+      createSection() {
+        let globalStatus = true;
+        if (this.$route.name === 'admin-settings') {
+          globalStatus = false;
+        }
+        const field = _.cloneDeep(this.newFieldObject);
+        field.inputType = 'SECTION';
+
+        (field.storeId = this.storeId),
+          (field.parentManufacturerId = this.parentGarInfo.manufacturer.id),
+          (field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId),
+          (field.isGlobal = globalStatus);
+        field.type = 'DESIGN_OPTION';
+        this.isSelectMultipleFieldsActive = false;
+        this.$refs.addSectionModal.open(field, 'create-section');
+      },
+      updateSection(sectionField) {
+        const field = this.fields.find((el) => el.id === sectionField.id);
+        this.$refs.addSectionModal.open(field, 'update-section');
       },
       editField(field) {
         this.$refs.fieldModal.open(field, true);
@@ -330,7 +520,7 @@
           }
         });
       },
-      addField(field) {
+      async addField(field) {
         if (this.$auth.isGlobalAdmin) {
           this.$set(field, 'createdBy', 'mtmproGlobalAdmin');
         } else if (this.$auth.isStoreOwner) {
@@ -340,13 +530,32 @@
         } else {
           this.$set(field, 'createdBy', 'mtmproStoreUser');
         }
+        if (this.addFieldAfterInSection) {
+          const fieldEl = this.fields.find(
+            (el) => el.id === this.addFieldAfterInSection.id
+          );
+          if (fieldEl) {
+            const arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl.splice(field.sortOrder - 1, 0, field.id);
+            fieldEl.wrapSection = JSON.stringify(arrayEl);
+            const payload = { ...fieldEl };
+            const options = {
+              headers: {
+                'Content-Type': 'application/json',
+              },
+            };
+            await this.$http.put('/field/' + payload.id, payload, options);
+          }
+        }
         if (this.addFieldAfter) {
           this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
         } else {
           this.fields.unshift(field);
         }
         this.$emit('updateSortOrder', field);
+        this.addFieldAfterInSection = null;
         this.addFieldAfter = null;
+        this.multipleSelectedFields = [];
       },
       openDeleteDialog(field) {
         // Set the field to be removed
@@ -379,11 +588,71 @@
         field['sortOrder'] = val.sortOrder + 1;
         this.$refs.fieldModal.open(field);
       },
-      updateDragSortOrder() {
-        this.fields.forEach((el, index) => {
+      addFieldInSection(section, type, subfield = {}) {
+        this.addFieldAfterInSection = section;
+        const field = { ...this.newFieldObject };
+        field.options = [...field.options];
+        if (type === 'top') {
+          field['sortOrder'] = 1;
+        } else {
+          field['sortOrder'] = subfield.sortOrder + 1;
+        }
+        this.$refs.fieldModal.open(field);
+      },
+      async updateDragSortOrder() {
+        const fieldsMap = new Map(
+          this.fields.map((field) => [field.id, field])
+        );
+        this.sectionFields.forEach((el, index) => {
           el.sortOrder = index + 1;
+          if (fieldsMap.has(el.id)) {
+            fieldsMap.get(el.id).sortOrder = el.sortOrder;
+          }
+          if (el.subFields && el.subFields.length > 0) {
+            el.subFields.forEach((subEl, subIndex) => {
+              subEl.sortOrder = subIndex + 1;
+              if (fieldsMap.has(subEl.id)) {
+                fieldsMap.get(subEl.id).sortOrder = subEl.sortOrder;
+              }
+            });
+          }
         });
         this.$emit('updatedSortOrder');
+      },
+      async updateSectionDragSortOrder($event, field) {
+        let payload;
+        if ($event.added) {
+          const { element, newIndex } = $event.added;
+          const fieldEl = this.fields.find((el) => el.id === field.id);
+          if (fieldEl) {
+            const arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl.splice(newIndex, 0, element.id);
+            fieldEl.wrapSection = JSON.stringify(arrayEl);
+            payload = { ...fieldEl };
+          }
+        } else if ($event.removed) {
+          const { element, oldIndex } = $event.removed;
+          const fieldEl = this.fields.find((el) => el.id === field.id);
+          if (fieldEl) {
+            const arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl.splice(oldIndex, 1);
+            fieldEl.wrapSection = JSON.stringify(arrayEl);
+            payload = { ...fieldEl };
+          }
+        }
+        setTimeout(() => {
+          this.updateDragSortOrder();
+        });
+        const options = {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        };
+        const resp = await this.$http.put(
+          '/field/' + payload.id,
+          payload,
+          options
+        );
       },
       async applyStyleFields(formId) {
         const vm = this;
@@ -462,6 +731,40 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      updateFieldSection(newField) {
+        //create Sections with wrapSectionsIds
+        const updatedFields = newField.map((field) => ({
+          ...field,
+          wrapSection: field.wrapSection ? JSON.parse(field.wrapSection) : null,
+        }));
+        const fieldsMap = Object.fromEntries(
+          updatedFields.map((field) => [field.id, field])
+        );
+        // Step 3: Identify all referenced IDs
+        const referencedIds = new Set();
+        updatedFields.forEach((field) => {
+          if (field.wrapSection) {
+            field.wrapSection?.forEach((id) => referencedIds.add(id));
+          }
+        });
+        this.sectionFields = updatedFields
+          .filter((field) => !referencedIds.has(field.id))
+          .map((field) => ({
+            ...field,
+            subFields: field.wrapSection
+              ? field.wrapSection.map((id) => fieldsMap[id]).filter(Boolean) // Get referenced fields
+              : [],
+          }));
+
+        this.sectionFields = this.sectionFields
+          .map((section) => ({
+            ...section,
+            subFields: section.subFields?.length
+              ? section.subFields.sort((a, b) => a.sortOrder - b.sortOrder)
+              : [],
+          }))
+          .sort((a, b) => a.sortOrder - b.sortOrder);
       },
     },
     filters: {

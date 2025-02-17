@@ -180,7 +180,8 @@
           );
           this.$emit('update-selected-item', newCheckedItems);
         } else {
-          newCheckedItems = [this.field, ...this.allSelectedCheckedFields];
+          newCheckedItems = [...this.allSelectedCheckedFields, this.field];
+          newCheckedItems.sort((a, b) => a.sortOrder - b.sortOrder);
           this.$emit('update-selected-item', newCheckedItems);
         }
       },

@@ -414,7 +414,7 @@
         const designGttToFields = vm.designOptionFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
-          obj.displayOrder = i + 1;
+          obj.displayOrder = f.sortOrder;
           obj.sectionId = null;
           return obj;
         });

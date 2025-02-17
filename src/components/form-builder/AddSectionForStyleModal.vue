@@ -1,0 +1,164 @@
+<template>
+  <v-dialog v-model="dialog" persistent max-width="350">
+    <v-card>
+      <v-card-title>
+        {{ type === 'create-section' ? 'Add' : 'Edit' }} Section
+      </v-card-title>
+      <v-card-text class="pt-0">
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div>
+            <v-text-field
+              autofocus
+              hide-details
+              placeholder="Section Name"
+              v-model="name"
+              @keydown.enter.prevent="handleEnter"
+              class="pt-0 mt-0"
+            ></v-text-field>
+          </div>
+        </v-form>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          :disabled="!name"
+          @click="save"
+          :loading="savingName"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          depressed
+          @click="
+            resetForm();
+            dialog = false;
+          "
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+<script lang="ts">
+  import { mapGetters } from 'vuex';
+
+  export default {
+    props: {
+      selectedFields: {
+        type: Array,
+        required: true,
+      },
+    },
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        savingName: false,
+        name: '',
+        fiels: {},
+        type: '',
+      };
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      open(field, type) {
+        console.log(field, type, 'open');
+        this.dialog = true;
+        this.field = field;
+        this.resetForm();
+        this.type = type;
+        if (type == 'update-section') {
+          this.name = field.name;
+        }
+      },
+      resetForm() {
+        this.savingName = false;
+        this.name = '';
+      },
+      async save() {
+        this.type === 'create-section'
+          ? this.createSection()
+          : this.updateSection();
+      },
+      async createSection() {
+        this.field.name = this.name;
+        this.field.logic = '';
+        this.field.sectionId = null;
+        this.field.sortOrder = this.selectedFields[0].sortOrder;
+
+        const selectedIds = this.selectedFields.map((item) => item.id);
+        this.field.wrapSection = JSON.stringify(selectedIds);
+        const options = {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        };
+
+        try {
+          const resp = await this.$http.post('/field', this.field, options);
+          const obj = {
+            message: 'Field created',
+            color: 'info',
+          };
+          this.$root.openSnackbar(obj);
+          console.log(resp.data, 'response');
+          this.$emit('fieldCreated', resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        } finally {
+          this.loading = false;
+        }
+        this.savingName = false;
+        this.dialog = false;
+      },
+      async updateSection() {
+        try {
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          const payload = {
+            ...this.field,
+            name: this.name,
+          };
+          const resp = await this.$http.put(
+            '/field/' + this.field.id,
+            payload,
+            options
+          );
+          const obj = {
+            message: 'Field updated',
+            color: 'info',
+          };
+          const { field, changes } = resp.data;
+          this.$emit('fieldUpdated', field, changes);
+          this.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        } finally {
+          this.loading = false;
+        }
+        this.dialog = false;
+      },
+      handleEnter() {
+        if (this.name) {
+          this.save();
+        }
+      },
+    },
+  };
+</script>

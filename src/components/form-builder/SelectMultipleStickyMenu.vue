@@ -10,12 +10,48 @@
     "
   >
     <v-card-text class="d-flex align-center">
-      <div class="grey--text font-italic">
+      <div class="grey--text font-italic" v-if="!selectedFields.length">
         Select at least one field below...
       </div>
-      <v-btn>Wrap in Section</v-btn>
+      <div v-else>
+        <v-btn
+          :disabled="isCreateSectionDisabled"
+          @click="$emit('create-section')"
+        >
+          Wrap in Section
+        </v-btn>
+      </div>
       <v-spacer></v-spacer>
-      <v-btn @click="$emit('finish')" color="primary">Finish</v-btn>
+      <v-btn @click="$emit('close')" color="primary">Finish</v-btn>
     </v-card-text>
   </v-card>
 </template>
+<script>
+  export default {
+    props: {
+      selectedFields: {
+        type: Array,
+        required: true,
+      },
+    },
+    data() {
+      return {
+        isCreateSectionDisabled: false,
+      };
+    },
+    watch: {
+      selectedFields(newFields) {
+        const checkFieldSequence = () => {
+          if (newFields.length <= 1) return true;
+          for (let i = 1; i < newFields.length; i++) {
+            if (newFields[i].sortOrder !== newFields[i - 1].sortOrder + 1) {
+              return false;
+            }
+          }
+          return true;
+        };
+        this.isCreateSectionDisabled = !checkFieldSequence();
+      },
+    },
+  };
+</script>
