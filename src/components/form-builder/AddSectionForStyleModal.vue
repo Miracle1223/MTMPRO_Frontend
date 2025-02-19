@@ -67,7 +67,6 @@
     },
     methods: {
       open(field, type) {
-        console.log(field, type, 'open');
         this.dialog = true;
         this.field = field;
         this.resetForm();
@@ -106,7 +105,6 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-          console.log(resp.data, 'response');
           this.$emit('fieldCreated', resp.data);
         } catch (error) {
           const obj = {

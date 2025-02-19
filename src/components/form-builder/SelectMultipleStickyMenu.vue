@@ -1,30 +1,23 @@
 <template>
-  <v-card
-    elevation="12"
-    style="
-      position: fixed;
-      margin: 0 -24px 0;
-      top: 12px;
-      z-index: 999;
-      width: calc(845px + 48px);
-    "
-  >
-    <v-card-text class="d-flex align-center">
-      <div class="grey--text font-italic" v-if="!selectedFields.length">
-        Select at least one field below...
-      </div>
-      <div v-else>
-        <v-btn
-          :disabled="isCreateSectionDisabled"
-          @click="$emit('create-section')"
-        >
-          Wrap in Section
-        </v-btn>
-      </div>
-      <v-spacer></v-spacer>
-      <v-btn @click="$emit('close')" color="primary">Finish</v-btn>
-    </v-card-text>
-  </v-card>
+  <div class="wrapper">
+    <v-card elevation="12" class="d-flex mx-12">
+      <v-card-text class="d-flex align-center">
+        <div class="grey--text font-italic" v-if="!selectedFields.length">
+          Select at least one field below...
+        </div>
+        <div v-else>
+          <v-btn
+            :disabled="isCreateSectionDisabled"
+            @click="$emit('create-section')"
+          >
+            Wrap in Section
+          </v-btn>
+        </div>
+        <v-spacer></v-spacer>
+        <v-btn @click="$emit('close')" color="primary">Finish</v-btn>
+      </v-card-text>
+    </v-card>
+  </div>
 </template>
 <script>
   export default {
@@ -42,16 +35,24 @@
     watch: {
       selectedFields(newFields) {
         const checkFieldSequence = () => {
-          if (newFields.length <= 1) return true;
-          for (let i = 1; i < newFields.length; i++) {
-            if (newFields[i].sortOrder !== newFields[i - 1].sortOrder + 1) {
-              return false;
-            }
-          }
-          return true;
+          if (newFields.length === 0) return true;
+          return newFields.every((field, index, arr) => {
+            if (field.subSection) return false;
+            if (index === 0) return true;
+            return field.sortOrder === arr[index - 1].sortOrder + 1;
+          });
         };
         this.isCreateSectionDisabled = !checkFieldSequence();
       },
     },
   };
 </script>
+<style scoped>
+  .wrapper {
+    position: fixed;
+    top: 12px;
+    left: 0px;
+    z-index: 999;
+    width: 100%;
+  }
+</style>

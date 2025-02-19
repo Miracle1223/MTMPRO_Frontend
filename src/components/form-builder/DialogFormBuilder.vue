@@ -494,7 +494,14 @@
         });
       },
       async dfDesign(field) {
-        const res = await this.deleteFormField(field.id);
+        if (field.subSection) {
+          await Promise.all([
+            this.deleteDesignParentSectionId(field.parentSectionId, field.id),
+            this.deleteFormField(field.id),
+          ]);
+        } else {
+          await this.deleteFormField(field.id);
+        }
         if (res) {
           this.designOptionFields = this.designOptionFields.filter(
             (d) => d.id !== field.id
@@ -507,6 +514,18 @@
         }
         this.$refs.mfcDesign.resetRemovePrompt();
         await this.save();
+      },
+      async deleteDesignParentSectionId(parentId, fieldId) {
+        const fieldEl = this.designOptionFields.find(
+          (el) => el.id === parentId
+        );
+        if (fieldEl) {
+          let arrayEl = JSON.parse(fieldEl.wrapSection);
+          arrayEl = arrayEl.filter((el) => el !== fieldId);
+          fieldEl.wrapSection = JSON.stringify(arrayEl);
+          const payload = { ...fieldEl };
+          await this.$http.put('/field/' + payload.id, payload);
+        }
       },
       async deleteFormField(id) {
         const vm = this;

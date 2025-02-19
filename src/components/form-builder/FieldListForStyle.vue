@@ -135,7 +135,7 @@
             :color="
               !highlightHint
                 ? 'grey lighten-3'
-                : highlightHint && hoverTopField
+                : hoverTopField
                 ? 'primary darken-1'
                 : 'grey lighten-1'
             "
@@ -150,6 +150,7 @@
         </div>
         <draggable
           :list="sectionFields"
+          :move="checkMove"
           animation="200"
           v-bind="{ animation: 200, scroll: true }"
           @start="drag = true"
@@ -226,7 +227,7 @@
                         >
                           <v-icon color="white">
                             {{
-                              sectionsCollapseIndex === field.id
+                              sectionsCollapseIndex[field.id]
                                 ? 'mdi-chevron-up'
                                 : 'mdi-chevron-down'
                             }}
@@ -267,26 +268,26 @@
                       :fieldId="field.id"
                       :dragItem="dragItem"
                       :drag="drag"
-                      @add-field="addFieldInSection(field, 'top')"
                       :highlightHint.sync="highlightHint"
                       :hoverAddField.sync="hoverAddField"
+                      @add-field="addFieldInSection(field, 'top')"
                     />
-                    <v-collapse v-if="sectionsCollapseIndex === field.id">
+                    <v-collapse v-if="sectionsCollapseIndex[field.id]">
                       <draggable
-                        :list="field.subFields"
                         animation="200"
                         group="fields"
                         v-bind="{ animation: 200, scroll: true }"
-                        @start="drag = true"
-                        @end="drag = false"
                         handle=".handle"
                         force-fallback="true"
+                        :list="field.subFields"
+                        @start="drag = true"
+                        @end="drag = false"
                         @change="updateSectionDragSortOrder($event, field)"
                       >
                         <div
                           v-for="subField in field.subFields"
                           :key="subField.id"
-                          class="field"
+                          class="field section-field"
                         >
                           <FieldListItem
                             :field="subField"
@@ -422,7 +423,7 @@
         hoverTopField: false,
         isSelectMultipleFieldsActive: false,
         multipleSelectedFields: [],
-        sectionsCollapseIndex: -1,
+        sectionsCollapseIndex: {},
         sectionFields: [],
       };
     },
@@ -444,23 +445,23 @@
     methods: {
       handleCollpasable(id) {
         if (!id) return;
-        if (this.sectionsCollapseIndex === id) this.sectionsCollapseIndex = -1;
-        else {
-          this.sectionsCollapseIndex = id;
+        if (this.sectionsCollapseIndex[id]) {
+          this.$set(this.sectionsCollapseIndex, id, false);
+        } else {
+          this.$set(this.sectionsCollapseIndex, id, true);
         }
       },
       saveKey(e) {
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
           this.save();
-        } else return;
+        }
       },
       activePreviewMode() {
         this.$emit('enable-preview');
       },
       activeSelectMultipleMode() {
         this.isSelectMultipleFieldsActive = true;
-        this.sectionsCollapseIndex = -1;
       },
       disableSelectMultipleMode() {
         this.multipleSelectedFields = [];
@@ -599,27 +600,31 @@
         }
         this.$refs.fieldModal.open(field);
       },
-      async updateDragSortOrder() {
+      updateDragSortOrder() {
         const fieldsMap = new Map(
           this.fields.map((field) => [field.id, field])
         );
         this.sectionFields.forEach((el, index) => {
-          el.sortOrder = index + 1;
+          this.$set(el, 'sortOrder', index + 1);
           if (fieldsMap.has(el.id)) {
-            fieldsMap.get(el.id).sortOrder = el.sortOrder;
+            this.$set(fieldsMap.get(el.id), 'sortOrder', el.sortOrder);
           }
-          if (el.subFields && el.subFields.length > 0) {
+          if (el.subFields?.length) {
             el.subFields.forEach((subEl, subIndex) => {
-              subEl.sortOrder = subIndex + 1;
+              this.$set(subEl, 'sortOrder', subIndex + 1);
               if (fieldsMap.has(subEl.id)) {
-                fieldsMap.get(subEl.id).sortOrder = subEl.sortOrder;
+                this.$set(
+                  fieldsMap.get(subEl.id),
+                  'sortOrder',
+                  subEl.sortOrder
+                );
               }
             });
           }
         });
         this.$emit('updatedSortOrder');
       },
-      async updateSectionDragSortOrder($event, field) {
+      updateSectionDragSortOrder($event, field) {
         let payload;
         if ($event.added) {
           const { element, newIndex } = $event.added;
@@ -631,16 +636,16 @@
             payload = { ...fieldEl };
           }
         } else if ($event.removed) {
-          const { element, oldIndex } = $event.removed;
+          const { element } = $event.removed;
           const fieldEl = this.fields.find((el) => el.id === field.id);
           if (fieldEl) {
-            const arrayEl = JSON.parse(fieldEl.wrapSection);
-            arrayEl.splice(oldIndex, 1);
+            let arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl = arrayEl.filter((el) => el !== element.id);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
             payload = { ...fieldEl };
           }
         }
-        setTimeout(() => {
+        this.$nextTick(() => {
           this.updateDragSortOrder();
         });
         const options = {
@@ -648,11 +653,11 @@
             'Content-Type': 'application/json',
           },
         };
-        const resp = await this.$http.put(
-          '/field/' + payload.id,
-          payload,
-          options
-        );
+        try {
+          this.$http.put('/field/' + payload.id, payload, options);
+        } catch (err) {
+          console.log(err);
+        }
       },
       async applyStyleFields(formId) {
         const vm = this;
@@ -752,8 +757,23 @@
           .filter((field) => !referencedIds.has(field.id))
           .map((field) => ({
             ...field,
+            section: field.wrapSection ? true : false,
+            subSection: false,
+            parentSectionId: null,
             subFields: field.wrapSection
-              ? field.wrapSection.map((id) => fieldsMap[id]).filter(Boolean) // Get referenced fields
+              ? field.wrapSection
+                  .map((id) => {
+                    if (fieldsMap[id]) {
+                      return {
+                        ...fieldsMap[id],
+                        section: false,
+                        subSection: true,
+                        parentSectionId: field.id,
+                      };
+                    }
+                    return null;
+                  })
+                  .filter(Boolean) // Get referenced fields
               : [],
           }));
 
@@ -765,6 +785,17 @@
               : [],
           }))
           .sort((a, b) => a.sortOrder - b.sortOrder);
+      },
+      checkMove(event) {
+        const draggedContext = event.draggedContext.element;
+        const droppedElement = event.related;
+        if (
+          draggedContext.wrapSection &&
+          droppedElement.classList.contains('section-field')
+        ) {
+          return false;
+        }
+        return true;
       },
     },
     filters: {

@@ -16,7 +16,6 @@
       <v-btn
         height="70"
         width="100"
-        class="preview-"
         text
         :disabled="isSelectMultipleActive"
         @click="$emit('select-multiple')"
