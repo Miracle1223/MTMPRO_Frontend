@@ -514,6 +514,8 @@
             el.isHideEmpty = field.isHideEmpty;
             el.isDividedByTwo = field.isDividedByTwo;
             el.measurementType = field.measurementType;
+            el.wrapSection = field.wrapSection;
+            el.sortOrder = field.sortOrder;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {

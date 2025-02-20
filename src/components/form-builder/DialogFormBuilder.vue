@@ -494,18 +494,30 @@
         });
       },
       async dfDesign(field) {
+        let res;
         if (field.subSection) {
-          await Promise.all([
+          const result = await Promise.all([
             this.deleteDesignParentSectionId(field.parentSectionId, field.id),
             this.deleteFormField(field.id),
           ]);
+          res = result[0] && result[1];
         } else {
-          await this.deleteFormField(field.id);
+          res = await this.deleteFormField(field.id);
         }
         if (res) {
           this.designOptionFields = this.designOptionFields.filter(
             (d) => d.id !== field.id
           );
+          if (field.subSection) {
+            const el = this.designOptionFields.find(
+              (el) => el.id === field.parentSectionId
+            );
+            if (el) {
+              let arrayEl = JSON.parse(el.wrapSection);
+              arrayEl = arrayEl.filter((el) => el !== field.id);
+              el.wrapSection = JSON.stringify(arrayEl);
+            }
+          }
           this.designOptionFields.forEach((el) => {
             if (el.sortOrder > field.sortOrder) {
               el.sortOrder = el.sortOrder - 1;
@@ -516,15 +528,21 @@
         await this.save();
       },
       async deleteDesignParentSectionId(parentId, fieldId) {
-        const fieldEl = this.designOptionFields.find(
-          (el) => el.id === parentId
-        );
-        if (fieldEl) {
-          let arrayEl = JSON.parse(fieldEl.wrapSection);
-          arrayEl = arrayEl.filter((el) => el !== fieldId);
-          fieldEl.wrapSection = JSON.stringify(arrayEl);
-          const payload = { ...fieldEl };
-          await this.$http.put('/field/' + payload.id, payload);
+        try {
+          const clonedDesignOptionFields = _.cloneDeep(this.designOptionFields);
+          const fieldEl = clonedDesignOptionFields.find(
+            (el) => el.id === parentId
+          );
+          if (fieldEl) {
+            let arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl = arrayEl.filter((el) => el !== fieldId);
+            fieldEl.wrapSection = JSON.stringify(arrayEl);
+            const payload = { ...fieldEl };
+            await this.$http.put('/field/' + payload.id, payload);
+            return true;
+          }
+        } catch (err) {
+          return false;
         }
       },
       async deleteFormField(id) {
