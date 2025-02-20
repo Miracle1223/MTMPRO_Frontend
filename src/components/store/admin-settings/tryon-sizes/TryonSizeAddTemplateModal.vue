@@ -220,6 +220,10 @@
         type: Array,
         default: () => [],
       },
+      isManaged: {
+        type: Boolean,
+        default: false,
+      },
     },
     data() {
       return {
@@ -392,7 +396,10 @@
           payload.size = vm.customSize;
         }
         try {
-          const resp = await vm.$http.post('/tryon-size-template', payload);
+          const url = this.isManaged
+            ? '/tryon-size-template/managed'
+            : '/tryon-size-template';
+          const resp = await vm.$http.post(url, payload);
           if (resp.data && resp.data.length) {
             resp.data.forEach((el) => {
               el.name = `${el.size} ${el.length}`;
