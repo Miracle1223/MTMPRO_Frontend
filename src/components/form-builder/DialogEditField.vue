@@ -1743,7 +1743,10 @@
         this.option.itemType = val;
       },
       handleClickInputType(newIndex) {
-        if (this.curInputTypeIndex === newIndex) {
+        const oldIndex = this.filteredInputTypes.findIndex(
+          (el) => el.type == this.field.inputType
+        );
+        if (oldIndex === newIndex) {
           // Close the modal and prevent further actions if the same item is clicked
           this.showInputTypes = false;
           return;
