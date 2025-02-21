@@ -52,11 +52,33 @@
           hide-default-header
           class="mt-n4"
         >
-          <template v-slot:[`group.header`]="{ group }">
+          <template v-slot:[`group.header`]="{ group, items }">
             <td>
               <v-card-title class="pt-7 pl-0 pr-0 pb-2">
                 {{ group }}
               </v-card-title>
+              <v-tooltip
+                bottom
+                max-width="250"
+                v-if="items.some((item) => item.store === null)"
+              >
+                <template v-slot:activator="{ on }">
+                  <v-chip
+                    v-on="on"
+                    label
+                    class="notice-info notice-info-text mb-2"
+                  >
+                    <v-icon size="15" class="mr-2" style="margin-top: -1px">
+                      mdi-factory
+                    </v-icon>
+                    Manufacturer Controlled
+                  </v-chip>
+                </template>
+                <span>
+                  {{ group }} has control of this setting. Controlled settings
+                  are disabled.
+                </span>
+              </v-tooltip>
             </td>
             <td></td>
             <td></td>
@@ -69,6 +91,7 @@
 
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
+              v-if="item.store !== null"
               small
               elevation="1"
               class="mr-2"
@@ -79,6 +102,7 @@
               Edit
             </v-btn>
             <v-btn
+              v-if="item.store !== null"
               small
               elevation="1"
               class="mr-2"
@@ -90,7 +114,13 @@
               </v-icon>
               Rename
             </v-btn>
-            <v-btn small elevation="1" class="mr-2" @click="copyTemplate(item)">
+            <v-btn
+              v-if="item.store !== null"
+              small
+              elevation="1"
+              class="mr-2"
+              @click="copyTemplate(item)"
+            >
               <!-- <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
               > -->
@@ -98,7 +128,7 @@
             </v-btn>
             <v-btn
               small
-              v-if="item.garmentType"
+              v-if="item.garmentType && item.store !== null"
               @click="deleteTemplate(item)"
               color="error"
               icon
@@ -197,10 +227,10 @@
         loadingRemove: false,
       };
     },
-    created() {
+    async created() {
       this.fetchForms();
-      this.getManufacturers();
-      this.fetchTemplates();
+      await this.getManufacturers();
+      await this.fetchTemplates();
     },
     computed: {
       ...mapGetters(['storeId']),
@@ -458,9 +488,10 @@
       },
       async fetchTemplates() {
         const vm = this;
+        const manuIds = vm.manufacturers.map((el) => el.id);
         try {
           const resp = await this.$http.get(
-            `/tryon-size-template/details/${vm.storeId}`
+            `/tryon-size-template/details/${vm.storeId}?manuIds=${manuIds}`
           );
           resp.data.forEach((el) => {
             el.name = `${el.size} ${el.length}`;

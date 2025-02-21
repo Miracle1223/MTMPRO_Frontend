@@ -364,6 +364,7 @@
       this.manufacturer.heightUnit = this.manu.heightUnit;
       this.manufacturer.targetHeightUnit = this.manu.targetHeightUnit;
       this.manufacturer.portal = this.manu.portal;
+      this.manufacturer.id = this.manu.id;
       if (this.manufacturer.portal) {
         this.manufacturer.isAutomatic = true;
       }
