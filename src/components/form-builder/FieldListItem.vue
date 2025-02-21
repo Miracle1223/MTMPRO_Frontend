@@ -2,20 +2,34 @@
   <v-list-item
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
+    @click.stop="isSelectFieldActive && toggleCheckboxSelection()"
+    :ripple="false"
   >
-    <v-list-item-icon
-      :class="{
-        'hover-toggle': !isIos && !isMobile,
-        hide: drag,
-      }"
-      @mousedown="startDragItem"
-      @mouseup="stopDragItem"
-      @mouseleave="stopDragItem"
-    >
-      <v-icon class="handle move" size="22" color="grey">
-        mdi-drag-vertical
-      </v-icon>
-    </v-list-item-icon>
+    <v-fade-transition hide-on-leave>
+      <v-list-item-icon v-if="isSelectFieldActive" key="1">
+        <v-simple-checkbox
+          :value="isCheckboxSelected()"
+          @click="toggleCheckboxSelection"
+          style="margin: 0 0 0 -4px"
+          color="primary"
+        ></v-simple-checkbox>
+      </v-list-item-icon>
+      <v-list-item-icon
+        v-else
+        key="2"
+        :class="{
+          'hover-toggle': !isIos && !isMobile,
+          hide: drag,
+        }"
+        @mousedown="startDragItem"
+        @mouseup="stopDragItem"
+        @mouseleave="stopDragItem"
+      >
+        <v-icon class="handle move" size="22" color="grey">
+          mdi-drag-vertical
+        </v-icon>
+      </v-list-item-icon>
+    </v-fade-transition>
 
     <v-list-item-content class="py-0 name-content-wrapper">
       <div class="d-flex flex-row align-center">
@@ -85,7 +99,7 @@
       v-if="$vuetify.breakpoint.smAndUp"
       :class="{
         'hover-toggle': !isIos && !isMobile,
-        hide: drag || dragItem,
+        hide: drag || dragItem || isSelectFieldActive,
       }"
       class="field-buttons"
     >
@@ -131,6 +145,13 @@
       dragItem: Boolean, // Pass from parent
       clonedField: Object,
       isLogicField: Boolean,
+      isSelectFieldActive: {
+        type: Boolean,
+        default: () => false,
+      },
+      allSelectedCheckedFields: {
+        type: Array,
+      },
     },
     computed: {
       localDragItem: {
@@ -143,6 +164,27 @@
       },
     },
     methods: {
+      isCheckboxSelected() {
+        return this.allSelectedCheckedFields.some(
+          (field) => field.id === this.field.id
+        );
+      },
+      toggleCheckboxSelection() {
+        const index = this.allSelectedCheckedFields.findIndex(
+          (field) => field.id === this.field.id
+        );
+        let newCheckedItems = [];
+        if (index !== -1) {
+          newCheckedItems = this.allSelectedCheckedFields.filter(
+            (_, i) => i !== index
+          );
+          this.$emit('update-selected-item', newCheckedItems);
+        } else {
+          newCheckedItems = [...this.allSelectedCheckedFields, this.field];
+          newCheckedItems.sort((a, b) => a.sortOrder - b.sortOrder);
+          this.$emit('update-selected-item', newCheckedItems);
+        }
+      },
       startDragItem() {
         this.localDragItem = true; // Use local computed property
       },

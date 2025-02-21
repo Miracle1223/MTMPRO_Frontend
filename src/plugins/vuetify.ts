@@ -38,6 +38,7 @@ export default new Vuetify({
         section: '#517898',
         upgrade: '#416b6f',
         favorite: '#d6c072',
+        formBuilderSection: '#a54d99',
       },
       dark: {},
     },

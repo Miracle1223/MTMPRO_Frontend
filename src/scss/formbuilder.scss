@@ -61,6 +61,7 @@
 
   &.hide {
     opacity: 0;
+    pointer-events: none;
   }
 
   .v-icon {
@@ -132,6 +133,7 @@
 
     &.hide {
       opacity: 0;
+      pointer-events: none;
     }
 
     &:first-child {
@@ -232,4 +234,33 @@
 .field-enter-to {
   opacity: 1;
   background-color: transparent;
+}
+
+.sub-field {
+  &:hover {
+    ::v-deep() {
+      .sub-field-drag {
+        visibility: visible;
+      }
+    }
+  }
+  &-drag {
+    visibility: hidden;
+    cursor: n-resize;
+    &:hover {
+      color: black !important;
+    }
+  }
+  &-header {
+    padding: 0.5rem;
+  }
+  &-title {
+    font-size: 1rem;
+    color: white;
+  }
+  &-text {
+    border: thin solid #a54d99;
+    padding: 0px;
+    border-radius: none;
+  }
 }

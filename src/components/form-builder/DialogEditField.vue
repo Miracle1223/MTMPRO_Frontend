@@ -1380,6 +1380,7 @@
   import { filters } from '@/utils/filters';
   import { parseLogicString } from '@/utils/logicUtils';
   import checkApp from '@/utils/checkApp';
+  import _ from 'lodash';
   import {
     TiptapVuetify,
     Bold,
@@ -2004,12 +2005,33 @@
           }
           try {
             const resp = await vm.$http.post('/field', vm.field, options);
+            const data = resp.data;
+            if (vm.field.subSection) {
+              let cloneFields = _.cloneDeep(vm.fields);
+              let fieldParendEl = cloneFields.find(
+                (el) => el.id === vm.field.parentSectionId
+              );
+              if (fieldParendEl) {
+                let warpSectionEl = JSON.parse(fieldParendEl.wrapSection);
+                warpSectionEl.splice(vm.field.sortOrder, 0, data.id);
+                warpSectionEl = JSON.stringify(warpSectionEl);
+                fieldParendEl.wrapSection = warpSectionEl;
+                let payload = { ...fieldParendEl };
+                let res = await this.$http.put(
+                  '/field/' + payload.id,
+                  payload,
+                  options
+                );
+                const { changes, field } = res.data;
+                vm.$emit('fieldUpdated', field, changes);
+              }
+            }
             const obj = {
               message: bCopy ? 'Field copied' : 'Field created',
               color: 'info',
             };
             vm.$root.openSnackbar(obj);
-            vm.$emit('fieldCreated', resp.data);
+            vm.$emit('fieldCreated', data);
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
