@@ -592,6 +592,11 @@
               },
             };
             await this.$http.put('/field/' + payload.id, payload, options);
+            this.$set(
+              this.sectionsCollapseIndex,
+              this.addFieldAfterInSection.id,
+              true
+            );
           }
         }
         if (this.addFieldAfter) {
