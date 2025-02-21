@@ -39,7 +39,7 @@
           return newFields.every((field, index, arr) => {
             if (field.subSection) return false;
             if (index === 0) return true;
-            return field.sortOrder === arr[index - 1].sortOrder + 1;
+            return field.sortOrderIndex === arr[index - 1].sortOrderIndex + 1;
           });
         };
         this.isCreateSectionDisabled = !checkFieldSequence();

@@ -827,10 +827,19 @@
           .map((section) => ({
             ...section,
             subFields: section.subFields?.length
-              ? section.subFields.sort((a, b) => a.sortOrder - b.sortOrder)
+              ? section.subFields
+                  .sort((a, b) => a.sortOrder - b.sortOrder)
+                  .map((subField, index) => ({
+                    ...subField,
+                    sortOrderIndex: index + 1,
+                  }))
               : [],
           }))
-          .sort((a, b) => a.sortOrder - b.sortOrder);
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((section, index) => ({
+            ...section,
+            sortOrderIndex: index + 1,
+          }));
       },
       checkMove(event) {
         const draggedContext = event.draggedContext.element;
