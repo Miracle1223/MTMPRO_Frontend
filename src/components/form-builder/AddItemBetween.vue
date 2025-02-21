@@ -48,7 +48,7 @@
         required: true,
       },
       hoverAddField: {
-        type: [Number, Boolean],
+        type: [Number, String, Boolean],
         required: true,
       },
     },

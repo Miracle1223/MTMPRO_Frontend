@@ -263,16 +263,16 @@
                     </v-row>
                   </v-card-title>
                   <v-card-text class="sub-field-text">
-                    <AddItemBetween
-                      v-if="!isSelectMultipleFieldsActive"
-                      :fieldId="field.id"
-                      :dragItem="dragItem"
-                      :drag="drag"
-                      :highlightHint.sync="highlightHint"
-                      :hoverAddField.sync="hoverAddField"
-                      @add-field="addFieldInSection(field, 'top')"
-                    />
                     <v-collapse v-if="sectionsCollapseIndex[field.id]">
+                      <AddItemBetween
+                        v-if="!isSelectMultipleFieldsActive"
+                        :fieldId="topSectionHighlightId"
+                        :dragItem="dragItem"
+                        :drag="drag"
+                        :highlightHint.sync="highlightHint"
+                        :hoverAddField.sync="hoverAddField"
+                        @add-field="addFieldInSection(field, 'top')"
+                      />
                       <draggable
                         animation="200"
                         group="fields"
@@ -319,6 +319,40 @@
                         </div>
                       </draggable>
                     </v-collapse>
+                    <div v-else>
+                      <AddItemBetween
+                        v-if="
+                          !isSelectMultipleFieldsActive &&
+                          field.subFields.length
+                        "
+                        :fieldId="
+                          field.subFields[field.subFields.length - 1].id
+                        "
+                        :dragItem="dragItem"
+                        :drag="drag"
+                        @add-field="
+                          addFieldInSection(
+                            field,
+                            'between',
+                            field.subFields[field.subFields.length - 1]
+                          )
+                        "
+                        :highlightHint.sync="highlightHint"
+                        :hoverAddField.sync="hoverAddField"
+                      />
+                      <AddItemBetween
+                        v-if="
+                          !isSelectMultipleFieldsActive &&
+                          !field.subFields.length
+                        "
+                        :fieldId="topSectionHighlightId"
+                        :dragItem="dragItem"
+                        :drag="drag"
+                        @add-field="addFieldInSection(field, 'top')"
+                        :highlightHint.sync="highlightHint"
+                        :hoverAddField.sync="hoverAddField"
+                      />
+                    </div>
                   </v-card-text>
                 </v-card>
                 <div style="height: 32px" class="pl-14 d-flex align-center">
@@ -326,6 +360,15 @@
                     mdi-swap-vertical
                   </v-icon>
                 </div>
+                <AddItemBetween
+                  v-if="!isSelectMultipleFieldsActive"
+                  :fieldId="field.id"
+                  :dragItem="dragItem"
+                  :drag="drag"
+                  @add-field="addFieldInbetween(field)"
+                  :highlightHint.sync="highlightHint"
+                  :hoverAddField.sync="hoverAddField"
+                />
               </div>
             </div>
           </transition-group>
@@ -409,6 +452,7 @@
     data() {
       return {
         drag: false,
+        topSectionHighlightId: _.uniqueId('sectionTopField'),
         highlightHint: false,
         dragItem: false,
         hoverMenu: false,

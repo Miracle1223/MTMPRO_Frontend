@@ -500,7 +500,7 @@
             this.deleteDesignParentSectionId(field.parentSectionId, field.id),
             this.deleteFormField(field.id),
           ]);
-          res = result[0] && result[1];
+          res = result.every(Boolean);
         } else {
           res = await this.deleteFormField(field.id);
         }
@@ -540,6 +540,8 @@
             const payload = { ...fieldEl };
             await this.$http.put('/field/' + payload.id, payload);
             return true;
+          } else {
+            return false;
           }
         } catch (err) {
           return false;
