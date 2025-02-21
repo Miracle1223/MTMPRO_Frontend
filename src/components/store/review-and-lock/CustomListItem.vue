@@ -252,6 +252,16 @@
           }
           if (sourceField && !this.checkLengthField(sourceField)) {
             items = items.filter((el) => el.name !== 'fabric length');
+          } else {
+            const fabricLength = items.filter(
+              (el) => el.name === 'fabric length'
+            );
+            if (fabricLength?.length > 0) {
+              fabricLength[0].selectedItem =
+                fabricLength[0].selectedItem.replace('m', ' meters');
+              fabricLength[0].selectedItem =
+                fabricLength[0].selectedItem.replace('y', ' yards');
+            }
           }
           if (!this.hasCollectionField) {
             items = items.filter((el) => {
@@ -343,7 +353,11 @@
           : this.isThird
           ? this.fabric3.isStockFabric
           : this.fabric.isStockFabric;
-        if (!this.hasLengthField || !fabricFieldOption) {
+
+        if (!fabricFieldOption) {
+          return true;
+        }
+        if (!this.hasLengthField) {
           return false;
         }
         if (!this.isSecond && !this.isThird && !this.garment.fabric_source) {
