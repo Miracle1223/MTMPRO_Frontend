@@ -76,6 +76,7 @@
               <span v-else>{{ datafortable.length }}</span>
             </v-chip>
           </v-tab>
+          <v-tab href="#managed-tryons">Managed Try-Ons</v-tab>
           <v-tab-item value="orders" :transition="false">
             <v-card-subtitle class="caps px-0">
               Required Email Recipient
@@ -357,6 +358,9 @@
               </v-card-text>
             </div>
           </v-tab-item>
+          <v-tab-item value="managed-tryons" :transition="false">
+            <manage-tryon-sizes :manu="form"></manage-tryon-sizes>
+          </v-tab-item>
         </v-tabs>
       </v-form>
       <v-card-actions>
@@ -399,6 +403,7 @@
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal.vue';
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
   import AddManagedFormsWithIdModal from '@/components/global/managed-forms/AddManagedFormsWithIdModal.vue';
+  import ManageTryonSizes from '@/components/global/managed-tryons/ManageTryonSizes.vue';
 
   const defaultForm = Object.freeze({
     name: '',
@@ -419,6 +424,7 @@
       AddManagedFormsWithIdModal,
       ManageTemplate,
       DeleteFormModal,
+      ManageTryonSizes,
     },
     data() {
       return {
