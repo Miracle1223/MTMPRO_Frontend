@@ -155,7 +155,7 @@
 //draggable
 //sortable-chosen includes item and icon below
 .sortable-chosen::v-deep,
-.sortable-drag {
+.sortable-drag .ghost-drag {
   // &:before {
   // 	background: none;
   // 	display: none !important;

@@ -524,7 +524,6 @@
           (field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId),
           (field.isGlobal = globalStatus);
         field.type = 'DESIGN_OPTION';
-        this.isSelectMultipleFieldsActive = false;
         this.$refs.addSectionModal.open(field, 'create-section');
       },
       updateSection(sectionField) {
@@ -576,6 +575,10 @@
           this.$set(field, 'createdBy', 'mtmproStoreAdmin');
         } else {
           this.$set(field, 'createdBy', 'mtmproStoreUser');
+        }
+        if (field.wrapSection) {
+          this.disableSelectMultipleMode();
+          this.$set(this.sectionsCollapseIndex, field.id, true);
         }
         if (this.addFieldAfterInSection) {
           const fieldEl = this.fields.find(
