@@ -517,8 +517,7 @@
           globalStatus = false;
         }
         const field = _.cloneDeep(this.newFieldObject);
-        field.inputType = 'SECTION';
-
+        field.inputType = 'WRAP_SECTION';
         (field.storeId = this.storeId),
           (field.parentManufacturerId = this.parentGarInfo.manufacturer.id),
           (field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId),
@@ -655,17 +654,19 @@
         this.$refs.fieldModal.open(field);
       },
       updateDragSortOrder() {
+        let sortOrder = 1;
         const fieldsMap = new Map(
           this.fields.map((field) => [field.id, field])
         );
         this.sectionFields.forEach((el, index) => {
-          this.$set(el, 'sortOrder', index + 1);
+          this.$set(el, 'sortOrder', sortOrder);
           if (fieldsMap.has(el.id)) {
             this.$set(fieldsMap.get(el.id), 'sortOrder', el.sortOrder);
           }
+          sortOrder++;
           if (el.subFields?.length) {
             el.subFields.forEach((subEl, subIndex) => {
-              this.$set(subEl, 'sortOrder', subIndex + 1);
+              this.$set(subEl, 'sortOrder', sortOrder);
               if (fieldsMap.has(subEl.id)) {
                 this.$set(
                   fieldsMap.get(subEl.id),
@@ -673,6 +674,7 @@
                   subEl.sortOrder
                 );
               }
+              sortOrder++;
             });
           }
         });
