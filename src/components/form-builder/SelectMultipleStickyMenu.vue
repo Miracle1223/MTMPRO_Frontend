@@ -14,7 +14,7 @@
           </v-btn>
         </div>
         <v-spacer></v-spacer>
-        <v-btn @click="$emit('close')" color="primary">Finish</v-btn>
+        <v-btn @click="$emit('close')" color="primary">Done</v-btn>
       </v-card-text>
     </v-card>
   </div>

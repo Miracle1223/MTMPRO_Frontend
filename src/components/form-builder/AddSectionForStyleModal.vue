@@ -23,9 +23,9 @@
         <v-btn
           color="primary"
           depressed
-          :disabled="!name"
+          :disabled="!name || loading"
           @click="save"
-          :loading="savingName"
+          :loading="loading"
         >
           Save
         </v-btn>
@@ -56,10 +56,10 @@
       return {
         dialog: false,
         valid: false,
-        savingName: false,
         name: '',
-        fiels: {},
+        field: {},
         type: '',
+        loading: false,
       };
     },
     computed: {
@@ -76,10 +76,11 @@
         }
       },
       resetForm() {
-        this.savingName = false;
+        this.loading = false;
         this.name = '';
       },
       async save() {
+        this.loading = true;
         this.type === 'create-section'
           ? this.createSection()
           : this.updateSection();
@@ -114,9 +115,8 @@
           this.$root.openSnackbar(obj);
         } finally {
           this.loading = false;
+          this.dialog = false;
         }
-        this.savingName = false;
-        this.dialog = false;
       },
       async updateSection() {
         try {

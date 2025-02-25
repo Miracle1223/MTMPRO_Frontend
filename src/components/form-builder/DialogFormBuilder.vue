@@ -633,6 +633,14 @@
             );
           }, 0);
         } else if (vm.tab === 'design') {
+          const insertInSortedOrder = (arr, el) => {
+            const index = arr.findIndex((e) => e.sortOrder > el.sortOrder);
+            if (index === -1) {
+              arr.push(el);
+            } else {
+              arr.splice(index, 0, el);
+            }
+          };
           vm.fields = {
             compositeGarmentType: null,
             garmentType: {
@@ -645,7 +653,11 @@
               (el) => el.name === userfield.name && el.id === userfield.id
             );
             if (found && !found.length) {
-              vm.fields.garmentType.childFields.push(userfield);
+              if (userfield.inputType !== 'WRAP_SECTION')
+                insertInSortedOrder(
+                  vm.fields.garmentType.childFields,
+                  userfield
+                );
             }
           });
           setTimeout(() => {
