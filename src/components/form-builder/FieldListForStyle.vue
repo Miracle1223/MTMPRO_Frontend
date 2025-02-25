@@ -190,80 +190,90 @@
                 />
               </div>
               <div v-else>
-                <v-card tile class="sub-field">
-                  <v-card-title class="formBuilderSection">
-                    <v-row class="d-flex align-center">
-                      <v-col class="text-left sub-field-header">
-                        <div class="d-flex">
-                          <v-icon
-                            @mousedown="dragItem = true"
-                            @mouseup="dragItem = false"
-                            @mouseleave="dragItem = false"
-                            class=""
-                            size="22"
-                            color="grey"
-                            :class="[
-                              {
-                                'hover-toggle': !isIos && !isMobile,
-                                hide: drag,
-                              },
-                              'handle move mr-4',
-                              'sub-field-drag',
-                            ]"
-                          >
-                            mdi-drag-vertical
-                          </v-icon>
-                          <div class="sub-field-title">
-                            {{ field.name }}
+                <v-card tile flat class="sub-field">
+                  <v-toolbar dense color="formBuilderSection">
+                    <div class="d-flex align-center">
+                      <v-icon
+                        @mousedown="dragItem = true"
+                        @mouseup="dragItem = false"
+                        @mouseleave="dragItem = false"
+                        class=""
+                        size="22"
+                        color="white"
+                        :class="[
+                          {
+                            'hover-toggle': !isIos && !isMobile,
+                            hide: drag,
+                          },
+                          'handle move mr-4',
+                          'sub-field-drag',
+                        ]"
+                      >
+                        mdi-drag-vertical
+                      </v-icon>
+                      <v-card-text class="sub-field-title pa-0">
+                        {{ field.name }}
+                      </v-card-text>
+                    </div>
+                    <div class="ml-auto d-flex align-center">
+                      <v-btn
+                        class="mr-2"
+                        small
+                        @click="handleCollpasable(field.id)"
+                        dark
+                        depressed
+                      >
+                        <v-icon left size="16">
+                          {{
+                            sectionsCollapseIndex[field.id]
+                              ? 'mdi-chevron-up'
+                              : 'mdi-chevron-down'
+                          }}
+                        </v-icon>
+                        {{
+                          sectionsCollapseIndex[field.id]
+                            ? 'Collapse'
+                            : 'Expand'
+                        }}
+                      </v-btn>
+                      <v-btn
+                        class="mr-2"
+                        icon
+                        small
+                        dark
+                        @click="updateSection(field)"
+                      >
+                        <v-icon left size="14">mdi-form-textbox</v-icon>
+                      </v-btn>
+                      <v-tooltip
+                        bottom
+                        :disabled="!field.subFields.length"
+                        max-width="200"
+                      >
+                        <template v-slot:activator="{ on, attrs }">
+                          <div v-bind="attrs" v-on="on">
+                            <v-btn
+                              dark
+                              icon
+                              class="error--text"
+                              @click="openDeleteDialog(field)"
+                              :disabled="!!field.subFields.length"
+                            >
+                              <v-icon left size="14" color="error">
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </v-btn>
                           </div>
-                        </div>
-                      </v-col>
-                      <v-col class="text-right d-flex justify-end">
-                        <v-btn
-                          class="mr-2"
-                          small
-                          icon
-                          @click="handleCollpasable(field.id)"
-                        >
-                          <v-icon color="white">
-                            {{
-                              sectionsCollapseIndex[field.id]
-                                ? 'mdi-chevron-up'
-                                : 'mdi-chevron-down'
-                            }}
-                          </v-icon>
-                        </v-btn>
-                        <v-btn class="mr-2" small @click="updateSection(field)">
-                          <v-icon left size="14">mdi-form-textbox</v-icon>
-                          Rename
-                        </v-btn>
-                        <v-tooltip bottom :disabled="!field.subFields.length">
-                          <template v-slot:activator="{ on, attrs }">
-                            <div v-bind="attrs" v-on="on">
-                              <v-btn
-                                color="white"
-                                small
-                                class="error--text"
-                                @click="openDeleteDialog(field)"
-                                :disabled="!!field.subFields.length"
-                              >
-                                <v-icon left size="14" color="error">
-                                  mdi-trash-can-outline
-                                </v-icon>
-                                Delete
-                              </v-btn>
-                            </div>
-                          </template>
-                          <span>
-                            This section cannot be deleted until all fields are
-                            removed.
-                          </span>
-                        </v-tooltip>
-                      </v-col>
-                    </v-row>
-                  </v-card-title>
+                        </template>
+                        <span>
+                          This section cannot be deleted until all fields are
+                          removed
+                        </span>
+                      </v-tooltip>
+                    </div>
+                  </v-toolbar>
                   <v-card-text class="sub-field-text">
-                    <v-collapse v-if="sectionsCollapseIndex[field.id]">
+                    <div v-if="sectionsCollapseIndex[field.id]">
                       <AddItemBetween
                         v-if="!isSelectMultipleFieldsActive"
                         :fieldId="topSectionHighlightId"
@@ -318,7 +328,7 @@
                           />
                         </div>
                       </draggable>
-                    </v-collapse>
+                    </div>
                     <div v-else>
                       <AddItemBetween
                         v-if="
@@ -355,11 +365,11 @@
                     </div>
                   </v-card-text>
                 </v-card>
-                <div style="height: 32px" class="pl-14 d-flex align-center">
+                <!-- <div style="height: 32px" class="pl-14 d-flex align-center">
                   <v-icon color="grey lighten-1" size="22">
                     mdi-swap-vertical
                   </v-icon>
-                </div>
+                </div> -->
                 <AddItemBetween
                   v-if="!isSelectMultipleFieldsActive"
                   :fieldId="field.id"
