@@ -140,15 +140,31 @@
             </v-radio-group>
           </v-tab-item>
           <v-tab-item value="portal" :transition="false">
-            <v-autocomplete
-              label="Portal"
-              :items="portals"
-              item-text="name"
-              item-value="id"
-              v-model="form.portalId"
-              outlined
-              style="max-width: 300px"
-            ></v-autocomplete>
+            <v-card-text
+              class="pt-3"
+              :class="$vuetify.breakpoint.smAndUp ? 'd-flex gap' : ''"
+              style="gap: 10px"
+            >
+              <v-autocomplete
+                label="Portal"
+                :items="portals"
+                item-text="name"
+                item-value="id"
+                v-model="form.portalId"
+                outlined
+                style="max-width: 300px"
+              ></v-autocomplete>
+              <v-btn
+                color="primary"
+                id="new-form"
+                v-if="form.portalId"
+                class="btn-xs-100 mt-1"
+                :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+                @click="disconnectPortal()"
+              >
+                Disconnect
+              </v-btn>
+            </v-card-text>
           </v-tab-item>
           <v-tab-item value="shipping" :transition="false">
             <v-textarea
@@ -503,6 +519,25 @@
             `/manufacturers/email/${storeId}/${param}`
           );
           this.emails = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async disconnectPortal() {
+        try {
+          await this.$http.put(
+            `/manufacturers/disconnect-portal/${this.form.portalId}`
+          );
+          this.form.portalId = null;
+          const obj = {
+            message: 'Portal disconnected',
+            color: 'success',
+          };
+          this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
