@@ -528,10 +528,10 @@
         }
         const field = _.cloneDeep(this.newFieldObject);
         field.inputType = 'WRAP_SECTION';
-        (field.storeId = this.storeId),
-          (field.parentManufacturerId = this.parentGarInfo.manufacturer.id),
-          (field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId),
-          (field.isGlobal = globalStatus);
+        field.storeId = this.storeId;
+        field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
+        // field.
+        field.isGlobal = globalStatus;
         field.type = 'DESIGN_OPTION';
         this.$refs.addSectionModal.open(field, 'create-section');
       },
@@ -548,6 +548,7 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
+        field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
