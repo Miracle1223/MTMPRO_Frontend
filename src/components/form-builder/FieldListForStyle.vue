@@ -690,7 +690,7 @@
         });
         this.$emit('updatedSortOrder');
       },
-      updateSectionDragSortOrder($event, field) {
+      async updateSectionDragSortOrder($event, field) {
         let payload;
         if ($event.added) {
           const { element, newIndex } = $event.added;
@@ -711,16 +711,16 @@
             payload = { ...fieldEl };
           }
         }
-        this.$nextTick(() => {
-          this.updateDragSortOrder();
-        });
         const options = {
           headers: {
             'Content-Type': 'application/json',
           },
         };
         try {
-          this.$http.put('/field/' + payload.id, payload, options);
+          await this.$http.put('/field/' + payload.id, payload, options);
+          this.$nextTick(() => {
+            this.updateDragSortOrder();
+          });
         } catch (err) {
           console.log(err);
         }
@@ -889,6 +889,11 @@
           vm.fieldModalOpened = v;
         }
       );
+      this.fields.forEach((field) => {
+        if (field.inputType === 'WRAP_SECTION' || field.wrapSection) {
+          this.$set(this.sectionsCollapseIndex, field.id, true);
+        }
+      });
     },
   };
 </script>
