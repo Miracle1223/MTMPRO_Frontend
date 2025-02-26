@@ -50,21 +50,38 @@
                   height: 250px;
                 "
               >
+                <v-text-field
+                  v-model="searchQuery"
+                  dense
+                  prepend-inner-icon="mdi-magnify"
+                  clearable
+                ></v-text-field>
                 <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle>
                 <v-list dense class="select-list custom-scroll">
                   <v-list-item-group v-model="curFieldIndex">
-                    <div v-for="(field, index) in curFields" :key="index">
-                      <v-list-item
-                        active-class="selected"
-                        @click="curOptionIndex = -1"
-                      >
-                        <v-list-item-content>
-                          <v-list-item-title>
-                            {{ field.name }}
-                          </v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                    </div>
+                    <v-list-item
+                      v-for="(field, index) in curFields"
+                      :key="index"
+                      active-class="selected"
+                      @click="curOptionIndex = -1"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title style="width: 100%">
+                          <v-row no-gutters class="d-flex align-center">
+                            <v-col cols="8" class="text-truncate">
+                              {{ field.name }}
+                            </v-col>
+                            <v-col cols="4" align-self="end">
+                              <v-chip label>
+                                <span class="h6">
+                                  {{ inputType[field.inputType] }}
+                                </span>
+                              </v-chip>
+                            </v-col>
+                          </v-row>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
                   </v-list-item-group>
                 </v-list>
               </div>
@@ -191,6 +208,11 @@
           { value: 2, text: 'is not' },
           { value: 3, text: 'is any of' },
         ],
+        inputType: {
+          SINGLE_SELECT: 'Select One',
+          MULTI_SELECT: 'Select Many',
+          BOOLEAN: 'Checkbox',
+        },
         booleanOptions: [{ value: 'Yes' }, { value: 'No' }],
         isVisible: false,
         isChosen: 1,
@@ -198,6 +220,7 @@
         curOptionIndex: -1,
         curFieldIndex: -1,
         isInit: false,
+        searchQuery: null,
       };
     },
     watch: {
@@ -215,13 +238,20 @@
     computed: {
       ...mapGetters(['storeId']),
       curFields() {
-        return this.fields.filter(
+        let result;
+        result = this.fields.filter(
           (field) =>
             (field.inputType == 'SINGLE_SELECT' ||
               field.inputType == 'MULTI_SELECT' ||
               field.inputType == 'BOOLEAN') &&
             field.id !== this.fieldId
         );
+        if (this.searchQuery) {
+          result = result.filter((field) =>
+            field.name.toLowerCase().includes(this.searchQuery.toLowerCase())
+          );
+        }
+        return result;
       },
       curFieldId() {
         const curField = this.curFields[this.curFieldIndex];

@@ -15,6 +15,15 @@
             <!-- <v-icon size="17" left>mdi-code-brackets</v-icon> -->
             Wrap in Section
           </v-btn>
+          <v-btn
+            :disabled="isAddLogicDisabled"
+            @click="$emit('add-logic')"
+            color="primary"
+            class="ml-2"
+            outlined
+          >
+            Add Logic
+          </v-btn>
         </div>
         <v-spacer></v-spacer>
         <v-btn @click="$emit('close')" color="primary">Done</v-btn>
@@ -33,6 +42,7 @@
     data() {
       return {
         isCreateSectionDisabled: false,
+        isAddLogicDisabled: false,
       };
     },
     watch: {
