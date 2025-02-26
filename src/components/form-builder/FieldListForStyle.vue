@@ -73,6 +73,14 @@
     </v-btn>
     <!-- Add field from another form btn -->
     <div class="text-right mt-3 mb-n2">
+      <!-- <v-btn :block="$vuetify.breakpoint.xs" text class="mr-2">
+        <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+          mdi-unfold-less-horizontal
+          mdi-unfold-more-horizontal
+        </v-icon> 
+     Collapse Sections
+     Expand Sections
+       </v-btn> -->
       <v-btn
         @click="$refs.addStyleFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
@@ -82,7 +90,7 @@
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
           mdi-content-duplicate
         </v-icon>
-        Copy fields from different form
+        Copy fields from another form
       </v-btn>
     </div>
     <v-card class="mt-6 mb-12">
