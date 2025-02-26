@@ -1,32 +1,34 @@
 <template>
-  <div class="preview-btn-position">
-    <v-card outlined>
-      <v-btn
-        height="70"
-        width="100"
-        class="preview-"
-        text
-        @click="$emit('preview-form')"
-      >
-        <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-        Preview Form
-      </v-btn>
-    </v-card>
-    <v-card outlined class="mt-2">
-      <v-btn
-        height="70"
-        width="100"
-        text
-        :disabled="isSelectMultipleActive"
-        @click="$emit('select-multiple')"
-      >
-        <v-icon size="20" class="mb-1">
-          mdi-checkbox-multiple-marked-outline
-        </v-icon>
-        Select Multiple
-      </v-btn>
-    </v-card>
-  </div>
+  <v-fade-transition>
+    <div class="preview-btn-position" v-if="!isSelectMultipleActive">
+      <v-card outlined>
+        <v-btn
+          height="70"
+          width="100"
+          class="preview-"
+          text
+          @click="$emit('preview-form')"
+        >
+          <v-icon size="22" class="mb-1">mdi-eye</v-icon>
+          Preview Form
+        </v-btn>
+      </v-card>
+      <v-card outlined class="mt-2">
+        <v-btn
+          height="70"
+          width="100"
+          text
+          :disabled="isSelectMultipleActive"
+          @click="$emit('select-multiple')"
+        >
+          <v-icon size="20" class="mb-1">
+            mdi-checkbox-multiple-marked-outline
+          </v-icon>
+          Select Multiple
+        </v-btn>
+      </v-card>
+    </div>
+  </v-fade-transition>
 </template>
 
 <script>
