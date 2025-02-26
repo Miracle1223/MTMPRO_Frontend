@@ -9,7 +9,10 @@
           <v-btn
             :disabled="isCreateSectionDisabled"
             @click="$emit('create-section')"
+            color="primary"
+            outlined
           >
+            <!-- <v-icon size="17" left>mdi-code-brackets</v-icon> -->
             Wrap in Section
           </v-btn>
         </div>
@@ -51,8 +54,11 @@
   .wrapper {
     position: fixed;
     top: 12px;
-    left: 0px;
+    left: -16px;
+    right: 0px;
     z-index: 999;
     width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
   }
 </style>

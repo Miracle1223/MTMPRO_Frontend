@@ -8,6 +8,7 @@
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-text-field
+              outlined
               autofocus
               hide-details
               placeholder="Section Name"
