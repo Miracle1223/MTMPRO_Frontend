@@ -63,6 +63,7 @@
                       v-for="(field, index) in curFields"
                       :key="index"
                       active-class="selected"
+                      :disabled="isFieldDisabled(field)"
                       @click="curOptionIndex = -1"
                     >
                       <v-list-item-content>
@@ -221,6 +222,8 @@
         curFieldIndex: -1,
         isInit: false,
         searchQuery: null,
+        type: 'single_logic',
+        multipleFields: [],
       };
     },
     watch: {
@@ -286,13 +289,21 @@
       },
     },
     methods: {
-      open(field) {
+      open(field, type = 'single_logic') {
         this.resetForm();
-        this.field = field;
+        this.type = type;
+        let obj;
+        if (type == 'single_logic') {
+          this.field = field;
+          obj = parseLogicString(this.field.logic);
+        } else {
+          this.field = field[0];
+          this.multipleFields = field;
+          obj = parseLogicString('');
+        }
         // this.curOptionIndex = -1;
         // this.curFieldIndex = -1;
 
-        const obj = parseLogicString(field.logic);
         this.isVisible = obj.isVisible;
         this.isChosen = obj.isChosen;
         this.isAlwaysVisible = obj.isAlwaysVisible;
@@ -338,6 +349,10 @@
         this.name = '';
         this.$refs.form && this.$refs.form.reset();
         this.dialog = false;
+      },
+      isFieldDisabled(curField) {
+        if (this.type == 'single_logic') return false;
+        return this.multipleFields.some((el) => el.id == curField.id);
       },
     },
   };

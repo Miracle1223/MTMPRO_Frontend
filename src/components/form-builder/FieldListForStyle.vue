@@ -10,6 +10,7 @@
         v-if="isSelectMultipleFieldsActive"
         :selectedFields="multipleSelectedFields"
         @create-section="createSection()"
+        @add-logic="openLogicModal()"
         @close="disableSelectMultipleMode()"
       />
     </v-slide-y-transition>
@@ -420,6 +421,12 @@
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       />
+      <edit-logic-modal
+        @logic="setLogic"
+        ref="editLogicModal"
+        :fields="fields"
+        :fieldId="null"
+      ></edit-logic-modal>
     </v-card>
   </v-col>
 </template>
@@ -434,6 +441,7 @@
   import StickyButtons from './StickyButtons.vue';
   import SelectMultipleStickyMenu from './SelectMultipleStickyMenu.vue';
   import AddSectionForStyleModal from '@/components/form-builder/AddSectionForStyleModal.vue';
+  import EditLogicModal from './EditLogicModal.vue';
   import { inputTypeMap } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
@@ -453,6 +461,7 @@
       StickyButtons,
       SelectMultipleStickyMenu,
       AddSectionForStyleModal,
+      EditLogicModal,
     },
     props: {
       currentStep: Number,
@@ -538,10 +547,39 @@
         field.inputType = 'WRAP_SECTION';
         field.storeId = this.storeId;
         field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
-        // field.
         field.isGlobal = globalStatus;
         field.type = 'DESIGN_OPTION';
         this.$refs.addSectionModal.open(field, 'create-section');
+      },
+      openLogicModal() {
+        let selectedItems = _.cloneDeep(this.multipleSelectedFields);
+        selectedItems = selectedItems.map((field) => ({ ...field, logic: '' }));
+        this.$refs.editLogicModal.open(selectedItems, 'multi_logic');
+      },
+      async setLogic(logic) {
+        try {
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          const requests = this.multipleSelectedFields.map((field) => {
+            const reqField = { ...field, logic: logic };
+            return this.$http.put(`/field/${reqField.id}`, reqField, options);
+          });
+          const response = await Promise.all(requests);
+          response.forEach((res) => {
+            const { field, changes } = res.data;
+            this.fieldUpdate(field, changes);
+          });
+          this.disableSelectMultipleMode();
+        } catch (err) {
+          const obj = {
+            message: `${err.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
       updateSection(sectionField) {
         const field = this.fields.find((el) => el.id === sectionField.id);
