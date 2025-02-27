@@ -41,6 +41,24 @@
         <v-card outlined class="mt-n3">
           <v-row no-gutters>
             <v-col class="col-12 col-md-6 col-sm-6">
+              <v-text-field
+                v-model="searchQuery"
+                prepend-inner-icon="mdi-magnify"
+                dense
+                solo
+                flat
+                clearable
+                hide-details
+                ref="searchBar"
+                @keydown.ctrl.70="focusSearch"
+                @focus="hasFocus = true"
+                @blur="hasFocus = false"
+                label="Ctrl + F"
+                autoComplete="off"
+                autoCorrect="off"
+                class="mx-2"
+              ></v-text-field>
+              <v-divider></v-divider>
               <div
                 class="pt-4 px-4 custom-scroll"
                 style="
@@ -50,12 +68,6 @@
                   height: 250px;
                 "
               >
-                <v-text-field
-                  v-model="searchQuery"
-                  dense
-                  prepend-inner-icon="mdi-magnify"
-                  clearable
-                ></v-text-field>
                 <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle>
                 <v-list dense class="select-list custom-scroll">
                   <v-list-item-group v-model="curFieldIndex">
@@ -224,6 +236,7 @@
         searchQuery: null,
         type: 'single_logic',
         multipleFields: [],
+        hasFocus: false,
       };
     },
     watch: {
@@ -237,6 +250,12 @@
         }
         this.isInit = false;
       },
+    },
+    mounted() {
+      document.addEventListener('keydown', this.focusSearch);
+    },
+    beforeDestroy() {
+      document.removeEventListener('keydown', this.focusSearch);
     },
     computed: {
       ...mapGetters(['storeId']),
@@ -253,6 +272,8 @@
           result = result.filter((field) =>
             field.name.toLowerCase().includes(this.searchQuery.toLowerCase())
           );
+          this.curOptionIndex = -1;
+          this.curFieldIndex = -1;
         }
         return result;
       },
@@ -353,6 +374,15 @@
       isFieldDisabled(curField) {
         if (this.type == 'single_logic') return false;
         return this.multipleFields.some((el) => el.id == curField.id);
+      },
+      focusSearch(e) {
+        if (!this.$refs.searchBar) return;
+        const inputText = this.$refs.searchBar.$el.querySelector('input');
+        if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
+        e.preventDefault();
+        this.$refs.searchBar.isMenuActive = true;
+        this.$refs.searchBar.focus();
+        if (this.$refs.searchBar) inputText.select();
       },
     },
   };
