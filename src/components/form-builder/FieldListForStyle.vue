@@ -74,14 +74,24 @@
     </v-btn>
     <!-- Add field from another form btn -->
     <div class="text-right mt-3 mb-n2">
-      <!-- <v-btn :block="$vuetify.breakpoint.xs" text class="mr-2">
+      <v-btn
+        v-if="Object.keys(sectionsCollapseIndex).length !== 0"
+        :block="$vuetify.breakpoint.xs"
+        text
+        class="mr-2"
+        @click="
+          isAllSectionsExpanded ? collapseAllSection() : expandAllSection()
+        "
+      >
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-          mdi-unfold-less-horizontal
-          mdi-unfold-more-horizontal
-        </v-icon> 
-     Collapse Sections
-     Expand Sections
-       </v-btn> -->
+          {{
+            isAllSectionsExpanded
+              ? 'mdi-unfold-less-horizontal'
+              : 'mdi-unfold-more-horizontal'
+          }}
+        </v-icon>
+        {{ isAllSectionsExpanded ? 'Collapse Sections' : 'Expand Sections' }}
+      </v-btn>
       <v-btn
         @click="$refs.addStyleFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
@@ -495,6 +505,7 @@
         isSelectMultipleFieldsActive: false,
         multipleSelectedFields: [],
         sectionsCollapseIndex: {},
+        isAllSectionsExpanded: true,
         sectionFields: [],
       };
     },
@@ -512,6 +523,14 @@
         deep: true,
         immediate: true,
       },
+      sectionsCollapseIndex: {
+        handler: function (newSectionsCollapseIndex) {
+          this.isAllSectionsExpanded = Object.values(
+            newSectionsCollapseIndex
+          ).every((value) => value);
+        },
+        deep: true,
+      },
     },
     methods: {
       handleCollpasable(id) {
@@ -521,6 +540,16 @@
         } else {
           this.$set(this.sectionsCollapseIndex, id, true);
         }
+      },
+      expandAllSection() {
+        Object.keys(this.sectionsCollapseIndex).forEach((key) => {
+          this.sectionsCollapseIndex[key] = true;
+        });
+      },
+      collapseAllSection() {
+        Object.keys(this.sectionsCollapseIndex).forEach((key) => {
+          this.sectionsCollapseIndex[key] = false;
+        });
       },
       saveKey(e) {
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
@@ -681,6 +710,9 @@
         this.loadingRemove = false;
         this.fieldToBeRemoved = null;
         this.$refs.removeModal.cancel();
+        if (field.id in this.sectionsCollapseIndex) {
+          delete this.sectionsCollapseIndex[field.id];
+        }
       },
       resetRemovePrompt() {
         // being called via parent ( ManageTemplate.vue )
