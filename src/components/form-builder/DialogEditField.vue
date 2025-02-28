@@ -293,6 +293,39 @@
                 </v-slide-y-transition>
                 <!-- Add Search Bar -->
                 <div
+                  class="mb-1 ml-n1"
+                  style="max-width: fit-content"
+                  v-if="field.inputType === 'ALPHA_NUM'"
+                >
+                  <v-switch
+                    class="ma-0"
+                    color="primary darken-1"
+                    dense
+                    inset
+                    hide-details
+                    tabindex="7"
+                    v-model="isShowCharLimit"
+                  >
+                    <template v-slot:label>
+                      <div>Character Limit</div>
+                    </template>
+                  </v-switch>
+                </div>
+                <v-slide-y-transition>
+                  <v-text-field
+                    v-if="isShowCharLimit && field.inputType === 'ALPHA_NUM'"
+                    class="mb-3"
+                    label="Character Limit"
+                    :rules="[charLimitValidation]"
+                    :min="5"
+                    autoComplete="nope"
+                    :value="field.charLimit"
+                    type="number"
+                    @keydown.enter.prevent
+                    @input="updateCharLimit"
+                  ></v-text-field>
+                </v-slide-y-transition>
+                <div
                   class="ml-n1 mb-1"
                   style="max-width: fit-content"
                   v-if="
@@ -1424,6 +1457,7 @@
         isShowHint: false,
         isHideFixed: false,
         isLogicEnabled: false,
+        isShowCharLimit: false,
         drag: false,
         dragItem: false,
         isOpen: false,
@@ -1636,6 +1670,19 @@
         isGalleryEnabled: 'isGalleryEnabled',
         // isLogicField: "isLogicField",
       }),
+      charLimitValidation() {
+        return (value) => {
+          const scientificNotationRegex = /e[+-]\d+/;
+          const isFloat = /^-?\d+\.\d+$/.test(value);
+          if (scientificNotationRegex.test(value)) {
+            return 'Enter a valid number without scientific notation';
+          }
+          if (isFloat || String(value).endsWith('.')) {
+            return 'Enter a valid number';
+          }
+          return value >= 5 || 'Enter number greater than 5';
+        };
+      },
       selectedInputTypeIcon() {
         // Find the item in inputTypes that matches the current inputType
         const selected = this.inputTypes.find(
@@ -1652,7 +1699,8 @@
           (this.field.inputType === 'SINGLE_SELECT' ||
           this.field.inputType === 'MULTI_SELECT'
             ? this.field.options.length > 0
-            : true)
+            : true) &&
+          !isNaN(this.charLimitValidation(this.field.charLimit))
         );
       },
       logicObj() {
@@ -1790,7 +1838,14 @@
           this.showInputTypes = false;
         }
       },
-
+      updateCharLimit(val) {
+        if (String(val)?.includes('e+')) {
+          this.field.charLimit = 0;
+          return;
+        }
+        this.field.charLimit = Number(val);
+        return;
+      },
       saveKeyPress(e) {
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
@@ -1834,6 +1889,7 @@
           this.field = Object.assign({}, field);
         }
         this.addItemMode = false;
+        this.isShowCharLimit = !!field.charLimit;
         // this.showOptionTypes = true;
         this.isOpen = true;
       },
@@ -1944,6 +2000,8 @@
         }
         // if (vm.field.inputType != "FIXED_VALUE") {
         vm.field.extra = vm.generateExtraField();
+        if (!this.isShowCharLimit || vm.field.charLimit == 0)
+          vm.field.charLimit = null;
         // }
         if (vm.editing) {
           vm.field.options = vm.field.options
