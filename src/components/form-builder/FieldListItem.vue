@@ -37,19 +37,25 @@
           :class="field.measurementType ? 'name-title-wrapper' : ''"
           class="grey--text text--darken-3 d-flex align-center"
         >
+          <!-- Logic Icon -->
           <v-tooltip bottom>
             <template v-slot:activator="{ on }">
-              <div
+              <v-chip
+                small
+                label
+                color="grey lighten-4"
+                v-on="on"
                 v-show="field.logic && isLogicField"
-                class="align-self-center"
+                class="align-self-center logic-chip"
               >
-                <v-icon left size="21" v-on="on" class="logic-icon">
-                  mdi-call-merge
+                <v-icon size="17" v-on="on" color="grey lighten-1">
+                  mdi-tournament
                 </v-icon>
-              </div>
+              </v-chip>
             </template>
             <span>Logic Enabled</span>
           </v-tooltip>
+          <!-- Field Name -->
           <div :style="field.mfCode ? ' marginBottom: -3px' : ''">
             <div>
               <span
