@@ -235,7 +235,7 @@
                       </v-card-text>
                     </div>
                     <div
-                      class="ml-auto d-flex align-center"
+                      class="ml-auto d-flex align-center sub-field-buttons"
                       :class="{
                         'hover-toggle': !isIos && !isMobile,
                         hide: drag,
