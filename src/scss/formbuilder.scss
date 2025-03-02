@@ -150,7 +150,7 @@
   }
 
   .caption {
-    margin-top: 2px;
+    margin-top: 1px;
   }
 }
 
@@ -185,17 +185,22 @@
   .field-buttons {
     opacity: 0;
   }
-
   .handle.move {
+    opacity: 1 !important;
+  }
+
+  .v-card:not(.sub-field) .handle.move {
     // opacity: 1
     visibility: visible;
     color: black !important;
   }
 }
 
-.sortable-chosen::v-deep .form-item {
-  background-color: #fff !important;
-  border-radius: $border-radius-root;
+.sortable-chosen::v-deep .v-card:not(.sub-field) {
+  .form-item {
+    background-color: #fff !important;
+    border-radius: $border-radius-root;
+  }
 }
 
 .sortable-ghost {
@@ -218,7 +223,15 @@
     opacity: 0;
   }
 }
-
+.sub-field .sortable-ghost {
+  border-left: 1px solid var(--v-formBuilderSection-base) !important;
+  border-right: 1px solid var(--v-formBuilderSection-base) !important;
+  margin-left: -1px;
+  margin-right: -1px;
+}
+.sortable-chosen::v-deep .sub-field {
+  border-radius: $border-radius-root !important;
+}
 // .field-buttons {
 // 	transition: all 300ms ease;
 // }
@@ -258,9 +271,9 @@
   &-drag {
     visibility: hidden;
     cursor: n-resize;
-    &:hover {
-      color: black !important;
-    }
+    color: white !important;
+    margin-left: 3px;
+    margin-right: 14px;
   }
   &-header {
     // padding: 0.5rem;

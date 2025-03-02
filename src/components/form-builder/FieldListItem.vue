@@ -2,7 +2,7 @@
   <v-list-item
     class="form-item d-flex align-center pr-4"
     :class="{ cursor: dragItem, 'hover-color': !drag }"
-    @click.stop="isSelectFieldActive && toggleCheckboxSelection()"
+    v-on="isSelectFieldActive ? { click: toggleCheckboxSelection } : {}"
     :ripple="false"
   >
     <v-fade-transition hide-on-leave>
@@ -10,7 +10,7 @@
         <v-simple-checkbox
           :value="isCheckboxSelected()"
           @click="toggleCheckboxSelection"
-          style="margin: 0 0 0 -4px"
+          class="checkbox"
           color="primary"
         ></v-simple-checkbox>
       </v-list-item-icon>
@@ -37,8 +37,14 @@
           :class="field.measurementType ? 'name-title-wrapper' : ''"
           class="grey--text text--darken-3 d-flex align-center"
         >
-          <!-- Logic Icon -->
-          <v-tooltip bottom>
+          <!-- Logic icon and menu -->
+          <v-menu
+            open-on-hover
+            bottom
+            offset-y
+            open-delay="300"
+            transition="slide-y-transition"
+          >
             <template v-slot:activator="{ on }">
               <v-chip
                 small
@@ -53,14 +59,14 @@
                 </v-icon>
               </v-chip>
             </template>
-            <span>Logic Enabled</span>
-          </v-tooltip>
+            <v-card>
+              <v-card-text>Logic Enabled</v-card-text>
+            </v-card>
+          </v-menu>
           <!-- Field Name -->
           <div :style="field.mfCode ? ' marginBottom: -3px' : ''">
             <div>
-              <span
-                :class="{ 'font-weight-bold': field.inputType == 'SECTION' }"
-              >
+              <span :class="{ 'bold-title': field.inputType == 'SECTION' }">
                 {{ field.name }}
               </span>
               <span v-if="field.required" style="margin-left: 1px">*</span>
@@ -125,10 +131,10 @@
     <!-- action buttons for mobile -->
     <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
       <v-btn icon small @click="copyField(field)">
-        <v-icon size="20">mdi-content-copy</v-icon>
+        <v-icon size="14">mdi-content-copy</v-icon>
       </v-btn>
       <v-btn icon small @click="editField(field)">
-        <v-icon size="20">mdi-pencil</v-icon>
+        <v-icon size="14">mdi-pencil</v-icon>
       </v-btn>
       <v-btn icon small @click="openDeleteDialog" color="error">
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
@@ -263,5 +269,12 @@
     &:not(.hide):hover .hover-toggle {
       visibility: visible;
     }
+  }
+  .bold-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .checkbox::v-deep {
+    margin: -3px 0 0 -4px;
   }
 </style>
