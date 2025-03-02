@@ -5,7 +5,7 @@
     dark
     small
     label
-    :color="item.statuses.color"
+    :color="getStatus(item.status).color"
   >
     <v-menu
       offset-y
@@ -38,7 +38,7 @@
             )
           "
         >
-          {{ item.statuses.name | status }}
+          {{ getStatus(item.status).name | status }}
           <div
             :style="'background:' + item.statuses.color"
             class="status-hover-icon pl-2 pr-2"
@@ -151,6 +151,20 @@
             return { ...invalidStatus };
           }
         }
+        const manuControlledStatues = [
+          'RECEIVED',
+          'AWAITING FABRIC',
+          'PRODUCTION',
+          'RUSH PRODUCTION',
+          'ISSUE',
+          'CANCELLED',
+        ];
+        if (
+          this.isPortalDisconnectedGarment(this.item) &&
+          manuControlledStatues.includes(statusName.toUpperCase())
+        ) {
+          status = { ...garmentStatuses[2] }; //Submitted
+        }
         return status;
       },
       isPortalSubmittedGarment(garment) {
@@ -188,6 +202,16 @@
         return garmentWorkflowStatusHistory.some(
           (el) => el.statusWorkflow.toUpperCase() === 'Cancelled'.toUpperCase()
         );
+      },
+      isPortalDisconnectedGarment(garment) {
+        if (!garment.form || !garment.form.manufacturer) {
+          return true;
+        }
+        const manufacturer = garment.form.manufacturer;
+        if (manufacturer.portal) {
+          return false;
+        }
+        return true;
       },
       handleMenuOpen(v) {
         if (v) {
