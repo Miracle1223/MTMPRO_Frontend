@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="760">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title>Add Logic</v-card-title>
       <v-card-text>
@@ -38,9 +38,10 @@
           ></v-select>
           <div>chosen:</div>
         </v-row>
+        <!-- Selection Card -->
         <v-card outlined class="mt-n3">
           <v-row no-gutters>
-            <v-col class="col-12 col-md-6 col-sm-6">
+            <v-col class="col-12 col-md-7 col-sm-6">
               <v-text-field
                 v-model="searchQuery"
                 prepend-inner-icon="mdi-magnify"
@@ -59,17 +60,9 @@
                 class="mx-2"
               ></v-text-field>
               <v-divider></v-divider>
-              <div
-                class="pt-4 px-4 custom-scroll"
-                style="
-                  width: 100%;
-                  overflow-y: auto;
-                  border-radius: 6px;
-                  height: 250px;
-                "
-              >
-                <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle>
-                <v-list dense class="select-list custom-scroll">
+              <div class="pt-4 px-4 custom-scroll list-height">
+                <!-- <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle> -->
+                <v-list dense class="padded py-0 mx-0 select-list">
                   <v-list-item-group v-model="curFieldIndex">
                     <v-list-item
                       v-for="(field, index) in curFields"
@@ -85,11 +78,9 @@
                               {{ field.name }}
                             </v-col>
                             <v-col cols="4" align-self="end">
-                              <v-chip label>
-                                <span class="h6">
-                                  {{ inputType[field.inputType] }}
-                                </span>
-                              </v-chip>
+                              <span class="grey--text">
+                                {{ inputType[field.inputType] }}
+                              </span>
                             </v-col>
                           </v-row>
                         </v-list-item-title>
@@ -100,10 +91,10 @@
               </div>
             </v-col>
             <div><v-divider vertical></v-divider></div>
-            <v-col class="col-12 col-md-6 col-sm-6 d-flex">
+            <v-col class="col-12 col-md-5 col-sm-6 d-flex">
               <div
-                class="pt-4 px-4 custom-scroll"
-                style="width: 100%; overflow-y: auto; height: 250px"
+                class="pt-4 px-4 custom-scroll list-height"
+                style="width: 100%"
               >
                 <v-card-subtitle class="caps py-0 px-4">Option</v-card-subtitle>
                 <v-list dense class="select-list">
@@ -122,7 +113,7 @@
                                 Array.isArray(curOptionIndex) &&
                                 curOptionIndex.indexOf(index) != -1
                               "
-                              class="mt-0"
+                              class="value-checkbox"
                               hide-details
                               color="primary"
                               readonly
@@ -397,5 +388,12 @@
     &:before {
       border-radius: 5px;
     }
+  }
+  .list-height {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .value-checkbox {
+    margin: -6px 4px 0 0;
   }
 </style>
