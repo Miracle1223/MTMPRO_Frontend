@@ -40,19 +40,25 @@
           <!-- Logic icon and menu -->
           <v-menu
             open-on-hover
+            v-model="isLogicMenuOpen"
             bottom
             offset-y
             open-delay="300"
             transition="slide-y-transition"
           >
-            <template v-slot:activator="{ on }">
+            <template v-slot:activator="{ on, attrs }">
               <v-chip
                 small
                 label
                 color="grey lighten-4"
                 v-on="on"
+                v-bind="attrs"
                 v-show="field.logic && isLogicField"
-                class="align-self-center logic-chip"
+                class=""
+                :class="[
+                  'align-self-center logic-chip',
+                  { 'logic-chip-hovered': isLogicMenuOpen },
+                ]"
               >
                 <v-icon size="17" v-on="on" color="grey lighten-1">
                   mdi-tournament
@@ -196,6 +202,11 @@
         type: Array,
         default: () => [],
       },
+    },
+    data() {
+      return {
+        isLogicMenuOpen: false,
+      };
     },
     computed: {
       localDragItem: {

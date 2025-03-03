@@ -125,6 +125,12 @@
         color: white !important;
       }
     }
+    &-hovered {
+      background-color: var(--v-primary-base) !important;
+      .v-icon {
+        color: white !important;
+      }
+    }
   }
 
   .hover-toggle {
