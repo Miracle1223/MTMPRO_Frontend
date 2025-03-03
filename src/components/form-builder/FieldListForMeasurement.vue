@@ -194,6 +194,7 @@
                   :dragItem="dragItem"
                   :clonedField="clonedField"
                   :isLogicField="isLogicField"
+                  :logicObj="logicObj(field)"
                   @edit-field="editField"
                   @copy-field="copyField"
                   @update-drag-item="dragItem = $event"
@@ -441,6 +442,7 @@
                   :dragItem="dragItem"
                   :clonedField="clonedField"
                   :isLogicField="isLogicField"
+                  :logicObj="logicObj(field)"
                   @edit-field="editField"
                   @copy-field="copyField"
                   @update-drag-item="dragItem = $event"
@@ -550,6 +552,7 @@
                 :dragItem="dragItem"
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
+                :logicObj="logicObj(field)"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
@@ -612,6 +615,7 @@
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
   import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
+  import { parseLogicString } from '@/utils/logicUtils';
 
   export default {
     mixins: [checkApp],
@@ -1125,6 +1129,14 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      logicObj(field) {
+        const obj = parseLogicString(field.logic);
+        const logicField = this.fields.find((f) => f.id == obj.fieldId);
+        if (logicField) {
+          obj.fieldName = logicField.name;
+        }
+        return obj;
       },
 
       // resetHideField() {
