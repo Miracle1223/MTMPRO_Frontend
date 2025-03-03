@@ -21,15 +21,13 @@
     <v-card-title class="pb-2">Users</v-card-title>
     <v-card-text :class="permittedUsers === 1 || !remainUsers ? 'pb-2' : ''">
       Your account is permitted {{ permittedUsers }}
-      {{ permittedUsers === 1 ? 'user' : 'users' }}.
+      {{ permittedUsers === 1 ? 'user' : 'users' }}. Please contact support to
+      update your subscription and
 
-      <router-link to="account?tab=billing" class="underline">
-        Update your subscription
-      </router-link>
       <span v-if="permittedUsers === 1">
-        &nbsp;to add more users to your account.
+        &nbsp;add more users to your account.
       </span>
-      <span v-else>&nbsp;to change the number of permitted users.</span>
+      <span v-else>&nbsp;change the number of users on your account.</span>
 
       <span v-if="remainUsers >= 1">
         Click 'Invite User' below to invite a team member to join your account.

@@ -216,7 +216,7 @@
                         @mousedown="dragItem = true"
                         @mouseup="dragItem = false"
                         @mouseleave="dragItem = false"
-                        class=""
+                        class="sub-field-drag"
                         size="22"
                         color="white"
                         :class="[
@@ -224,7 +224,7 @@
                             'hover-toggle': !isIos && !isMobile,
                             hide: drag,
                           },
-                          'handle move mr-4',
+                          'handle move',
                           'sub-field-drag',
                         ]"
                       >
@@ -234,7 +234,13 @@
                         {{ field.name }}
                       </v-card-text>
                     </div>
-                    <div class="ml-auto d-flex align-center">
+                    <div
+                      class="ml-auto d-flex align-center sub-field-buttons"
+                      :class="{
+                        'hover-toggle': !isIos && !isMobile,
+                        hide: drag,
+                      }"
+                    >
                       <v-btn
                         class="mr-2"
                         small
@@ -255,15 +261,26 @@
                             : 'Expand'
                         }}
                       </v-btn>
-                      <v-btn
-                        class="mr-2"
-                        icon
-                        small
-                        dark
-                        @click="updateSection(field)"
+                      <v-tooltip
+                        bottom
+                        :disabled="!field.subFields.length"
+                        max-width="200"
                       >
-                        <v-icon left size="14">mdi-form-textbox</v-icon>
-                      </v-btn>
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                            v-bind="attrs"
+                            v-on="on"
+                            icon
+                            small
+                            dark
+                            @click="updateSection(field)"
+                            class="mr-2"
+                          >
+                            <v-icon size="14">mdi-form-textbox</v-icon>
+                          </v-btn>
+                        </template>
+                        <span>Rename</span>
+                      </v-tooltip>
                       <v-tooltip
                         bottom
                         :disabled="!field.subFields.length"
@@ -272,13 +289,17 @@
                         <template v-slot:activator="{ on, attrs }">
                           <div v-bind="attrs" v-on="on">
                             <v-btn
-                              dark
+                              :dark="!!field.subFields.length"
+                              :class="{
+                                white: !field.subFields.length,
+                              }"
                               icon
+                              small
                               class="error--text"
                               @click="openDeleteDialog(field)"
                               :disabled="!!field.subFields.length"
                             >
-                              <v-icon left size="14" color="error">
+                              <v-icon size="14" color="error">
                                 mdi-trash-can-outline
                               </v-icon>
                             </v-btn>

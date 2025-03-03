@@ -18,6 +18,11 @@
             ></v-text-field>
           </div>
         </v-form>
+        <div class="mt-4 caption">
+          Sections and section names are for internal reference only, and are
+          not displayed on orders. All fields inside of a section are displayed
+          normally.
+        </div>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>

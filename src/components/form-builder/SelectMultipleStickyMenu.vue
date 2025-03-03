@@ -3,7 +3,7 @@
     <v-card elevation="12" class="d-flex mx-12">
       <v-card-text class="d-flex align-center">
         <div class="grey--text font-italic" v-if="!selectedFields.length">
-          Select at least one field below...
+          Select fields below...
         </div>
         <div v-else>
           <v-btn
@@ -12,7 +12,7 @@
             color="primary"
             outlined
           >
-            <!-- <v-icon size="17" left>mdi-code-brackets</v-icon> -->
+            <v-icon size="17" left>mdi-format-list-group</v-icon>
             Wrap in Section
           </v-btn>
           <v-btn
@@ -22,6 +22,8 @@
             class="ml-2"
             outlined
           >
+            <v-icon size="17" left>mdi-tournament</v-icon>
+
             Add Logic
           </v-btn>
         </div>
