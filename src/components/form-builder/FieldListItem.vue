@@ -60,7 +60,34 @@
               </v-chip>
             </template>
             <v-card>
-              <v-card-text>Logic Enabled</v-card-text>
+              <v-card-text>
+                <div>
+                  <b>{{ logicObj.isVisible }}</b>
+                  by default.
+                  <b>{{ !logicObj.isVisible }}</b>
+                  when
+                  {{ logicObj.fieldName }}
+                  <b>
+                    {{
+                      logicObj.isChosen == 1
+                        ? 'is'
+                        : logicObj.isChosen == 2
+                        ? 'is not'
+                        : 'is any of'
+                    }}
+                  </b>
+                  {{
+                    Array.isArray(logicObj.optionName)
+                      ? `(${logicObj.optionName.join(', ')})`
+                      : logicObj.optionName
+                  }}.
+                  {{
+                    logicObj.isAlwaysVisible
+                      ? 'Always show on PDF.'
+                      : 'Show or hide on PDF based on logic.'
+                  }}
+                </div>
+              </v-card-text>
             </v-card>
           </v-menu>
           <!-- Field Name -->
@@ -153,6 +180,10 @@
         type: Object,
         required: true,
       },
+      logicObj: {
+        type: Object,
+        default: () => {},
+      },
       drag: Boolean,
       dragItem: Boolean, // Pass from parent
       clonedField: Object,
@@ -163,6 +194,7 @@
       },
       allSelectedCheckedFields: {
         type: Array,
+        default: () => [],
       },
     },
     computed: {
@@ -177,17 +209,17 @@
     },
     methods: {
       isCheckboxSelected() {
-        return this.allSelectedCheckedFields.some(
+        return this.allSelectedCheckedFields?.some(
           (field) => field.id === this.field.id
         );
       },
       toggleCheckboxSelection() {
-        const index = this.allSelectedCheckedFields.findIndex(
+        const index = this.allSelectedCheckedFields?.findIndex(
           (field) => field.id === this.field.id
         );
         let newCheckedItems = [];
         if (index !== -1) {
-          newCheckedItems = this.allSelectedCheckedFields.filter(
+          newCheckedItems = this.allSelectedCheckedFields?.filter(
             (_, i) => i !== index
           );
           this.$emit('update-selected-item', newCheckedItems);

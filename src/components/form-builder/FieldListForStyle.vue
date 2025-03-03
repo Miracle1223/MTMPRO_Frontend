@@ -190,6 +190,7 @@
                   :dragItem="dragItem"
                   :clonedField="clonedField"
                   :isLogicField="isLogicField"
+                  :logicObj="logicObj(field)"
                   :isSelectFieldActive="isSelectMultipleFieldsActive"
                   :allSelectedCheckedFields="multipleSelectedFields"
                   @update-selected-item="multipleSelectedFields = $event"
@@ -345,6 +346,7 @@
                             :dragItem="dragItem"
                             :clonedField="clonedField"
                             :isLogicField="isLogicField"
+                            :logicObj="logicObj(subField)"
                             :isSelectFieldActive="isSelectMultipleFieldsActive"
                             :allSelectedCheckedFields="multipleSelectedFields"
                             @update-selected-item="
@@ -478,6 +480,7 @@
   import draggable from 'vuedraggable';
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
+  import { parseLogicString } from '@/utils/logicUtils';
 
   export default {
     mixins: [checkApp],
@@ -789,6 +792,15 @@
           }
         });
         this.$emit('updatedSortOrder');
+      },
+      logicObj(field) {
+        const obj = parseLogicString(field.logic);
+        const filteredFields = field.isTopField ? this.topFields : this.fields;
+        const logicField = filteredFields.find((f) => f.id == obj.fieldId);
+        if (logicField) {
+          obj.fieldName = logicField.name;
+        }
+        return obj;
       },
       async updateSectionDragSortOrder($event, field) {
         let payload;
