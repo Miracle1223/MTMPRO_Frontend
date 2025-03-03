@@ -11,11 +11,20 @@
         solo
         flat
         hide-details
+        :maxlength="item.charLimit ? parseInt(item.charLimit) : undefined"
         class="input-border show-focus"
         clearable
-        ref="singleLine"
+        ref="singleLineRef"
         @input="handleInput"
       ></v-text-field>
+      <div class="validation" v-if="item.charLimit">
+        <div class="validation-message">
+          Maximum length is {{ item?.charLimit }} characters
+        </div>
+        <div class="validation-counter">
+          {{ singleLine?.length || 0 }} / {{ parseInt(item.charLimit) || 0 }}
+        </div>
+      </div>
       <div v-if="isCapsLockOn" class="mt-2 grey--text">
         <v-icon color="grey" class="mr-1">mdi-keyboard-caps</v-icon>
         Caps lock is on
@@ -77,7 +86,7 @@
         if (!this.isCapsLockOn) {
           return;
         }
-        const el = this.$refs.singleLine.$refs.input;
+        const el = this.$refs.singleLineRef.$refs.input;
         const sel = el.selectionStart;
         const upperValue = value.toUpperCase();
 
@@ -102,4 +111,19 @@
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+  .validation {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem;
+    &-message {
+      line-height: 12px;
+      font-size: 12px;
+    }
+    &-counter {
+      line-height: 12px;
+      font-size: 12px;
+    }
+  }
+</style>

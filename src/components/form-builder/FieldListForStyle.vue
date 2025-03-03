@@ -665,6 +665,7 @@
             el.measurementType = field.measurementType;
             el.wrapSection = field.wrapSection;
             el.sortOrder = field.sortOrder;
+            el.charLimit = field.charLimit;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {
