@@ -2764,6 +2764,21 @@
                 el.header.includes('fabric')
               );
             });
+          } else {
+            const fabricLength = newData.filter(
+              (el) => el.name === 'fabric length'
+            );
+            if (fabricLength?.length > 0) {
+              console.log('selected item', fabricLength[0]);
+              fabricLength[0].value = fabricLength[0].value.replace(
+                'm',
+                ' meters'
+              );
+              fabricLength[0].value = fabricLength[0].value.replace(
+                'y',
+                ' yards'
+              );
+            }
           }
           return newData;
         } else {
@@ -3643,6 +3658,20 @@
               el.header.includes('fabric')
             );
           });
+        } else {
+          const fabricLength = items.filter(
+            (el) => el.name === 'fabric length'
+          );
+          if (fabricLength?.length > 0) {
+            fabricLength[0].value = fabricLength[0].value.replace(
+              'm',
+              ' meters'
+            );
+            fabricLength[0].value = fabricLength[0].value.replace(
+              'y',
+              ' yards'
+            );
+          }
         }
         return items;
       },
@@ -3683,16 +3712,27 @@
               el.header.includes('fabric')
             );
           });
+        } else {
+          const fabricLength = items.filter(
+            (el) => el.name === 'fabric length'
+          );
+          if (fabricLength?.length > 0) {
+            fabricLength[0].value = fabricLength[0].value.replace(
+              'm',
+              ' meters'
+            );
+            fabricLength[0].value = fabricLength[0].value.replace(
+              'y',
+              ' yards'
+            );
+          }
         }
         return items;
       },
       hasLengthField1() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric.fabric_source) {
           return false;
         }
         const fs = this.fabricSources.find(
@@ -3708,11 +3748,8 @@
       },
       hasLengthField2() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric2.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric2.fabric_source) {
           return false;
         }
         const fs = this.fabricSources.find(
@@ -3728,11 +3765,8 @@
       },
       hasLengthField3() {
         const fabricFieldOption = this.garment.fabricFieldOption;
-        if (
-          !this.hasLengthField ||
-          !fabricFieldOption ||
-          !this.fabric3.fabric_source
-        ) {
+        if (!fabricFieldOption) return true;
+        if (!this.hasLengthField || !this.fabric3.fabric_source) {
           return false;
         }
         const fs = this.fabricSources.find(
