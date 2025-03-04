@@ -753,7 +753,12 @@
         this.addFieldAfter = val;
         const field = { ...this.newFieldObject };
         field.options = [...field.options];
-        field['sortOrder'] = val.sortOrder + 1;
+        if (val.section) {
+          field['sortOrder'] =
+            val.subFields[val.subFields.length - 1].sortOrder + 1;
+        } else {
+          field['sortOrder'] = val.sortOrder + 1;
+        }
         this.$refs.fieldModal.open(field);
       },
       addFieldInSection(section, type, subfield = {}) {

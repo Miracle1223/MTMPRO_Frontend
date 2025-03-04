@@ -1700,7 +1700,9 @@
           this.field.inputType === 'MULTI_SELECT'
             ? this.field.options.length > 0
             : true) &&
-          !isNaN(this.charLimitValidation(this.field.charLimit))
+          (this.isShowCharLimit && this.field.inputType === 'ALPHA_NUM'
+            ? !isNaN(this.charLimitValidation(this.field.charLimit))
+            : true)
         );
       },
       logicObj() {
@@ -1840,10 +1842,11 @@
       },
       updateCharLimit(val) {
         if (String(val)?.includes('e+')) {
-          this.field.charLimit = 0;
+          this.$set(this.field, 'charLimit', 0);
           return;
         }
-        this.field.charLimit = Number(val);
+        this.$set(this.field, 'charLimit', Number(val));
+        // this.field.charLimit = Number(val);
         return;
       },
       saveKeyPress(e) {
