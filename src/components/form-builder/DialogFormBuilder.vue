@@ -653,11 +653,7 @@
               (el) => el.name === userfield.name && el.id === userfield.id
             );
             if (found && !found.length) {
-              if (userfield.inputType !== 'WRAP_SECTION')
-                insertInSortedOrder(
-                  vm.fields.garmentType.childFields,
-                  userfield
-                );
+              insertInSortedOrder(vm.fields.garmentType.childFields, userfield);
             }
           });
           setTimeout(() => {
