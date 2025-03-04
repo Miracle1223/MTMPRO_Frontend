@@ -766,7 +766,7 @@
         const field = { ...this.newFieldObject };
         field.options = [...field.options];
         if (type === 'top') {
-          field['sortOrder'] = 1;
+          field['sortOrder'] = section.sortOrder + 1;
         } else {
           field['sortOrder'] = subfield.sortOrder + 1;
         }
@@ -780,18 +780,14 @@
         this.sectionFields.forEach((el, index) => {
           this.$set(el, 'sortOrder', sortOrder);
           if (fieldsMap.has(el.id)) {
-            this.$set(fieldsMap.get(el.id), 'sortOrder', el.sortOrder);
+            this.$set(fieldsMap.get(el.id), 'sortOrder', sortOrder);
           }
           sortOrder++;
           if (el.subFields?.length) {
             el.subFields.forEach((subEl, subIndex) => {
               this.$set(subEl, 'sortOrder', sortOrder);
               if (fieldsMap.has(subEl.id)) {
-                this.$set(
-                  fieldsMap.get(subEl.id),
-                  'sortOrder',
-                  subEl.sortOrder
-                );
+                this.$set(fieldsMap.get(subEl.id), 'sortOrder', sortOrder);
               }
               sortOrder++;
             });
@@ -826,6 +822,12 @@
             let arrayEl = JSON.parse(fieldEl.wrapSection);
             arrayEl = arrayEl.filter((el) => el !== element.id);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
+            payload = { ...fieldEl };
+          }
+        } else if ($event.moved) {
+          const { element, newIndex } = $event.moved;
+          const fieldEl = this.fields.find((el) => el.id === element.id);
+          if (fieldEl) {
             payload = { ...fieldEl };
           }
         }

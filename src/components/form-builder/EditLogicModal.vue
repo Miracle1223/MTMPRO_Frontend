@@ -259,6 +259,7 @@
               field.inputType == 'BOOLEAN') &&
             field.id !== this.fieldId
         );
+        result.sort((a, b) => a.sortOrder - b.sortOrder);
         if (this.searchQuery) {
           result = result.filter((field) =>
             field.name.toLowerCase().includes(this.searchQuery.toLowerCase())

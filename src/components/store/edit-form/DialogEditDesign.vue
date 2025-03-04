@@ -1150,7 +1150,13 @@
         isGalleryEnabled: 'isGalleryEnabled',
       }),
       filteredChildFields() {
-        return this.childFields.filter((cf) => {
+        const filteredFields = this.childFields.map((item) => {
+          const filteredSubItem = item.form.filter(
+            (subItem) => subItem.inputType !== 'WRAP_SECTION'
+          );
+          return { ...item, form: filteredSubItem };
+        });
+        return filteredFields.filter((cf) => {
           return (
             cf.form.filter((cfsubitem) => {
               return cfsubitem.toShow;
