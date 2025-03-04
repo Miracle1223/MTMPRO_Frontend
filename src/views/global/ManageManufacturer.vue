@@ -140,15 +140,31 @@
             </v-radio-group>
           </v-tab-item>
           <v-tab-item value="portal" :transition="false">
-            <v-autocomplete
-              label="Portal"
-              :items="portals"
-              item-text="name"
-              item-value="id"
-              v-model="form.portalId"
-              outlined
-              style="max-width: 300px"
-            ></v-autocomplete>
+            <v-card-text
+              class="pt-3"
+              :class="$vuetify.breakpoint.smAndUp ? 'd-flex gap' : ''"
+              style="gap: 10px"
+            >
+              <v-autocomplete
+                label="Portal"
+                :items="portals"
+                item-text="name"
+                item-value="id"
+                v-model="form.portalId"
+                outlined
+                style="max-width: 300px"
+              ></v-autocomplete>
+              <v-btn
+                color="primary"
+                id="new-form"
+                v-if="form.portalId"
+                class="btn-xs-100 mt-1"
+                :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+                @click="openDisconnectModal"
+              >
+                Disconnect
+              </v-btn>
+            </v-card-text>
           </v-tab-item>
           <v-tab-item value="shipping" :transition="false">
             <v-textarea
@@ -395,6 +411,13 @@
       @closed="handleClose"
       ref="mt"
     />
+
+    <dialog-disconnect-portal
+      :item="'portal'"
+      :isLoading="loadingDisconnect"
+      @disconnect="disconnectPortal"
+      ref="disconnetModal"
+    />
   </v-container>
 </template>
 
@@ -404,6 +427,7 @@
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
   import AddManagedFormsWithIdModal from '@/components/global/managed-forms/AddManagedFormsWithIdModal.vue';
   import ManageTryonSizes from '@/components/global/managed-tryons/ManageTryonSizes.vue';
+  import DialogDisconnectPortal from '@/components/store/DialogDisconnectPortal.vue';
 
   const defaultForm = Object.freeze({
     name: '',
@@ -425,6 +449,7 @@
       ManageTemplate,
       DeleteFormModal,
       ManageTryonSizes,
+      DialogDisconnectPortal,
     },
     data() {
       return {
@@ -440,6 +465,7 @@
         manufName: '',
         portals: [],
         tryonFittingOptions: [],
+        loadingDisconnect: false,
 
         headers: [
           { text: 'Garment Form', value: 'garmentName' },
@@ -503,6 +529,27 @@
             `/manufacturers/email/${storeId}/${param}`
           );
           this.emails = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      openDisconnectModal() {
+        this.$refs.disconnetModal.open();
+      },
+      async disconnectPortal() {
+        try {
+          this.form.portalId = null;
+          const obj = {
+            message: 'Portal disconnected',
+            color: 'success',
+          };
+          this.$root.openSnackbar(obj);
+          this.loadingDisconnect = false;
+          this.$refs.disconnetModal.cancel();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

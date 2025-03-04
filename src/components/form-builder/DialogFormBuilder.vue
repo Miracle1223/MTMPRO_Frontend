@@ -65,7 +65,7 @@
             >
               <v-container>
                 <v-row v-if="isReady">
-                  <field-list
+                  <field-list-for-style
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
@@ -77,7 +77,7 @@
                     :showManuCode="showManuCode"
                     :garment-type="garmentType"
                     :manufacturer-name="manufacturer.name"
-                  ></field-list>
+                  ></field-list-for-style>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -161,7 +161,7 @@
 </template>
 
 <script>
-  import FieldList from '@/components/form-builder/FieldList.vue';
+  import FieldListForStyle from '@/components/form-builder/FieldListForStyle.vue';
   import FieldListForMeasurement from '@/components/form-builder/FieldListForMeasurement.vue';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
   import EditDesignModal from '@/components/store/edit-form/DialogEditDesign';
@@ -173,7 +173,7 @@
 
   export default {
     components: {
-      FieldList,
+      FieldListForStyle,
       FieldListForMeasurement,
       EditMeasurementModal,
       EditDesignModal,
@@ -414,7 +414,7 @@
         const designGttToFields = vm.designOptionFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
-          obj.displayOrder = i + 1;
+          obj.displayOrder = f.sortOrder;
           obj.sectionId = null;
           return obj;
         });
@@ -494,11 +494,30 @@
         });
       },
       async dfDesign(field) {
-        const res = await this.deleteFormField(field.id);
+        let res;
+        if (field.subSection) {
+          const result = await Promise.all([
+            this.deleteDesignParentSectionId(field.parentSectionId, field.id),
+            this.deleteFormField(field.id),
+          ]);
+          res = result.every(Boolean);
+        } else {
+          res = await this.deleteFormField(field.id);
+        }
         if (res) {
           this.designOptionFields = this.designOptionFields.filter(
             (d) => d.id !== field.id
           );
+          if (field.subSection) {
+            const el = this.designOptionFields.find(
+              (el) => el.id === field.parentSectionId
+            );
+            if (el) {
+              let arrayEl = JSON.parse(el.wrapSection);
+              arrayEl = arrayEl.filter((el) => el !== field.id);
+              el.wrapSection = JSON.stringify(arrayEl);
+            }
+          }
           this.designOptionFields.forEach((el) => {
             if (el.sortOrder > field.sortOrder) {
               el.sortOrder = el.sortOrder - 1;
@@ -507,6 +526,26 @@
         }
         this.$refs.mfcDesign.resetRemovePrompt();
         await this.save();
+      },
+      async deleteDesignParentSectionId(parentId, fieldId) {
+        try {
+          const clonedDesignOptionFields = _.cloneDeep(this.designOptionFields);
+          const fieldEl = clonedDesignOptionFields.find(
+            (el) => el.id === parentId
+          );
+          if (fieldEl) {
+            let arrayEl = JSON.parse(fieldEl.wrapSection);
+            arrayEl = arrayEl.filter((el) => el !== fieldId);
+            fieldEl.wrapSection = JSON.stringify(arrayEl);
+            const payload = { ...fieldEl };
+            await this.$http.put('/field/' + payload.id, payload);
+            return true;
+          } else {
+            return false;
+          }
+        } catch (err) {
+          return false;
+        }
       },
       async deleteFormField(id) {
         const vm = this;
@@ -594,6 +633,14 @@
             );
           }, 0);
         } else if (vm.tab === 'design') {
+          const insertInSortedOrder = (arr, el) => {
+            const index = arr.findIndex((e) => e.sortOrder > el.sortOrder);
+            if (index === -1) {
+              arr.push(el);
+            } else {
+              arr.splice(index, 0, el);
+            }
+          };
           vm.fields = {
             compositeGarmentType: null,
             garmentType: {
@@ -606,7 +653,7 @@
               (el) => el.name === userfield.name && el.id === userfield.id
             );
             if (found && !found.length) {
-              vm.fields.garmentType.childFields.push(userfield);
+              insertInSortedOrder(vm.fields.garmentType.childFields, userfield);
             }
           });
           setTimeout(() => {
