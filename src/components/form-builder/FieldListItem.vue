@@ -69,12 +69,24 @@
             <v-card>
               <v-card-text class="d-flex flex-column">
                 <div class="d-flex align-center mb-3">
-                  <v-icon size="16" class="mr-2">mdi-eye-off-outline</v-icon>
+                  <v-icon size="16" class="mr-2">
+                    {{
+                      logicObj.isVisible
+                        ? 'mdi-eye-outline'
+                        : 'mdi-eye-off-outline'
+                    }}
+                  </v-icon>
                   {{ logicObj.isVisible ? 'Show' : 'Hide' }} by default
                 </div>
                 <div class="d-flex align-start" style="margin-bottom: 6px">
                   <div style="margin-top: -1px">
-                    <v-icon size="16" class="mr-2">mdi-eye-outline</v-icon>
+                    <v-icon size="16" class="mr-2">
+                      {{
+                        logicObj.isVisible
+                          ? 'mdi-eye-off-outline'
+                          : 'mdi-eye-outline'
+                      }}
+                    </v-icon>
                   </div>
                   <div style="line-height: 2.2; margin-top: -8px">
                     {{ logicObj.isVisible ? 'Hide' : 'Show' }} if
