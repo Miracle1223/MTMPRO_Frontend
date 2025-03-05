@@ -131,6 +131,15 @@
               'Content-Type': 'application/json',
             },
           };
+          this.field.parentGarmentTypeId = this.field.parentGarmentType
+            ? this.field.parentGarmentType.id
+            : null;
+          if (this.$route.name === 'admin-settings') {
+            this.field.storeId = this.storeId;
+            this.field.parentManufacturerId = this.field.parentManufacturer
+              ? this.field.parentManufacturer.id
+              : null;
+          }
           const payload = {
             ...this.field,
             name: this.name,
