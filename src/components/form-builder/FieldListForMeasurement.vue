@@ -1132,13 +1132,13 @@
       },
       logicObj(field) {
         const obj = parseLogicString(field.logic);
-        const logicField = this.fields.find((f) => f.id == obj.fieldId);
+        const filteredFields = field.isTopField ? this.topFields : this.fields;
+        const logicField = filteredFields.find((f) => f.id == obj.fieldId);
         if (logicField) {
           obj.fieldName = logicField.name;
         }
         return obj;
       },
-
       // resetHideField() {
       //   this.hint.hideFieldHint = false;
       // }
