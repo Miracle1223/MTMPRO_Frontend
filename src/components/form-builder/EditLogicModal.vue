@@ -75,7 +75,14 @@
                         <v-list-item-title style="width: 100%">
                           <v-row no-gutters class="d-flex align-center">
                             <v-col cols="8" class="text-truncate">
-                              {{ field.name }}
+                              <div class="d-flex align-center">
+                                <div v-if="field.sectionId" class="mr-2">
+                                  <v-chip small outlined>
+                                    {{ field.sectionObj.name }}
+                                  </v-chip>
+                                </div>
+                                {{ field.name }}
+                              </div>
                             </v-col>
                             <v-col cols="4" align-self="end">
                               <span class="grey--text">

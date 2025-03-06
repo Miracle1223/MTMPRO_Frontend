@@ -470,7 +470,7 @@
                         primary
                         color="primary"
                         outlined
-                        @click="$refs.editLogicModal.open(field)"
+                        @click="openLogicModal()"
                       >
                         Edit Logic
                       </v-btn>
@@ -483,7 +483,7 @@
                       primary
                       color="primary"
                       outlined
-                      @click="$refs.editLogicModal.open(field)"
+                      @click="openLogicModal()"
                       class="mt-0"
                     >
                       Add Logic
@@ -1396,7 +1396,7 @@
     <edit-logic-modal
       ref="editLogicModal"
       :saveFieldHandler="save"
-      :fields="filteredFields"
+      :fields="editLogicFields"
       :fieldId="field ? field.id : null"
       @logic="setLogic"
       @cancelLogic="resetLogic"
@@ -1432,6 +1432,10 @@
     },
     props: {
       editField: Object,
+      form: {
+        type: Object,
+        default: () => {},
+      },
       fields: {
         type: Array,
         default: () => [],
@@ -1601,6 +1605,7 @@
         hasError: false,
         errorMessages: '',
         isInputFieldFocused: false,
+        editLogicFields: [],
       };
     },
     mounted() {
@@ -1731,7 +1736,7 @@
         set(value) {
           if (value) {
             // If enabling logic, open the modal
-            this.$refs.editLogicModal.open(this.field);
+            this.openLogicModal();
           } else {
             // If disabling logic, clear field.logic
             this.field.logic = '';
@@ -2270,6 +2275,52 @@
           this.$refs.fileInput.$el.querySelector('input[type="file"]');
         if (fileInput) {
           fileInput.click();
+        }
+      },
+      openLogicModal() {
+        const sections = this.checkMeasurementSections();
+        let logicFields = this.filteredFields.map((field) => ({
+          ...field,
+          sectionObj: field.sectionId
+            ? sections.find((sec) => sec.id === field.sectionId) || {}
+            : {},
+        }));
+        const activeSection = sections.find((el) => el.selected);
+        const activeSectionSortOrder = activeSection?.sortOrder || 0;
+
+        let sectionFields = logicFields.filter((el) => el.sectionId);
+        let mainFields = logicFields
+          .filter((el) => !el.sectionId)
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+
+        sectionFields.sort(
+          (a, b) =>
+            a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
+            a.sortOrder - b.sortOrder
+        );
+        let sortedFields = [...mainFields];
+        if (activeSectionSortOrder) {
+          sortedFields.splice(activeSectionSortOrder - 1, 0, ...sectionFields);
+        }
+        this.editLogicFields = sortedFields.map((el, index) => ({
+          ...el,
+          sortOrder: index,
+        }));
+        setTimeout(() => {
+          this.$refs.editLogicModal.open(this.field);
+        });
+      },
+      checkMeasurementSections() {
+        try {
+          return (
+            JSON.parse(this.form.toggleSection).map((el, index) => ({
+              ...el,
+              sectionSortOrder: index + 1,
+            })) || []
+          );
+        } catch (error) {
+          console.error('checkMeasurementSections =>', this.form.toggleSection);
+          return [];
         }
       },
     },
