@@ -869,9 +869,7 @@
         if (!status) {
           return this.garments;
         }
-        console.log('garments', this.garments);
         const filtered = this.garments.filter((el) => {
-          console.log('statues', el.statuses);
           return el.statuses.name.toLowerCase() === status.toLowerCase();
         });
         return filtered;

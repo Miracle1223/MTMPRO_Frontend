@@ -542,6 +542,9 @@
       },
       async disconnectPortal() {
         try {
+          const resp = await this.$http.post(
+            `/manufacturers/disconnect/${this.id}`
+          );
           this.form.portalId = null;
           const obj = {
             message: 'Portal disconnected',
