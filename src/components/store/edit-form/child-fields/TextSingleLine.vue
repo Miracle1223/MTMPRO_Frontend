@@ -19,10 +19,8 @@
       ></v-text-field>
       <div class="validation" v-if="item.charLimit">
         <div class="validation-message">
-          Maximum length is {{ item?.charLimit }} characters
-        </div>
-        <div class="validation-counter">
-          {{ singleLine?.length || 0 }} / {{ parseInt(item.charLimit) || 0 }}
+          {{ singleLine?.length || 0 }} /
+          {{ parseInt(item.charLimit) || 0 }} Character Limit
         </div>
       </div>
       <div v-if="isCapsLockOn" class="mt-2 grey--text">
@@ -114,14 +112,8 @@
 <style lang="scss" scoped>
   .validation {
     width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 0.5rem;
+    padding: 0.5rem 0;
     &-message {
-      line-height: 12px;
-      font-size: 12px;
-    }
-    &-counter {
       line-height: 12px;
       font-size: 12px;
     }
