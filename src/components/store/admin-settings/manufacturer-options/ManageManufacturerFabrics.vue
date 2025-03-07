@@ -623,6 +623,8 @@
       this.showFabricSection = this.manu.isAllowFabric;
       this.isAllowFabric = this.manu.isAllowFabric;
       this.fabricCount = this.manu.fabricCount;
+      this.fabLengthDisplayType =
+        this.hasManufacturerOrderedFabrics && this.hasCMTFabrics ? 0 : 1;
 
       try {
         const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
@@ -639,7 +641,7 @@
         this.fabLength = fabricFieldOption.fabLength;
         this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
         this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
-        this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType || 0;
+        this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType;
       } catch (error) {
         console.log('Failed to parse fabric option', error);
       }

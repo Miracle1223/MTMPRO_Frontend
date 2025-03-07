@@ -314,7 +314,7 @@
                 <v-slide-y-transition>
                   <v-text-field
                     v-if="isShowCharLimit && field.inputType === 'ALPHA_NUM'"
-                    class="mb-3"
+                    class="mb-n1"
                     label="Character Limit"
                     :rules="[charLimitValidation]"
                     :min="5"

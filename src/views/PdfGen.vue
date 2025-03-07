@@ -3744,7 +3744,7 @@
         if (fabricFieldOption.fabLengthDisplayType === 0) {
           return !this.fabric.isStockFabric;
         }
-        return !fs.isStockFabric;
+        return true;
       },
       hasLengthField2() {
         const fabricFieldOption = this.garment.fabricFieldOption;
@@ -3761,7 +3761,7 @@
         if (fabricFieldOption.fabLengthDisplayType === 0) {
           return !this.fabric2.isStockFabric;
         }
-        return !fs.isStockFabric;
+        return true;
       },
       hasLengthField3() {
         const fabricFieldOption = this.garment.fabricFieldOption;
@@ -3778,7 +3778,7 @@
         if (fabricFieldOption.fabLengthDisplayType === 0) {
           return !this.fabric3.isStockFabric;
         }
-        return !fs.isStockFabric;
+        return true;
       },
       showHeight() {
         return this.garment.showHeight;
