@@ -1150,13 +1150,7 @@
         isGalleryEnabled: 'isGalleryEnabled',
       }),
       filteredChildFields() {
-        const filteredFields = this.childFields.map((item) => {
-          const filteredSubItem = item.form.filter(
-            (subItem) => subItem.inputType !== 'WRAP_SECTION'
-          );
-          return { ...item, form: filteredSubItem };
-        });
-        return filteredFields.filter((cf) => {
+        return this.childFields.filter((cf) => {
           return (
             cf.form.filter((cfsubitem) => {
               return cfsubitem.toShow;
@@ -1224,6 +1218,9 @@
             vm.fields.garmentType)
         ) {
           let singleGarmentFields = [...vm.fields.garmentType.childFields];
+          singleGarmentFields = singleGarmentFields.filter(
+            (el) => el.inputType !== 'WRAP_SECTION'
+          );
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               singleGarmentFields.push(...secondFabricForm);
@@ -1507,6 +1504,9 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
           let tcounter = 0;
           let filteredBT = [...garmentTypeData[0].childFields];
+          filteredBT = filteredBT.filter(
+            (el) => el.inputType !== 'WRAP_SECTION'
+          );
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               filteredBT.push(...secondFabricForm);
