@@ -314,7 +314,7 @@
                 <v-slide-y-transition>
                   <v-text-field
                     v-if="isShowCharLimit && field.inputType === 'ALPHA_NUM'"
-                    class="mb-3"
+                    class="mb-n1"
                     label="Character Limit"
                     :rules="[charLimitValidation]"
                     :min="5"
@@ -437,33 +437,8 @@
                 >
                   <v-card-title class="px-0">Logic</v-card-title>
                   <template v-if="field.logic">
-                    <div>
-                      <b>{{ logicObj.isVisible | visible }}</b>
-                      by default.
-                      <b>{{ !logicObj.isVisible | visible }}</b>
-                      when
-                      {{ logicObj.fieldName }}
-                      <b>
-                        {{
-                          logicObj.isChosen == 1
-                            ? 'is'
-                            : logicObj.isChosen == 2
-                            ? 'is not'
-                            : 'is any of'
-                        }}
-                      </b>
-                      {{
-                        Array.isArray(logicObj.optionName)
-                          ? `(${logicObj.optionName.join(', ')})`
-                          : logicObj.optionName
-                      }}.
-                      {{
-                        logicObj.isAlwaysVisible
-                          ? 'Always show on PDF.'
-                          : 'Show or hide on PDF based on logic.'
-                      }}
-                    </div>
-                    <div class="mt-2">
+                    <LogicDescription :logicObj="logicObj" />
+                    <div class="mt-4">
                       <v-btn
                         tabindex="14"
                         elevation="0"
@@ -471,31 +446,32 @@
                         color="primary"
                         outlined
                         @click="openLogicModal()"
+                        small
+                        class="mr-2"
                       >
                         Edit Logic
                       </v-btn>
+                      <v-btn
+                        tabindex="15"
+                        elevation="0"
+                        color="error"
+                        outlined
+                        @click="removeLogic"
+                        small
+                      >
+                        Remove Logic
+                      </v-btn>
                     </div>
-                  </template>
-                  <template v-else>
-                    <v-btn
-                      tabindex="14"
-                      elevation="0"
-                      primary
-                      color="primary"
-                      outlined
-                      @click="openLogicModal()"
-                      class="mt-0"
-                    >
-                      Add Logic
-                    </v-btn>
                   </template>
                 </div>
                 <!-- MANAGE OPTIONS Section -->
-                <div class="mt-8">
+                <div class="mt-5">
                   <v-slide-y-reverse-transition>
                     <!-- Measurement + Allowance -->
                     <div v-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                      <v-card-title class="px-0">Manage Options</v-card-title>
+                      <v-card-title class="px-0 pb-1">
+                        Manage Options
+                      </v-card-title>
                       <v-switch
                         class="ma-0 mt-3"
                         color="primary darken-1"
@@ -719,13 +695,13 @@
                           </v-row>
                         </v-col>
                       </v-row>
-                      <div class="mt-8">
+                      <div class="mt-4">
                         <v-btn
                           outlined
                           color="primary"
                           @click="toggleAddItemMode(true)"
                         >
-                          <v-icon left>mdi-plus-box-multiple-outline</v-icon>
+                          <v-icon left>mdi-plus-box-multiple</v-icon>
                           Add Items
                           <v-chip
                             v-if="$vuetify.breakpoint.mdAndUp"
@@ -1407,6 +1383,8 @@
 <script lang="ts">
   import EditOptionModal from '@/components/form-builder/DialogEditFieldValue.vue';
   import EditLogicModal from '@/components/form-builder/EditLogicModal.vue';
+  import LogicDescription from '@/components/form-builder/LogicDescription.vue';
+
   import draggable from 'vuedraggable';
   import { mapGetters } from 'vuex';
   import { isNotNullish } from '@/utils/utils';
@@ -1428,6 +1406,7 @@
       draggable,
       EditOptionModal,
       EditLogicModal,
+      LogicDescription,
       TiptapVuetify,
     },
     props: {
@@ -1755,6 +1734,10 @@
       },
     },
     methods: {
+      removeLogic() {
+        this.field.logic = '';
+        this.isLogicEnabled = false;
+      },
       selectOptionType(item) {
         this.showOptionTypes = false;
 

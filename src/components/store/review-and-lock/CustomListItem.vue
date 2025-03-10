@@ -379,7 +379,7 @@
         if (fabricFieldOption.fabLengthDisplayType === 0) {
           return !fs.isStockFabric;
         }
-        return fs.isStockFabric !== true;
+        return true;
       },
       updateFabricInfo() {
         if (this.garment) {
