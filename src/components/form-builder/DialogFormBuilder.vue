@@ -403,7 +403,7 @@
         const sectionGttToFields = vm.sectionFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
-          obj.displayOrder = f.sortOrder;
+          obj.displayOrder = i + 1;
           obj.sectionId = f.sectionId;
           return obj;
         });

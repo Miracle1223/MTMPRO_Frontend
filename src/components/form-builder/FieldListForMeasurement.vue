@@ -341,171 +341,198 @@
         <transition-group name="field" tag="div">
           <div v-for="(field, index) in bottomFields" :key="field.id">
             <div v-if="field.isSection">
-              <v-card tile flat v-if="curSection" class="section-card">
-                <v-card-text dense class="py-1 d-flex align-center section">
-                  <v-icon class="handle move" size="18">
-                    mdi-drag-vertical
-                  </v-icon>
-                  <div class="white--text font-weight-bold">
-                    {{ sectionName }}
-                  </div>
-                  <div class="ml-auto d-flex">
-                    <v-btn class="mr-2" @click="handleEditSection" small>
-                      <v-icon left size="14">mdi-form-textbox</v-icon>
-                      Rename
-                    </v-btn>
-                    <template v-if="curSectionFields.length > 0">
-                      <v-tooltip
-                        bottom
-                        :disabled="curSectionFields.length === 0"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <div v-on="on" v-bind="attrs">
-                            <v-btn
-                              @click="handleDeleteSection"
-                              disabled
-                              color="white"
-                              small
-                              class="error--text"
-                              background-color="white"
-                            >
-                              <v-icon left size="14" color="error">
-                                mdi-trash-can-outline
-                              </v-icon>
-                              Delete
-                            </v-btn>
-                          </div>
-                        </template>
-                        This section cannot be deleted until all fields are
-                        removed.
-                      </v-tooltip>
-                    </template>
-                    <template v-else>
-                      <v-btn
-                        @click="handleDeleteSection"
-                        color="white"
-                        small
-                        class="error--text"
-                      >
-                        <v-icon left size="14" color="error">
-                          mdi-trash-can-outline
-                        </v-icon>
-                        Delete
-                      </v-btn>
-                    </template>
-                  </div>
-                </v-card-text>
-                <!-- Empty State -->
-                <v-card flat v-if="curSectionFields.length === 0">
-                  <v-card-text>
-                    <v-btn
-                      color="primary"
-                      outlined
-                      @click="createNewSectionField()"
-                    >
-                      <v-icon left size="16">mdi-plus</v-icon>
-                      Add Field to Tab Section
-                    </v-btn>
-                  </v-card-text>
-                </v-card>
-                <v-list
-                  class="py-0 field-list"
-                  @mouseenter="highlightHint = false"
-                  :class="{ 'drag-cursor': drag || dragItem }"
-                >
-                  <!-- Add Field Icon - Top of Main List -->
-                  <div
-                    v-if="curSectionFields.length !== 0"
-                    class="add-field-target"
-                    @mouseenter="
-                      hoverSectionField = true;
-                      highlightHint = true;
-                    "
-                    @mouseleave="
-                      hoverSectionField = false;
-                      highlightHint = false;
-                    "
-                    @click="createNewSectionField()"
-                  ></div>
-                  <div
-                    v-if="topFields.length !== 0"
-                    class="add-field-show"
-                    :class="{ hide: dragItem || drag }"
-                  >
-                    <v-icon
-                      :color="
-                        !highlightHint
-                          ? 'grey lighten-3'
-                          : highlightHint && hoverSectionField
-                          ? 'primary darken-1'
-                          : 'grey lighten-1'
-                      "
-                      size="21"
-                      :class="{ 'hover-icon': !dragItem && !drag }"
-                      class=""
-                    >
-                      mdi-plus-box
-                    </v-icon>
-                    <v-fade-transition>
-                      <div class="divider" v-show="hoverSectionField"></div>
-                    </v-fade-transition>
-                  </div>
-                  <draggable
-                    :list="curSectionFields"
-                    animation="200"
-                    v-bind="{ animation: 200, scroll: true }"
-                    group="fields"
-                    @start="drag = true"
-                    @end="drag = false"
-                    handle=".handle"
-                    force-fallback="true"
-                    @change="updateDragSortOrderToggleFields"
-                  >
-                    <transition-group name="field" tag="div">
-                      <!-- Section Fields -->
-                      <div
-                        v-for="secFields in curSectionFields"
-                        :key="secFields.id"
-                        class="field"
-                      >
-                        <!-- Field Item - Tab Sections -->
-                        <FieldListItem
-                          :field="secFields"
-                          :drag="drag"
-                          :dragItem="dragItem"
-                          :clonedField="clonedField"
-                          :isLogicField="isLogicField"
-                          :logicObj="logicObj(secFields)"
-                          @edit-field="editField"
-                          @copy-field="copyField"
-                          @update-drag-item="dragItem = $event"
-                          @open-delete-dialog="openDeleteDialog"
-                        />
-
-                        <div class="nudge-section-icon">
-                          <AddItemBetween
-                            :fieldId="secFields.id"
-                            :dragItem="dragItem"
-                            :drag="drag"
-                            :highlightHint.sync="highlightHint"
-                            :hoverAddField.sync="hoverAddField"
-                            @add-field="addSectionFieldInbetween(secFields)"
-                          />
-                        </div>
-                      </div>
-                    </transition-group>
-                  </draggable>
-                </v-list>
-              </v-card>
-              <div
-                v-if="curSection"
-                style="height: 32px"
-                class="pl-14 d-flex align-center"
-              >
-                <v-icon color="grey lighten-1" size="22">
-                  mdi-swap-vertical
-                </v-icon>
+              <div v-if="index == 0">
+                <AddItemBetween
+                  :fieldId="topFieldHighlightId"
+                  :dragItem="dragItem"
+                  :drag="drag"
+                  :highlightHint.sync="highlightHint"
+                  :hoverAddField.sync="hoverAddField"
+                  @add-field="createNewField(false, true)"
+                />
               </div>
+              <v-card tile flat v-if="curSection" class="sub-field">
+                <v-toolbar dense color="formBuilderSection">
+                  <div class="d-flex align-center">
+                    <v-icon
+                      @mousedown="dragItem = true"
+                      @mouseup="dragItem = false"
+                      @mouseleave="dragItem = false"
+                      class="sub-field-drag"
+                      size="22"
+                      color="white"
+                      :class="[
+                        {
+                          'hover-toggle': !isIos && !isMobile,
+                          hide: drag,
+                        },
+                        'handle move',
+                        'sub-field-drag',
+                      ]"
+                    >
+                      mdi-drag-vertical
+                    </v-icon>
+                    <v-card-text class="sub-field-title pa-0">
+                      {{ sectionName }}
+                    </v-card-text>
+                  </div>
+                  <div
+                    :class="[
+                      { 'hover-toggle': !isIos && !isMobile, hide: drag },
+                      'ml-auto d-flex',
+                    ]"
+                  >
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          v-bind="attrs"
+                          v-on="on"
+                          icon
+                          small
+                          dark
+                          @click="handleEditSection"
+                          class="mr-2"
+                        >
+                          <v-icon size="14">mdi-form-textbox</v-icon>
+                        </v-btn>
+                      </template>
+                      <span>Rename</span>
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      :disabled="!curSectionFields.length"
+                      max-width="200"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <div v-bind="attrs" v-on="on">
+                          <v-btn
+                            :dark="!!curSectionFields.length"
+                            :class="{
+                              white: !curSectionFields.length,
+                            }"
+                            icon
+                            small
+                            class="error--text"
+                            @click="handleDeleteSection"
+                            :disabled="!!curSectionFields.length"
+                          >
+                            <v-icon size="14" color="error">
+                              mdi-trash-can-outline
+                            </v-icon>
+                          </v-btn>
+                        </div>
+                      </template>
+                      <span>
+                        This section cannot be deleted until all fields are
+                        removed
+                      </span>
+                    </v-tooltip>
+                  </div>
+                </v-toolbar>
+                <!-- Empty State -->
+                <v-card-text class="sub-field-text">
+                  <v-card flat v-if="curSectionFields.length === 0">
+                    <v-card-text>
+                      <v-btn
+                        color="primary"
+                        outlined
+                        @click="createNewSectionField()"
+                      >
+                        <v-icon left size="16">mdi-plus</v-icon>
+                        Add Field to Tab Section
+                      </v-btn>
+                    </v-card-text>
+                  </v-card>
+                  <v-list
+                    class="py-0 field-list"
+                    @mouseenter="highlightHint = false"
+                    :class="{ 'drag-cursor': drag || dragItem }"
+                  >
+                    <!-- Add Field Icon - Top of Main List -->
+                    <div
+                      v-if="curSectionFields.length !== 0"
+                      class="add-field-target"
+                      @mouseenter="
+                        hoverSectionField = true;
+                        highlightHint = true;
+                      "
+                      @mouseleave="
+                        hoverSectionField = false;
+                        highlightHint = false;
+                      "
+                      @click="createNewSectionField()"
+                    ></div>
+                    <div
+                      v-if="topFields.length !== 0"
+                      class="add-field-show"
+                      :class="{ hide: dragItem || drag }"
+                    >
+                      <v-icon
+                        :color="
+                          !highlightHint
+                            ? 'grey lighten-3'
+                            : highlightHint && hoverSectionField
+                            ? 'primary darken-1'
+                            : 'grey lighten-1'
+                        "
+                        size="21"
+                        :class="{ 'hover-icon': !dragItem && !drag }"
+                        class=""
+                      >
+                        mdi-plus-box
+                      </v-icon>
+                      <v-fade-transition>
+                        <div class="divider" v-show="hoverSectionField"></div>
+                      </v-fade-transition>
+                    </div>
+                    <draggable
+                      :list="curSectionFields"
+                      animation="200"
+                      v-bind="{ animation: 200, scroll: true }"
+                      group="fields"
+                      @start="drag = true"
+                      @end="drag = false"
+                      handle=".handle"
+                      force-fallback="true"
+                      @change="updateDragSortOrderToggleFields"
+                    >
+                      <transition-group name="field" tag="div">
+                        <!-- Section Fields -->
+                        <div
+                          v-for="secFields in curSectionFields"
+                          :key="secFields.id"
+                          class="field"
+                        >
+                          <!-- Field Item - Tab Sections -->
+                          <FieldListItem
+                            :field="secFields"
+                            :drag="drag"
+                            :dragItem="dragItem"
+                            :clonedField="clonedField"
+                            :isLogicField="isLogicField"
+                            :logicObj="logicObj(secFields)"
+                            @edit-field="editField"
+                            @copy-field="copyField"
+                            @update-drag-item="dragItem = $event"
+                            @open-delete-dialog="openDeleteDialog"
+                          />
+
+                          <div class="nudge-section-icon">
+                            <AddItemBetween
+                              :fieldId="secFields.id"
+                              :dragItem="dragItem"
+                              :drag="drag"
+                              :highlightHint.sync="highlightHint"
+                              :hoverAddField.sync="hoverAddField"
+                              @add-field="addSectionFieldInbetween(secFields)"
+                            />
+                          </div>
+                        </div>
+                      </transition-group>
+                    </draggable>
+                  </v-list>
+                </v-card-text>
+              </v-card>
             </div>
             <div v-else>
               <!-- Main Fields Empty State -->
@@ -524,6 +551,17 @@
                     :highlightHint.sync="highlightHint"
                     :hoverAddField.sync="hoverAddField"
                     @add-field="addFieldInbetween(bottomFields[index - 1])"
+                  />
+                </div>
+
+                <div v-if="index == 0">
+                  <AddItemBetween
+                    :fieldId="topFieldHighlightId"
+                    :dragItem="dragItem"
+                    :drag="drag"
+                    :highlightHint.sync="highlightHint"
+                    :hoverAddField.sync="hoverAddField"
+                    @add-field="createNewField(false, true)"
                   />
                 </div>
 
@@ -664,6 +702,7 @@
     },
     data() {
       return {
+        topFieldHighlightId: _.uniqueId('topField'),
         isDisplayPostureField: false,
         drag: false,
         highlightHint: false,
@@ -796,7 +835,7 @@
               this.bottomFields.splice(this.addFieldAfter.sortOrder, 0, field);
             } else {
               this.mainFields.unshift(field);
-              this.bottomFields.splice(field.sortOrder, 0, field);
+              this.bottomFields.splice(field.sortOrder - 1, 0, field);
             }
           } else {
             if (this.addFieldAfter) {
@@ -807,7 +846,8 @@
               );
               const index = this.sectionFields.indexOf(this.addFieldAfter);
               if (index !== -1) {
-                this.sectionFields.splice(index, 0, field);
+                console.log(index);
+                this.sectionFields.splice(index + 1, 0, field);
               } else {
                 this.sectionFields.unshift(field);
               }
@@ -835,16 +875,18 @@
         this.loadingRemove = false;
         this.fieldToBeRemoved = null;
         this.$refs.removeModal.cancel();
+        this.updateDragSortOrder();
       },
       resetRemovePrompt() {
         // being called via parent ( ManageTemplate.vue )
         this.loadingRemove = false;
         this.$refs.removeModal.cancel();
       },
-      createNewField(isTopField = false) {
+      createNewField(isTopField = false, top = false) {
         const field = { ...this.newFieldObject, isTopField };
         field.options = [...field.options];
-        if (!isTopField) field.sortOrder = this.bottomFields?.length + 1;
+        if (!isTopField && !top)
+          field.sortOrder = this.bottomFields?.length + 1;
         this.$refs.fieldModal.open(field);
       },
       createNewSectionField() {
