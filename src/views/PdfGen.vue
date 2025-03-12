@@ -3035,7 +3035,7 @@
           garmentType.forEach((ele) => {
             ele['childField'] = [];
             UDT.forEach((el) => {
-              if (el.parentGarmentType.name === ele.gType) {
+              if (el.parentGarmentType?.name === ele.gType) {
                 ele.childField.push(el);
               }
             });
@@ -3439,7 +3439,7 @@
             UMT.forEach((el) => {
               const found = garmentType.filter(
                 (f) =>
-                  el.parentGarmentType && f.gType === el.parentGarmentType.name
+                  el.parentGarmentType && f.gType === el.parentGarmentType?.name
               );
               if (found && !found.length && el.parentGarmentType) {
                 garmentType.push({
@@ -3495,7 +3495,7 @@
             UMT.forEach((el) => {
               if (
                 (el.parentGarmentType &&
-                  el.parentGarmentType.name === ele.gType) ||
+                  el.parentGarmentType?.name === ele.gType) ||
                 (!el.parentGarmentType && !index)
               ) {
                 ele.childField.push(el);
@@ -4319,7 +4319,7 @@
           lockedFields = lockedFields.filter(
             (item) =>
               item.parentGarmentType &&
-              item.parentGarmentType.name === garmentType
+              item.parentGarmentType?.name === garmentType
           );
         }
         if (field.inputType === 'SINGLE_SELECT') {
