@@ -1850,9 +1850,31 @@
                     topFieldsPart,
                   });
                 }
-                data.form = [...sectionFields, ...mainFields];
+                const bottomFields = [...mainFields].sort(
+                  (a, b) => a.sortOrder - b.sortOrder
+                );
+                const sortOrderActiveSection =
+                  data.sections.find((sec) => sec.id == data.activeSectionId)
+                    .sortOrder || 1;
+                bottomFields.splice(
+                  sortOrderActiveSection - 1,
+                  0,
+                  ...sectionFields
+                );
+                data.form = bottomFields;
               } else {
-                data.form = [...sectionFields, ...mainFields];
+                const bottomFields = [...mainFields].sort(
+                  (a, b) => a.sortOrder - b.sortOrder
+                );
+                const sortOrderActiveSection =
+                  data.sections.find((sec) => sec.id == data.activeSectionId)
+                    .sortOrder || 1;
+                bottomFields.splice(
+                  sortOrderActiveSection - 1,
+                  0,
+                  ...sectionFields
+                );
+                data.form = bottomFields;
               }
             }
 
