@@ -273,7 +273,20 @@
           const resp = await vm.$http.get(
             `/manufacturers?storeId=${vm.storeId}`
           );
-          vm.manufacturers = resp.data;
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          resp.data.forEach((manu) => {
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
+            );
+            if (manuShow) {
+              manu.active = manuShow.isShow;
+            } else {
+              manu.active = true;
+            }
+          });
+          vm.manufacturers = resp.data.filter((el) => el.active);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
