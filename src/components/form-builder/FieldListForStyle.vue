@@ -593,14 +593,19 @@
       },
       createSection() {
         let globalStatus = true;
-        if (this.$route.name === 'admin-settings') {
-          globalStatus = false;
-        }
         const field = _.cloneDeep(this.newFieldObject);
         field.inputType = 'WRAP_SECTION';
-        field.storeId = this.storeId;
-        field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
-        field.isGlobal = globalStatus;
+        if (this.parentGarInfo) {
+          field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
+        }
+        if (this.$route.name === 'admin-settings') {
+          field.storeId = this.storeId;
+          field.parentManufacturerId = this.parentGarInfo
+            ? this.parentGarInfo.manufacturer.id
+            : null;
+          globalStatus = false;
+        }
+        field.globalStatus = globalStatus;
         field.type = 'DESIGN_OPTION';
         this.$refs.addSectionModal.open(field, 'create-section');
       },
