@@ -18,7 +18,7 @@
             {{ item.fabricSource.name }}
           </template>
           <template v-slot:[`item.noFabrics`]="{ item }">
-            {{ item.count }}
+            {{ item.pendingCount }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
             {{ item.manufacturer.name }}
@@ -495,6 +495,12 @@
     computed: {
       ...mapGetters(['storeId', 'ongoingCustomer']),
       filteredFabricPO() {
+        const filteredFabricPO = this.fabricPOs;
+        filteredFabricPO.forEach((fabricPO) => {
+          fabricPO.pendingCount = fabricPO.purchasedFabrics.filter(
+            (p) => p.status === 'Pending'
+          ).length;
+        });
         return this.fabricPOs.filter((fabricPO) => {
           return fabricPO.sendDate == null;
         });
