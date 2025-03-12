@@ -1129,9 +1129,13 @@
                 el['selected'] = el.value;
                 el['selectedItem'] = el.value;
               } else if (el.parentGarmentType) {
-                el['garmentName'] = el.parentGarmentType.name;
-                el['gType'] = el.parentGarmentType.name;
-                el['gTypeId'] = el.parentGarmentType.id;
+                if (el.parentGarmentType) {
+                  el['garmentName'] = el.parentGarmentType.name;
+                  el['gType'] = el.parentGarmentType.name;
+                  el['gTypeId'] = el.parentGarmentType.id;
+                } else {
+                  return;
+                }
                 el['selected'] = el.value;
                 el['selectedItem'] = el.value;
                 el['form'] = [el];
@@ -1170,9 +1174,13 @@
               el['selected'] = el.value;
               el['selectedItem'] = el.value;
             } else {
-              el['garmentName'] = el.parentGarmentType.name;
-              el['gType'] = el.parentGarmentType.name;
-              el['gTypeId'] = el.parentGarmentType.id;
+              if (el.parentGarmentType) {
+                el['garmentName'] = el.parentGarmentType.name;
+                el['gType'] = el.parentGarmentType.name;
+                el['gTypeId'] = el.parentGarmentType.id;
+              } else {
+                return;
+              }
               el['selected'] = el.value;
               el['selectedItem'] = el.value;
               el['form'] = [el];
