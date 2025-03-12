@@ -46,7 +46,7 @@
                   <div class="d-flex flex-column ml-2">
                     <v-btn
                       @click="handlePlus"
-                      :disabled="!isAllowFabric"
+                      :disabled="!isAllowFabric || fabricCount === 3"
                       x-small
                       icon
                       depressed
@@ -57,7 +57,7 @@
                     </v-btn>
                     <v-btn
                       @click="handleMinus"
-                      :disabled="!isAllowFabric"
+                      :disabled="!isAllowFabric || fabricCount === 1"
                       x-small
                       icon
                       depressed

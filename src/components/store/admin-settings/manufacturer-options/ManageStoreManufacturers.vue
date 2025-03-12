@@ -41,6 +41,11 @@
             <!-- <template v-slot:[`item.active`]="{ item }">
               <active-chip :active="item.active"></active-chip>
             </template> -->
+            <template v-slot:item.customizable="{ item }">
+              <div>
+                {{ item.hasManagedForms ? 'Preloaded' : 'Customizable' }}
+              </div>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
@@ -71,6 +76,11 @@
             <!-- <template v-slot:[`item.active`]="{ item }">
               <active-chip :active="item.active"></active-chip>
             </template> -->
+            <template v-slot:item.customizable="{ item }">
+              <div>
+                {{ item.hasManagedForms ? 'Preloaded' : 'Customizable' }}
+              </div>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
@@ -120,6 +130,7 @@
         headers: [
           { text: 'Manufacturer', value: 'name' },
           { text: 'Display Name', value: 'showName' },
+          { text: 'Order Form', value: 'customizable', sortable: false },
           // { text: 'Status', value: 'active' },
           { value: 'action', align: 'right', sortable: false },
         ],
