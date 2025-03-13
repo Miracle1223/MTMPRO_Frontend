@@ -1413,7 +1413,7 @@
       editField: Object,
       form: {
         type: Object,
-        default: () => {},
+        default: () => null,
       },
       fields: {
         type: Array,
@@ -2261,34 +2261,44 @@
         }
       },
       openLogicModal() {
-        const sections = this.checkMeasurementSections();
-        let logicFields = this.filteredFields.map((field) => ({
-          ...field,
-          sectionObj: field.sectionId
-            ? sections.find((sec) => sec.id === field.sectionId) || {}
-            : {},
-        }));
-        const activeSection = sections.find((el) => el.selected);
-        const activeSectionSortOrder = activeSection?.sortOrder || 0;
+        if (this.form !== null) {
+          const sections = this.checkMeasurementSections();
+          let logicFields = this.filteredFields.map((field) => ({
+            ...field,
+            sectionObj: field.sectionId
+              ? sections.find((sec) => sec.id === field.sectionId) || {}
+              : {},
+          }));
+          const activeSection = sections.find((el) => el.selected);
+          const activeSectionSortOrder = activeSection?.sortOrder || 0;
 
-        let sectionFields = logicFields.filter((el) => el.sectionId);
-        let mainFields = logicFields
-          .filter((el) => !el.sectionId)
-          .sort((a, b) => a.sortOrder - b.sortOrder);
+          let sectionFields = logicFields.filter((el) => el.sectionId);
+          let mainFields = logicFields
+            .filter((el) => !el.sectionId)
+            .sort((a, b) => a.sortOrder - b.sortOrder);
 
-        sectionFields.sort(
-          (a, b) =>
-            a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
-            a.sortOrder - b.sortOrder
-        );
-        let sortedFields = [...mainFields];
-        if (activeSectionSortOrder) {
-          sortedFields.splice(activeSectionSortOrder - 1, 0, ...sectionFields);
+          sectionFields.sort(
+            (a, b) =>
+              a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
+              a.sortOrder - b.sortOrder
+          );
+          let sortedFields = [...mainFields];
+          if (activeSectionSortOrder) {
+            sortedFields.splice(
+              activeSectionSortOrder - 1,
+              0,
+              ...sectionFields
+            );
+          }
+          this.editLogicFields = sortedFields.map((el, index) => ({
+            ...el,
+            sortOrder: index,
+          }));
+        } else {
+          this.editLogicFields = this.fields.map((el, index) => ({
+            ...el,
+          }));
         }
-        this.editLogicFields = sortedFields.map((el, index) => ({
-          ...el,
-          sortOrder: index,
-        }));
         setTimeout(() => {
           this.$refs.editLogicModal.open(this.field);
         });
