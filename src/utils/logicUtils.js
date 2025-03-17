@@ -131,11 +131,7 @@ const checkConditionForForm = (curField, obj) => {
     if (obj.isChosen == 2 && !options.length) {
       return true;
     }
-    if (obj.isChosen == 3) {
-      return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
-    } else {
-      return options.some((opt) => opt.value == obj.optionName);
-    }
+    return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
   } else {
     const option = curField.options[index];
     if (obj.isChosen == 2 && !option) {
@@ -144,11 +140,7 @@ const checkConditionForForm = (curField, obj) => {
     if (!option) {
       return false;
     }
-    if (obj.isChosen == 3) {
-      return obj.optionName.indexOf(option.value) > -1;
-    } else {
-      return obj.optionName == option.value;
-    }
+    return obj.optionName.indexOf(option.value) > -1;
   }
 };
 
@@ -161,7 +153,6 @@ const isVisibleFieldForForm = (isLogicField, field, fields) => {
   const curField = fields.find((f) => f.id == obj.fieldId);
   if (curField) {
     const bCondition = checkConditionForForm(curField, obj);
-
     if (bCondition) {
       if (obj.isChosen == 1 || obj.isChosen == 3) {
         return !obj.isVisible;
@@ -223,24 +214,20 @@ const parseLogicString = function (str) {
   }
   res.fieldId = obj[3] || 0;
 
-  if (res.isChosen === 3) {
-    let data = [];
-    if (Array.isArray(obj[4])) {
-      data = obj[4];
-    } else {
-      try {
-        data = JSON.parse(obj[4]);
-        if (!Array.isArray(data)) {
-          data = [];
-        }
-      } catch (err) {
+  let data = [];
+  if (Array.isArray(obj[4])) {
+    data = obj[4];
+  } else {
+    try {
+      data = JSON.parse(obj[4]);
+      if (!Array.isArray(data)) {
         data = [];
       }
+    } catch (err) {
+      data = obj[4] ? [obj[4]] : [];
     }
-    res.optionName = data;
-  } else {
-    res.optionName = obj[4] || '';
   }
+  res.optionName = data;
   return res;
 };
 

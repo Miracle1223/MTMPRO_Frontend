@@ -623,6 +623,15 @@
           };
           const requests = this.multipleSelectedFields.map((field) => {
             const reqField = { ...field, logic: logic };
+            reqField.parentGarmentTypeId = field.parentGarmentType
+              ? field.parentGarmentType.id
+              : null;
+            if (this.$route.name === 'admin-settings') {
+              reqField.storeId = this.storeId;
+              reqField.parentManufacturerId = field.parentManufacturer
+                ? field.parentManufacturer.id
+                : null;
+            }
             return this.$http.put(`/field/${reqField.id}`, reqField, options);
           });
           const response = await Promise.all(requests);

@@ -105,10 +105,7 @@
               >
                 <v-card-subtitle class="caps py-0 px-4">Option</v-card-subtitle>
                 <v-list dense class="select-list">
-                  <v-list-item-group
-                    v-model="curOptionIndex"
-                    :multiple="isChosen == 3"
-                  >
+                  <v-list-item-group v-model="curOptionIndex" multiple>
                     <div v-for="(option, index) in curOptions" :key="index">
                       <v-list-item active-class="selected">
                         <!-- <v-list-item-content>
@@ -124,7 +121,6 @@
                               hide-details
                               color="primary"
                               readonly
-                              v-if="isChosen == 3"
                               :ripple="false"
                             ></v-checkbox>
                             <div>{{ option.value }}</div>
@@ -221,7 +217,6 @@
         chosenItems: [
           { value: 1, text: 'is' },
           { value: 2, text: 'is not' },
-          { value: 3, text: 'is any of' },
         ],
         inputType: {
           SINGLE_SELECT: 'Select One',
@@ -244,10 +239,8 @@
     watch: {
       isChosen(v) {
         if (!this.isInit) {
-          if (v == 3) {
+          if (v) {
             this.curOptionIndex = [];
-          } else {
-            this.curOptionIndex = -1;
           }
         }
         this.isInit = false;
@@ -298,18 +291,10 @@
         return curField.options;
       },
       curOptionName() {
-        if (this.isChosen == 3) {
-          let options = this.curOptionIndex.map(
-            (index) => this.curOptions[index] && this.curOptions[index].value
-          );
-          return JSON.stringify(options);
-        } else {
-          const curOption = this.curOptions[this.curOptionIndex];
-          if (!curOption) {
-            return '';
-          }
-          return curOption.value;
-        }
+        let options = this.curOptionIndex.map(
+          (index) => this.curOptions[index] && this.curOptions[index].value
+        );
+        return JSON.stringify(options);
       },
     },
     methods: {
@@ -329,24 +314,18 @@
         // this.curFieldIndex = -1;
 
         this.isVisible = obj.isVisible;
-        this.isChosen = obj.isChosen;
+        this.isChosen = obj.isChosen == 3 ? 1 : obj.isChosen;
         this.isAlwaysVisible = obj.isAlwaysVisible;
         this.curFieldIndex = this.curFields.findIndex(
           (field) => field.id == obj.fieldId
         );
         this.isInit = true;
-        if (this.isChosen == 3) {
-          if (Array.isArray(obj.optionName)) {
-            this.curOptionIndex = obj.optionName
-              .map((option) =>
-                this.curOptions.findIndex((op) => op.value == option)
-              )
-              .filter((el) => el != -1);
-          }
-        } else {
-          this.curOptionIndex = this.curOptions.findIndex(
-            (option) => option.value == obj.optionName
-          );
+        if (Array.isArray(obj.optionName)) {
+          this.curOptionIndex = obj.optionName
+            .map((option) =>
+              this.curOptions.findIndex((op) => op.value == option)
+            )
+            .filter((el) => el != -1);
         }
         this.dialog = true;
       },
