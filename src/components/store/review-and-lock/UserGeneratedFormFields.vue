@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card-title class="px-0 pt-3 pb-3">
-      {{ garmentType }}&nbsp;
+      sfddf{{ garmentType }}&nbsp;
       <span v-html="section"></span>
       <v-divider class="ml-3 grey"></v-divider>
     </v-card-title>
@@ -629,7 +629,9 @@
             );
           });
           checkVisibleFields(fields, true);
-          childFields = childFields.filter((field) => field.isVisible);
+          childFields = childFields.filter(
+            (field) => field.isVisible && field.inputType !== 'WRAP_SECTION'
+          );
         }
         childFields = childFields.filter((field) => {
           if (field.isHideEmpty && checkEmpty(field)) {

@@ -16,11 +16,7 @@ const checkCondition = (curField, obj) => {
     if (obj.isChosen == 2 && !options.length) {
       return true;
     }
-    if (obj.isChosen == 3) {
-      return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
-    } else {
-      return options.some((opt) => opt.value == obj.optionName);
-    }
+    return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
   } else {
     const option = index;
     if (obj.isChosen == 2 && !option) {
@@ -29,11 +25,7 @@ const checkCondition = (curField, obj) => {
     if (!option) {
       return false;
     }
-    if (obj.isChosen == 3) {
-      return obj.optionName.indexOf(option.value) > -1;
-    } else {
-      return obj.optionName == option.value;
-    }
+    return obj.optionName.indexOf(option.value) > -1;
   }
 };
 
@@ -42,6 +34,7 @@ const isVisibleField = function (isLogicField, field, fields) {
     return true;
   }
   const obj = parseLogicString(field.logic);
+  console.log(obj, 'paresedObject', field);
 
   if (obj.isAlwaysVisible) {
     return true;
