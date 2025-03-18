@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card-title class="px-0 pt-3 pb-3">
-      sfddf{{ garmentType }}&nbsp;
+      {{ garmentType }}&nbsp;
       <span v-html="section"></span>
       <v-divider class="ml-3 grey"></v-divider>
     </v-card-title>
