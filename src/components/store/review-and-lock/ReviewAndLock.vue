@@ -936,9 +936,9 @@
         //   this.$refs.fabricInfo2.updateFabricInfo();
         // }
         await this.getUserOption();
-        this.fetchLastMeasurement();
-        this.getCustomerProfilesForGarment();
-        this.getDefaultCustomerProfilesByFilter();
+        await this.fetchLastMeasurement();
+        await this.getCustomerProfilesForGarment();
+        await this.getDefaultCustomerProfilesByFilter();
         if (this.garment.form && this.garment.form.manufacturer) {
           await this.getManufacturerData(this.garment.form.manufacturer.id);
         }
@@ -2327,10 +2327,19 @@
             }
           }
 
+          const activeProfileIds = (this.garment.activeProfileIds || '')
+            .split(',')
+            .map(Number);
+          const customerProfileId =
+            this.customerProfiles.find(
+              (el) => activeProfileIds.indexOf(el.id) > -1
+            )?.id ?? null;
+
           const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
             customerId,
             manufacturerIds,
             garmentTypeIds,
+            customerProfileId,
           });
           vm.tryonSizeFields = resp.data;
         } catch (error) {
