@@ -1904,7 +1904,9 @@
                 return (
                   field.customerId == this.ongoingCustomer.id &&
                   field.garmentTypeId == el.garmentType.id &&
-                  field.manufacturerId == el.manufacturer.id
+                  field.manufacturerId == el.manufacturer.id &&
+                  (this.activeProfileIds.length === 0 ||
+                    this.activeProfileIds.includes(field.customerProfileId))
                 );
               });
               if (tryonSizeField) {
@@ -2442,15 +2444,15 @@
         this.fetchAllLinkedMeasurements();
         this.fetchAutoLinkOption();
         if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
+          await this.getDefaultProfileNamesByFilter();
+          await this.getCustomerProfilesByFilter();
+          await this.getDefaultCustomerProfilesByFilter();
           if (
             (manuId && manuId.length) ||
             (typeof manuId === 'number' && +manuId)
           ) {
             this.fetchTryonFields();
           }
-          await this.getDefaultProfileNamesByFilter();
-          await this.getCustomerProfilesByFilter();
-          await this.getDefaultCustomerProfilesByFilter();
         }
       },
       close() {
@@ -3033,7 +3035,7 @@
             const garmentType = data.garmentType;
 
             if (
-              manufacturer ||
+              !manufacturer ||
               !manufacturer.id ||
               !garmentType ||
               !garmentType.id
@@ -3044,8 +3046,14 @@
             garmentTypeIds.push(garmentType.id);
           }
 
+          const customerProfileId =
+            this.customerProfiles.find(
+              (el) => this.activeProfileIds.indexOf(el.id) > -1
+            )?.id ?? null;
+
           const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
             customerId,
+            customerProfileId,
             manufacturerIds,
             garmentTypeIds,
           });
@@ -3064,10 +3072,15 @@
           const garmentTypeId = tryonTemplate.garmentType.id;
           const manufacturerId = tryonTemplate.manufacturer.id;
           const customerId = vm.ongoingCustomer.id;
+          const customerProfileId =
+            this.customerProfiles.find(
+              (el) => this.activeProfileIds.indexOf(el.id) > -1
+            )?.id ?? null;
           await vm.$http.post(`/tryon-size-template/field`, {
             garmentTypeId,
             manufacturerId,
             customerId,
+            customerProfileId,
             size: tryonTemplate.size,
             length: tryonTemplate.length,
           });
