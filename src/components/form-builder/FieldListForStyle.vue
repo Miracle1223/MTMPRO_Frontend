@@ -811,10 +811,13 @@
       },
       logicObj(field) {
         const obj = parseLogicString(field.logic);
-        const logicField = this.fields.find((f) => f.id == obj.fieldId);
-        if (logicField) {
-          obj.fieldName = logicField.name;
-        }
+        obj.option = obj.option.map((opt) => {
+          const field = this.fields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
         return obj;
       },
       async updateSectionDragSortOrder($event, field) {

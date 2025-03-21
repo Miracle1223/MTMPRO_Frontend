@@ -371,7 +371,7 @@
             });
             childFields.map((mapel) => {
               if (mapel.inputType === 'MULTI_SELECT') {
-                const selArray = mapel.selected.split(',');
+                const selArray = mapel.selected?.split(',') || [];
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
@@ -383,7 +383,7 @@
                 });
                 mapel['selected'] = selectedArray;
               } else if (mapel.inputType === 'SINGLE_SELECT') {
-                const selArray = mapel.selected.split();
+                const selArray = mapel.selected?.split() || [];
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(

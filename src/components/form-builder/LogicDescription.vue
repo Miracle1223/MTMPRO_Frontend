@@ -15,30 +15,42 @@
       </div>
       <div style="line-height: 2.2; margin-top: -8px">
         {{ logicObj.isVisible ? 'Hide' : 'Show' }} if
-        <v-chip small class="py-0" style="margin: -2px 4px 0 4px">
-          {{ logicObj.fieldName }}
-        </v-chip>
-        <span style="margin-right: 2px">
-          {{
-            logicObj.isChosen == 3 || logicObj.isChosen == 1
-              ? 'is'
-              : logicObj.isChosen == 2
-              ? 'is not'
-              : ''
-          }}
-        </span>
-        <span v-for="(option, index) in computedOptions" :key="index">
-          <v-chip small outlined style="margin: -2px 4px 0 0">
-            {{ option }}
+        <div
+          v-for="(item, index) in logicObj.option"
+          :key="index"
+          class="d-inline"
+        >
+          <v-chip small class="py-0" style="margin: -2px 4px 0 4px">
+            {{ item.fieldName }}
           </v-chip>
-          <!-- 'or' between multiple options -->
-          <span
-            v-if="index < computedOptions.length - 1"
-            style="margin-right: 4px"
-          >
-            or
+          <span style="margin-right: 2px">
+            {{
+              item.isChosen == 3 || item.isChosen == 1
+                ? 'is'
+                : item.isChosen == 2
+                ? 'is not'
+                : ''
+            }}
           </span>
-        </span>
+          <span v-for="(option, index) in item.fieldOptions" :key="index">
+            <v-chip small outlined style="margin: -2px 4px 0 0">
+              {{ option }}
+            </v-chip>
+            <!-- 'or' between multiple options -->
+            <span
+              v-if="index < item.fieldOptions.length - 1"
+              style="margin-right: 4px"
+            >
+              or
+            </span>
+          </span>
+          <div
+            v-if="index < logicObj.option.length - 1"
+            class="my-1 w-100 text-center"
+          >
+            {{ logicObj.option[index + 1].relation ? 'AND' : 'OR' }}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -60,17 +72,6 @@
       logicObj: {
         type: Object,
         required: true,
-      },
-    },
-    computed: {
-      computedOptions() {
-        if (typeof this.logicObj.optionName === 'string') {
-          return [this.logicObj.optionName];
-        }
-        if (Array.isArray(this.logicObj.optionName)) {
-          return this.logicObj.optionName;
-        }
-        return [];
       },
     },
   };

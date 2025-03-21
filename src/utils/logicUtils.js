@@ -1,31 +1,37 @@
 const checkCondition = (curField, obj) => {
-  const index =
+  const selectedOptionIndex =
     curField.selectedItem ||
     (curField.inputType != 'MULTI_SELECT' && curField.value) ||
     (curField.inputType == 'MULTI_SELECT' && curField.value);
+
   if (curField.inputType == 'BOOLEAN') {
-    const value = index == 'true' || index == true ? 'Yes' : 'No';
+    const value =
+      selectedOptionIndex == 'true' || selectedOptionIndex == true
+        ? 'Yes'
+        : 'No';
     if (obj.isChosen == 2 && !value) {
       return true;
     }
-    return value == obj.optionName;
+    return obj.fieldOptions.some((opt) => opt == value);
   }
 
-  if (Array.isArray(index)) {
-    const options = index;
+  if (Array.isArray(selectedOptionIndex)) {
+    const options = selectedOptionIndex;
     if (obj.isChosen == 2 && !options.length) {
       return true;
     }
-    return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
+    return options.some((opt) =>
+      obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
+    );
   } else {
-    const option = index;
+    const option = selectedOptionIndex;
     if (obj.isChosen == 2 && !option) {
       return true;
     }
     if (!option) {
       return false;
     }
-    return obj.optionName.indexOf(option.value) > -1;
+    return obj.fieldOptions.some((fieldOpt) => fieldOpt == option.value);
   }
 };
 
@@ -34,37 +40,43 @@ const isVisibleField = function (isLogicField, field, fields) {
     return true;
   }
   const obj = parseLogicString(field.logic);
-  console.log(obj, 'paresedObject', field);
 
   if (obj.isAlwaysVisible) {
     return true;
   }
-
-  const curField = fields.find((f) => {
-    if (f.locked) {
-      return f.fieldId == obj.fieldId;
-    } else {
-      return f.id == obj.fieldId;
+  let lastRes = true;
+  const res = obj.option.map((opt) => {
+    let resp;
+    const curField = fields.find((f) =>
+      f.locked ? f.fieldId == opt.fieldId : f.id == opt.fieldId
+    );
+    if (curField) {
+      const bCondition = checkCondition(curField, opt);
+      if (bCondition) {
+        resp =
+          opt.isChosen === 1 || opt.isChosen === 3
+            ? !obj.isVisible
+            : obj.isVisible;
+      } else {
+        resp =
+          opt.isChosen === 1 || opt.isChosen === 3
+            ? obj.isVisible
+            : !obj.isVisible;
+      }
     }
+    let result = opt.relation ? resp && lastRes : resp;
+    lastRes = resp;
+    return {
+      result,
+      relation: opt.relation,
+    };
   });
-  if (curField) {
-    const bCondition = checkCondition(curField, obj);
 
-    if (bCondition) {
-      if (obj.isChosen == 1 || obj.isChosen == 3) {
-        return !obj.isVisible;
-      } else if (obj.isChosen == 2) {
-        return obj.isVisible;
-      }
-    } else {
-      if (obj.isChosen == 1 || obj.isChosen == 3) {
-        return obj.isVisible;
-      } else if (obj.isChosen == 2) {
-        return !obj.isVisible;
-      }
-    }
-  }
-  return obj.isVisible;
+  // Filter out the false relation followed by true relation
+  const filteredRes = res.filter((opt, index, arr) => {
+    return !(opt.relation === false && arr[index + 1]?.relation === true);
+  });
+  return filteredRes.some((res) => res.result);
 };
 
 const getLogicFieldId = (field) => {
@@ -110,30 +122,37 @@ const checkVisibleFields = (fields, isPreview = false) => {
 };
 
 const checkConditionForForm = (curField, obj) => {
-  const index = curField.selected;
+  const selectedOptionIndex = curField.selected;
   if (curField.inputType == 'BOOLEAN') {
-    const value = index == 'true' || index == true ? 'Yes' : 'No';
+    const value =
+      selectedOptionIndex == 'true' || selectedOptionIndex == true
+        ? 'Yes'
+        : 'No';
     if (obj.isChosen == 2 && !value) {
       return true;
     }
-    return value == obj.optionName;
+    return obj.fieldOptions.some((opt) => opt == value);
   }
 
-  if (Array.isArray(index)) {
-    const options = index.map((i) => curField.options[i]).filter((o) => o);
+  if (Array.isArray(selectedOptionIndex)) {
+    const options = selectedOptionIndex
+      .map((i) => curField.options[i])
+      .filter((o) => o);
     if (obj.isChosen == 2 && !options.length) {
       return true;
     }
-    return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
+    return options.some((opt) =>
+      obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
+    );
   } else {
-    const option = curField.options[index];
+    const option = curField.options[selectedOptionIndex];
     if (obj.isChosen == 2 && !option) {
       return true;
     }
     if (!option) {
       return false;
     }
-    return obj.optionName.indexOf(option.value) > -1;
+    return obj.fieldOptions.some((fieldOpt) => fieldOpt == option.value);
   }
 };
 
@@ -142,36 +161,42 @@ const isVisibleFieldForForm = (isLogicField, field, fields) => {
     return true;
   }
   const obj = parseLogicString(field.logic);
-
-  const curField = fields.find((f) => f.id == obj.fieldId);
-  if (curField) {
-    const bCondition = checkConditionForForm(curField, obj);
-    if (bCondition) {
-      if (obj.isChosen == 1 || obj.isChosen == 3) {
-        return !obj.isVisible;
-      } else if (obj.isChosen == 2) {
-        return obj.isVisible;
-      }
-    } else {
-      if (obj.isChosen == 1 || obj.isChosen == 3) {
-        return obj.isVisible;
-      } else if (obj.isChosen == 2) {
-        return !obj.isVisible;
+  if (obj.option.length === 0) {
+    return true;
+  }
+  let lastRes = true;
+  const res = obj.option.map((opt) => {
+    let resp;
+    const curField = fields.find((f) => f.id == opt.fieldId);
+    if (curField) {
+      const bCondition = checkConditionForForm(curField, opt);
+      if (bCondition) {
+        resp =
+          opt.isChosen === 1 || opt.isChosen === 3
+            ? !obj.isVisible
+            : obj.isVisible;
+      } else {
+        resp =
+          opt.isChosen === 1 || opt.isChosen === 3
+            ? obj.isVisible
+            : !obj.isVisible;
       }
     }
-  }
-  return obj.isVisible;
+    let result = opt.relation ? resp && lastRes : resp;
+    lastRes = resp;
+    return {
+      result,
+      relation: opt.relation,
+    };
+  });
+  const filteredRes = res.filter((opt, index, arr) => {
+    return !(opt.relation === false && arr[index + 1]?.relation === true);
+  });
+  return filteredRes.some((res) => res.result);
 };
 
-const generateLogicString = function ({
-  isVisible = false,
-  isChosen = 1,
-  isAlwaysVisible = true,
-  fieldId = 0,
-  optionName = '',
-}) {
-  const arr = [isVisible, isChosen, isAlwaysVisible, fieldId, optionName];
-
+const generateLogicString = function ({ isVisible, isAlwaysVisible, option }) {
+  const arr = [isVisible, isAlwaysVisible, option];
   return JSON.stringify(arr);
 };
 
@@ -182,45 +207,40 @@ const parseLogicString = function (str) {
   } catch (err) {
     obj = [];
   }
-
-  const res = {};
-  if (obj[0] === true) {
-    res.isVisible = true;
-  } else {
-    res.isVisible = false;
-  }
-  if (!obj[1]) {
-    res.isChosen = 1;
-  } else {
-    if (obj[1] === true) {
-      res.isChosen = 1;
-    } else if (obj[1] === false) {
-      res.isChosen = 2;
+  const res = {
+    isVisible: obj[0] === true,
+  };
+  if (!Array.isArray(obj[2])) {
+    let option = {};
+    option.fieldId = obj[3] || 0;
+    let data = [];
+    if (Array.isArray(obj[4])) {
+      data = obj[4];
     } else {
-      res.isChosen = +obj[1];
-    }
-  }
-  if (!obj[2]) {
-    res.isAlwaysVisible = false;
-  } else {
-    res.isAlwaysVisible = true;
-  }
-  res.fieldId = obj[3] || 0;
-
-  let data = [];
-  if (Array.isArray(obj[4])) {
-    data = obj[4];
-  } else {
-    try {
-      data = JSON.parse(obj[4]);
-      if (!Array.isArray(data)) {
-        data = [];
+      try {
+        data = JSON.parse(obj[4]);
+        if (!Array.isArray(data)) {
+          data = [];
+        }
+      } catch (err) {
+        data = obj[4] ? [obj[4]] : [];
       }
-    } catch (err) {
-      data = obj[4] ? [obj[4]] : [];
     }
+    option.fieldOptions = data;
+    option.relation = false;
+    (option.isChosen = !obj[1]
+      ? 1
+      : obj[1] === true
+      ? 1
+      : obj[1] === false
+      ? 2
+      : 1),
+      (res.option = [option]);
+    res.isAlwaysVisible = !!obj[2];
+  } else {
+    res.isAlwaysVisible = !!obj[1];
+    res.option = obj[2];
   }
-  res.optionName = data;
   return res;
 };
 
