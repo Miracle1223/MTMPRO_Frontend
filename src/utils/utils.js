@@ -107,7 +107,6 @@ const parseWriteInContentForMultiSelect = (item, gtfsel) => {
   try {
     wrData = JSON.parse(gtfsel.writeInContent) || [];
   } catch (error) {
-    console.log(item, gtfsel.writeInContent);
     console.log(error);
   }
 
