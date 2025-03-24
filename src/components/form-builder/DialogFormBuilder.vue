@@ -109,6 +109,9 @@
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     @fetch-fields="fetchFields"
+                    @updateMainFields="
+                      (updatedMainField) => (mainFields = updatedMainField)
+                    "
                     :fields="measurementFields"
                     :mainFields="mainFields"
                     :sectionFields="sectionFields"
@@ -393,14 +396,14 @@
         const msmntGttToFields = vm.mainFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
-          obj.displayOrder = i + 1;
+          obj.displayOrder = f.sortOrder;
           obj.sectionId = null;
           return obj;
         });
         const sectionGttToFields = vm.sectionFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
-          obj.displayOrder = f.sortOrder;
+          obj.displayOrder = i + 1;
           obj.sectionId = f.sectionId;
           return obj;
         });
