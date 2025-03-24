@@ -290,7 +290,7 @@
                       "
                     >
                       <!-- Timer Switch -->
-                      <v-switch
+                      <!-- <v-switch
                         v-if="status.name === 'Fabric Ordered'"
                         v-model="isAutoUpdateFabricPOValue"
                         :disabled="!isPOEnabled"
@@ -317,7 +317,7 @@
                             </div>
                           </div>
                         </template>
-                      </v-switch>
+                      </v-switch> -->
                       <div
                         class="timer-row"
                         v-if="status.name != 'Alterations'"
@@ -467,7 +467,9 @@
           obj.isVisible = 2;
         }
 
-        this.statuses.push(obj);
+        if (obj.name !== 'Fabric Ordered') {
+          this.statuses.push(obj);
+        }
         this.saveStatuses.push({
           isTimer: false,
           timer: null,
@@ -879,21 +881,21 @@
           this.$root.openSnackbar(obj);
         }
       },
-      async handleChangeAutoUpdateFabricPO() {
-        const vm = this;
-        try {
-          await vm.$http.put('/stores/auto-update-po/' + vm.storeId, {
-            isAutoUpdateFabricPO: vm.isAutoUpdateFabricPOValue,
-          });
-          vm.setAutoUpdatePO(vm.isAutoUpdateFabricPOValue);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-        }
-      },
+      // async handleChangeAutoUpdateFabricPO() {
+      //   const vm = this;
+      //   try {
+      //     await vm.$http.put('/stores/auto-update-po/' + vm.storeId, {
+      //       isAutoUpdateFabricPO: vm.isAutoUpdateFabricPOValue,
+      //     });
+      //     vm.setAutoUpdatePO(vm.isAutoUpdateFabricPOValue);
+      //   } catch (error) {
+      //     const obj = {
+      //       message: `${error.response.statusText}`,
+      //       color: 'error',
+      //     };
+      //     vm.$root.openSnackbar(obj);
+      //   }
+      // },
     },
   };
 </script>

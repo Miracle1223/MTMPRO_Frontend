@@ -186,7 +186,7 @@
               isAllEmpty = false;
             }
           } else if (curField.inputType == 'MULTI_SELECT') {
-            if (curField.selected.length) {
+            if (curField.selected && curField.selected.length) {
               isAllEmpty = false;
             }
           } else if (curField.inputType == 'NUMERIC_ALLOWANCE') {

@@ -2117,8 +2117,20 @@
         }
       },
       setDefault() {
-        this.item = 0;
-        this.setCurrentComponent(0);
+        let index = this.initCurrentComponentIndex();
+        this.item = index;
+        this.setCurrentComponent(index);
+      },
+      initCurrentComponentIndex() {
+        let index = 0;
+        while (index < this.tcounter - 1) {
+          if (this.hasItem(index)) {
+            this.item = index;
+            break;
+          }
+          index++;
+        }
+        return index;
       },
       async getGTFS() {
         const vm = this;

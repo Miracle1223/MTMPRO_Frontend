@@ -75,7 +75,14 @@
                         <v-list-item-title style="width: 100%">
                           <v-row no-gutters class="d-flex align-center">
                             <v-col cols="8" class="text-truncate">
-                              {{ field.name }}
+                              <div class="d-flex align-center">
+                                <div v-if="field.sectionId" class="mr-2">
+                                  <item-list-chip
+                                    :name="field.sectionObj.name"
+                                  />
+                                </div>
+                                {{ field.name }}
+                              </div>
                             </v-col>
                             <v-col cols="4" align-self="end">
                               <span class="grey--text">
@@ -179,8 +186,12 @@
   import { formInputRules } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import { generateLogicString, parseLogicString } from '@/utils/logicUtils';
+  import ItemListChip from './ItemListChip.vue';
 
   export default {
+    components: {
+      ItemListChip,
+    },
     props: {
       activator: String,
       saveFieldHandler: {
