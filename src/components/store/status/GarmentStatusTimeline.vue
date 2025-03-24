@@ -433,7 +433,7 @@
                 o.name.toUpperCase() ===
                 workflowStatus.statusWorkflow.toUpperCase()
             );
-            if (!status && workflowStatus.isManufacturer) {
+            if (!status) {
               const orderStatus = vm.orderStatuses.find(
                 (o) =>
                   o.name.toUpperCase() ===
