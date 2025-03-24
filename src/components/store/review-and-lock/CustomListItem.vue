@@ -257,10 +257,12 @@
               (el) => el.name === 'fabric length'
             );
             if (fabricLength?.length > 0) {
-              fabricLength[0].selectedItem =
-                fabricLength[0].selectedItem.replace('m', ' meters');
-              fabricLength[0].selectedItem =
-                fabricLength[0].selectedItem.replace('y', ' yards');
+              if (typeof fabricLength[0].selectedItem === 'string') {
+                fabricLength[0].selectedItem =
+                  fabricLength[0].selectedItem.replace('m', ' meters');
+                fabricLength[0].selectedItem =
+                  fabricLength[0].selectedItem.replace('y', ' yards');
+              }
             }
           }
           if (!this.hasCollectionField) {
