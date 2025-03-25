@@ -277,7 +277,7 @@
             @change="updateSectionSortOrder"
           >
             <v-chip
-              v-for="section in sections"
+              v-for="(section, index) in sections"
               :disabled="isDeleting"
               :key="section.id"
               :value="section.id"
@@ -295,6 +295,7 @@
                 mdi-drag-vertical
               </v-icon>
               {{ section.name }}
+              <span v-if="index == 0">&nbsp;(default)</span>
             </v-chip>
           </draggable>
         </v-chip-group>
