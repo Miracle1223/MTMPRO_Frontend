@@ -3468,13 +3468,14 @@
           item.sections = sections;
           if (item.measurementSection) {
             item.activeSectionId = item.measurementSection.sectionId;
-          } else if (item.sections.length) {
-            const activeSection = item.sections.find((el) => el.selected);
+          } else if (sections.length) {
+            const activeSection = sections[0];
             if (activeSection) {
-              item.activeSectionId = activeSection.id;
+              this.$set(item, 'activeSectionId', activeSection.id);
             }
           }
         }
+        this.refreshRequired = !this.refreshRequired;
       },
       hasMeasurementSections(item) {
         return item.sections && item.sections.length;
