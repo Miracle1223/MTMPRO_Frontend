@@ -880,6 +880,7 @@
         this.garmentType = item.garmentName;
         this.manufacturer = item.manufacturer;
         this.$refs.mt.open(gt, item);
+        console.log(item);
       },
       async checkDelete(param) {
         this.deleteForm = false;
