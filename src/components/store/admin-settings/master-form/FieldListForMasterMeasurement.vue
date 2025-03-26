@@ -159,21 +159,36 @@
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
                   <div class="d-flex flex-row">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="{ on }">
-                        <div v-show="field.logic && isLogicField">
-                          <v-icon
-                            left
-                            size="22"
-                            style="transform: rotate(90deg)"
-                            v-on="on"
-                          >
-                            mdi-call-merge
+                    <v-menu
+                      bottom
+                      offset-y
+                      open-delay="300"
+                      transition="slide-y-transition"
+                      max-width="728"
+                      open-on-hover
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-chip
+                          small
+                          label
+                          color="grey lighten-4"
+                          v-on="on"
+                          v-bind="attrs"
+                          v-show="field.logic && isLogicField"
+                          class=""
+                          :class="['align-self-center logic-chip']"
+                        >
+                          <v-icon size="17" v-on="on" color="grey lighten-1">
+                            mdi-tournament
                           </v-icon>
-                        </div>
+                        </v-chip>
                       </template>
-                      <span>Logic Enabled</span>
-                    </v-tooltip>
+                      <v-card>
+                        <v-card-text>
+                          <LogicDescription :logicObj="logicObj(field)" />
+                        </v-card-text>
+                      </v-card>
+                    </v-menu>
                     <v-list-item-title class="grey--text text--darken-3">
                       <div :class="field.mfCode ? 'mt-1' : ''">
                         <span
@@ -382,7 +397,9 @@
 
 <script>
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
+  import LogicDescription from '@/components/form-builder/LogicDescription.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
+  import { parseLogicString } from '@/utils/logicUtils';
   import AddMeasurementFieldModal from '@/components/form-builder/AddMeasurementFieldModal';
   import { inputTypeMap } from '@/utils/utils';
   import draggable from 'vuedraggable';
@@ -395,6 +412,7 @@
     components: {
       FieldModal,
       draggable,
+      LogicDescription,
       DialogDeleteItem,
       AddMeasurementFieldModal,
     },
@@ -604,6 +622,18 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      logicObj(field) {
+        const obj = parseLogicString(field.logic);
+        const filteredFields = field.isTopField ? this.topFields : this.fields;
+        obj.option = obj.option.map((opt) => {
+          const field = filteredFields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
+        return obj;
       },
     },
     filters: {

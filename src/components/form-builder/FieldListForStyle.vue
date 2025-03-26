@@ -623,6 +623,15 @@
           };
           const requests = this.multipleSelectedFields.map((field) => {
             const reqField = { ...field, logic: logic };
+            reqField.parentGarmentTypeId = field.parentGarmentType
+              ? field.parentGarmentType.id
+              : null;
+            if (this.$route.name === 'admin-settings') {
+              reqField.storeId = this.storeId;
+              reqField.parentManufacturerId = field.parentManufacturer
+                ? field.parentManufacturer.id
+                : null;
+            }
             return this.$http.put(`/field/${reqField.id}`, reqField, options);
           });
           const response = await Promise.all(requests);
@@ -802,10 +811,13 @@
       },
       logicObj(field) {
         const obj = parseLogicString(field.logic);
-        const logicField = this.fields.find((f) => f.id == obj.fieldId);
-        if (logicField) {
-          obj.fieldName = logicField.name;
-        }
+        obj.option = obj.option.map((opt) => {
+          const field = this.fields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
         return obj;
       },
       async updateSectionDragSortOrder($event, field) {

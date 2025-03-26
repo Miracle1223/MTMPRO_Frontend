@@ -1691,12 +1691,13 @@
       },
       logicObj() {
         const obj = parseLogicString(this.field.logic);
-        const field = this.filteredFields.find((f) => f.id == obj.fieldId);
-
-        if (field) {
-          obj.fieldName = field.name;
-        }
-
+        obj.option = obj.option.map((opt) => {
+          const field = this.filteredFields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
         return obj;
       },
       filteredInputTypes() {

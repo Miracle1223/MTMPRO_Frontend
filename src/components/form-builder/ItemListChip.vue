@@ -1,5 +1,5 @@
 <template>
-  <v-chip small outlined v-bind="$props">
+  <v-chip small outlined v-bind="$attrs">
     {{ name }}
   </v-chip>
 </template>

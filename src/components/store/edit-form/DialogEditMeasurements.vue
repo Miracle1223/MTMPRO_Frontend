@@ -1856,7 +1856,7 @@
                 if (sectionFields.length) {
                   const sortOrderActiveSection =
                     data.sections.find((sec) => sec.id == data.activeSectionId)
-                      .sortOrder || 1;
+                      ?.sortOrder || 1;
                   bottomFields.splice(
                     sortOrderActiveSection - 1,
                     0,
@@ -1871,7 +1871,7 @@
                 if (sectionFields.length) {
                   const sortOrderActiveSection =
                     data.sections.find((sec) => sec.id == data.activeSectionId)
-                      .sortOrder || 1;
+                      ?.sortOrder || 1;
                   bottomFields.splice(
                     sortOrderActiveSection - 1,
                     0,
