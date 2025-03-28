@@ -1,9 +1,9 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="850">
     <v-card>
-      <v-card-title>Add Logic</v-card-title>
+      <!-- <v-card-title>Add Logic</v-card-title> -->
       <v-card-text>
-        <div class="d-flex align-center mb-2">
+        <div class="d-flex align-center mb-4">
           <v-select
             class="text-capitalize"
             item-text="text"
@@ -15,7 +15,7 @@
             hide-details
           ></v-select>
           <div class="ml-2 d-flex">
-            this field is by default, and
+            this field by default, and
             <span style="text-transform: lowercase">
               &nbsp;{{ !isVisible | visible }}&nbsp;
             </span>
@@ -40,29 +40,62 @@
               @deleteLogic="deleteLogic"
               @click.native="focusSearchIndex = index"
             ></edit-logic-modal-expansion-panel>
-            <div
-              class="my-1 w-100 text-center btn-relation"
-              v-if="index < options.length - 1"
-            >
-              <v-btn
-                depressed
-                class="mr-1"
-                @click="addLogicAnd(index + 1)"
-                :disabled="options[index + 1].relation"
+            <!-- relation buttons -->
+            <div>
+              <div
+                class="py-3 btn-relation relative"
+                v-if="index < options.length - 1"
               >
-                AND
-              </v-btn>
-              <v-btn
-                depressed
-                @click="addLogicOR(index + 1)"
-                :disabled="!options[index + 1].relation"
-              >
-                OR
-              </v-btn>
-            </div>
-            <div class="my-1 w-100 text-center" v-else>
-              <v-btn depressed class="mr-1" @click="addLogicAnd(-1)">AND</v-btn>
-              <v-btn depressed @click="addLogicOR(-1)">OR</v-btn>
+                <v-scale-transition hide-on-leave origin="center center">
+                  <v-divider
+                    class="absolute grey"
+                    style="top: 0; bottom: 0; left: 26px; border-width: 1px"
+                    v-if="options[index + 1].relation"
+                    vertical
+                  ></v-divider>
+                </v-scale-transition>
+                <v-btn
+                  depressed
+                  class="mr-2"
+                  @click="addLogicAnd(index + 1)"
+                  :disabled="options[index + 1].relation"
+                  small
+                  :color="options[index + 1].relation ? 'grey darken-2' : ''"
+                >
+                  and
+                </v-btn>
+                <v-btn
+                  depressed
+                  @click="addLogicOR(index + 1)"
+                  :disabled="!options[index + 1].relation"
+                  small
+                >
+                  or
+                </v-btn>
+              </div>
+              <div v-else class="py-3 btn-relation relative">
+                <v-btn
+                  depressed
+                  class="mr-2"
+                  @click="addLogicAnd(-1)"
+                  small
+                  outlined
+                  color="primary"
+                >
+                  <!-- :disable until both field and options are selected-->
+                  and
+                </v-btn>
+                <v-btn
+                  depressed
+                  @click="addLogicOR(-1)"
+                  small
+                  outlined
+                  color="primary"
+                >
+                  <!-- :disable until both field and options are selected-->
+                  or
+                </v-btn>
+              </div>
             </div>
           </div>
         </v-expansion-panels>
@@ -320,7 +353,7 @@
   }
   .btn-relation {
     ::v-deep(.theme--light.v-btn.v-btn--disabled.v-btn--has-bg) {
-      background-color: black !important;
+      background-color: #444 !important;
       color: white !important;
     }
   }
