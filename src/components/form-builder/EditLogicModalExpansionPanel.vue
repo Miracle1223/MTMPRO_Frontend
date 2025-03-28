@@ -5,32 +5,37 @@
         class="d-flex justify-space-between align-center grey--text text--darken-3 pa-0"
       >
         <div class="d-flex">
-          <div v-if="item.fieldId !== 0">
-            <v-chip small>
-              {{ getFieldName(item.fieldId) }}
-            </v-chip>
+          <v-fade-transition hide-on-leave>
+            <div v-if="item.fieldId !== 0" key="2">
+              <v-chip small>
+                {{ getFieldName(item.fieldId) }}
+              </v-chip>
 
-            <span class="ml-1">{{ item.isChosen == 1 ? 'is' : 'is not' }}</span>
-            <span
-              v-if="item.fieldId !== 0 && !item.fieldOptions.length"
-              class="ml-n1"
-            >
-              {{ !item.fieldOptions.length ? '...' : '' }}
-            </span>
-          </div>
-          <div v-else>Select a field below</div>
-          <div
-            v-if="item.fieldId !== 0 && item.fieldOptions.length"
-            class="ml-1"
-          >
-            <span v-for="(opt, index) in item.fieldOptions" :key="index">
-              <item-list-chip :name="opt" />
-
-              <span v-if="index < item.fieldOptions.length - 1" class="mx-1">
-                or
+              <span class="ml-1">
+                {{ item.isChosen == 1 ? 'is' : 'is not' }}
               </span>
-            </span>
-          </div>
+              <span
+                v-if="item.fieldId !== 0 && !item.fieldOptions.length"
+                class="ml-n1"
+              >
+                {{ !item.fieldOptions.length ? '...' : '' }}
+              </span>
+            </div>
+            <div v-else key="1">Select a field below</div>
+          </v-fade-transition>
+          <v-fade-transition>
+            <div
+              v-if="item.fieldId !== 0 && item.fieldOptions.length"
+              class="ml-1"
+            >
+              <span v-for="(opt, index) in item.fieldOptions" :key="index">
+                <item-list-chip :name="opt" />
+                <span v-if="index < item.fieldOptions.length - 1" class="mx-1">
+                  or
+                </span>
+              </span>
+            </div>
+          </v-fade-transition>
         </div>
 
         <div class="mr-2" @click.stop="deleteLogic(index)">
@@ -44,7 +49,7 @@
       <v-divider></v-divider>
       <v-row no-gutters>
         <v-col class="col-12 col-md-7 col-sm-6">
-          <div class="px-4 custom-scroll list-height">
+          <div class="px-6 custom-scroll list-height">
             <v-text-field
               v-model="searchQuery"
               prepend-inner-icon="mdi-magnify"
@@ -59,7 +64,7 @@
               placeholder="Search Fields"
               autoComplete="off"
               autoCorrect="off"
-              class="mx-2 my-4"
+              class="my-4"
             ></v-text-field>
             <v-list dense class="padded py-0 mx-0 select-list field-select">
               <v-list-item-group v-model="item.fieldId">
@@ -97,44 +102,48 @@
         </v-col>
         <div><v-divider vertical></v-divider></div>
         <v-col class="col-12 col-md-5 col-sm-6">
-          <!-- is/is not selector -->
-          <div class="my-4 pl-2">
-            <v-select
-              class="mx-2 chosen-select"
-              item-text="text"
-              item-value="value"
-              :items="chosenItems"
-              outlined
-              dense
-              hide-details
-              v-model="item.isChosen"
-            ></v-select>
-          </div>
-          <div class="px-4 custom-scroll list-height" style="width: 100%">
-            <v-list dense class="select-list py-0">
-              <v-list-item-group v-model="item.fieldOptions" multiple>
-                <v-list-item
-                  active-class="selected"
-                  v-for="(option, index) in getFieldOptions(item.fieldId)"
-                  :key="index"
-                  :value="option.value"
-                >
-                  <v-list-item-content>
-                    <v-list-item-title class="d-flex align-center">
-                      <v-checkbox
-                        :input-value="item.fieldOptions.includes(option.value)"
-                        class="value-checkbox"
-                        hide-details
-                        color="primary"
-                        readonly
-                        :ripple="false"
-                      ></v-checkbox>
-                      <div>{{ option.value }}</div>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </v-list-item-group>
-            </v-list>
+          <div class="px-6 custom-scroll list-height">
+            <!-- is/is not selector -->
+            <div class="my-4">
+              <v-select
+                class="mx-2 chosen-select"
+                item-text="text"
+                item-value="value"
+                :items="chosenItems"
+                outlined
+                dense
+                hide-details
+                v-model="item.isChosen"
+              ></v-select>
+            </div>
+            <div style="width: 100%">
+              <v-list dense class="select-list py-0">
+                <v-list-item-group v-model="item.fieldOptions" multiple>
+                  <v-list-item
+                    active-class="selected"
+                    v-for="(option, index) in getFieldOptions(item.fieldId)"
+                    :key="index"
+                    :value="option.value"
+                  >
+                    <v-list-item-content>
+                      <v-list-item-title class="d-flex align-center">
+                        <v-checkbox
+                          :input-value="
+                            item.fieldOptions.includes(option.value)
+                          "
+                          class="value-checkbox"
+                          hide-details
+                          color="primary"
+                          readonly
+                          :ripple="false"
+                        ></v-checkbox>
+                        <div>{{ option.value }}</div>
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list-item-group>
+              </v-list>
+            </div>
           </div>
         </v-col>
       </v-row>
