@@ -1,21 +1,44 @@
 <template>
   <v-expansion-panel>
-    <v-expansion-panel-header>
-      <div class="d-flex justify-space-between align-center">
-        <div v-if="item.fieldId !== 0 && item.fieldOptions.length">
-          {{ getFieldName(item.fieldId) }}
-          {{ item.isChosen == 1 ? 'is' : 'is not' }}
-          <span v-for="(opt, index) in item.fieldOptions" :key="index">
-            <item-list-chip :name="opt" :color="isOpened ? 'white' : ''" />
-            &nbsp;
-            <span v-if="index < item.fieldOptions.length - 1">or &nbsp;</span>
-          </span>
+    <v-expansion-panel-header style="background: white">
+      <v-card-text
+        class="d-flex justify-space-between align-center grey--text text--darken-3 pa-0"
+      >
+        <div class="d-flex">
+          <div v-if="item.fieldId !== 0">
+            <v-chip small>
+              {{ getFieldName(item.fieldId) }}
+            </v-chip>
+
+            <span class="ml-1">{{ item.isChosen == 1 ? 'is' : 'is not' }}</span>
+            <span
+              v-if="item.fieldId !== 0 && !item.fieldOptions.length"
+              class="ml-n1"
+            >
+              {{ !item.fieldOptions.length ? '...' : '' }}
+            </span>
+          </div>
+          <div v-else>Select a field below</div>
+          <div
+            v-if="item.fieldId !== 0 && item.fieldOptions.length"
+            class="ml-1"
+          >
+            <span v-for="(opt, index) in item.fieldOptions" :key="index">
+              <item-list-chip :name="opt" />
+
+              <span v-if="index < item.fieldOptions.length - 1" class="mx-1">
+                or
+              </span>
+            </span>
+          </div>
         </div>
-        <div v-else>Select a field below</div>
-        <div class="ml-16" @click.stop="deleteLogic(index)">
-          <v-icon>mdi-trash-can-outline</v-icon>
+
+        <div class="mr-2" @click.stop="deleteLogic(index)">
+          <v-btn color="error" icon small>
+            <v-icon size="16">mdi-trash-can-outline</v-icon>
+          </v-btn>
         </div>
-      </div>
+      </v-card-text>
     </v-expansion-panel-header>
     <v-expansion-panel-content no-gutters class="pa-0 ma-0">
       <v-divider></v-divider>
@@ -26,20 +49,19 @@
               v-model="searchQuery"
               prepend-inner-icon="mdi-magnify"
               dense
-              solo
-              flat
+              outlined
               clearable
               hide-details
               ref="searchBar"
               @keydown.ctrl.70="focusSearch"
               @focus="hasFocus = true"
               @blur="hasFocus = false"
-              label="Ctrl + F"
+              placeholder="Search Fields"
               autoComplete="off"
               autoCorrect="off"
-              class="mx-2"
+              class="mx-2 my-4"
             ></v-text-field>
-            <v-list dense class="padded py-0 mx-0 select-list">
+            <v-list dense class="padded py-0 mx-0 select-list field-select">
               <v-list-item-group v-model="item.fieldId">
                 <v-list-item
                   v-for="(field, index) in curFields"
@@ -72,11 +94,11 @@
               </v-list-item-group>
             </v-list>
           </div>
-          <v-divider></v-divider>
         </v-col>
         <div><v-divider vertical></v-divider></div>
         <v-col class="col-12 col-md-5 col-sm-6">
-          <div>
+          <!-- is/is not selector -->
+          <div class="my-4 pl-2">
             <v-select
               class="mx-2 chosen-select"
               item-text="text"
@@ -88,8 +110,8 @@
               v-model="item.isChosen"
             ></v-select>
           </div>
-          <div class="pt-4 px-4 custom-scroll list-height" style="width: 100%">
-            <v-list dense class="select-list">
+          <div class="px-4 custom-scroll list-height" style="width: 100%">
+            <v-list dense class="select-list py-0">
               <v-list-item-group v-model="item.fieldOptions" multiple>
                 <v-list-item
                   active-class="selected"
@@ -203,8 +225,30 @@
       border-radius: 5px;
     }
   }
+  .select-list.field-select::v-deep .v-list-item {
+    &.v-list-item--active {
+      background: $highlight-background-color !important;
+      // border-left: 6px solid var(--v-primary-base);
+      outline: thin solid var(--v-primary-base);
+
+      &::before {
+        background: transparent !important;
+        opacity: 0 !important;
+      }
+    }
+  }
+  .select-list:not(.field-select)::v-deep .v-list-item {
+    &.v-list-item--active {
+      background: $highlight-background-color !important;
+
+      &::before {
+        background: transparent !important;
+        opacity: 0 !important;
+      }
+    }
+  }
   .list-height {
-    max-height: 280px;
+    max-height: 340px;
     overflow-y: auto;
   }
   .value-checkbox {
@@ -212,5 +256,28 @@
   }
   ::v-deep(.v-expansion-panel-content__wrap) {
     padding: 0 !important;
+  }
+  .v-expansion-panel::v-deep {
+    border-radius: $border-radius-root;
+
+    .v-expansion-panel-header {
+      border-bottom-left-radius: $border-radius-root;
+      border-bottom-right-radius: $border-radius-root;
+      &.v-expansion-panel-header--active {
+        // same as sticky header in data entry
+        -webkit-box-shadow:
+          rgba(50, 50, 93, 0.03) 0px 6px 12px -2px,
+          rgba(0, 0, 0, 0.07) 0px 3px 8px -3px;
+        box-shadow:
+          rgba(50, 50, 93, 0.03) 0px 6px 12px -2px,
+          rgba(0, 0, 0, 0.07) 0px 3px 8px -3px;
+        .v-expansion-panel-header__icon .v-icon {
+          color: rgba(0, 0, 0, 0.54) !important;
+        }
+        i {
+          color: inherit !important;
+        }
+      }
+    }
   }
 </style>
