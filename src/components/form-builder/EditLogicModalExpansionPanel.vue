@@ -9,6 +9,7 @@
             <div
               v-if="item.fieldId && item.fieldId !== 0 && item.fieldId !== -1"
               key="2"
+              style="white-space: pre"
             >
               <v-chip small>
                 {{ getFieldName(item.fieldId) }}

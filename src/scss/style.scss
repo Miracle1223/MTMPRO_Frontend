@@ -2107,6 +2107,7 @@ tr {
 
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0, 0, 0, 0.05);
+  opacity: 0.5; //reduce opacity for disabled outlined buttons
 }
 
 // disabled standard button
