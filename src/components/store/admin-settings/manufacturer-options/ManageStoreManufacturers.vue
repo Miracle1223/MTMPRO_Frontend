@@ -38,15 +38,78 @@
             :mobile-breakpoint="200"
             hide-default-footer
           >
-            <!-- <template v-slot:[`item.active`]="{ item }">
-              <active-chip :active="item.active"></active-chip>
-            </template> -->
             <template v-slot:item.customizable="{ item }">
               <div>
-                {{ item.hasManagedForms ? 'Preloaded' : 'Customizable' }}
+                <v-icon v-if="item.hasManagedForms" size="16" color="grey ">
+                  mdi-lock-outline
+                </v-icon>
+                {{ item.hasManagedForms ? 'Preset' : 'Customizable' }}
               </div>
             </template>
             <template v-slot:[`item.action`]="{ item }">
+              <!-- Edit Form Shortcut -->
+              <v-menu
+                offset-y
+                transition="slide-y-transition"
+                close-delay="200"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    v-bind="attrs"
+                    v-on="on"
+                    small
+                    text
+                    id="edit-forms"
+                    :disabled="item.hasManagedForms"
+                    class="mr-2 primary--text"
+                    @click="searchGarmentType = ''"
+                  >
+                    <v-icon
+                      size="17"
+                      left
+                      color="primary"
+                      v-if="!item.hasManagedForms"
+                      class="dropdown-carat"
+                    >
+                      mdi-menu-down
+                    </v-icon>
+                    Edit Forms
+                  </v-btn>
+                </template>
+                <template v-if="!item.hasManagedForms">
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-if="item.garmentTypes.length > 5"
+                      v-model="searchGarmentType"
+                      autofocus
+                      clearable
+                      hide-details
+                      solo
+                      flat
+                      prepend-inner-icon="mdi-magnify"
+                      placeholder="Search"
+                    ></v-text-field>
+                  </form>
+                  <v-list
+                    dense
+                    :class="
+                      item.garmentTypes.length > 5 ? 'pt-0 pb-1 mt-n1' : ''
+                    "
+                  >
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      v-for="(form, i) in getFilteredForms(item.garmentTypes)"
+                      :key="i"
+                      @click="manageDefaultTemplate(form.garmentType, form)"
+                    >
+                      <v-list-item-title>
+                        {{ form.garmentType.name }}
+                      </v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </template>
+              </v-menu>
+              <!-- Manage Button -->
               <v-btn
                 small
                 elevation="1"
@@ -54,7 +117,7 @@
                 @click="manageManu(item)"
               >
                 <v-icon size="13" left>mdi-cog</v-icon>
-                Settings
+                Manage
               </v-btn>
             </template>
           </v-data-table>
@@ -73,15 +136,78 @@
             :mobile-breakpoint="200"
             hide-default-footer
           >
-            <!-- <template v-slot:[`item.active`]="{ item }">
-              <active-chip :active="item.active"></active-chip>
-            </template> -->
             <template v-slot:item.customizable="{ item }">
               <div>
-                {{ item.hasManagedForms ? 'Preloaded' : 'Customizable' }}
+                <v-icon v-if="item.hasManagedForms" size="16" color="grey">
+                  mdi-lock-outline
+                </v-icon>
+                {{ item.hasManagedForms ? 'Preset' : 'Customizable' }}
               </div>
             </template>
             <template v-slot:[`item.action`]="{ item }">
+              <!-- Edit Form Shortcut -->
+              <v-menu
+                offset-y
+                transition="slide-y-transition"
+                close-delay="200"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    v-bind="attrs"
+                    v-on="on"
+                    small
+                    text
+                    id="edit-forms"
+                    :disabled="item.hasManagedForms"
+                    class="mr-2 primary--text"
+                    @click="searchGarmentType = ''"
+                  >
+                    <v-icon
+                      size="17"
+                      left
+                      color="primary"
+                      v-if="!item.hasManagedForms"
+                      class="dropdown-carat"
+                    >
+                      mdi-menu-down
+                    </v-icon>
+                    Edit Forms
+                  </v-btn>
+                </template>
+                <template v-if="!item.hasManagedForms">
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-if="item.garmentTypes.length > 5"
+                      v-model="searchGarmentType"
+                      autofocus
+                      clearable
+                      hide-details
+                      solo
+                      flat
+                      prepend-inner-icon="mdi-magnify"
+                      placeholder="Search"
+                    ></v-text-field>
+                  </form>
+                  <v-list
+                    dense
+                    :class="
+                      item.garmentTypes.length > 5 ? 'pt-0 pb-1 mt-n1' : ''
+                    "
+                  >
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      v-for="(form, i) in getFilteredForms(item.garmentTypes)"
+                      :key="i"
+                      @click="manageDefaultTemplate(form.garmentType, form)"
+                    >
+                      <v-list-item-title>
+                        {{ form.garmentType.name }}
+                      </v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </template>
+              </v-menu>
+              <!-- Manage Button -->
               <v-btn
                 small
                 elevation="1"
@@ -116,22 +242,20 @@
 <script lang="ts">
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue';
   import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
-  // import ActiveChip from '@/components/ActiveChip.vue';
+
   import { mapGetters, mapActions } from 'vuex';
   export default {
     components: {
       CreateFormModal,
       FormBuilder,
-      // ActiveChip,
     },
     data() {
       return {
         manufacturers: null,
         headers: [
           { text: 'Manufacturer', value: 'name' },
-          { text: 'Display Name', value: 'showName' },
+          { text: 'Custome Name', value: 'showName' },
           { text: 'Order Form', value: 'customizable', sortable: false },
-          // { text: 'Status', value: 'active' },
           { value: 'action', align: 'right', sortable: false },
         ],
         activeTab: 0,
@@ -406,4 +530,8 @@
   };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+  ::v-deep .dropdown-carat {
+    margin-right: 3px !important;
+  }
+</style>

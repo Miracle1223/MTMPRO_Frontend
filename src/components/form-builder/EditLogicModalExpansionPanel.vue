@@ -4,9 +4,9 @@
       <v-card-text
         class="d-flex justify-space-between align-center grey--text text--darken-3 pa-0"
       >
-        <div class="d-flex">
+        <div class="d-flex align-center">
           <v-fade-transition hide-on-leave>
-            <div v-if="item.fieldId !== 0" key="2">
+            <div v-if="item.fieldId !== 0 || item.fieldId == -1" key="2">
               <v-chip small>
                 {{ getFieldName(item.fieldId) }}
               </v-chip>
@@ -23,19 +23,20 @@
             </div>
             <div v-else key="1">Select a field below</div>
           </v-fade-transition>
-          <v-fade-transition>
+
+          <!-- transition-group handles animating each chip independently -->
+          <transition-group name="slide-x-transition" tag="div">
             <div
-              v-if="item.fieldId !== 0 && item.fieldOptions.length"
-              class="ml-1"
+              v-for="(opt, index) in item.fieldOptions"
+              :key="opt"
+              class="d-inline-block ml-1"
             >
-              <span v-for="(opt, index) in item.fieldOptions" :key="index">
-                <item-list-chip :name="opt" />
-                <span v-if="index < item.fieldOptions.length - 1" class="mx-1">
-                  or
-                </span>
+              <item-list-chip :name="opt" />
+              <span v-if="index < item.fieldOptions.length - 1" class="mx-1">
+                or
               </span>
             </div>
-          </v-fade-transition>
+          </transition-group>
         </div>
 
         <div class="mr-2" @click.stop="deleteLogic(index)">
