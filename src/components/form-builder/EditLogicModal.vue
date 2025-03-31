@@ -26,7 +26,6 @@
           accordian
           class="d-flex flex-column"
           v-model="expandedPanels"
-          multiple
         >
           <div v-for="(item, index) in options" :key="index">
             <edit-logic-modal-expansion-panel
@@ -36,7 +35,7 @@
               :fields="fields"
               :isFieldDisabled="isFieldDisabled"
               :focusSearch="focusSearch"
-              :isOpened="expandedPanels.includes(index)"
+              :isOpened="expandedPanels === index"
               @deleteLogic="deleteLogic"
               @click.native="focusSearchIndex = index"
             ></edit-logic-modal-expansion-panel>
@@ -80,6 +79,7 @@
                   @click="addLogicAnd(-1)"
                   small
                   outlined
+                  :disabled="!isPrevLogicSelected(options[options.length - 1])"
                   color="primary"
                 >
                   <!-- :disable until both field and options are selected-->
@@ -90,6 +90,7 @@
                   @click="addLogicOR(-1)"
                   small
                   outlined
+                  :disabled="!isPrevLogicSelected(options[options.length - 1])"
                   color="primary"
                 >
                   <!-- :disable until both field and options are selected-->
@@ -198,7 +199,7 @@
         type: 'single_logic',
         multipleFields: [],
         hasFocus: false,
-        expandedPanels: [],
+        expandedPanels: -1,
         focusSearchIndex: null,
       };
     },
@@ -228,7 +229,7 @@
         this.isAlwaysVisible = obj.isAlwaysVisible;
         this.options = obj.option;
         if (this.options.length === 1) {
-          this.expandedPanels = [0];
+          this.expandedPanels = 0;
         }
         this.dialog = true;
       },
@@ -244,7 +245,7 @@
             relation: false,
           },
         ];
-        this.expandedPanels = [];
+        this.expandedPanels = -1;
         this.$refs.form && this.$refs.form.reset();
       },
       getLogicString() {
@@ -297,7 +298,7 @@
               isChosen: 1,
               relation: false,
             });
-            this.expandedPanels = [this.options.length - 1];
+            this.expandedPanels = this.options.length - 1;
           } else {
             this.options[this.options.length - 1].relation = false;
           }
@@ -317,7 +318,7 @@
               isChosen: 1,
               relation: true,
             });
-            this.expandedPanels = [this.options.length - 1];
+            this.expandedPanels = this.options.length - 1;
           } else {
             this.options[this.options.length - 1].relation = true;
           }
@@ -339,6 +340,9 @@
         return !this.options.every((item) => {
           return item.fieldId && item.fieldOptions.length;
         });
+      },
+      isPrevLogicSelected(field) {
+        return field.fieldId && field.fieldOptions.length;
       },
     },
   };

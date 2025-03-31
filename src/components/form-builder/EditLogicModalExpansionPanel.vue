@@ -6,7 +6,10 @@
       >
         <div class="d-flex align-center">
           <v-fade-transition hide-on-leave>
-            <div v-if="item.fieldId !== 0 || item.fieldId == -1" key="2">
+            <div
+              v-if="item.fieldId && item.fieldId !== 0 && item.fieldId !== -1"
+              key="2"
+            >
               <v-chip small>
                 {{ getFieldName(item.fieldId) }}
               </v-chip>
