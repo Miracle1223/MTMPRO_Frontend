@@ -19,7 +19,7 @@
             <span style="text-transform: lowercase">
               &nbsp;{{ !isVisible | visible }}&nbsp;
             </span>
-            it when the following conditions are met:
+            it when:
           </div>
         </div>
         <v-expansion-panels
@@ -99,21 +99,28 @@
             </div>
           </div>
         </v-expansion-panels>
-        <v-radio-group
-          v-model="isAlwaysVisible"
-          dense
-          hide-details
-          class="mt-5 pt-0"
-        >
-          <v-radio
-            :value="false"
-            label="Show or hide this field on the final order depending on the logic conditions"
-          ></v-radio>
-          <v-radio
-            :value="true"
-            label="Always show this field on the final order, even when the conditions are false"
-          ></v-radio>
-        </v-radio-group>
+        <div class="d-flex align-center mt-5">
+          <div class="mr-1">On finished orders,</div>
+          <v-select
+            v-model="isAlwaysVisible"
+            :items="[
+              {
+                value: false,
+                text: 'show or hide this field depending on the logic.',
+              },
+              {
+                value: true,
+                text: 'always show this field.',
+              },
+            ]"
+            item-value="value"
+            item-text="text"
+            dense
+            hide-details
+            outlined
+            style="width: 365px"
+          ></v-select>
+        </div>
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
