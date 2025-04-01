@@ -1932,6 +1932,7 @@
                   field.garmentTypeId == el.garmentType.id &&
                   field.manufacturerId == el.manufacturer.id &&
                   (this.activeProfileIds.length === 0 ||
+                    field.customerProfileId === null ||
                     this.activeProfileIds.includes(field.customerProfileId))
                 );
               });
