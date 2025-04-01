@@ -53,6 +53,11 @@
               </span>
             </span>
           </template>
+          <template v-slot:[`item.formAvailable`]="{ item }">
+            <span v-if="item.length">
+              <v-icon>mdi-check-circle</v-icon>
+            </span>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               class="float-right"
@@ -75,6 +80,7 @@
     </v-card>
     <manage-template
       ref="mt"
+      @field-update="updateGarmentCount"
       @closed="$router.push('/garment-types')"
     ></manage-template>
   </v-container>
@@ -97,6 +103,7 @@
         headers: [
           { text: 'S No', value: 'sNo' },
           { text: 'Garment Type', value: 'name' },
+          { text: 'Form Available', value: 'formAvailable' },
           { text: '', value: 'action' },
         ],
         search: '',
@@ -134,6 +141,11 @@
         this.garmentTypes.forEach((element, index) => {
           element['sNo'] = ++index;
         });
+      },
+      updateGarmentCount({ id, length }) {
+        if (!id) return;
+        let garment = this.garmentTypes.find((gar) => gar.id === id);
+        garment.length = length;
       },
     },
   };

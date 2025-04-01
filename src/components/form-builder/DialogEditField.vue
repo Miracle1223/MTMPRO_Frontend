@@ -193,7 +193,7 @@
                 </template>
                 <!-- Required Switch -->
                 <div
-                  class="mt-7 ml-n1 mb-1"
+                  class="mt-7 ml-n1"
                   style="max-width: fit-content"
                   v-if="
                     field.inputType != 'BOOLEAN' &&
@@ -225,7 +225,12 @@
                               mdi-information-outline
                             </v-icon>
                           </template>
-                          <span>Notifies the user if the field is empty</span>
+                          <span>
+                            Notifies the user if the field is empty, and may
+                            optionally prevent an unfinished order from being
+                            submitted (preference available in the Manufacturer
+                            Settings).
+                          </span>
                         </v-tooltip>
                       </div>
                     </template>
@@ -233,7 +238,7 @@
                 </div>
                 <!-- Show Instructions -->
                 <div
-                  class="mb-1 ml-n1"
+                  class="ml-n1"
                   style="max-width: fit-content"
                   v-if="
                     field.inputType != 'SECTION' &&
@@ -265,9 +270,9 @@
                             </v-icon>
                           </template>
                           <span>
-                            Add instructions or reminders to be displayed when
-                            filling in this field. Instructions are not
-                            displayed on the finished order form.
+                            Adds an instruction or reminder when the field is
+                            selected. Instructions are not displayed on the
+                            finished order form.
                           </span>
                         </v-tooltip>
                       </div>
@@ -291,9 +296,9 @@
                     autoComplete="nope"
                   ></v-text-field>
                 </v-slide-y-transition>
-                <!-- Add Search Bar -->
+                <!-- Add Char Limit -->
                 <div
-                  class="mb-1 ml-n1"
+                  class="ml-n1"
                   style="max-width: fit-content"
                   v-if="field.inputType === 'ALPHA_NUM'"
                 >
@@ -307,7 +312,7 @@
                     v-model="isShowCharLimit"
                   >
                     <template v-slot:label>
-                      <div>Character Limit</div>
+                      <div>Add character limit</div>
                     </template>
                   </v-switch>
                 </div>
@@ -325,8 +330,9 @@
                     @input="updateCharLimit"
                   ></v-text-field>
                 </v-slide-y-transition>
+                <!-- Display search bar -->
                 <div
-                  class="ml-n1 mb-1"
+                  class="ml-n1"
                   style="max-width: fit-content"
                   v-if="
                     field.inputType == 'SINGLE_SELECT' ||
@@ -340,13 +346,35 @@
                     inset
                     hide-details
                     tabindex="7"
-                    label="Display search bar"
                     v-model="isDisplaySearch"
-                  ></v-switch>
+                  >
+                    <template v-slot:label>
+                      <div>
+                        Display a search bar
+                        <v-tooltip bottom max-width="250">
+                          <template v-slot:activator="{ on }">
+                            <v-icon
+                              v-on="on"
+                              class="ml-1"
+                              size="15"
+                              color="grey"
+                              style="margin-top: -1px"
+                            >
+                              mdi-information-outline
+                            </v-icon>
+                          </template>
+                          <span>
+                            Make the field options searchable with an
+                            auto-selected searchbar.
+                          </span>
+                        </v-tooltip>
+                      </div>
+                    </template>
+                  </v-switch>
                 </div>
                 <!-- Hide on PDF if Empty -->
                 <div
-                  class="ml-n1 mb-1"
+                  class="ml-n1"
                   style="max-width: fit-content"
                   v-if="
                     field.inputType == 'SINGLE_SELECT' ||
@@ -385,10 +413,9 @@
                             </v-icon>
                           </template>
                           <span>
-                            This field will not be displayed on the finished
-                            order if no value is present. Use with caution: some
-                            manufacturers prefer to see an empty field rather
-                            than no field at all.
+                            Hides the field on the finished PDF if no value is
+                            present. Use with caution: some manufacturers prefer
+                            to see an empty field rather than no field at all.
                           </span>
                         </v-tooltip>
                       </div>
@@ -396,7 +423,7 @@
                   </v-switch>
                 </div>
                 <!-- Logic Switch -->
-                <div class="ml-n1 mb-1" style="max-width: fit-content">
+                <div class="ml-n1" style="max-width: fit-content">
                   <v-switch
                     class="ma-0"
                     color="primary darken-1"
@@ -1691,12 +1718,13 @@
       },
       logicObj() {
         const obj = parseLogicString(this.field.logic);
-        const field = this.filteredFields.find((f) => f.id == obj.fieldId);
-
-        if (field) {
-          obj.fieldName = field.name;
-        }
-
+        obj.option = obj.option.map((opt) => {
+          const field = this.filteredFields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
         return obj;
       },
       filteredInputTypes() {
@@ -2039,9 +2067,6 @@
             return o;
           });
           vm.field.globalStatus = true;
-          if (vm.parentGarInfo) {
-            vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
-          }
           if (vm.$route.name === 'admin-settings') {
             vm.field.storeId = vm.storeId;
             vm.field.parentManufacturerId = vm.parentGarInfo

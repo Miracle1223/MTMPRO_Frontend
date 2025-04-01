@@ -76,7 +76,7 @@
                     :fields="designOptionFields"
                     :showManuCode="showManuCode"
                     :garment-type="garmentType"
-                    :manufacturer-name="manufacturer.name"
+                    :manufacturer-name="manufacturer?.name || ''"
                   ></field-list-for-style>
                 </v-row>
                 <v-row v-else>
@@ -121,7 +121,7 @@
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
-                    :manufacturer-name="manufacturer.name"
+                    :manufacturer-name="manufacturer?.name || ''"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -184,7 +184,7 @@
     props: {
       manufacturer: {
         type: Object,
-        default: () => {},
+        default: () => ({}),
       },
       garmentType: {
         type: String,
@@ -340,24 +340,6 @@
           const gtReq = await vm.$http.get(apiUrl);
           const gtFields = gtReq.data;
 
-          // const gttReq = await vm.$http.post(
-          //   `/garment-type-templates/fields`,
-          //   gttfbody
-          // );
-          // const gttFields = gttReq.data;
-          // const gttFieldIds = gttFields.map(f => f.fieldId);
-          // gtFields.forEach(f => {
-          //   if (gttFieldIds.includes(f.id)) {
-          //     vm.$set(f, "isSelected", true);
-          //     vm.$set(
-          //       f,
-          //       "displayOrder",
-          //       gttFields.find(field => field.fieldId === f.id).displayOrder
-          //     );
-          //   } else {
-          //     vm.$set(f, "isSelected", false);
-          //   }
-          // });
           const measurementFields = gtFields.filter(
             (f) => f.type === 'MEASUREMENT' && !f.isTopField
           );
@@ -440,11 +422,10 @@
             payload,
             options
           );
-          // const obj = {
-          //   message: "Form saved",
-          //   color: "success",
-          // };
-          // vm.$root.openSnackbar(obj);
+          this.$emit('field-update', {
+            id: vm.garmentTypeId,
+            length: gttToFields.length,
+          });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

@@ -1856,7 +1856,7 @@
                 if (sectionFields.length) {
                   const sortOrderActiveSection =
                     data.sections.find((sec) => sec.id == data.activeSectionId)
-                      .sortOrder || 1;
+                      ?.sortOrder || 1;
                   bottomFields.splice(
                     sortOrderActiveSection - 1,
                     0,
@@ -1871,7 +1871,7 @@
                 if (sectionFields.length) {
                   const sortOrderActiveSection =
                     data.sections.find((sec) => sec.id == data.activeSectionId)
-                      .sortOrder || 1;
+                      ?.sortOrder || 1;
                   bottomFields.splice(
                     sortOrderActiveSection - 1,
                     0,
@@ -1932,6 +1932,7 @@
                   field.garmentTypeId == el.garmentType.id &&
                   field.manufacturerId == el.manufacturer.id &&
                   (this.activeProfileIds.length === 0 ||
+                    field.customerProfileId === null ||
                     this.activeProfileIds.includes(field.customerProfileId))
                 );
               });
@@ -3481,13 +3482,14 @@
           item.sections = sections;
           if (item.measurementSection) {
             item.activeSectionId = item.measurementSection.sectionId;
-          } else if (item.sections.length) {
-            const activeSection = item.sections.find((el) => el.selected);
+          } else if (sections.length) {
+            const activeSection = sections[0];
             if (activeSection) {
-              item.activeSectionId = activeSection.id;
+              this.$set(item, 'activeSectionId', activeSection.id);
             }
           }
         }
+        this.refreshRequired = !this.refreshRequired;
       },
       hasMeasurementSections(item) {
         return item.sections && item.sections.length;

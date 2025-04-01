@@ -66,22 +66,6 @@
     <v-card class="mt-5 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
       <v-card-title class="d-flex align-center">
         Body Profile Section
-        <!-- <v-tooltip bottom max-width="400">
-          <template v-slot:activator="{ on }">
-            <v-icon v-on="on" slot="append" size="16" color="grey" class="ml-2"
-              >mdi-information-outline</v-icon
-            >
-          </template>
-          <span>
-            The Body Profile form is the same for all
-            {{ manufacturerName }} garments that have the section enabled. When
-            this section is filled in on an order, the data automatically
-            repeats for all enabled {{ manufacturerName }} garments. For
-            example, filling in a Body Profile for a shirt will automatically
-            display on shirts, jackets, overcoats, and vests from the same
-            manufacturer.
-          </span>
-        </v-tooltip> -->
       </v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
         For posture and shoulder assessments that automatically repeat on
@@ -277,7 +261,7 @@
             @change="updateSectionSortOrder"
           >
             <v-chip
-              v-for="section in sections"
+              v-for="(section, index) in sections"
               :disabled="isDeleting"
               :key="section.id"
               :value="section.id"
@@ -295,6 +279,7 @@
                 mdi-drag-vertical
               </v-icon>
               {{ section.name }}
+              <span v-if="index == 0">&nbsp;(default)</span>
             </v-chip>
           </draggable>
         </v-chip-group>
@@ -846,7 +831,6 @@
               );
               const index = this.sectionFields.indexOf(this.addFieldAfter);
               if (index !== -1) {
-                console.log(index);
                 this.sectionFields.splice(index + 1, 0, field);
               } else {
                 this.sectionFields.unshift(field);
@@ -1230,10 +1214,14 @@
       logicObj(field) {
         const obj = parseLogicString(field.logic);
         const filteredFields = field.isTopField ? this.topFields : this.fields;
-        const logicField = filteredFields.find((f) => f.id == obj.fieldId);
-        if (logicField) {
-          obj.fieldName = logicField.name;
-        }
+
+        obj.option = obj.option.map((opt) => {
+          const field = filteredFields.find((f) => f.id == opt.fieldId);
+          return {
+            ...opt,
+            fieldName: field ? field.name : '',
+          };
+        });
         return obj;
       },
       // resetHideField() {

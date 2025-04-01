@@ -730,40 +730,18 @@
           return true;
         } else return false;
       },
-      activeSectionId() {
+      activeSection() {
         if (this.garment.garmentStatus === 'locked') {
-          // const measurementSection = this.customerMeasurementSections.find(
-          //   (el) => el.gId === this.garmentTypeId
-          // );
-          // if (measurementSection) {
-          //   return measurementSection.sId;
-          // }
           return null;
         }
-        if (
-          this.customerMeasurementSections.some((el) => !el.parentGarmentType)
-        ) {
-          return null;
-        }
-        const measurementSection = this.customerMeasurementSections.find(
-          (el) => el.parentGarmentType.name === this.garmentType
-        );
-        if (measurementSection) {
-          return measurementSection.sectionId;
-        }
-
         const form = this.forms.find(
-          (el) =>
-            el.parentGarmentType &&
-            el.parentGarmentType.name === this.garmentType
+          (el) => el.garmentType && el.garmentType.name === this.garmentType
         );
 
         if (!form || !form.toggleSection) {
           return null;
         }
-
         let sections = [];
-
         try {
           sections = JSON.parse(form.toggleSection);
         } catch (error) {
@@ -771,7 +749,7 @@
         }
         const activeSection = sections.find((el) => el.selected);
         if (activeSection) {
-          return activeSection.id;
+          return activeSection;
         }
         return null;
       },
@@ -892,10 +870,13 @@
             el.inputType !== 'TRY_ON_SIZE'
         );
         let sectionFields = [];
-        if (this.activeSectionId !== null) {
+        let bottomFields = [...mainFields];
+        if (this.activeSection !== null) {
           sectionFields = nonTopFields.filter(
-            (el) => el.sectionId === this.activeSectionId
+            (el) => el.sectionId === this.activeSection.id
           );
+          let sectionSortOrder = this.activeSection?.sortOrder || 1;
+          bottomFields.splice(sectionSortOrder - 1, 0, ...sectionFields);
         }
 
         if (topFields.length === 1) {
@@ -914,14 +895,9 @@
         }
         let childFields = [];
         if (this.isDisplayPostureField) {
-          childFields = [
-            ...tryOnSizeFields,
-            ...topFields,
-            ...sectionFields,
-            ...mainFields,
-          ];
+          childFields = [...tryOnSizeFields, ...topFields, ...bottomFields];
         } else {
-          childFields = [...tryOnSizeFields, ...sectionFields, ...mainFields];
+          childFields = [...tryOnSizeFields, ...bottomFields];
         }
         if (this.isLogicField) {
           let fields = [...childFields];
