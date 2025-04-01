@@ -2067,9 +2067,6 @@
             return o;
           });
           vm.field.globalStatus = true;
-          if (vm.parentGarInfo) {
-            vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
-          }
           if (vm.$route.name === 'admin-settings') {
             vm.field.storeId = vm.storeId;
             vm.field.parentManufacturerId = vm.parentGarInfo
