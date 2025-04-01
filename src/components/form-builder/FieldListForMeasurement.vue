@@ -831,7 +831,6 @@
               );
               const index = this.sectionFields.indexOf(this.addFieldAfter);
               if (index !== -1) {
-                console.log(index);
                 this.sectionFields.splice(index + 1, 0, field);
               } else {
                 this.sectionFields.unshift(field);

@@ -422,11 +422,10 @@
             payload,
             options
           );
-          // const obj = {
-          //   message: "Form saved",
-          //   color: "success",
-          // };
-          // vm.$root.openSnackbar(obj);
+          this.$emit('field-update', {
+            id: vm.garmentTypeId,
+            length: gttToFields.length,
+          });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
