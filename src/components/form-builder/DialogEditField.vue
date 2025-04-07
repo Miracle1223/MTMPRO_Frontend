@@ -2297,16 +2297,18 @@
           const activeSection = sections.find((el) => el.selected);
           const activeSectionSortOrder = activeSection?.sortOrder || 0;
 
-          let sectionFields = logicFields.filter((el) => el.sectionId);
+          let sectionFields = logicFields
+            .filter((el) => el.sectionId)
+            .sort(
+              (a, b) =>
+                a.sectionObj?.sectionSortOrder -
+                  b.sectionObj?.sectionSortOrder || a.sortOrder - b.sortOrder
+            );
+
           let mainFields = logicFields
             .filter((el) => !el.sectionId)
             .sort((a, b) => a.sortOrder - b.sortOrder);
 
-          sectionFields.sort(
-            (a, b) =>
-              a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
-              a.sortOrder - b.sortOrder
-          );
           let sortedFields = [...mainFields];
           if (activeSectionSortOrder) {
             sortedFields.splice(
@@ -2320,10 +2322,11 @@
             sortOrder: index,
           }));
         } else {
-          this.editLogicFields = this.fields.map((el, index) => ({
-            ...el,
-          }));
+          this.editLogicFields = this.filteredFields;
         }
+        this.editLogicFields = this.editLogicFields.filter(
+          (el) => el.id !== this.field.id
+        );
         setTimeout(() => {
           this.$refs.editLogicModal.open(this.field);
         });
