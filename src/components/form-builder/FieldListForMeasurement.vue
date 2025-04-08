@@ -70,7 +70,6 @@
       <v-card-subtitle class="caption grey--text mt-n2">
         For posture and shoulder assessments that automatically repeat on
         enabled garments
-        <!-- <a href="Learn more" class="underlined">Learn more</a> -->
       </v-card-subtitle>
       <v-card-text>
         <v-switch
@@ -82,11 +81,9 @@
           class="posture-switch mt-0 pt-0"
           @click="handleToggleSection(null)"
         >
-          <!-- @click="handleToggleSection" -->
           <template v-slot:label>
-            <!-- posture section notice -->
+            <!-- Body Profile section notice -->
             <v-card-text class="pa-0">
-              <!-- <v-icon size="19" class="mr-2 mt-1">mdi-information-outline</v-icon> -->
               <div>
                 Display repeated section for
                 {{ manufacturerName }}
@@ -105,7 +102,6 @@
               Add Field
             </v-btn>
             <v-btn text @click="handleToggleSection(false)" class="ml-2">
-              <!-- <v-icon left size="16">mdi-eye-minus</v-icon> -->
               Hide Section
             </v-btn>
           </v-card-text>
@@ -116,7 +112,7 @@
           v-if="topFields.length !== 0"
           :class="{ 'drag-cursor': drag || dragItem }"
         >
-          <!-- Add Field Icon - Top of Posture List -->
+          <!-- Add Field Icon (Top) - Body Profile Section -->
           <div
             v-if="topFields.length !== 0"
             class="add-field-target"
@@ -171,7 +167,7 @@
             <transition-group name="field" tag="div">
               <!-- Form Fields -->
               <div v-for="field in topFields" :key="field.id" class="field">
-                <!-- Field Item - Posture -->
+                <!-- Field Item - Body Profile Section -->
                 <FieldListItem
                   :field="field"
                   :drag="drag"
@@ -184,6 +180,7 @@
                   @update-drag-item="dragItem = $event"
                   @open-delete-dialog="openDeleteDialog"
                 />
+                <!-- Add Item Between Fields -->
                 <AddItemBetween
                   :fieldId="field.id"
                   :dragItem="dragItem"
@@ -198,14 +195,7 @@
         </v-list>
       </template>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
-      <!-- <field-modal
-              ref="fieldModal"
-              :fields="fields"
-              :topFields="topFields"
-              @fieldCreated="addField"
-              @fieldUpdated="fieldUpdate"
-            >
-            </field-modal> -->
+      <!-- Delete Body Profile Section -->
       <dialog-delete-item
         :isLoading="loadingRemove"
         :item="'field'"
@@ -258,7 +248,7 @@
             v-bind="{ animation: 200, scroll: true }"
             handle=".handle"
             force-fallback="true"
-            @change="updateSectionSortOrder"
+            @change="handleUpdateSectionOrder"
           >
             <v-chip
               v-for="(section, index) in sections"
@@ -296,7 +286,7 @@
         Copy fields from different form
       </v-btn>
     </div>
-    <!-- Main Field List -->
+    <!-- Bottom Field List -->
     <v-card class="mt-6 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
       <v-card-title>{{ garmentType }} Measurements</v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
@@ -305,7 +295,6 @@
         {{ garmentType }}. Additional options can be configured in the
         Manufacturer Settings.
       </v-card-subtitle>
-      <!-- Tab Sections -->
       <draggable
         :list="bottomFields"
         animation="200"
@@ -326,6 +315,7 @@
         <transition-group name="field" tag="div">
           <div v-for="(field, index) in bottomFields" :key="field.id">
             <div v-if="field.isSection">
+              <!-- To add Item at top -->
               <div v-if="index == 0">
                 <AddItemBetween
                   :fieldId="topFieldHighlightId"
@@ -398,7 +388,7 @@
                             icon
                             small
                             class="error--text"
-                            @click="handleDeleteSection"
+                            @click="deleteSection"
                             :disabled="!!curSectionFields.length"
                           >
                             <v-icon size="14" color="error">
@@ -488,7 +478,7 @@
                           :key="secFields.id"
                           class="field"
                         >
-                          <!-- Field Item - Tab Sections -->
+                          <!-- Field Item - Tab list Item -->
                           <FieldListItem
                             :field="secFields"
                             :drag="drag"
@@ -502,6 +492,7 @@
                             @open-delete-dialog="openDeleteDialog"
                           />
 
+                          <!-- Add Item in Tab Section -->
                           <div class="nudge-section-icon">
                             <AddItemBetween
                               :fieldId="secFields.id"
@@ -540,6 +531,7 @@
                 </div>
 
                 <div v-if="index == 0">
+                  <!-- Add Item at Top -->
                   <AddItemBetween
                     :fieldId="topFieldHighlightId"
                     :dragItem="dragItem"
@@ -577,6 +569,7 @@
               </v-list>
             </div>
           </div>
+          <!-- Empty Main Fields -->
           <div v-if="!mainFields.length" key="empty-mainfield">
             <v-card flat>
               <v-card-text>
@@ -597,11 +590,14 @@
         ref="copyFieldModal"
         @apply-measurement="applyMeasurementFields"
       ></copy-measurement-field-modal>
+
       <add-measurement-field-modal
         ref="addMeasurementFieldModal"
         @apply-measurement-field="applyMeasurementField"
         @apply-measurement-fields="applyMultipleMeasurementField"
       ></add-measurement-field-modal>
+
+      <!-- Add/Edit Field Modal -->
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -610,11 +606,15 @@
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       ></field-modal>
+
+      <!-- Add Tab Section Modal -->
       <add-section-modal
         ref="addSectionModal"
         :formId="formId"
         @update-section="handleUpdateSection"
       />
+
+      <!-- Delete Field Modal -->
       <dialog-delete-item
         ref="removeModal"
         :isLoading="loadingRemove"
@@ -682,6 +682,7 @@
         type: Boolean,
         default: () => false,
       },
+      prevGt: Object,
       garmentType: String,
       manufacturerName: String,
     },
@@ -714,9 +715,8 @@
       };
     },
     async mounted() {
-      const vm = this;
       this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-      await this.fetchFormById();
+      if (this.formId) await this.fetchFormById();
       this.bottomFields = this.mainFields.map((field) => {
         field.isSection = false;
         return field;
@@ -727,10 +727,10 @@
       // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
       this.$watch(
         () => {
-          return vm.$refs.fieldModal.isOpen;
+          return this.$refs.fieldModal.isOpen;
         },
         (v) => {
-          vm.fieldModalOpened = v;
+          this.fieldModalOpened = v;
         }
       );
       this.setOverflowOnVWindow();
@@ -948,9 +948,6 @@
         );
         this.$emit('updatedSortOrder');
       },
-      updateSectionSortOrder() {
-        this.handleUpdateSectionOrder();
-      },
       async applyMeasurementFields(formId, isCopyTopFields) {
         const vm = this;
         try {
@@ -983,23 +980,26 @@
         }
       },
       async handleToggleSection(isDisplay = null) {
-        const vm = this;
-        const newDisplayValue =
-          isDisplay !== null ? isDisplay : vm.isDisplayPostureField;
+        const newDisplayValue = isDisplay
+          ? isDisplay
+          : this.isDisplayPostureField;
+        const url = this.formId
+          ? `/forms/display-posture-section/${this.formId}`
+          : `/garment-types/${this.prevGt.id}/show-default-form`;
         try {
-          await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
+          await this.$http.post(url, {
             isDisplayPostureField: newDisplayValue,
           });
           // Update the local state
           if (isDisplay !== null) {
-            vm.isDisplayPostureField = newDisplayValue;
+            this.isDisplayPostureField = newDisplayValue;
           }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
-          vm.$root.openSnackbar(obj);
+          this.$root.openSnackbar(obj);
         }
       },
       async applyMeasurementField(fieldId) {
@@ -1053,9 +1053,6 @@
           };
           vm.$root.openSnackbar(obj);
         }
-      },
-      handleDeleteSection() {
-        this.deleteSection();
       },
       async handleUpdateSectionOrder() {
         const vm = this;
@@ -1112,6 +1109,7 @@
         this.isDeleting = false;
       },
       updateBottomFields() {
+        // includes fields & section fields
         const updatedMainFields = this.bottomFields.filter(
           (field) => !field.isSection
         );
@@ -1224,9 +1222,6 @@
         });
         return obj;
       },
-      // resetHideField() {
-      //   this.hint.hideFieldHint = false;
-      // }
     },
     filters: {
       inputType(v) {

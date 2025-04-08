@@ -122,6 +122,7 @@
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
                     :manufacturer-name="manufacturer?.name || ''"
+                    :prevGt="prevGt"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -245,7 +246,11 @@
         return this.prevItem ? this.prevItem.id : null;
       },
       isDisplayPostureField() {
-        return this.prevItem ? this.prevItem.isDisplayPostureField : true;
+        return this.prevItem
+          ? this.prevItem.isDisplayPostureField
+          : this.prevGt
+          ? this.prevGt.isDisplayPostureField
+          : true;
       },
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
@@ -424,7 +429,7 @@
           );
           this.$emit('field-update', {
             id: vm.garmentTypeId,
-            length: gttToFields.length,
+            length: sectionGttToFields.length + designGttToFields.length,
           });
         } catch (error) {
           const obj = {
@@ -606,8 +611,8 @@
             vm.garment[1].sections = [];
             vm.garment[1].formObj = vm.prevItem;
             vm.garment[1].measurementSection = null;
-            vm.garment[1].garmentType = vm.prevItem.garmentType;
-            vm.garment[1].manufacturer = vm.prevItem.manufacturer;
+            vm.garment[1].garmentType = vm.prevItem?.garmentType || vm.prevGt;
+            vm.garment[1].manufacturer = vm.prevItem?.manufacturer || {};
           }
           this.checkMeasurementSections();
           setTimeout(() => {
