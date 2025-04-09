@@ -225,9 +225,14 @@
       <div class="d-flex align-center">
         <v-btn
           class=""
-          @click="$refs.addSectionModal.open(false)"
+          @click="
+            $refs.addSectionModal.open(
+              isGarmentTypePage ? 'garment-types' : 'forms',
+              'create_section',
+              null
+            )
+          "
           :block="$vuetify.breakpoint.xs"
-          v-if="!isGarmentTypePage"
         >
           <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
             mdi-format-list-group
@@ -601,7 +606,7 @@
       <field-modal
         ref="fieldModal"
         :fields="fields"
-        :form="form"
+        :form="!isGarmentTypePage ? form : null"
         :topFields="topFields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
@@ -682,7 +687,6 @@
         type: Boolean,
         default: () => false,
       },
-      prevGt: Object,
       garmentType: String,
       manufacturerName: String,
     },
@@ -716,7 +720,8 @@
     },
     async mounted() {
       this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-      if (this.formId) await this.fetchFormById();
+      if (!this.isGarmentTypePage) await this.fetchFormById();
+      else this.handleUpdateSection(this.form);
       this.bottomFields = this.mainFields.map((field) => {
         field.isSection = false;
         return field;
@@ -983,9 +988,9 @@
         const newDisplayValue = isDisplay
           ? isDisplay
           : this.isDisplayPostureField;
-        const url = this.formId
-          ? `/forms/display-posture-section/${this.formId}`
-          : `/garment-types/${this.prevGt.id}/show-default-form`;
+        const url = this.isGarmentTypePage
+          ? `/garment-types/${this.formId}/show-default-form`
+          : `/forms/display-posture-section/${this.formId}`;
         try {
           await this.$http.post(url, {
             isDisplayPostureField: newDisplayValue,
@@ -1058,8 +1063,9 @@
         const vm = this;
         try {
           vm.isDeleting = true;
+          const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
           const resp = await vm.$http.put(
-            `/forms/measurement-section/order/${vm.formId}`,
+            `/${type}/measurement-section/order/${this.formId}`,
             {
               toggleSection: JSON.stringify(vm.sections),
             }
@@ -1123,82 +1129,85 @@
         this.bottomFields = updatedMainFields;
       },
       handleEditSection() {
-        this.$refs.addSectionModal.open(this.curSection.id, this.sectionName);
+        const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
+        this.$refs.addSectionModal.open(type, 'update_section', {
+          id: this.curSection.id,
+          name: this.sectionName,
+        });
       },
       async deleteSection() {
-        const vm = this;
         try {
-          vm.isDeleting = true;
-          const resp = await vm.$http.post(
-            `/forms/measurement-section/delete/${vm.formId}/${vm.curSection.id}`,
+          this.isDeleting = true;
+          const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
+          const resp = await this.$http.post(
+            `/${type}/measurement-section/delete/${this.formId}/${this.curSection.id}`,
             {
-              fieldIds: vm.curSectionFields.map((el) => el.id),
+              fieldIds: this.curSectionFields.map((el) => el.id),
             }
           );
           const obj = {
             message: 'Section deleted!',
             color: 'success',
           };
-          vm.$root.openSnackbar(obj);
-          vm.isDeleting = false;
-          vm.handleUpdateSection(resp.data);
+          this.$root.openSnackbar(obj);
+          this.isDeleting = false;
+          this.handleUpdateSection(resp.data);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
-          vm.$root.openSnackbar(obj);
+          this.$root.openSnackbar(obj);
         }
       },
       async fetchFormById() {
-        const vm = this;
         try {
-          const resp = await vm.$http.get(`/forms/${vm.formId}`);
-          vm.handleUpdateSection(resp.data);
+          const resp = await this.$http.get(`/forms/${this.formId}`);
+          this.handleUpdateSection(resp.data);
           return;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
-          vm.$root.openSnackbar(obj);
+          this.$root.openSnackbar(obj);
         }
       },
       async handleChangeSection() {
-        const vm = this;
-
-        if (!vm.sectionId) {
+        if (!this.sectionId) {
           // If sectionId is null or undefined, revert to the previous selection
           this.$nextTick(() => {
-            vm.sectionId = vm.previousSectionId;
+            this.sectionId = vm.previousSectionId;
           });
           return;
         }
 
         // Store the current sectionId as the previousSectionId before proceeding
-        vm.previousSectionId = vm.sectionId;
+        this.previousSectionId = this.sectionId;
 
-        vm.curSectionFields = vm.sectionFields.filter(
-          (el) => el.sectionId === vm.sectionId
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
         );
 
         try {
-          const resp = await vm.$http.put(
-            `/forms/measurement-section/${vm.formId}/${vm.sectionId}`
+          const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
+          const resp = await this.$http.put(
+            `/${type}/measurement-section/${this.formId}/${this.sectionId}`
           );
-          vm.handleUpdateSection(resp.data);
+          this.handleUpdateSection(resp.data);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
-          vm.$root.openSnackbar(obj);
+          this.$root.openSnackbar(obj);
         }
       },
       async handleSectionSortOrderChange(sortOrder) {
         try {
+          const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
           const resp = await this.$http.put(
-            `/forms/measurement-section/sort/${this.formId}/${this.sectionId}/${sortOrder}`
+            `/${type}/measurement-section/sort/${this.formId}/${this.sectionId}/${sortOrder}`
           );
           this.handleUpdateSection(resp.data);
         } catch (error) {

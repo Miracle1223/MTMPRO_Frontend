@@ -80,7 +80,7 @@
     </v-card>
     <manage-template
       ref="mt"
-      @field-update="updateGarmentCount"
+      @field-update="updateGarment"
       @closed="$router.push('/garment-types')"
     ></manage-template>
   </v-container>
@@ -142,10 +142,12 @@
           element['sNo'] = ++index;
         });
       },
-      updateGarmentCount({ id, length }) {
-        if (!id) return;
-        let garment = this.garmentTypes.find((gar) => gar.id === id);
-        garment.length = length;
+      updateGarment(updatedGarment) {
+        if (!updatedGarment.id) return;
+        const garment = this.garmentTypes.find(
+          (gar) => gar.id === updatedGarment.id
+        );
+        if (garment) Object.assign(garment, updatedGarment);
       },
     },
   };
