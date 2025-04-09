@@ -1,7 +1,9 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>{{ sectionId ? 'Edit' : 'Add' }} Tab Section</v-card-title>
+      <v-card-title>
+        {{ action == 'create_section' ? 'Add' : 'Edit' }} Tab Section
+      </v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -22,7 +24,7 @@
           color="primary"
           depressed
           :disabled="!name"
-          @click="sectionId ? updateSection() : createSection()"
+          @click="handleEnter"
           :loading="savingName"
         >
           Save
@@ -56,23 +58,29 @@
         savingName: false,
         name: '',
         sectionId: null,
+        type: null,
+        action: null,
       };
     },
     computed: {
       ...mapGetters(['storeId']),
     },
     methods: {
-      open(sectionId, sectionName) {
+      open(type, action, data) {
         this.dialog = true;
         this.resetForm();
-        this.sectionId = sectionId ? sectionId : null;
-        if (this.sectionId) {
-          this.name = sectionName;
+        this.type = type;
+        this.action = action;
+        if (action == 'update_section') {
+          this.sectionId = data.id;
+          this.name = data.name;
         }
       },
       resetForm() {
         this.savingName = false;
         this.name = '';
+        this.type = null;
+        this.action = null;
       },
       async createSection() {
         const vm = this;
@@ -82,7 +90,7 @@
         try {
           vm.savingName = true;
           const resp = await vm.$http.post(
-            `/forms/measurement-section/${vm.formId}`,
+            `/${this.type}/measurement-section/${vm.formId}`,
             payload
           );
           const obj = {
@@ -112,7 +120,7 @@
         try {
           vm.savingName = true;
           const resp = await vm.$http.put(
-            `/forms/measurement-section/${vm.formId}`,
+            `/${this.type}/measurement-section/${vm.formId}`,
             payload
           );
           const obj = {
@@ -134,9 +142,10 @@
         vm.savingName = false;
       },
       handleEnter() {
-        if (this.name) {
-          this.sectionId ? this.updateSection() : this.createSection();
-        }
+        if (!this.name) return;
+        this.action == 'create_section'
+          ? this.createSection()
+          : this.updateSection();
       },
     },
   };

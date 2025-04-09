@@ -29,6 +29,7 @@
                   @click="downloadForm()"
                   class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
+                  :disabled="isGarmentTypePage"
                 >
                   <v-icon size="17" left>mdi-table</v-icon>
                   Download Excel Worksheet
@@ -117,12 +118,11 @@
                     :sectionFields="sectionFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
-                    :form="prevItem"
+                    :form="prevItem || prevGt"
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
                     :manufacturer-name="manufacturer?.name || ''"
-                    :prevGt="prevGt"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -243,7 +243,7 @@
         }
       },
       formId() {
-        return this.prevItem ? this.prevItem.id : null;
+        return this.prevItem ? this.prevItem.id : this.prevGt.id;
       },
       isDisplayPostureField() {
         return this.prevItem
@@ -428,7 +428,7 @@
             options
           );
           this.$emit('field-update', {
-            id: vm.garmentTypeId,
+            ...this.prevGt,
             length: sectionGttToFields.length + designGttToFields.length,
           });
         } catch (error) {
@@ -607,9 +607,9 @@
               ...vm.sectionFields,
               ...vm.mainFields,
             ];
-            vm.garment[1].name = vm.garmentType;
+            vm.garment[1].name = vm.garmentType || vm.prevGt.name;
             vm.garment[1].sections = [];
-            vm.garment[1].formObj = vm.prevItem;
+            vm.garment[1].formObj = vm.prevItem || vm.prevGt;
             vm.garment[1].measurementSection = null;
             vm.garment[1].garmentType = vm.prevItem?.garmentType || vm.prevGt;
             vm.garment[1].manufacturer = vm.prevItem?.manufacturer || {};
