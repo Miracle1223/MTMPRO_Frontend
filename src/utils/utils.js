@@ -1055,6 +1055,14 @@ const addDelay = async (ms) => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
 
+const globalErrorShow = async (vmInstance, error) => {
+  const obj = {
+    message: `${error.response.statusText}`,
+    color: 'error',
+  };
+  vmInstance.$root.openSnackbar(obj);
+};
+
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
@@ -1101,4 +1109,5 @@ export {
   LONG_TAP_TIMEOUT,
   Carriers,
   addDelay,
+  globalErrorShow,
 };
