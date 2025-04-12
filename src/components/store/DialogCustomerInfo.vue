@@ -11,7 +11,7 @@
         <v-btn
           small
           icon
-          style="position: absolute; right: 20px; top: 16px"
+          style="position: absolute; right: 20px; top: 18px"
           @click="editing ? (isOpen = false) : cancel()"
         >
           <v-icon size="20">mdi-close</v-icon>
@@ -104,32 +104,57 @@
                 @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
-            <v-fade-transition>
+            <v-slide-y-reverse-transition>
               <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
-                <v-card-text class="pa-0 explainer">
-                  <span v-if="similarUser.hasAccess">
-                    A similar customer name already exists for
-                    <router-link
-                      :to="`/customers/${similarUser.id}`"
-                      class="underline"
-                      @click.native="cancel"
-                    >
-                      {{ similarUser.userName }}
-                    </router-link>
-                    . Please check that this is not a duplicate.
-                  </span>
-                  <span v-else>
-                    A similar customer name already exists for
-                    {{ similarUser.userName }}. Please check that this is not a
-                    duplicate.
-                    <br />
-                    <br />
-                    You'll need to ask your administrator to assign you to this
-                    customer to access this customer record.
-                  </span>
-                </v-card-text>
+                <v-card outlined class="background">
+                  <v-card-text class="explainer d-flex align-center">
+                    <!-- <v-avatar v-if="if there is an avatar available" :img="similarUser.avatar" size="36"></v-avatar> -->
+                    <span v-if="similarUser.hasAccess">
+                      A similar customer name already exists for
+                      <router-link
+                        :to="`/customers/${similarUser.id}`"
+                        class="underline"
+                        @click.native="cancel"
+                      >
+                        {{ similarUser.userName }}
+                      </router-link>
+                      . Please check that this is not a duplicate.
+                    </span>
+                    <span v-else>
+                      A similar customer name already exists for
+                      {{ similarUser.userName }}. Please check that this is not
+                      a duplicate.
+                      <br />
+                      <br />
+                      You'll need to ask your administrator to assign you to
+                      this customer to access this customer record.
+                    </span>
+                  </v-card-text>
+                </v-card>
               </v-col>
-            </v-fade-transition>
+            </v-slide-y-reverse-transition>
+            <!-- Pronouns -->
+            <!-- <v-col class="py-0" cols="12" md="12" sm="12">
+              <div class="d-flex align-start">
+                <v-radio-group
+                  v-model="pronouns"
+                  row
+                  dense
+                  class="pronouns mt-0"
+                >
+                  <v-radio label="He/Him" value="he"></v-radio>
+                  <v-radio label="She/Her" value="she"></v-radio>
+                  <v-radio label="They/Them" value="they"></v-radio>
+                  <v-radio label="Other" value="other"></v-radio>
+                </v-radio-group>
+                <v-text-field
+                  dense
+                  autofocus
+                  hide-details
+                  class="ml-n1 mt-0"
+                ></v-text-field>
+              </div>
+            </v-col> -->
             <!--Company-->
             <template v-if="fields[0].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -595,6 +620,7 @@
       dobmenu: false,
       defaultFormatDate: '',
       fields: [
+        // { id: X, name: 'Pronouns', isVisible: true },
         { id: 1, name: 'Title Company', isVisible: true },
         { id: 2, name: 'Primary Phone', isVisible: true },
         { id: 3, name: 'Secondary Phone', isVisible: true },
@@ -1061,5 +1087,18 @@
   }
   .save-menu::v-deep .v-list-item__action {
     min-width: auto;
+  }
+  .pronouns::v-deep {
+    margin-left: -6px;
+    .v-input--selection-controls__input {
+      margin-top: -4px;
+    }
+    .v-label {
+      font-size: 0.8rem !important;
+    }
+    .v-input--selection-controls.v-input--dense:not(.v-input--switch)
+      .v-input--selection-controls__ripple {
+      top: calc(50% - 20px);
+    }
   }
 </style>
