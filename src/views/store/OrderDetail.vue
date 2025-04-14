@@ -60,6 +60,9 @@
                       >
                         {{ customer | name }}
                       </router-link>
+                      <span v-if="customer.pronouns">
+                        ({{ getPronoun(customer.pronouns) }})
+                      </span>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -1006,6 +1009,7 @@
   import {
     convertMeasurementTemplates,
     parseWriteInContentForMultiSelect,
+    getPronoun,
   } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import {
@@ -1243,6 +1247,7 @@
         getPinnedOrders: 'getPinnedOrders',
         pinOrder: 'pinOrder',
       }),
+      getPronoun,
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();

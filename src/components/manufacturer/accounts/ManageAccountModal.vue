@@ -10,8 +10,8 @@
             @click="hidden = !hidden"
             dense
             inset
-            color="primary"
-            :label="!hidden ? 'Visible' : 'Hidden'"
+            :color="hidden ? 'primary' : 'success'"
+            :label="!hidden ? 'Active' : 'Inactive'"
             class="pt-0 mt-0 ml-5"
             hide-details
           ></v-switch>

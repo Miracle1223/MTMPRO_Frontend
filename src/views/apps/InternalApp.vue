@@ -983,7 +983,7 @@
       ]),
 
       newCustomer(e) {
-        if (!this.storeId || this.portalId) {
+        if (!this.storeId) {
           return;
         }
         const pressedKey = e.key;

@@ -11,7 +11,7 @@
         <v-btn
           small
           icon
-          style="position: absolute; right: 20px; top: 16px"
+          style="position: absolute; right: 20px; top: 18px"
           @click="editing ? (isOpen = false) : cancel()"
         >
           <v-icon size="20">mdi-close</v-icon>
@@ -75,7 +75,6 @@
                 :rules="[rules.required]"
                 class="mb-4"
                 tabindex="1"
-                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
             <!-- <v-col class="py-0" cols="12" sm="5" md="5">
@@ -101,37 +100,75 @@
                 label="Last Name*"
                 :rules="[rules.required]"
                 tabindex="3"
-                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
-            <v-fade-transition>
+            <v-slide-y-reverse-transition>
               <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
-                <v-card-text class="pa-0 explainer">
-                  <span v-if="similarUser.hasAccess">
-                    A similar customer name already exists for
-                    <router-link
-                      :to="`/customers/${similarUser.id}`"
-                      class="underline"
-                      @click.native="cancel"
+                <v-card outlined class="background">
+                  <v-card-text class="explainer d-flex align-center">
+                    <v-avatar
+                      size="48"
+                      class="customer-avatar mr-2"
+                      v-if="similarUser.profilePicUrl"
                     >
-                      {{ similarUser.userName }}
-                    </router-link>
-                    . Please check that this is not a duplicate.
-                  </span>
-                  <span v-else>
-                    A similar customer name already exists for
-                    {{ similarUser.userName }}. Please check that this is not a
-                    duplicate.
-                    <br />
-                    <br />
-                    You'll need to ask your administrator to assign you to this
-                    customer to access this customer record.
-                  </span>
-                </v-card-text>
+                      <img :src="UpdateAvatarURL(similarUser.profilePicUrl)" />
+                    </v-avatar>
+                    <span v-if="similarUser.hasAccess">
+                      A similar customer name already exists for
+                      <router-link
+                        :to="`/customers/${similarUser.id}`"
+                        class="underline"
+                        @click.native="cancel"
+                      >
+                        {{ similarUser.userName }}
+                      </router-link>
+                      . Please check that this is not a duplicate.
+                    </span>
+                    <span v-else>
+                      A similar customer name already exists for
+                      {{ similarUser.userName }}. Please check that this is not
+                      a duplicate.
+                      <br />
+                      <br />
+                      You'll need to ask your administrator to assign you to
+                      this customer to access this customer record.
+                    </span>
+                  </v-card-text>
+                </v-card>
               </v-col>
-            </v-fade-transition>
+            </v-slide-y-reverse-transition>
+            <!-- Pronouns -->
+            <v-col
+              v-if="fields[0].isVisible"
+              class="py-0"
+              cols="12"
+              md="12"
+              sm="12"
+            >
+              <div class="d-flex align-start">
+                <v-radio-group
+                  v-model="pronounRadioValue"
+                  row
+                  dense
+                  class="pronouns mt-0"
+                >
+                  <v-radio label="He/Him" value="he"></v-radio>
+                  <v-radio label="She/Her" value="she"></v-radio>
+                  <v-radio label="They/Them" value="they"></v-radio>
+                  <v-radio label="Other" value="other"></v-radio>
+                </v-radio-group>
+                <v-text-field
+                  v-if="pronounRadioValue === 'other'"
+                  v-model="pronounCustomValue"
+                  dense
+                  autofocus
+                  hide-details
+                  class="ml-n1 mt-0"
+                ></v-text-field>
+              </div>
+            </v-col>
             <!--Company-->
-            <template v-if="fields[0].isVisible">
+            <template v-if="fields[1].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -143,7 +180,6 @@
                   tabindex="4"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -157,7 +193,6 @@
                   tabindex="5"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
             </template>
@@ -180,7 +215,7 @@
               <v-spacer></v-spacer>
             </v-col>
             <!--Email-->
-            <template v-if="fields[3].isVisible">
+            <template v-if="fields[4].isVisible">
               <v-col class="py-0" cols="12">
                 <v-text-field
                   dense
@@ -193,12 +228,11 @@
                   tabindex="6"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
             </template>
             <!--Primary No.-->
-            <template v-if="fields[1].isVisible">
+            <template v-if="fields[2].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -213,7 +247,6 @@
                   tabindex="7"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -226,14 +259,13 @@
                   tabindex="8"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-select>
               </v-col>
             </template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Secondary No.-->
-            <template v-if="fields[2].isVisible">
+            <template v-if="fields[3].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -248,7 +280,6 @@
                   tabindex="9"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -261,7 +292,6 @@
                   tabindex="10"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-select>
               </v-col>
             </template>
@@ -270,9 +300,9 @@
             <v-col
               cols="12"
               v-if="
-                fields[1].isVisible ||
                 fields[2].isVisible ||
-                fields[3].isVisible
+                fields[3].isVisible ||
+                fields[4].isVisible
               "
             >
               <v-spacer></v-spacer>
@@ -310,7 +340,7 @@
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
-            <template v-if="fields[4].isVisible">
+            <template v-if="fields[5].isVisible">
               <v-col class="py-0" cols="12">
                 <v-text-field
                   dense
@@ -321,7 +351,6 @@
                   tabindex="12"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12">
@@ -334,7 +363,6 @@
                   tabindex="13"
                   hide-details
                   class="mb-4"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -345,7 +373,6 @@
                   label="City"
                   v-model="form.city"
                   tabindex="14"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" md="3" sm="3">
@@ -356,7 +383,6 @@
                   label="State / Province"
                   v-model="form.state"
                   tabindex="15"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" md="3" sm="3">
@@ -369,7 +395,6 @@
                   :rules="[rules.zip]"
                   tabindex="16"
                   class="zip-field"
-                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col cols="12">
@@ -378,7 +403,7 @@
             </template>
 
             <!-- Notes -->
-            <template v-if="fields[5].isVisible">
+            <template v-if="fields[6].isVisible">
               <v-col cols="12">
                 <tiptap-vuetify
                   tabindex="17"
@@ -389,7 +414,6 @@
                   @blur="isFocused = false"
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
-                  @input="editing ? updateForm() : null"
                 />
               </v-col>
             </template>
@@ -555,6 +579,7 @@
     firstName: null,
     middleName: null,
     lastName: null,
+    pronouns: null,
     title: null,
     company: null,
     address: null,
@@ -595,17 +620,20 @@
       dobmenu: false,
       defaultFormatDate: '',
       fields: [
-        { id: 1, name: 'Title Company', isVisible: true },
-        { id: 2, name: 'Primary Phone', isVisible: true },
-        { id: 3, name: 'Secondary Phone', isVisible: true },
-        { id: 4, name: 'Email', isVisible: true },
-        { id: 5, name: 'Address', isVisible: true },
-        { id: 6, name: 'Notes', isVisible: true },
+        { id: 1, name: 'Pronouns', isVisible: true },
+        { id: 2, name: 'Title Company', isVisible: true },
+        { id: 3, name: 'Primary Phone', isVisible: true },
+        { id: 4, name: 'Secondary Phone', isVisible: true },
+        { id: 5, name: 'Email', isVisible: true },
+        { id: 6, name: 'Address', isVisible: true },
+        { id: 7, name: 'Notes', isVisible: true },
       ],
       showField: {},
       originalForm: null,
-      isFormChanged: false,
+      // isFormChanged: false,
       customers: [],
+      pronounRadioValue: null,
+      pronounCustomValue: '',
     }),
     mixins: [checkApp],
     computed: {
@@ -634,11 +662,15 @@
 
         return similarUser;
       },
-    },
-
-    isFormChanged() {
-      // Check if the current form is different from the original form
-      return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
+      pronouns() {
+        if (this.pronounRadioValue === 'other') {
+          return this.pronounCustomValue;
+        }
+        return this.pronounRadioValue;
+      },
+      isFormChanged() {
+        return !_.isEqual(this.form, this.originalForm);
+      },
     },
     watch: {
       defaultFormatDate(value) {
@@ -651,6 +683,9 @@
         if (!val) {
           this.defaultFormatDate = '';
         }
+      },
+      pronouns(newVal) {
+        this.form.pronouns = newVal;
       },
       isOpen() {
         if (this.isOpen) {
@@ -671,6 +706,17 @@
         setOpenMeasurement: 'setOpenMeasurement',
         fetchGarmentType: 'customer/fetchGarmentType',
       }),
+      UpdateAvatarURL(url) {
+        const dynamicWidth =
+          'c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
       async fetchCustomers() {
         const vm = this;
         if (!vm.storeId) {
@@ -691,11 +737,6 @@
           };
           vm.$root.openSnackbar(obj);
         }
-      },
-      updateForm() {
-        // This method is called whenever a form field is updatedd
-        this.isFormChanged =
-          JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
       },
       async getUserOption() {
         const vm = this;
@@ -792,11 +833,11 @@
         }
       },
       open(cust = null) {
-        const vm = this;
         this.form.notes = '';
         if (cust) {
-          vm.editing = true;
-          vm.form = _.cloneDeep(cust);
+          this.editing = true;
+          this.form = _.cloneDeep(cust);
+          this.setPronoun(this.form.pronouns);
         }
         this.isOpen = true;
         this.originalForm = { ...this.form };
@@ -805,6 +846,16 @@
         this.originalForm = { ...this.form };
         this.$refs.form.reset();
         this.isOpen = false;
+      },
+      setPronoun(pronoun) {
+        const standardPronounOptions = ['he', 'she', 'they'];
+        if (!pronoun) return;
+        if (standardPronounOptions.includes(pronoun)) {
+          this.pronounRadioValue = pronoun;
+        } else {
+          this.pronounRadioValue = 'other';
+          this.pronounCustomValue = pronoun;
+        }
       },
       async saveCustomer() {
         if (this.$refs.form.validate() && !this.saving) {
@@ -1061,5 +1112,18 @@
   }
   .save-menu::v-deep .v-list-item__action {
     min-width: auto;
+  }
+  .pronouns::v-deep {
+    margin-left: -6px;
+    .v-input--selection-controls__input {
+      margin-top: -4px;
+    }
+    .v-label {
+      font-size: 0.8rem !important;
+    }
+    .v-input--selection-controls.v-input--dense:not(.v-input--switch)
+      .v-input--selection-controls__ripple {
+      top: calc(50% - 20px);
+    }
   }
 </style>

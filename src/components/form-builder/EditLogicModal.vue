@@ -2,7 +2,7 @@
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="850">
     <v-card>
       <!-- <v-card-title>Add Logic</v-card-title> -->
-      <v-card-text>
+      <v-card-text class="scrollable" style="max-height: calc(90% - 60px)">
         <div class="d-flex align-center mb-4">
           <v-select
             class="text-capitalize"

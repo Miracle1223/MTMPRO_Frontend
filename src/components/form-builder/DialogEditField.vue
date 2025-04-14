@@ -78,10 +78,44 @@
           <v-col>
             <template v-if="!addItemMode">
               <!-- without menu -->
-              <v-card-title class="d-flex justify-space-between align-center">
-                <span>{{ editing ? 'Edit Field' : 'Add Field' }}</span>
-                <!-- template menu -->
-                <!-- <v-btn
+              <div class="d-flex justify-space-between align-center mb-2">
+                <v-card-title style="white-space: nowrap">
+                  {{ editing ? 'Edit Field' : 'Add Field' }}
+                </v-card-title>
+                <v-card-text class="d-flex pb-0 pt-2 pr-3">
+                  <!-- <v-select
+                    class="ml-auto"
+                    :items="publishStatus"
+                    item-text="text"
+                    item-value="value"
+                    dense
+                    solo
+                    flat
+                    style="max-width: 140px"
+                    hide-details
+                  > -->
+
+                  <!-- <template v-slot:item="data">
+                      <v-list-item-content class="d-flex align-center">
+                        <v-icon :color="data.item.color" size="8" class="mr-2">
+                          mdi-circle
+                        </v-icon>
+                        {{ data.item.text }}
+                      </v-list-item-content>
+                    </template>
+
+                  <template v-slot:selection="data">
+                      <v-icon :color="data.item.color" size="8" class="mr-2">
+                        mdi-circle
+                      </v-icon>
+                      {{ data.item.text }}
+                    </template> 
+                  </v-select> -->
+                </v-card-text>
+              </div>
+
+              <!-- template menu -->
+              <!-- <v-btn
                 @click="saveTemplate()"
                 v-if="field.name && field.inputType"
                 depressed
@@ -99,7 +133,7 @@
               >
                 Load Field
               </v-btn> -->
-              </v-card-title>
+
               <v-card-text class="pt-0">
                 <v-row class="mb-2">
                   <!-- Field Name -->
@@ -143,8 +177,8 @@
                               v-on="on"
                               slot="append"
                               size="16"
-                              color="grey"
-                              style="margin-top: 4px"
+                              color="grey lighten-1"
+                              style="margin-top: 4px; margin-right: 4px"
                             >
                               mdi-information-outline
                             </v-icon>
@@ -213,13 +247,13 @@
                     <template v-slot:label>
                       <div>
                         Required field
-                        <v-tooltip bottom>
+                        <v-tooltip bottom max-width="250">
                           <template v-slot:activator="{ on }">
                             <v-icon
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -263,7 +297,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -357,7 +391,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -406,7 +440,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -442,7 +476,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -517,7 +551,7 @@
                                 <v-icon
                                   v-on="on"
                                   size="15"
-                                  color="grey"
+                                  color="grey lighten-1"
                                   style="margin-top: -3px; margin-left: 4px"
                                 >
                                   mdi-information-outline
@@ -571,7 +605,7 @@
                                     v-on="on"
                                     slot="append"
                                     size="15"
-                                    color="grey"
+                                    color="grey lighten-1"
                                     style="margin-top: 4px"
                                   >
                                     mdi-information-outline
@@ -952,7 +986,7 @@
                                   v-on="on"
                                   slot="append"
                                   size="15"
-                                  color="grey"
+                                  color="grey lighten-1"
                                   style="margin-top: 4px"
                                 >
                                   mdi-information-outline
@@ -1021,7 +1055,7 @@
                               class="mr-1"
                               style="margin-top: 3px"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                             >
                               mdi-information-outline
                             </v-icon>
@@ -1074,7 +1108,7 @@
                                     v-on="on"
                                     class="ml-1"
                                     size="15"
-                                    color="grey"
+                                    color="grey lighten-1"
                                     style="margin-top: -1px"
                                   >
                                     mdi-information-outline
@@ -1459,6 +1493,10 @@
     filters,
     data() {
       return {
+        publishStatus: [
+          { text: 'Published', value: 'published', color: 'success' },
+          { text: 'Draft', value: 'draft', color: 'error' },
+        ],
         addItemMode: false,
         addItemBottom: true,
         gallery: false,
@@ -2297,16 +2335,18 @@
           const activeSection = sections.find((el) => el.selected);
           const activeSectionSortOrder = activeSection?.sortOrder || 0;
 
-          let sectionFields = logicFields.filter((el) => el.sectionId);
+          let sectionFields = logicFields
+            .filter((el) => el.sectionId)
+            .sort(
+              (a, b) =>
+                a.sectionObj?.sectionSortOrder -
+                  b.sectionObj?.sectionSortOrder || a.sortOrder - b.sortOrder
+            );
+
           let mainFields = logicFields
             .filter((el) => !el.sectionId)
             .sort((a, b) => a.sortOrder - b.sortOrder);
 
-          sectionFields.sort(
-            (a, b) =>
-              a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
-              a.sortOrder - b.sortOrder
-          );
           let sortedFields = [...mainFields];
           if (activeSectionSortOrder) {
             sortedFields.splice(
@@ -2320,10 +2360,11 @@
             sortOrder: index,
           }));
         } else {
-          this.editLogicFields = this.fields.map((el, index) => ({
-            ...el,
-          }));
+          this.editLogicFields = this.filteredFields;
         }
+        this.editLogicFields = this.editLogicFields.filter(
+          (el) => el.id !== this.field.id
+        );
         setTimeout(() => {
           this.$refs.editLogicModal.open(this.field);
         });
