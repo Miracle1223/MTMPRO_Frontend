@@ -20,7 +20,7 @@
           :key="index"
           class="d-inline"
         >
-          <v-chip small class="py-0" style="margin: -2px 4px 0 4px">
+          <v-chip small class="py-0" style="margin: -2px 4px 0 0">
             {{ item.fieldName }}
           </v-chip>
           <span style="margin-right: 2px">
@@ -46,9 +46,12 @@
           </span>
           <div
             v-if="index < logicObj.option.length - 1"
-            class="my-1 w-100 text-center"
+            class="text-center d-flex align-center"
           >
-            {{ logicObj.option[index + 1].relation ? 'AND' : 'OR' }}
+            <div class="condition-seperator">
+              {{ logicObj.option[index + 1].relation ? 'and' : 'or' }}
+            </div>
+            <v-divider></v-divider>
           </div>
         </div>
       </div>
@@ -77,4 +80,10 @@
   };
 </script>
 
-<style scoped></style>
+<style scoped>
+  .condition-seperator {
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+</style>

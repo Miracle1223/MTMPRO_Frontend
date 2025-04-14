@@ -887,9 +887,10 @@
         let response = null;
         if (data.data === 'Success') {
           this.deleteForm = true;
-        } else if (data.data === 'Active Forms') {
-          response = data.data;
-        } else if (data.data === 'Active Templates') {
+        } else if (
+          data.data === 'Active Forms' ||
+          data.data === 'Active Templates'
+        ) {
           response = data.data;
         }
         this.$refs.deleteFormModal.open(param, response);

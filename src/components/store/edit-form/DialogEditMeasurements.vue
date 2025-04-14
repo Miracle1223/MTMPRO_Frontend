@@ -1999,12 +1999,22 @@
           let tcounter = 0;
 
           if (vm.useTemplate) {
-            if (vm.curTemplate && vm.curTemplate.activeSectionId) {
+            const sections = vm.curSelectedGarmentGroup?.sections;
+            const getSection = (id = null) => {
+              return sections.find((el) => (id ? el.id === id : el.selected));
+            };
+            if (
+              vm.curTemplate &&
+              vm.curTemplate.id &&
+              sections &&
+              sections.length
+            ) {
+              const templateActiveTab = getSection(
+                vm.curTemplate.activeSectionId
+              );
               vm.handleUpdateSelectedMeasurementSection(
                 vm.curSelectedGarmentGroup,
-                {
-                  id: vm.curTemplate.activeSectionId,
-                }
+                templateActiveTab
               );
             }
             measurementData.forEach((el) => {
@@ -2015,10 +2025,6 @@
               el.form.forEach((field) => {
                 const curField = vm.templateData.find((data) => {
                   return data.field.id == field.id;
-                  // return (
-                  //   data.field.name == field.name &&
-                  //   data.field.inputType == field.inputType
-                  // );
                 });
 
                 if (!curField) {
@@ -2060,11 +2066,8 @@
                 }
               });
             });
-
-            if (vm.useTemplate) {
-              this.saveData();
-              this.setComponent();
-            }
+            this.saveData();
+            this.setComponent();
             vm.useTemplate = false;
           }
 
@@ -2076,11 +2079,6 @@
                 if (vm.checkForm && this.isValidField(field)) {
                   field.toShow = false;
                 }
-                // if (field.toShow) {
-                //   sectionContainsRequiredFields = true;
-                //   field.tid = tcounter;
-                //   tcounter += 1;
-                // }
                 if (
                   field.inputType === 'SECTION' ||
                   field.inputType === 'TRY_ON_SIZE' ||
@@ -2767,6 +2765,21 @@
             const resp = await vm.$http.get(
               `/tryon-size-template/single/${param.id}`
             );
+            const sections = this.curSelectedGarmentGroup?.sections;
+            if (sections && sections.length) {
+              const getSection = (id = null) => {
+                return sections.find((el) => (id ? el.id === id : el.selected));
+              };
+              const templateActiveSection = getSection(
+                resp.data[0].templateDetail.activeSectionId
+              );
+              if (templateActiveSection) {
+                this.handleClickMeasurementSection(
+                  this.curSelectedGarmentGroup,
+                  templateActiveSection
+                );
+              }
+            }
             await vm.updateTryonSizeField(param);
             vm.templateData = resp.data;
           } else {
