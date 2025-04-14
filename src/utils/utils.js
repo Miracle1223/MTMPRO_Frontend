@@ -1064,6 +1064,14 @@ const getPronoun = (pronoun) => {
   return pronounsObj[pronoun] || pronoun;
 };
 
+const globalErrorShow = async (vmInstance, error) => {
+  const obj = {
+    message: `${error.response.statusText}`,
+    color: 'error',
+  };
+  vmInstance.$root.openSnackbar(obj);
+};
+
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
@@ -1111,4 +1119,5 @@ export {
   Carriers,
   addDelay,
   getPronoun,
+  globalErrorShow,
 };
