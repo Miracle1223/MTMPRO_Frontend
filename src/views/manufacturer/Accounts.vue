@@ -6,16 +6,6 @@
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
       >
-        <!-- <v-btn
-          color="primary"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
-          class="elevation-0"
-          id="add-account"
-          @click="$refs.addAcctModal.open()"
-        >
-          <v-icon dark left size="17">mdi-plus</v-icon>Add Account
-        </v-btn> -->
         <v-text-field
           placeholder="Search Accounts"
           v-model="search"
@@ -28,52 +18,58 @@
           "
           class="mr-3"
           :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
-          autoCorrect="off"
-          autoComplete="off"
-        ></v-text-field>
+          autocorrect="off"
+          autocomplete="off"
+        />
       </v-card-text>
-      <v-card-text>
-        <v-data-table
-          class="action-icon"
-          :headers="headers"
-          :items-per-page="20"
-          :loading="false"
-          :items="stores"
-          no-data-text="There are currently no accounts."
-          :search="search"
-        >
-          <template v-slot:[`item.assigned`]="{ item }">
-            <v-avatar v-if="item.assigned" size="24" class="mr-2">
-              <img
-                alt="Avatar"
-                :src="item.assigned?.picture"
-                class="img-optimize"
-              />
-            </v-avatar>
-            {{ getAssignedName(item) }}
-          </template>
-          <template v-slot:[`item.carrier`]="{ item }">
-            <v-avatar
-              v-if="item.carrierIcon"
-              tile
-              size="50"
-              style="border-radius: 8px !important; overflow: hidden"
+
+      <v-tabs v-model="tab" color="#444" class="pl-2">
+        <v-tab href="#Active">Active</v-tab>
+        <v-tab href="#Inactive">Inactive</v-tab>
+        <v-tabs-items :value="tab">
+          <v-tab-item :value="tab">
+            <v-data-table
+              class="action-icon"
+              :headers="headers"
+              :items="this.tab == 'Active' ? activeAccounts : inactiveAccounts"
+              :footer-props="{ itemsPerPageOptions: [5, 10, 15, 20, 50, 100] }"
+              :items-per-page="20"
+              :loading="loading"
+              :search="search"
+              :no-data-text="`There are currently no ${tab} accounts.`"
             >
-              <img :src="item.carrierIcon" />
-            </v-avatar>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn
-              small
-              elevation="1"
-              class="float-right"
-              @click="handleManageAccount(item)"
-            >
-              Manage Account
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+              <template v-slot:[`item.assigned`]="{ item }">
+                <v-avatar v-if="item.assigned" size="24" class="mr-2">
+                  <img :src="item.assigned?.picture" class="img-optimize" />
+                </v-avatar>
+                {{ getAssignedName(item) }}
+              </template>
+
+              <template v-slot:[`item.carrier`]="{ item }">
+                <v-avatar
+                  v-if="item.carrierIcon"
+                  tile
+                  size="50"
+                  style="border-radius: 8px !important; overflow: hidden"
+                >
+                  <img :src="item.carrierIcon" />
+                </v-avatar>
+              </template>
+
+              <template v-slot:[`item.action`]="{ item }">
+                <v-btn
+                  small
+                  elevation="1"
+                  class="float-right"
+                  @click="handleManageAccount(item)"
+                >
+                  Manage Account
+                </v-btn>
+              </template>
+            </v-data-table>
+          </v-tab-item>
+        </v-tabs-items>
+      </v-tabs>
     </v-card>
     <!-- <add-account-modal ref="addAcctModal" /> -->
     <!-- <account-settings-modal ref="acctSettingsModal" /> -->
@@ -86,6 +82,7 @@
   import _ from 'lodash';
   import AddAccountModal from '@/components/manufacturer/accounts/AddAccountModal.vue';
   import ManageAccountModal from '@/components/manufacturer/accounts/ManageAccountModal.vue';
+  import { globalErrorShow } from '@/utils/utils';
   // import AccountSettingsModal from "@/components/manufacturer/accounts/AccountSettingsModal.vue";
 
   export default {
@@ -94,7 +91,6 @@
       // AccountSettingsModal,
       ManageAccountModal,
     },
-    async created() {},
     async mounted() {
       this.handleUpdate();
     },
@@ -117,10 +113,18 @@
           DHL: '/carriers/dhl.webp',
           'SF Express': '/carriers/sf.webp',
         },
+        tab: 'Active',
+        loading: false,
       };
     },
     computed: {
       ...mapGetters(['portalId']),
+      activeAccounts() {
+        return this.stores?.filter((store) => !store.hidden);
+      },
+      inactiveAccounts() {
+        return this.stores?.filter((store) => store.hidden);
+      },
     },
     methods: {
       ...mapActions({}),
@@ -142,11 +146,7 @@
           });
           vm.stores = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchAccountInfo() {
@@ -166,11 +166,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchManufacturerPrefixes() {
@@ -188,11 +184,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         return null;
       },
@@ -200,9 +192,18 @@
         this.$refs.manageAccountModal.open(item.id);
       },
       async handleUpdate() {
-        await this.fetchAccounts();
-        await this.fetchAccountInfo();
-        await this.fetchManufacturerPrefixes();
+        try {
+          this.loading = true;
+          await Promise.all([
+            this.fetchAccounts(),
+            this.fetchAccountInfo(),
+            this.fetchManufacturerPrefixes(),
+          ]);
+        } catch (error) {
+          globalErrorShow(this, error);
+        } finally {
+          this.loading = false;
+        }
       },
     },
   };
