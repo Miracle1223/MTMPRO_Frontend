@@ -64,6 +64,9 @@
                 <v-card-title class="headline justify-center text-center">
                   {{ customer | name }}
                 </v-card-title>
+                <v-card-text v-if="customer.pronouns" class="text-center">
+                  {{ getPronoun(customer.pronouns) }}
+                </v-card-text>
                 <v-card-text class="pb-6">
                   <!-- Group Tagging -->
                   <div class="mx-auto mt-1 mb-4" style="min-height: 28px">
@@ -539,7 +542,7 @@
   import CustomerMeasurementsListTable from '@/components/store/customer-detail/CustomerMeasurementsListTable';
   import CustomerWardrobe from '@/components/store/customer-detail/CustomerWardrobe';
   import { mapActions, mapGetters, mapMutations } from 'vuex';
-  import { isNullish, updateDisplayName } from '@/utils/utils';
+  import { isNullish, updateDisplayName, getPronoun } from '@/utils/utils';
   import { filters } from '@/utils/filters';
 
   export default {
@@ -580,7 +583,6 @@
       };
     },
     mounted() {
-      console.log('mounted');
       if (!this.$auth.isStoreUser) {
         this.getStoreUsers();
       }
@@ -638,6 +640,7 @@
     },
 
     methods: {
+      getPronoun,
       async init(loading = false) {
         if (loading) {
           this.setLoading(true);
