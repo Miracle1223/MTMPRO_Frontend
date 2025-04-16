@@ -490,46 +490,31 @@
                 Save and...
               </v-card-text>
               <v-list dense class="save-menu pt-0">
-                <v-list-item selectable @click="saveCustomer()">
-                  <v-list-item-title>Go to Profile</v-list-item-title>
-                  <v-list-item-action-text>
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      class="keyboard-hint hint-light"
-                      x-small
-                      label
-                    >
-                      {{ isMac ? '⌘' : 'CTRL' }} + S
-                    </v-chip>
-                  </v-list-item-action-text>
-                </v-list-item>
-                <v-divider class="my-1"></v-divider>
-                <v-list-item selectable @click="saveCustomerAndOrder()">
-                  <v-list-item-title>Add Order</v-list-item-title>
-                  <v-list-item-action-text>
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      class="keyboard-hint hint-light"
-                      x-small
-                      label
-                    >
-                      {{ isMac ? '⌘' : 'CTRL' }} + O
-                    </v-chip>
-                  </v-list-item-action-text>
-                </v-list-item>
-                <v-list-item selectable @click="saveCustomerAndMeasurements">
-                  <v-list-item-title>Add Measurements</v-list-item-title>
-                  <v-list-item-action>
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      class="keyboard-hint hint-light"
-                      x-small
-                      label
-                    >
-                      {{ isMac ? '⌘' : 'CTRL' }} + M
-                    </v-chip>
-                  </v-list-item-action>
-                </v-list-item>
+                <template v-for="(item, index) in saveMenuItems">
+                  <v-list-item
+                    :key="index"
+                    selectable
+                    @click="item.action"
+                    v-if="item.show()"
+                  >
+                    <v-list-item-title>{{ item.title }}</v-list-item-title>
+                    <v-list-item-action-text>
+                      <v-chip
+                        v-if="$vuetify.breakpoint.mdAndUp"
+                        class="keyboard-hint hint-light"
+                        x-small
+                        label
+                      >
+                        {{ item.shortcut }}
+                      </v-chip>
+                    </v-list-item-action-text>
+                  </v-list-item>
+                  <v-divider
+                    :key="index"
+                    v-if="item.lineBreak"
+                    class="my-1"
+                  ></v-divider>
+                </template>
               </v-list>
             </v-card>
           </v-menu>
@@ -552,7 +537,11 @@
 <script>
   import { mapGetters, mapActions } from 'vuex';
   import _ from 'lodash';
-  import { formInputRules, isNameSimilar } from '@/utils/utils';
+  import {
+    formInputRules,
+    isNameSimilar,
+    globalErrorShow,
+  } from '@/utils/utils';
   import CustomerDeletePromptModal from '@/components/store/CustomerDeletePromptModal';
   import {
     TiptapVuetify,
@@ -637,7 +626,11 @@
     }),
     mixins: [checkApp],
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters([
+        'storeId',
+        'isMasterMeasurementFormEnabled',
+        'isMasterMeasurementFormEnabledForStore',
+      ]),
 
       similarUser() {
         const firstName = this.form.firstName?.trim() || '';
@@ -666,6 +659,49 @@
       },
       isFormChanged() {
         return !_.isEqual(this.form, this.originalForm);
+      },
+      saveMenuItems() {
+        return [
+          {
+            title: 'Go to Profile',
+            action: this.saveCustomer,
+            shortcut: this.isMac ? '⌘ + S' : 'CTRL + S',
+            lineBreak: true,
+            show: () => {
+              return true;
+            },
+          },
+          {
+            title: 'Add Order',
+            action: this.saveCustomerAndOrder,
+            shortcut: this.isMac ? '⌘ + O' : 'CTRL + O',
+            lineBreak: false,
+            show: () => {
+              return true;
+            },
+          },
+          {
+            title: 'Add Measurements',
+            action: this.saveCustomerAndMeasurements,
+            shortcut: this.isMac ? '⌘ + M' : 'CTRL + M',
+            lineBreak: false,
+            show: () => {
+              return true;
+            },
+          },
+          {
+            title: 'Add Master Measurements',
+            action: this.saveCustomerAndMasterMeasurements,
+            shortcut: this.isMac ? '⌘ + A' : 'CTRL + A',
+            lineBreak: false,
+            show: () => {
+              return (
+                this.isMasterMeasurementFormEnabled &&
+                this.isMasterMeasurementFormEnabledForStore
+              );
+            },
+          },
+        ];
       },
     },
     watch: {
@@ -701,6 +737,7 @@
       ...mapActions({
         setOpenMeasurement: 'setOpenMeasurement',
         fetchGarmentType: 'customer/fetchGarmentType',
+        setOpenMasterMeasurement: 'setOpenMasterMeasurement',
       }),
       UpdateAvatarURL(url) {
         const dynamicWidth =
@@ -785,6 +822,9 @@
           !this.fields[fieldId - 1].isVisible;
       },
       saveKey(e) {
+        let isMasterMeasurementFormEnabled =
+          this.isMasterMeasurementFormEnabled &&
+          this.isMasterMeasurementFormEnabledForStore;
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
           this.saveCustomer();
@@ -794,6 +834,14 @@
         } else if (e.key == 'm' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
           this.saveCustomerAndMeasurements();
+        } else if (
+          isMasterMeasurementFormEnabled &&
+          e.key == 'a' &&
+          (e.ctrlKey || e.metaKey) &&
+          this.isOpen
+        ) {
+          e.preventDefault();
+          this.saveCustomerAndMasterMeasurements();
         }
       },
       async deleteCustomer() {
@@ -1034,6 +1082,58 @@
             }
           }
           vm.saving = false;
+        }
+      },
+      async saveCustomerAndMasterMeasurements() {
+        if (!this.$refs.form.validate() || this.saving) return;
+
+        this.saving = true;
+
+        try {
+          await this.saveCustomerFieldOption();
+          await this.fetchGarmentType();
+
+          this.form.storeId = this.storeId;
+
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+
+          let resp;
+          if (this.editing) {
+            resp = await this.$http.put(
+              `/customers/${this.form.id}`,
+              this.form,
+              options
+            );
+            this.$root.openSnackbar({
+              message: 'Customer updated',
+              color: 'info',
+            });
+          } else {
+            resp = await this.$http.post('/customers', this.form, options);
+            this.$root.openSnackbar({
+              message: 'Customer added',
+              color: 'info',
+            });
+          }
+
+          this.$refs.form.reset();
+          this.isOpen = false;
+
+          this.setOpenMasterMeasurement(true);
+          const redirectPath = `/customers/${resp.data.id}?tab=measurements`;
+          if (this.$route.name === 'customer-detail') {
+            this.$router.replace(redirectPath);
+          } else {
+            setTimeout(() => this.$router.push(redirectPath));
+          }
+        } catch (error) {
+          globalErrorShow(this, error);
+        } finally {
+          this.saving = false;
         }
       },
       updatePhoneType(val, item) {
