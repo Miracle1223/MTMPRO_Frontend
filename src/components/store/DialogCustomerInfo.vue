@@ -633,27 +633,23 @@
       ]),
 
       similarUser() {
-        const userName =
-          (this.form.firstName || '') + ' ' + (this.form.lastName || '');
+        const firstName = this.form.firstName?.trim() || '';
+        const lastName = this.form.lastName?.trim() || '';
 
-        // Ensure both firstName and lastName have at least 2 characters each
-        if (
-          !this.form.firstName ||
-          this.form.firstName.length < 3 ||
-          !this.form.lastName ||
-          this.form.lastName.length < 3
-        ) {
-          return null; // Skip similarity check if either field is too short
+        if (firstName.length < 3 || lastName.length < 3) {
+          return null;
         }
 
-        const similarUser = this.customers.find((cus) => {
-          if (this.editing && cus.id === this.form.id) {
-            return false;
-          }
-          return isNameSimilar(cus.userName, userName);
-        });
-
-        return similarUser;
+        const fullName = `${firstName} ${lastName}`;
+        return (
+          this.customers.find((customer) => {
+            // Skip if editing the same customer
+            if (this.editing && customer.id === this.form.id) {
+              return false;
+            }
+            return isNameSimilar(customer.userName, fullName);
+          }) || null
+        );
       },
       pronouns() {
         if (this.pronounRadioValue === 'other') {
