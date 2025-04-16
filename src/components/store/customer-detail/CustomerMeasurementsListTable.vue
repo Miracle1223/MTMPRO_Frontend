@@ -229,7 +229,7 @@
         setTimeout(() => {
           this.handleOpenMasterMeasurementForm();
           this.setOpenMasterMeasurement(false);
-        }, 100);
+        }, 1000);
       }
       this.getCustomerProfiles();
       this.getDefaultProfileNames();
