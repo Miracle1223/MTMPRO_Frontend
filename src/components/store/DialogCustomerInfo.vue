@@ -822,6 +822,9 @@
           !this.fields[fieldId - 1].isVisible;
       },
       saveKey(e) {
+        let isMasterMeasurementFormEnabled =
+          this.isMasterMeasurementFormEnabled &&
+          this.isMasterMeasurementFormEnabledForStore;
         if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
           this.saveCustomer();
@@ -831,7 +834,12 @@
         } else if (e.key == 'm' && (e.ctrlKey || e.metaKey) && this.isOpen) {
           e.preventDefault();
           this.saveCustomerAndMeasurements();
-        } else if (e.key == 'a' && (e.ctrlKey || e.metaKey) && this.isOpen) {
+        } else if (
+          isMasterMeasurementFormEnabled &&
+          e.key == 'a' &&
+          (e.ctrlKey || e.metaKey) &&
+          this.isOpen
+        ) {
           e.preventDefault();
           this.saveCustomerAndMasterMeasurements();
         }
