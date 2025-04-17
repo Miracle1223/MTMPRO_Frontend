@@ -83,9 +83,10 @@
                   {{ editing ? 'Edit Field' : 'Add Field' }}
                 </v-card-title>
                 <v-card-text class="d-flex pb-0 pt-2 pr-3">
-                  <!-- <v-select
-                    class="ml-auto"
-                    :items="publishStatus"
+                  <v-select
+                    v-model="field.status"
+                    class="ml-auto publish-status-select"
+                    :items="publishStatusOptions"
                     item-text="text"
                     item-value="value"
                     dense
@@ -93,24 +94,37 @@
                     flat
                     style="max-width: 140px"
                     hide-details
-                  > -->
-
-                  <!-- <template v-slot:item="data">
-                      <v-list-item-content class="d-flex align-center">
-                        <v-icon :color="data.item.color" size="8" class="mr-2">
-                          mdi-circle
-                        </v-icon>
-                        {{ data.item.text }}
+                  >
+                    <template v-slot:item="data">
+                      <v-list-item-content>
+                        <div class="d-flex align-center">
+                          <v-icon
+                            :color="data.item.color"
+                            size="8"
+                            class="mr-2"
+                          >
+                            mdi-circle
+                          </v-icon>
+                          {{ data.item.text }}
+                        </div>
                       </v-list-item-content>
                     </template>
 
-                  <template v-slot:selection="data">
-                      <v-icon :color="data.item.color" size="8" class="mr-2">
-                        mdi-circle
-                      </v-icon>
-                      {{ data.item.text }}
-                    </template> 
-                  </v-select> -->
+                    <template v-slot:selection="data">
+                      <v-list-item-content>
+                        <div class="d-flex align-center">
+                          <v-icon
+                            :color="data.item.color"
+                            size="8"
+                            class="mr-2"
+                          >
+                            mdi-circle
+                          </v-icon>
+                          {{ data.item.text }}
+                        </div>
+                      </v-list-item-content>
+                    </template>
+                  </v-select>
                 </v-card-text>
               </div>
 
@@ -1493,7 +1507,7 @@
     filters,
     data() {
       return {
-        publishStatus: [
+        publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
           { text: 'Draft', value: 'draft', color: 'error' },
         ],
@@ -2500,6 +2514,15 @@
     }
     &:hover .hover-toggle {
       visibility: visible;
+    }
+  }
+  .publish-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+      }
     }
   }
 </style>

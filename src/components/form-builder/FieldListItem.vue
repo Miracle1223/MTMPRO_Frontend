@@ -80,6 +80,14 @@
               </span>
               <span v-if="field.required" style="margin-left: 1px">*</span>
               <span v-if="clonedField">(cloned)</span>
+              <ItemListChip
+                v-if="field.status === 'draft'"
+                name="Draft"
+                color="red"
+                outlined
+                class="ml-2"
+                label
+              />
             </div>
             <div class="caption">{{ field.mfCode }}</div>
           </div>
@@ -155,11 +163,13 @@
 <script>
   import checkApp from '@/utils/checkApp';
   import LogicDescription from '@/components/form-builder/LogicDescription';
+  import ItemListChip from './ItemListChip.vue';
 
   export default {
     mixins: [checkApp],
     components: {
       LogicDescription,
+      ItemListChip,
     },
     props: {
       field: {

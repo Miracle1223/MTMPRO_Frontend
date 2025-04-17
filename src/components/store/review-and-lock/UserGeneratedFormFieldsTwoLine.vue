@@ -915,9 +915,9 @@
           childFields = childFields.filter((field) => field.isVisible);
         }
         childFields = childFields.filter((field) => {
-          if (field.isHideEmpty && checkEmpty(field)) {
-            return false;
-          }
+          const isDraft = field.status === 'draft';
+          const isEmptyAndShouldHide = field.isHideEmpty && checkEmpty(field);
+          if (isEmptyAndShouldHide || isDraft) return false; //hide draft Mode & empty fields
           return true;
         });
         let mid = Math.ceil(childFields.length / this.cols);

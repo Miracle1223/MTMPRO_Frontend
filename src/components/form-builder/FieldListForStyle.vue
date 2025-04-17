@@ -683,6 +683,7 @@
             el.wrapSection = field.wrapSection;
             el.sortOrder = field.sortOrder;
             el.charLimit = field.charLimit;
+            el.status = field.status;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {

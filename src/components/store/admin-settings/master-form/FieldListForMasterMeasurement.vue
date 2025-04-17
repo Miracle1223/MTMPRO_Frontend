@@ -197,6 +197,14 @@
                           }"
                         >
                           {{ field.name }}
+                          <ItemListChip
+                            v-if="field.status === 'draft'"
+                            name="Draft"
+                            color="red"
+                            outlined
+                            class="ml-2"
+                            label
+                          />
                         </span>
                         <span v-if="field.required" style="margin-left: 1px">
                           *
@@ -406,6 +414,7 @@
   import { mapGetters } from 'vuex';
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     mixins: [checkApp],
@@ -415,6 +424,7 @@
       LogicDescription,
       DialogDeleteItem,
       AddMeasurementFieldModal,
+      ItemListChip,
     },
     props: {
       fields: {

@@ -795,6 +795,7 @@
             el.isHideEmpty = field.isHideEmpty;
             el.isDividedByTwo = field.isDividedByTwo;
             el.measurementType = field.measurementType;
+            el.status = field.status;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {
