@@ -32,6 +32,7 @@ export default new Vuex.Store({
     defaultCamera: '',
     defaultCameraForMobile: '',
     isOpenMeasurement: false,
+    isOpenMasterMeasurement: false,
     isOpenModalInSettings: false,
     isApplying: false,
   },
@@ -154,6 +155,9 @@ export default new Vuex.Store({
     setOpenMeasurement(state, isOpenMeasurement) {
       state.isOpenMeasurement = isOpenMeasurement;
     },
+    setOpenMasterMeasurement(state, isOpenMasterMeasurement) {
+      state.isOpenMasterMeasurement = isOpenMasterMeasurement;
+    },
     setOpenModalInSettings(state, isOpenModalInSettings) {
       state.isOpenModalInSettings = isOpenModalInSettings;
     },
@@ -225,6 +229,9 @@ export default new Vuex.Store({
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit('setOpenMeasurement', isOpenMeasurement);
+    },
+    setOpenMasterMeasurement(context, isOpenMasterMeasurement) {
+      context.commit('setOpenMasterMeasurement', isOpenMasterMeasurement);
     },
     setIsApplying(context, isApplying) {
       context.commit('setIsApplying', isApplying);
@@ -478,6 +485,7 @@ export default new Vuex.Store({
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
     isOpenMeasurement: (state) => state.isOpenMeasurement,
+    isOpenMasterMeasurement: (state) => state.isOpenMasterMeasurement,
     isMeasurementBoundary: (state) =>
       state.store && state.store.isMeasurementBoundary,
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
