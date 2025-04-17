@@ -861,6 +861,14 @@
                               <span v-if="cfsubitem.required" class="asterisk">
                                 *
                               </span>
+                              <ItemListChip
+                                v-if="cfsubitem.status === 'draft'"
+                                class="ml-1"
+                                name="Draft Preview"
+                                color="black"
+                                outlined
+                                label
+                              />
                               <!-- measurement type in list -->
                               <div
                                 class="caption grey--text list-measurement-type"
@@ -1429,6 +1437,7 @@
   } from '@/utils/logicUtils';
   import { mapActions, mapGetters } from 'vuex';
   import { init } from 'logrocket';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditMeasurementModal',
@@ -1497,6 +1506,7 @@
       EditDesignSelectNumericTryOn,
       EditDesignAlterationField,
       MeasurementProfileChip,
+      ItemListChip,
     },
     data() {
       return {
@@ -1729,59 +1739,13 @@
           // let measurementData = JSON.parse(JSON.stringify(vm.garment));
           let measurementData = [];
           this.garment.forEach((el) => {
-            const arr = [...el.form];
-            // if (
-            //   !this.previewMode &&
-            //   !this.templateMode &&
-            //   this.ongoingCustomer &&
-            //   el.manufacturer &&
-            //   el.garmentType &&
-            //   el.garmentType.id &&
-            //   el.manufacturer.id
-            // ) {
-            //   const tryonSizeField = this.tryonSizeFields.find((field) => {
-            //     return (
-            //       field.customerId == this.ongoingCustomer.id &&
-            //       field.garmentTypeId == el.garmentType.id &&
-            //       field.manufacturerId == el.manufacturer.id
-            //     );
-            //   });
-            //   if (tryonSizeField) {
-            //     arr.unshift({
-            //       adminSnapshot: true,
-            //       createdBy: "managedForm",
-            //       extra: "list,md,none,none",
-            //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-            //       globalField: null,
-            //       globalStatus: true,
-            //       header: "Custom form",
-            //       hint: "",
-            //       id: 0,
-            //       inputType: "TRY_ON_SIZE",
-            //       tryonSizeField: true,
-            //       isGlobal: true,
-            //       isTopField: false,
-            //       isVisible: true,
-            //       logic: "",
-            //       mfCode: null,
-            //       name: "Try-on Size",
-            //       options: [],
-            //       parentGarmentType: {},
-            //       parentManufacturer: {},
-            //       required: false,
-            //       selectStatus: true,
-            //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-            //       sortOrder: 0,
-            //       store: null,
-            //       tid: -1,
-            //       toShow: true,
-            //       type: "MEASUREMENT",
-            //     });
-            //   }
-            // }
+            const filteredForm = el.form.filter((field) => {
+              return field.status !== 'draft' || this.previewMode;
+            });
+
             measurementData.push({
               ...el,
-              form: arr,
+              form: filteredForm,
             });
           });
 

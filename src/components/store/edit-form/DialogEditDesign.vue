@@ -554,6 +554,14 @@
                           <span v-if="cfsubitem.required" class="asterisk">
                             *
                           </span>
+                          <ItemListChip
+                            v-if="cfsubitem.status === 'draft'"
+                            class="ml-1"
+                            name="Draft Preview"
+                            color="black"
+                            outlined
+                            label
+                          />
                           <!-- <div
                                 v-if="cfsubitem.inputType == 'SECTION'"
                                 class="d-flex ml-auto"
@@ -984,6 +992,7 @@
   } from '@/utils/logicUtils';
   import _ from 'lodash';
   import { mapGetters } from 'vuex';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditDesignModal',
@@ -1036,6 +1045,7 @@
       EditDesignSingleLineTextFieldUnit,
       EditDesignSelectNumericAllowance,
       EditDesignSelectNumericTryOn,
+      ItemListChip,
     },
     data() {
       return {
@@ -1218,9 +1228,13 @@
             vm.fields.garmentType)
         ) {
           let singleGarmentFields = [...vm.fields.garmentType.childFields];
-          singleGarmentFields = singleGarmentFields.filter(
-            (el) => el.inputType !== 'WRAP_SECTION'
-          );
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            const isDraft = el.status === 'draft';
+            const isWrapSection = el.inputType === 'WRAP_SECTION';
+            if (isWrapSection) return false; // Always hide WRAP_SECTION
+            if (isDraft) return vm.previewMode; // Show draft only in preview mode
+            return true;
+          });
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               singleGarmentFields.push(...secondFabricForm);
@@ -1504,9 +1518,13 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
           let tcounter = 0;
           let filteredBT = [...garmentTypeData[0].childFields];
-          filteredBT = filteredBT.filter(
-            (el) => el.inputType !== 'WRAP_SECTION'
-          );
+          filteredBT = filteredBT.filter((el) => {
+            const isDraft = el.status === 'draft';
+            const isWrapSection = el.inputType === 'WRAP_SECTION';
+            if (isWrapSection) return false; //hide wrapSection
+            if (isDraft) return vm.previewMode; // Show draft only in preview mode
+            return true;
+          });
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               filteredBT.push(...secondFabricForm);
