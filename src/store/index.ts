@@ -35,6 +35,7 @@ export default new Vuex.Store({
     isOpenMasterMeasurement: false,
     isOpenModalInSettings: false,
     isApplying: false,
+    isGlobal: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -170,6 +171,9 @@ export default new Vuex.Store({
     ) {
       state.store.isMasterMeasurementFormEnabledForStore =
         isMasterMeasurementFormEnabledForStore;
+    },
+    setIsGlobal(state, isGlobal) {
+      state.isGlobal = isGlobal;
     },
   },
   actions: {
@@ -434,6 +438,9 @@ export default new Vuex.Store({
     setOpenModalInSettings(context, isOpenModalInSettings) {
       context.commit('setOpenModalInSettings', isOpenModalInSettings);
     },
+    setIsGlobal(context, isGlobal) {
+      context.commit('setIsGlobal', isGlobal);
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -501,6 +508,7 @@ export default new Vuex.Store({
     defaultCamera: (state) => state.defaultCamera,
     defaultCameraForMobile: (state) => state.defaultCameraForMobile,
     isApplying: (state) => state.isApplying,
+    isGlobal: (state) => state.isGlobal,
   },
   modules: {
     customer,

@@ -9,7 +9,7 @@
     <!-- global admin button -->
     <v-card
       outlined
-      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage && !isGlobal"
       class="mb-7 pa-4"
     >
       <v-icon class="mr-4" color="grey" size="20">mdi-earth</v-icon>
@@ -741,7 +741,7 @@
       this.setOverflowOnVWindow();
     },
     computed: {
-      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
+      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo', 'isGlobal']),
       isGarmentTypePage() {
         return this.$route.name === 'garment-types';
       },
