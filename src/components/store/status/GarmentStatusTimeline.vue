@@ -101,16 +101,36 @@
           >
             <!-- :small="!workflowStatus.isManualAction" -->
             <template v-slot:icon>
-              <v-avatar size="38" class="avatar-style">
+              <v-tooltip
+                top
+                v-if="parseCreatedBy(workflowStatus.createdBy).name"
+              >
+                <template v-slot:activator="{ on: onTooltip }">
+                  <v-avatar size="38" class="avatar-style" v-on="onTooltip">
+                    <img
+                      v-if="parseCreatedBy(workflowStatus.createdBy).image"
+                      :src="parseCreatedBy(workflowStatus.createdBy).image"
+                    />
+                    <v-icon v-else size="22" color="#dcb63a">
+                      mdi-lightning-bolt
+                    </v-icon>
+                  </v-avatar>
+                </template>
+                <span>{{ parseCreatedBy(workflowStatus.createdBy).name }}</span>
+              </v-tooltip>
+
+              <!-- Fallback avatar without tooltip -->
+              <v-avatar v-else size="38" class="avatar-style">
                 <img
                   v-if="workflowStatus.createdBy"
-                  v-bind:src="workflowStatus.createdBy"
+                  :src="workflowStatus.createdBy"
                 />
                 <v-icon v-else size="22" color="#dcb63a">
                   mdi-lightning-bolt
                 </v-icon>
               </v-avatar>
             </template>
+
             <div class="status-overline d-flex align-center">
               <v-card-text class="d-flex pa-0 font-weight-bold explainer">
                 <date-span :date="workflowStatus.createdDate" showTime />
@@ -352,6 +372,20 @@
       ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
     },
     methods: {
+      parseCreatedBy(createdBy: string) {
+        if (!createdBy || !createdBy.includes('|')) {
+          return {
+            image: createdBy || '', // fallback to using just the image if no name
+            name: '', // no name available
+          };
+        }
+
+        const [image, name] = createdBy.split('|');
+        return {
+          image,
+          name: name?.trim() || '',
+        };
+      },
       isEmptyNote,
       focusStatusNote(workflowStatus, i) {
         workflowStatus.textFocusStatus = true;
