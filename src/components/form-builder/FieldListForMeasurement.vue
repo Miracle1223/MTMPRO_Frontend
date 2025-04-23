@@ -164,33 +164,33 @@
             force-fallback="true"
             @change="updateDragSortOrderTopFields"
           >
-            <transition-group name="field" tag="div">
-              <!-- Form Fields -->
-              <div v-for="field in topFields" :key="field.id" class="field">
-                <!-- Field Item - Body Profile Section -->
-                <FieldListItem
-                  :field="field"
-                  :drag="drag"
-                  :dragItem="dragItem"
-                  :clonedField="clonedField"
-                  :isLogicField="isLogicField"
-                  :logicObj="logicObj(field)"
-                  @edit-field="editField"
-                  @copy-field="copyField"
-                  @update-drag-item="dragItem = $event"
-                  @open-delete-dialog="openDeleteDialog"
-                />
-                <!-- Add Item Between Fields -->
-                <AddItemBetween
-                  :fieldId="field.id"
-                  :dragItem="dragItem"
-                  :drag="drag"
-                  :highlightHint.sync="highlightHint"
-                  :hoverAddField.sync="hoverAddField"
-                  @add-field="addFieldInbetween(field, true)"
-                />
-              </div>
-            </transition-group>
+            <!-- <transition-group name="field" tag="div"> -->
+            <!-- Form Fields -->
+            <div v-for="field in topFields" :key="field.id" class="field">
+              <!-- Field Item - Body Profile Section -->
+              <FieldListItem
+                :field="field"
+                :drag="drag"
+                :dragItem="dragItem"
+                :clonedField="clonedField"
+                :isLogicField="isLogicField"
+                :logicObj="logicObj(field)"
+                @edit-field="editField"
+                @copy-field="copyField"
+                @update-drag-item="dragItem = $event"
+                @open-delete-dialog="openDeleteDialog"
+              />
+              <!-- Add Item Between Fields -->
+              <AddItemBetween
+                :fieldId="field.id"
+                :dragItem="dragItem"
+                :drag="drag"
+                :highlightHint.sync="highlightHint"
+                :hoverAddField.sync="hoverAddField"
+                @add-field="addFieldInbetween(field, true)"
+              />
+            </div>
+            <!-- </transition-group> -->
           </draggable>
         </v-list>
       </template>

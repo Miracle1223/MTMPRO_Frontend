@@ -78,11 +78,11 @@
           <v-col>
             <template v-if="!addItemMode">
               <!-- without menu -->
-              <div class="d-flex justify-space-between align-center mb-2">
+              <div class="d-flex justify-space-between align-center mb-4">
                 <v-card-title style="white-space: nowrap">
                   {{ editing ? 'Edit Field' : 'Add Field' }}
                 </v-card-title>
-                <v-card-text class="d-flex pb-0 pt-2 pr-3">
+                <v-card-text class="d-flex pb-0 pt-1 pr-6">
                   <v-select
                     v-model="field.status"
                     class="ml-auto publish-status-select"
@@ -90,23 +90,25 @@
                     item-text="text"
                     item-value="value"
                     dense
-                    solo
+                    outlined
                     flat
                     style="max-width: 140px"
                     hide-details
                   >
                     <template v-slot:item="data">
                       <v-list-item-content>
-                        <div class="d-flex align-center">
-                          <v-icon
-                            :color="data.item.color"
-                            size="8"
-                            class="mr-2"
-                          >
-                            mdi-circle
-                          </v-icon>
-                          {{ data.item.text }}
-                        </div>
+                        <v-list-item-title>
+                          <div class="d-flex align-center">
+                            <v-icon
+                              :color="data.item.color"
+                              size="8"
+                              class="mr-2"
+                            >
+                              mdi-circle
+                            </v-icon>
+                            {{ data.item.text }}
+                          </div>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </template>
 
@@ -295,7 +297,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -342,6 +344,7 @@
                       field.inputType != 'FIXED_VALUE'
                     "
                     autoComplete="nope"
+                    autofocus
                   ></v-text-field>
                 </v-slide-y-transition>
                 <!-- Add Char Limit -->
@@ -352,7 +355,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -376,6 +379,7 @@
                     type="number"
                     @keydown.enter.prevent
                     @input="updateCharLimit"
+                    autofocus
                   ></v-text-field>
                 </v-slide-y-transition>
                 <!-- Display search bar -->
@@ -389,7 +393,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -438,7 +442,7 @@
                   <v-switch
                     v-if="!isMMField"
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -474,7 +478,7 @@
                 <div class="ml-n1" style="max-width: fit-content">
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -549,7 +553,7 @@
                       </v-card-title>
                       <v-switch
                         class="ma-0 mt-3"
-                        color="primary darken-1"
+                        color="primary"
                         dense
                         inset
                         hide-details
@@ -636,7 +640,7 @@
                       </v-row>
                       <v-switch
                         class="ma-0 mt-5"
-                        color="primary darken-1"
+                        color="primary"
                         dense
                         inset
                         hide-details
@@ -806,7 +810,7 @@
                     <v-card-title class="px-0">Trands Options</v-card-title>
                     <v-switch
                       class="ma-0"
-                      color="primary darken-1"
+                      color="primary"
                       dense
                       inset
                       hide-details
@@ -1106,7 +1110,7 @@
                       >
                         <v-switch
                           class="ma-0"
-                          color="primary darken-1"
+                          color="primary"
                           dense
                           inset
                           hide-details
@@ -1509,7 +1513,7 @@
       return {
         publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
-          { text: 'Draft', value: 'draft', color: 'error' },
+          { text: 'Draft', value: 'draft', color: 'draft' },
         ],
         addItemMode: false,
         addItemBottom: true,
@@ -2521,6 +2525,9 @@
       .v-select__selections {
         input {
           display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
         }
       }
     }
