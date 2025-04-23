@@ -854,20 +854,26 @@
                                 mdi-hanger
                               </v-icon>
                               <span
-                                v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
-                                class="mr-6"
-                              ></span>
-                              {{ cfsubitem.name }}
-                              <span v-if="cfsubitem.required" class="asterisk">
-                                *
+                                :class="{
+                                  'mr-1': cfsubitem.status === 'draft',
+                                }"
+                              >
+                                <span
+                                  v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
+                                  class="mr-6"
+                                ></span>
+                                {{ cfsubitem.name }}
+                                <span
+                                  v-if="cfsubitem.required"
+                                  class="asterisk"
+                                >
+                                  *
+                                </span>
                               </span>
                               <ItemListChip
                                 v-if="cfsubitem.status === 'draft'"
-                                class="ml-1"
                                 name="Draft Preview"
-                                color="black"
-                                outlined
-                                label
+                                color="draft"
                               />
                               <!-- measurement type in list -->
                               <div

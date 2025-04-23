@@ -547,20 +547,21 @@
                               : ''
                           "
                         >
-                          <template v-if="isFabricFields(index)">
-                            {{ cfsubitem.name | updateFabricName }}
-                          </template>
-                          <template v-else>{{ cfsubitem.name }}</template>
-                          <span v-if="cfsubitem.required" class="asterisk">
-                            *
+                          <span
+                            :class="{ 'mr-1': cfsubitem.status === 'draft' }"
+                          >
+                            <template v-if="isFabricFields(index)">
+                              {{ cfsubitem.name | updateFabricName }}
+                            </template>
+                            <template v-else>{{ cfsubitem.name }}</template>
+                            <span v-if="cfsubitem.required" class="asterisk">
+                              *
+                            </span>
                           </span>
                           <ItemListChip
                             v-if="cfsubitem.status === 'draft'"
-                            class="ml-1"
                             name="Draft Preview"
-                            color="black"
-                            outlined
-                            label
+                            color="draft"
                           />
                           <!-- <div
                                 v-if="cfsubitem.inputType == 'SECTION'"

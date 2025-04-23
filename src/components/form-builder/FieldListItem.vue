@@ -78,34 +78,41 @@
               <span :class="{ 'bold-title': field.inputType == 'SECTION' }">
                 {{ field.name }}
               </span>
-              <span v-if="field.required" style="margin-left: 1px">*</span>
+              <span
+                v-if="field.required"
+                style="margin-left: -1px"
+                class="error--text"
+              >
+                *
+              </span>
               <span v-if="clonedField">(cloned)</span>
               <ItemListChip
                 v-if="field.status === 'draft'"
                 name="Draft"
-                color="red"
-                outlined
-                class="ml-2"
-                label
+                color="draft"
+                class="ml-1"
               />
             </div>
             <div class="caption">{{ field.mfCode }}</div>
           </div>
         </v-list-item-title>
-        <div class="chip-wrapper">
+      </div>
+    </v-list-item-content>
+
+    <!-- field type display logic -->
+    <v-list-item-content v-if="$vuetify.breakpoint.smAndUp">
+      <div class="d-flex flex-row align-center">
+        <v-list-item-title class="grey--text" style="flex: none">
+          {{ displayFieldType(field) }}
+        </v-list-item-title>
+        <div class="chip-wrapper" v-if="displayMeasurementType(field)">
           <v-chip
             class="text-capitalize grey--text px-2 ml-auto"
             color="grey lighten-4"
             label
             small
-            v-if="displayMeasurementType(field)"
           >
-            <span
-              v-if="
-                field.inputType === 'NUMERIC' &&
-                field.measurementType !== 'Other'
-              "
-            >
+            <span v-if="field.inputType === 'NUMERIC'">
               {{ field.measurementType }}
             </span>
             <span v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'">
@@ -114,13 +121,6 @@
           </v-chip>
         </div>
       </div>
-    </v-list-item-content>
-
-    <!-- field type display logic -->
-    <v-list-item-content v-if="$vuetify.breakpoint.smAndUp">
-      <v-list-item-title class="grey--text">
-        {{ displayFieldType(field) }}
-      </v-list-item-title>
     </v-list-item-content>
 
     <!-- action buttons for desktop -->
@@ -238,9 +238,7 @@
       },
       displayMeasurementType(field) {
         return (
-          (field.inputType === 'NUMERIC' &&
-            field.measurementType &&
-            field.measurementType !== 'Other') ||
+          (field.inputType === 'NUMERIC' && field.measurementType) ||
           field.inputType === 'NUMERIC_ALLOWANCE'
         );
       },
@@ -284,7 +282,7 @@
   }
   ::v-deep .chip-wrapper {
     min-width: 64px;
-    margin-right: 6px;
+    margin-left: 6px;
   }
   // .hide::v-deep {
   //   opacity: 0;
