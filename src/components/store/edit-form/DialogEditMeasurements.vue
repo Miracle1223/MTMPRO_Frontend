@@ -1748,7 +1748,13 @@
             const filteredForm = el.form.filter((field) => {
               return field.status !== 'draft' || this.previewMode;
             });
-
+            filteredForm.forEach((field) => {
+              if (Array.isArray(field.options)) {
+                field.options = field.options.filter((option) => {
+                  return option.status !== 'draftItem' || this.previewMode;
+                });
+              }
+            });
             measurementData.push({
               ...el,
               form: filteredForm,
