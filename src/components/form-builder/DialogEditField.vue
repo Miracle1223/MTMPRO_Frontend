@@ -890,6 +890,50 @@
                       <!-- Option Type -->
                       <v-col class="col-12 col-md-12">
                         <v-select
+                          v-model="option.status"
+                          class="item-status-select"
+                          :items="publishStatusItemsOptions"
+                          item-text="text"
+                          item-value="value"
+                          dense
+                          flat
+                          solo
+                          style="max-width: 170px"
+                          hide-details
+                        >
+                          <template v-slot:item="data">
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                <div class="d-flex align-center">
+                                  <v-icon
+                                    :color="data.item.color"
+                                    size="8"
+                                    class="mr-2"
+                                  >
+                                    mdi-circle
+                                  </v-icon>
+                                  {{ data.item.text }}
+                                </div>
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </template>
+
+                          <template v-slot:selection="data">
+                            <v-list-item-content>
+                              <div class="d-flex align-center">
+                                <v-icon
+                                  :color="data.item.color"
+                                  size="8"
+                                  class="mr-2"
+                                >
+                                  mdi-circle
+                                </v-icon>
+                                {{ data.item.text }}
+                              </div>
+                            </v-list-item-content>
+                          </template>
+                        </v-select>
+                        <v-select
                           v-model="option.itemType"
                           @change="handleChangeItemType"
                           :items="itemTypes"
@@ -1310,6 +1354,12 @@
                                     {{ opt.mfCode }}
                                   </div>
                                 </div>
+                                <item-list-chip
+                                  v-if="opt.status === 'draftItem'"
+                                  name="Draft"
+                                  color="draft"
+                                  class="ml-1"
+                                />
                                 <v-chip
                                   v-if="opt.itemType === 'WRITE_IN'"
                                   small
@@ -1479,6 +1529,7 @@
     OrderedList,
     History,
   } from 'tiptap-vuetify';
+  import ItemListChip from './ItemListChip.vue';
 
   export default {
     components: {
@@ -1487,6 +1538,7 @@
       EditLogicModal,
       LogicDescription,
       TiptapVuetify,
+      ItemListChip,
     },
     props: {
       editField: Object,
@@ -1514,6 +1566,10 @@
         publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
           { text: 'Draft', value: 'draft', color: 'draft' },
+        ],
+        publishStatusItemsOptions: [
+          { text: 'Published Item', value: 'publishedItem', color: 'success' },
+          { text: 'Draft Item', value: 'draftItem', color: 'draft' },
         ],
         addItemMode: false,
         addItemBottom: true,
@@ -1653,6 +1709,7 @@
           image: null,
           hasDescription: false,
           description: '',
+          status: 'publishedItem',
         },
         editing: false,
         loading: false,
@@ -1831,6 +1888,7 @@
         this.option.icon = item.icon || null; // Add the icon
         this.option.hasDescription = false;
         this.option.description = '';
+        this.option.status = 'publishedItem';
 
         this.$nextTick(() => {
           if (this.$refs.optionName) {
@@ -1998,6 +2056,7 @@
           image_url: '',
           hasDescription: this.option.hasDescription,
           description: this.option.description,
+          status: this.option.status,
         };
         if (newField.image) {
           const fr = new FileReader();
@@ -2411,7 +2470,7 @@
     transition: color 0.2s ease; //keeps desc btn from jumping on drag
   }
   .item-name-wrapper {
-    width: 50%;
+    // width: 50%;
   }
   .item-name {
     text-wrap: nowrap;
@@ -2521,6 +2580,18 @@
     }
   }
   .publish-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
+        }
+      }
+    }
+  }
+  .item-status-select {
     &::v-deep {
       .v-select__selections {
         input {

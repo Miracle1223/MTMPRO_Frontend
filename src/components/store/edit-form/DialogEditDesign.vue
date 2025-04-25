@@ -1236,6 +1236,16 @@
             if (isDraft) return vm.previewMode; // Show draft only in preview mode
             return true;
           });
+          singleGarmentFields.forEach((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = field.options.filter((option) => {
+                const isDraftItem = option.status === 'draftItem';
+                if (isDraftItem) return vm.previewMode; // Show draftItem only in preview mode
+                return true;
+              });
+            }
+          });
+
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               singleGarmentFields.push(...secondFabricForm);
@@ -1525,6 +1535,15 @@
             if (isWrapSection) return false; //hide wrapSection
             if (isDraft) return vm.previewMode; // Show draft only in preview mode
             return true;
+          });
+          filteredBT.forEach((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = field.options.filter((option) => {
+                const isDraftItem = option.status === 'draftItem';
+                if (isDraftItem) return vm.previewMode;
+                return true;
+              });
+            }
           });
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {

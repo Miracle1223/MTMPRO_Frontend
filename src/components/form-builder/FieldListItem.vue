@@ -88,7 +88,16 @@
               <span v-if="clonedField">(cloned)</span>
               <ItemListChip
                 v-if="field.status === 'draft'"
-                name="Draft"
+                name="Draft Field"
+                color="draft"
+                class="ml-1"
+              />
+              <ItemListChip
+                v-if="
+                  field.options &&
+                  field.options.some((option) => option.status === 'draftItem')
+                "
+                name="Draft Items"
                 color="draft"
                 class="ml-1"
               />
