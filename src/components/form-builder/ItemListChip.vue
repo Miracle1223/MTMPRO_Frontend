@@ -1,5 +1,8 @@
 <template>
   <v-chip x-small v-bind="$attrs" outlined>
+    <v-icon size="14" color="draft" left v-if="name === 'Draft Items'">
+      mdi-format-list-bulleted
+    </v-icon>
     {{ name }}
   </v-chip>
 </template>

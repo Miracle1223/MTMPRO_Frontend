@@ -34,17 +34,18 @@
             >
               <div v-for="(inputType, i) in inputTypes" :key="i">
                 <template v-if="inputType.separator">
-                  <v-card-subtitle class="caps pt-6 pl-0 pr-0 pb-2">
+                  <v-card-subtitle class="caps pt-8 pl-0 pr-0 pb-2">
                     {{ inputType.name }}
                   </v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable style="height: 64px" class="pl-2">
+                  <v-list-item selectable class="pl-2 py-1">
                     <v-list-item-icon
-                      class="pl-2 pr-1 d-flex justify-center align-self-center"
+                      class="pl-2 pr-1 align-self-start"
+                      style="margin-top: 13px !important"
                     >
                       <div class="d-flex">
-                        <v-icon size="22">{{ inputType.icon }}</v-icon>
+                        <v-icon size="24">{{ inputType.icon }}</v-icon>
                         <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'">
                           <v-icon size="14" class="plus-minus-icon">
                             mdi-plus
@@ -58,7 +59,10 @@
                       </div>
                     </v-list-item-icon>
                     <v-list-item-title style="padding: 12px 0">
-                      <div>
+                      <div
+                        style="font-weight: 500; margin-bottom: 4px"
+                        class="grey--text text--darken-3"
+                      >
                         {{ inputType.name }}
                       </div>
                       <div class="caption">
@@ -66,6 +70,7 @@
                       </div>
                     </v-list-item-title>
                   </v-list-item>
+                  <v-divider class="grey lighten-4"></v-divider>
                 </template>
               </div>
             </v-list-item-group>
@@ -890,50 +895,6 @@
                       <!-- Option Type -->
                       <v-col class="col-12 col-md-12">
                         <v-select
-                          v-model="option.status"
-                          class="item-status-select"
-                          :items="publishStatusItemsOptions"
-                          item-text="text"
-                          item-value="value"
-                          dense
-                          flat
-                          solo
-                          style="max-width: 170px"
-                          hide-details
-                        >
-                          <template v-slot:item="data">
-                            <v-list-item-content>
-                              <v-list-item-title>
-                                <div class="d-flex align-center">
-                                  <v-icon
-                                    :color="data.item.color"
-                                    size="8"
-                                    class="mr-2"
-                                  >
-                                    mdi-circle
-                                  </v-icon>
-                                  {{ data.item.text }}
-                                </div>
-                              </v-list-item-title>
-                            </v-list-item-content>
-                          </template>
-
-                          <template v-slot:selection="data">
-                            <v-list-item-content>
-                              <div class="d-flex align-center">
-                                <v-icon
-                                  :color="data.item.color"
-                                  size="8"
-                                  class="mr-2"
-                                >
-                                  mdi-circle
-                                </v-icon>
-                                {{ data.item.text }}
-                              </div>
-                            </v-list-item-content>
-                          </template>
-                        </v-select>
-                        <v-select
                           v-model="option.itemType"
                           @change="handleChangeItemType"
                           :items="itemTypes"
@@ -1002,6 +963,52 @@
                             tabindex="3"
                           ></v-radio>
                         </v-radio-group>
+                      </v-col>
+                      <!-- Draft Status -->
+                      <v-col class="col-12 col-md-12">
+                        <v-select
+                          v-model="option.status"
+                          class="item-status-select"
+                          :items="publishStatusItemsOptions"
+                          item-text="text"
+                          item-value="value"
+                          dense
+                          outlined
+                          style="max-width: 170px"
+                          hide-details
+                        >
+                          <template v-slot:item="data">
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                <div class="d-flex align-center">
+                                  <v-icon
+                                    :color="data.item.color"
+                                    size="8"
+                                    class="mr-2"
+                                  >
+                                    mdi-circle
+                                  </v-icon>
+                                  {{ data.item.text }}
+                                </div>
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </template>
+
+                          <template v-slot:selection="data">
+                            <v-list-item-content>
+                              <div class="d-flex align-center">
+                                <v-icon
+                                  :color="data.item.color"
+                                  size="8"
+                                  class="mr-2"
+                                >
+                                  mdi-circle
+                                </v-icon>
+                                {{ data.item.text }}
+                              </div>
+                            </v-list-item-content>
+                          </template>
+                        </v-select>
                       </v-col>
                       <!-- Option Name -->
                       <v-col class="col-12 col-md-7">

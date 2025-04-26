@@ -12,8 +12,7 @@
             item-text="text"
             item-value="value"
             dense
-            flat
-            solo
+            outlined
             style="max-width: 170px"
             hide-details
           >
