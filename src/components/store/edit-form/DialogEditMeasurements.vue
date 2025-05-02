@@ -2337,7 +2337,10 @@
               let selectedItem = [];
               if (el.selected) {
                 for (let i of el.selected) {
-                  selectedItem.push(el.options[i].value);
+                  const selectedOption = el.options.find(
+                    (option) => option.id === i
+                  );
+                  selectedItem.push(selectedOption.value);
                 }
                 obj.value = selectedItem.toString();
               } else {
@@ -2345,7 +2348,10 @@
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
-                obj.value = el.options[el.selected].value.toString();
+                const selectedOption = el.options.find(
+                  (option) => option.id === el.selected
+                );
+                obj.value = selectedOption.value.toString();
               } else {
                 obj.value = '';
               }
@@ -2809,7 +2815,7 @@
         }
 
         if (field.inputType === 'SINGLE_SELECT') {
-          let v = field.options[field.selected];
+          let v = field.options.find((option) => option.id === field.selected);
           let value = null;
           if (v) {
             value = v.value;
@@ -3376,9 +3382,9 @@
           vm.defaultProfileFields = resp.data.map((item) => {
             const inputType = item.field.inputType;
             if (inputType === 'MULTI_SELECT') {
-              item.selected = vm.setValueMultiselect(item);
+              item.selected = vm.setValueMultiselectID(item);
             } else if (inputType === 'SINGLE_SELECT') {
-              item.selected = vm.setValueSingleselect(item);
+              item.selected = vm.setValueSingleselectID(item);
             } else {
               item.selected = item.gtfs.value;
             }
