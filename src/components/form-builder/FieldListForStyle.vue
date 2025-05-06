@@ -95,7 +95,6 @@
       <v-btn
         @click="$refs.addStyleFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
-        v-if="!isGarmentTypePage"
         text
       >
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
@@ -661,7 +660,8 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-        field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
+        field.parentManufacturerId =
+          this.parentGarInfo?.manufacturer?.id ?? null;
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
@@ -900,7 +900,7 @@
             fieldId,
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };
@@ -926,7 +926,7 @@
             fieldIds: fieldIds.map((el) => el.id),
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };
