@@ -144,7 +144,6 @@
   import {
     convertMeasurementTemplates,
     parseWriteInContentForMultiSelect,
-    globalErrorShow,
   } from '@/utils/utils';
   import { mapActions, mapGetters, mapMutations } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -225,12 +224,6 @@
         this.$refs.addOrderMeasurements.open(true);
         this.setOpenMeasurement(false);
       }
-      if (this.isOpenMasterMeasurement) {
-        setTimeout(() => {
-          this.handleOpenMasterMeasurementForm();
-          this.setOpenMasterMeasurement(false);
-        }, 1000);
-      }
       this.getCustomerProfiles();
       this.getDefaultProfileNames();
     },
@@ -239,7 +232,6 @@
         'ongoingCustomer',
         'storeId',
         'isOpenMeasurement',
-        'isOpenMasterMeasurement',
         'isMeasurementProfileEnabled',
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
@@ -339,10 +331,6 @@
           this.setOpenMeasurement(false);
         }
       },
-      isOpenMasterMeasurement() {
-        this.handleOpenMasterMeasurementForm();
-        this.setOpenMasterMeasurement(false);
-      },
       manuIds() {
         if (this.manuIds.length) {
           this.getShowManuCode(this.manuIds);
@@ -353,7 +341,6 @@
       ...mapActions({
         handleImgUpload: 'measurement/handleImgUpload',
         setOpenMeasurement: 'setOpenMeasurement',
-        setOpenMasterMeasurement: 'setOpenMasterMeasurement',
       }),
       ...mapMutations({
         updateCustomerToStore: 'customer/SET_CUSTOMER',
@@ -1228,7 +1215,11 @@
           };
           vm.openEMModalForMasterMeasurementForm([payload]);
         } catch (error) {
-          globalErrorShow(vm, error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         } finally {
           vm.mmMeasureLoading = false;
         }
@@ -1315,12 +1306,11 @@
             }
           }
         } catch (error) {
-          console.log(error);
-          // const obj = {
-          //   message: `${error.response.statusText}`,
-          //   color: 'error',
-          // };
-          // vm.$root.openSnackbar(obj);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
       },
     },

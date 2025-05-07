@@ -1065,9 +1065,8 @@ const getPronoun = (pronoun) => {
 };
 
 const globalErrorShow = async (vmInstance, error) => {
-  const message = error?.response?.statusText || 'An error occurred';
   const obj = {
-    message: `${message}`,
+    message: `${error.response.statusText}`,
     color: 'error',
   };
   vmInstance.$root.openSnackbar(obj);

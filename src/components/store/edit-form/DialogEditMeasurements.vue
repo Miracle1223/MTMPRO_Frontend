@@ -854,27 +854,13 @@
                                 mdi-hanger
                               </v-icon>
                               <span
-                                :class="{
-                                  'mr-1': cfsubitem.status === 'draft',
-                                }"
-                              >
-                                <span
-                                  v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
-                                  class="mr-6"
-                                ></span>
-                                {{ cfsubitem.name }}
-                                <span
-                                  v-if="cfsubitem.required"
-                                  class="asterisk"
-                                >
-                                  *
-                                </span>
+                                v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
+                                class="mr-6"
+                              ></span>
+                              {{ cfsubitem.name }}
+                              <span v-if="cfsubitem.required" class="asterisk">
+                                *
                               </span>
-                              <ItemListChip
-                                v-if="cfsubitem.status === 'draft'"
-                                name="Draft Preview"
-                                color="draft"
-                              />
                               <!-- measurement type in list -->
                               <div
                                 class="caption grey--text list-measurement-type"
@@ -1443,7 +1429,6 @@
   } from '@/utils/logicUtils';
   import { mapActions, mapGetters } from 'vuex';
   import { init } from 'logrocket';
-  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditMeasurementModal',
@@ -1512,7 +1497,6 @@
       EditDesignSelectNumericTryOn,
       EditDesignAlterationField,
       MeasurementProfileChip,
-      ItemListChip,
     },
     data() {
       return {
@@ -1745,19 +1729,59 @@
           // let measurementData = JSON.parse(JSON.stringify(vm.garment));
           let measurementData = [];
           this.garment.forEach((el) => {
-            const filteredForm = el.form.filter((field) => {
-              return field.status !== 'draft' || this.previewMode;
-            });
-            filteredForm.forEach((field) => {
-              if (Array.isArray(field.options)) {
-                field.options = field.options.filter((option) => {
-                  return option.status !== 'draftItem' || this.previewMode;
-                });
-              }
-            });
+            const arr = [...el.form];
+            // if (
+            //   !this.previewMode &&
+            //   !this.templateMode &&
+            //   this.ongoingCustomer &&
+            //   el.manufacturer &&
+            //   el.garmentType &&
+            //   el.garmentType.id &&
+            //   el.manufacturer.id
+            // ) {
+            //   const tryonSizeField = this.tryonSizeFields.find((field) => {
+            //     return (
+            //       field.customerId == this.ongoingCustomer.id &&
+            //       field.garmentTypeId == el.garmentType.id &&
+            //       field.manufacturerId == el.manufacturer.id
+            //     );
+            //   });
+            //   if (tryonSizeField) {
+            //     arr.unshift({
+            //       adminSnapshot: true,
+            //       createdBy: "managedForm",
+            //       extra: "list,md,none,none",
+            //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+            //       globalField: null,
+            //       globalStatus: true,
+            //       header: "Custom form",
+            //       hint: "",
+            //       id: 0,
+            //       inputType: "TRY_ON_SIZE",
+            //       tryonSizeField: true,
+            //       isGlobal: true,
+            //       isTopField: false,
+            //       isVisible: true,
+            //       logic: "",
+            //       mfCode: null,
+            //       name: "Try-on Size",
+            //       options: [],
+            //       parentGarmentType: {},
+            //       parentManufacturer: {},
+            //       required: false,
+            //       selectStatus: true,
+            //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+            //       sortOrder: 0,
+            //       store: null,
+            //       tid: -1,
+            //       toShow: true,
+            //       type: "MEASUREMENT",
+            //     });
+            //   }
+            // }
             measurementData.push({
               ...el,
-              form: filteredForm,
+              form: arr,
             });
           });
 
@@ -2337,10 +2361,7 @@
               let selectedItem = [];
               if (el.selected) {
                 for (let i of el.selected) {
-                  const selectedOption = el.options.find(
-                    (option) => option.id === i
-                  );
-                  selectedItem.push(selectedOption.value);
+                  selectedItem.push(el.options[i].value);
                 }
                 obj.value = selectedItem.toString();
               } else {
@@ -2348,10 +2369,7 @@
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
-                const selectedOption = el.options.find(
-                  (option) => option.id === el.selected
-                );
-                obj.value = selectedOption.value.toString();
+                obj.value = el.options[el.selected].value.toString();
               } else {
                 obj.value = '';
               }
@@ -2815,7 +2833,7 @@
         }
 
         if (field.inputType === 'SINGLE_SELECT') {
-          let v = field.options.find((option) => option.id === field.selected);
+          let v = field.options[field.selected];
           let value = null;
           if (v) {
             value = v.value;
@@ -3382,9 +3400,9 @@
           vm.defaultProfileFields = resp.data.map((item) => {
             const inputType = item.field.inputType;
             if (inputType === 'MULTI_SELECT') {
-              item.selected = vm.setValueMultiselectID(item);
+              item.selected = vm.setValueMultiselect(item);
             } else if (inputType === 'SINGLE_SELECT') {
-              item.selected = vm.setValueSingleselectID(item);
+              item.selected = vm.setValueSingleselect(item);
             } else {
               item.selected = item.gtfs.value;
             }

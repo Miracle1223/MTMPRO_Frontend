@@ -11,9 +11,7 @@ import { getFormatedDate } from './utils';
 // multi select
 const isSelectedMS = function (v) {
   const { options, selected } = v;
-  const result = options.filter(
-    (option, index) => selected.includes(option.id) || selected.includes(index)
-  );
+  const result = options.filter((f, index) => selected.includes(index));
   if (result && result.length) {
     return `
       <ul>${result
@@ -34,12 +32,8 @@ const isSelectedMS = function (v) {
 // single select
 const isSelectedSS = function (v) {
   const { options, selected } = v;
-  if (
-    (selected || selected === 0) &&
-    (options.find((option) => option.id === selected) || options[selected])
-  ) {
-    const option =
-      options[selected] || options.find((option) => option.id === selected);
+  if ((selected || selected === 0) && options[selected]) {
+    const option = options[selected];
     if (option.writeInContent) {
       return `
         <div>${option.value}:</br> ${option.writeInContent}</div>
