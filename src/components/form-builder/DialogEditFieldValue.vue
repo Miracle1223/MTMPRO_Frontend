@@ -1,7 +1,47 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Edit Item</v-card-title>
+      <!-- <v-card-title>Edit Item</v-card-title> -->
+      <div class="d-flex justify-space-between align-center mb-4">
+        <v-card-title style="white-space: nowrap">Edit Item</v-card-title>
+        <v-card-text class="d-flex pb-0 pt-1 pr-6 justify-end">
+          <v-select
+            v-model="option.status"
+            class="item-status-select"
+            :items="publishStatusItemsOptions"
+            item-text="text"
+            item-value="value"
+            dense
+            outlined
+            style="max-width: 170px"
+            hide-details
+          >
+            <template v-slot:item="data">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <div class="d-flex align-center">
+                    <v-icon :color="data.item.color" size="8" class="mr-2">
+                      mdi-circle
+                    </v-icon>
+                    {{ data.item.text }}
+                  </div>
+                </v-list-item-title>
+              </v-list-item-content>
+            </template>
+
+            <template v-slot:selection="data">
+              <v-list-item-content>
+                <div class="d-flex align-center">
+                  <v-icon :color="data.item.color" size="8" class="mr-2">
+                    mdi-circle
+                  </v-icon>
+                  {{ data.item.text }}
+                </div>
+              </v-list-item-content>
+            </template>
+          </v-select>
+        </v-card-text>
+      </div>
       <v-card-text>
         <form autocomplete="off">
           <!-- Keep autofocus on this field -->
@@ -204,6 +244,10 @@
         retainChip: false,
         isTiptapFocused: false,
         isInitialOpen: true,
+        publishStatusItemsOptions: [
+          { text: 'Published Item', value: 'publishedItem', color: 'success' },
+          { text: 'Draft Item', value: 'draftItem', color: 'draft' },
+        ],
       };
     },
     computed: {
@@ -256,7 +300,7 @@
         if (!editOption.itemType) {
           editOption.itemType = 'SELECT';
         }
-        this.option = _.clone(editOption);
+        this.option = { ...editOption }; // Creates a new reactive object
         this.oldValue = editOption.value;
         this.oldField = editOption;
         this.isInitialOpen = true;
@@ -324,6 +368,7 @@
               oldField.hasDescription = this.option.hasDescription;
               oldField.description = this.option.description;
               oldField.image_url = fr.result;
+              oldField.status = this.option.status;
               this.$emit('optionUpdated', this.option);
             };
             fr.readAsDataURL(this.option.image);
@@ -333,6 +378,7 @@
             this.oldField.image = this.option.image;
             this.oldField.hasDescription = this.option.hasDescription;
             this.oldField.description = this.option.description;
+            this.oldField.status = this.option.status;
             this.$emit('optionUpdated', this.option);
           }
           const obj = {
@@ -386,5 +432,29 @@
 <style scoped lang="scss">
   ::v-deep .proseMirror {
     min-height: 80px;
+  }
+  .publish-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
+        }
+      }
+    }
+  }
+  .item-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
+        }
+      }
+    }
   }
 </style>
