@@ -140,160 +140,184 @@
           force-fallback="true"
           @change="updateDragSortOrder"
         >
-          <!-- <transition-group name="field" tag="div"> -->
-          <!-- Form Fields -->
-          <div v-for="field in fields" :key="field.id" class="field">
-            <!-- Field Item -->
-            <v-list-item class="form-item">
-              <v-list-item-icon
-                :class="{ 'hover-toggle': !isIos && !isMobile }"
-                @mousedown="dragItem = true"
-                @mouseup="dragItem = false"
-                @mouseleave="dragItem = false"
-              >
-                <v-icon class="handle move" size="22" color="grey">
-                  mdi-drag-vertical
-                </v-icon>
-              </v-list-item-icon>
-              <v-list-item-content
-                :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
-              >
-                <div class="d-flex flex-row">
-                  <v-menu
-                    bottom
-                    offset-y
-                    open-delay="300"
-                    transition="slide-y-transition"
-                    max-width="728"
-                    open-on-hover
-                  >
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-chip
-                        small
-                        label
-                        color="grey lighten-4"
-                        v-on="on"
-                        v-bind="attrs"
-                        v-show="field.logic && isLogicField"
-                        class=""
-                        :class="['align-self-center logic-chip']"
-                      >
-                        <v-icon size="17" v-on="on" color="grey lighten-1">
-                          mdi-tournament
-                        </v-icon>
-                      </v-chip>
-                    </template>
-                    <v-card>
-                      <v-card-text>
-                        <LogicDescription :logicObj="logicObj(field)" />
-                      </v-card-text>
-                    </v-card>
-                  </v-menu>
-                  <v-list-item-title class="grey--text text--darken-3">
-                    <div :class="field.mfCode ? 'mt-1' : ''">
-                      <span
-                        :class="{
-                          'font-weight-bold': field.inputType == 'SECTION',
-                        }"
-                      >
-                        {{ field.name }}
-                      </span>
-                      <span
-                        v-if="field.required"
-                        style="margin-left: -1px"
-                        class="error--text"
-                      >
-                        *
-                      </span>
-                      <span
-                        v-if="clonedField && field.name === clonedField.name"
-                      >
-                        (cloned)
-                      </span>
-                      <ItemListChip
-                        v-if="field.status === 'draft'"
-                        name="Draft"
-                        color="draft"
-                        class="ml-1"
-                      />
-                    </div>
-                    <div
-                      class="caption text-capitalize"
-                      style="margin-top: -2px"
-                      v-if="
-                        field.inputType === 'NUMERIC' &&
-                        field.measurementType &&
-                        field.measurementType !== 'Other'
-                      "
+          <transition-group name="field" tag="div">
+            <!-- Form Fields -->
+            <div v-for="field in fields" :key="field.id" class="field">
+              <!-- Field Item -->
+              <v-list-item class="form-item">
+                <v-list-item-icon
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
+                  @mousedown="dragItem = true"
+                  @mouseup="dragItem = false"
+                  @mouseleave="dragItem = false"
+                >
+                  <v-icon class="handle move" size="22" color="grey">
+                    mdi-drag-vertical
+                  </v-icon>
+                </v-list-item-icon>
+                <v-list-item-content
+                  :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
+                >
+                  <div class="d-flex flex-row">
+                    <v-menu
+                      bottom
+                      offset-y
+                      open-delay="300"
+                      transition="slide-y-transition"
+                      max-width="728"
+                      open-on-hover
                     >
-                      {{ field.measurementType }}
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-chip
+                          small
+                          label
+                          color="grey lighten-4"
+                          v-on="on"
+                          v-bind="attrs"
+                          v-show="field.logic && isLogicField"
+                          class=""
+                          :class="['align-self-center logic-chip']"
+                        >
+                          <v-icon size="17" v-on="on" color="grey lighten-1">
+                            mdi-tournament
+                          </v-icon>
+                        </v-chip>
+                      </template>
+                      <v-card>
+                        <v-card-text>
+                          <LogicDescription :logicObj="logicObj(field)" />
+                        </v-card-text>
+                      </v-card>
+                    </v-menu>
+                    <v-list-item-title class="grey--text text--darken-3">
+                      <div :class="field.mfCode ? 'mt-1' : ''">
+                        <span
+                          :class="{
+                            'font-weight-bold': field.inputType == 'SECTION',
+                          }"
+                        >
+                          {{ field.name }}
+                        </span>
+                        <span v-if="field.required" style="margin-left: 1px">
+                          *
+                        </span>
+                        <span
+                          v-if="clonedField && field.name === clonedField.name"
+                        >
+                          (cloned)
+                        </span>
+                      </div>
+                      <div
+                        class="caption text-capitalize"
+                        style="margin-top: -2px"
+                        v-if="
+                          field.inputType === 'NUMERIC' &&
+                          field.measurementType &&
+                          field.measurementType !== 'Other'
+                        "
+                      >
+                        {{ field.measurementType }}
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
+                        v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                      >
+                        Skin +
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
+                        v-if="field.mfCode"
+                      >
+                        {{ field.mfCode }}
+                      </div>
+                    </v-list-item-title>
+                  </div>
+                </v-list-item-content>
+                <!-- field type -->
+                <v-list-item-content
+                  v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
+                >
+                  <v-list-item-title class="grey--text">
+                    <div v-if="field.inputType == 'ALPHA_NUM'">Text</div>
+                    <div v-else-if="field.inputType == 'TEXT'">
+                      Formatted Notes
                     </div>
-                    <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
-                    >
-                      Skin +
+                    <div v-else-if="field.inputType == 'SINGLE_SELECT'">
+                      Select One
                     </div>
-                    <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-if="field.mfCode"
-                    >
-                      {{ field.mfCode }}
+                    <div v-else-if="field.inputType == 'MULTI_SELECT'">
+                      Select Many
+                    </div>
+                    <div v-else-if="field.inputType == 'NUMERIC'">
+                      Measurement
+                    </div>
+                    <div v-else-if="field.inputType == 'BOOLEAN'">Checkbox</div>
+                    <div v-else-if="field.inputType == 'SECTION'">
+                      Section Header
+                    </div>
+                    <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                      Measurement + Allowance
+                    </div>
+                    <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
+                      Try-on ± Adjustment
+                    </div>
+                    <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                      Fixed Value
+                    </div>
+                    <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
+                      Alteration
                     </div>
                   </v-list-item-title>
-                </div>
-              </v-list-item-content>
-              <!-- field type -->
-              <v-list-item-content
-                v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
-              >
-                <v-list-item-title class="grey--text">
-                  <div v-if="field.inputType == 'ALPHA_NUM'">Text</div>
-                  <div v-else-if="field.inputType == 'TEXT'">
-                    Formatted Notes
+                </v-list-item-content>
+                <v-list-item-icon
+                  class="field-buttons"
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
+                  v-if="$vuetify.breakpoint.smAndUp"
+                >
+                  <div v-if="!drag && !dragItem">
+                    <v-btn class="mr-2" @click="editField(field)" small>
+                      <v-icon left size="14">mdi-pencil</v-icon>
+                      Edit
+                    </v-btn>
+                    <v-btn class="mr-2" @click="copyField(field)" small>
+                      <v-icon left size="14">mdi-content-copy</v-icon>
+                      Clone
+                    </v-btn>
+                    <v-btn
+                      icon
+                      small
+                      @click="
+                        $refs.removeModal.open(), (fieldToBeRemoved = field)
+                      "
+                      color="error"
+                    >
+                      <v-icon size="15" color="error">
+                        mdi-trash-can-outline
+                      </v-icon>
+                    </v-btn>
                   </div>
-                  <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                    Select One
-                  </div>
-                  <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                    Select Many
-                  </div>
-                  <div v-else-if="field.inputType == 'NUMERIC'">
-                    Measurement
-                  </div>
-                  <div v-else-if="field.inputType == 'BOOLEAN'">Checkbox</div>
-                  <div v-else-if="field.inputType == 'SECTION'">
-                    Section Header
-                  </div>
-                  <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                    Measurement + Allowance
-                  </div>
-                  <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
-                    Try-on ± Adjustment
-                  </div>
-                  <div v-else-if="field.inputType == 'FIXED_VALUE'">
-                    Fixed Value
-                  </div>
-                  <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
-                    Alteration
-                  </div>
-                </v-list-item-title>
-              </v-list-item-content>
-              <v-list-item-icon
-                class="field-buttons"
-                :class="{ 'hover-toggle': !isIos && !isMobile }"
-                v-if="$vuetify.breakpoint.smAndUp"
-              >
-                <div v-if="!drag && !dragItem">
-                  <v-btn class="mr-2" @click="editField(field)" small>
-                    <v-icon left size="14">mdi-pencil</v-icon>
-                    Edit
+                </v-list-item-icon>
+                <!-- mobile buttons -->
+                <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
+                  <v-btn
+                    icon
+                    small
+                    id="copy-option-button"
+                    class="mr-4"
+                    @click="copyField(field)"
+                  >
+                    <v-icon size="18">mdi-content-copy</v-icon>
                   </v-btn>
-                  <v-btn class="mr-2" @click="copyField(field)" small>
-                    <v-icon left size="14">mdi-content-copy</v-icon>
-                    Clone
+                  <v-btn
+                    icon
+                    small
+                    id="edit-option-button"
+                    class="mr-4"
+                    @click="editField(field)"
+                  >
+                    <v-icon size="18">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn
                     icon
@@ -303,75 +327,48 @@
                     "
                     color="error"
                   >
-                    <v-icon size="15" color="error">
+                    <v-icon size="18" color="error">
                       mdi-trash-can-outline
                     </v-icon>
                   </v-btn>
-                </div>
-              </v-list-item-icon>
-              <!-- mobile buttons -->
-              <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
-                <v-btn
-                  icon
-                  small
-                  id="copy-option-button"
-                  class="mr-4"
-                  @click="copyField(field)"
-                >
-                  <v-icon size="18">mdi-content-copy</v-icon>
-                </v-btn>
-                <v-btn
-                  icon
-                  small
-                  id="edit-option-button"
-                  class="mr-4"
-                  @click="editField(field)"
-                >
-                  <v-icon size="18">mdi-pencil</v-icon>
-                </v-btn>
-                <v-btn
-                  icon
-                  small
-                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
-                  color="error"
-                >
-                  <v-icon size="18" color="error">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </v-list-item-icon>
-            </v-list-item>
-            <!-- Add Field Icon Between -->
-            <div
-              class="add-field-target"
-              @click="addFieldInBetween(field)"
-              @mouseover="
-                hoverAddField = field.id;
-                highlightHint = true;
-              "
-              @mouseleave="
-                hoverAddField = false;
-                highlightHint = false;
-              "
-            ></div>
-            <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
-              <v-icon
-                :color="
-                  !highlightHint
-                    ? 'grey lighten-3'
-                    : highlightHint && hoverAddField === field.id
-                    ? 'primary darken-1'
-                    : 'grey lighten-1'
+                </v-list-item-icon>
+              </v-list-item>
+              <!-- Add Field Icon Between -->
+              <div
+                class="add-field-target"
+                @click="addFieldInBetween(field)"
+                @mouseover="
+                  hoverAddField = field.id;
+                  highlightHint = true;
                 "
-                size="21"
-                class="hover-icon"
-              >
-                mdi-plus-box
-              </v-icon>
-              <v-fade-transition>
-                <div class="divider" v-show="hoverAddField === field.id"></div>
-              </v-fade-transition>
+                @mouseleave="
+                  hoverAddField = false;
+                  highlightHint = false;
+                "
+              ></div>
+              <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
+                <v-icon
+                  :color="
+                    !highlightHint
+                      ? 'grey lighten-3'
+                      : highlightHint && hoverAddField === field.id
+                      ? 'primary darken-1'
+                      : 'grey lighten-1'
+                  "
+                  size="21"
+                  class="hover-icon"
+                >
+                  mdi-plus-box
+                </v-icon>
+                <v-fade-transition>
+                  <div
+                    class="divider"
+                    v-show="hoverAddField === field.id"
+                  ></div>
+                </v-fade-transition>
+              </div>
             </div>
-          </div>
-          <!-- </transition-group> -->
+          </transition-group>
         </draggable>
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
@@ -409,7 +406,6 @@
   import { mapGetters } from 'vuex';
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
-  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     mixins: [checkApp],
@@ -419,7 +415,6 @@
       LogicDescription,
       DialogDeleteItem,
       AddMeasurementFieldModal,
-      ItemListChip,
     },
     props: {
       fields: {

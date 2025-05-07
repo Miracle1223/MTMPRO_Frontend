@@ -29,10 +29,9 @@
           <v-btn
             v-if="pinNavDrawer && $auth.isGlobalAdmin"
             icon
-            @click="setIsGlobal(!hideGlobalUi)"
+            @click="hideGlobalUi = !hideGlobalUi"
           >
             <v-icon size="19" color="grey">
-              tests
               {{ hideGlobalUi ? 'mdi-earth-plus' : 'mdi-earth-off' }}
             </v-icon>
           </v-btn>
@@ -907,6 +906,7 @@
       messages: [],
       objects: [],
       showPinMenu: false,
+      hideGlobalUi: false,
       expectedData: null,
       maxDays: 30,
       minDays: 3,
@@ -980,7 +980,6 @@
         'getLatestAppVersion',
         'setPinNavDrawer',
         'setDefaultCamera',
-        'setIsGlobal',
       ]),
 
       newCustomer(e) {
@@ -1308,24 +1307,23 @@
       },
     },
     computed: {
-      ...mapGetters({
-        storeId: 'storeId',
-        storeLogo: 'storeLogo',
-        isPOEnabled: 'isPOEnabled',
-        isReviewProcess: 'isReviewProcess',
-        isUseReviewProcess: 'isUseReviewProcess',
-        storeName: 'storeName',
-        curStoreName: 'curStoreName',
-        isCalendarEnabled: 'isCalendarEnabled',
-        portalId: 'portalId',
-        portalName: 'portalName',
-        hasUnreadNotifications: 'hasUnreadNotifications',
-        numberOfUnreadNotifications: 'numberOfUnreadNotifications',
-        pinnedOrders: 'pinnedOrders',
-        isReloadRequired: 'isReloadRequired',
-        pinNavDrawer: 'pinNavDrawer',
-        hideGlobalUi: 'isGlobal',
-      }),
+      ...mapGetters([
+        'storeId',
+        'storeLogo',
+        'isPOEnabled',
+        'isReviewProcess',
+        'isUseReviewProcess',
+        'storeName',
+        'curStoreName',
+        'isCalendarEnabled',
+        'portalId',
+        'portalName',
+        'hasUnreadNotifications',
+        'numberOfUnreadNotifications',
+        'pinnedOrders',
+        'isReloadRequired',
+        'pinNavDrawer',
+      ]),
       routerKey() {
         if (this.$route.name === 'orders-details') {
           return this.$route.path;

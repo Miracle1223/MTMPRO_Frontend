@@ -680,7 +680,6 @@
       },
       closePreviewMode() {
         this.previewMode = false;
-        this.fetchFields();
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);

@@ -571,8 +571,6 @@ a.v-list-item {
   padding: 4px 6px !important;
   line-height: 1.3rem;
   font-weight: 400;
-  // background-color: #585858 !important;
-  // opacity: 1 !important;
 
   letter-spacing: 0.009em;
 }
@@ -1123,16 +1121,12 @@ nav.v-navigation-drawer {
 }
 
 .v-chip.v-size--x-small {
-  height: 20px !important;
+  border-radius: 4px !important;
+  height: 22px !important;
   font-size: 0.72rem !important;
-  border-radius: 12px !important;
-  padding: 0 10px;
   // .v-chip__content {
   //   margin-top: -1px;
   // }
-  &.v-chip--label {
-    border-radius: 4px !important;
-  }
 }
 
 // .v-chip.v-size--small.v-chip--label {
@@ -1749,7 +1743,7 @@ tr {
     // margin-top: -4px !important;
     color: rgba(0, 0, 0, 0.62);
     margin-top: 0px !important;
-    font-size: 18px;
+    font-size: 18px !important;
   }
 }
 

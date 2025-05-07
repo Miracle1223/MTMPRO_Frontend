@@ -3072,7 +3072,7 @@
                           (str) => str === optionsel.value
                         );
                         if (valFound) {
-                          selectedArray.push(optionsel.id);
+                          selectedArray.push(i);
                         }
                       });
                       mapel['selected'] = selectedArray;
@@ -3088,16 +3088,14 @@
                           (str) => str === optionsel.value
                         );
                         if (valFound) {
-                          selectedArray.push(optionsel.id);
+                          selectedArray.push(i);
                         }
                       });
                       mapel['selected'] = selectedArray[0];
                       mapel['writeInContent'] = gtfsel.writeInContent;
                       if (selectedArray.length > 0) {
-                        const selectedOption = mapel.options.find(
-                          (option) => option.id === selectedArray[0]
-                        );
-                        selectedOption.writeInContent = gtfsel.writeInContent;
+                        mapel.options[selectedArray[0]].writeInContent =
+                          gtfsel.writeInContent;
                       }
                     } else {
                       mapel['selected'] = gtfsel.value;
@@ -3143,7 +3141,7 @@
                             (str) => str === optionsel.value
                           );
                           if (valFound) {
-                            selectedArray.push(optionsel.id);
+                            selectedArray.push(i);
                           }
                         });
                         mapel['selected'] = selectedArray;
@@ -3156,7 +3154,7 @@
                             (str) => str === optionsel.value
                           );
                           if (valFound) {
-                            selectedArray.push(optionsel.id);
+                            selectedArray.push(i);
                           }
                         });
                         mapel['selected'] = selectedArray[0];
@@ -3317,14 +3315,12 @@
           formEl.inputType === 'SINGLE_SELECT' &&
           (formEl.selected || formEl.selected === 0)
         ) {
-          const selectedOption = formEl.options.find(
-            (option) => option.id === formEl.selected
-          );
-          obj['value'] = selectedOption.mfCode
-            ? `${formEl.selected}->${selectedOption.mfCode}`
+          obj['value'] = formEl.options[formEl.selected].mfCode
+            ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
             : formEl.selected.toString();
-          obj['writeInContent'] = selectedOption.writeInContent || '';
-          if (selectedOption.itemType === 'WRITE_IN') {
+          obj['writeInContent'] =
+            formEl.options[formEl.selected].writeInContent || '';
+          if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
             obj['isWriteInContentField'] = true;
           }
         } else if (
@@ -3336,19 +3332,16 @@
           let selectedItem = [];
           let wrData = [];
           for (let i of formEl.selected) {
-            const selectedOption = formEl.options.find(
-              (option) => option.id === i
-            );
-            if (selectedOption && selectedOption.mfCode) {
-              value = `${selectedOption.value}->${selectedOption.mfCode}`;
-            } else if (selectedOption && selectedOption.value) {
-              value = selectedOption.value;
+            if (formEl.options[i] && formEl.options[i].mfCode) {
+              value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+            } else if (formEl.options[i] && formEl.options[i].value) {
+              value = formEl.options[i].value;
             }
             selectedItem.push(value);
-            if (selectedOption.itemType === 'WRITE_IN') {
+            if (formEl.options[i].itemType === 'WRITE_IN') {
               wrData.push({
-                oId: selectedOption.id,
-                writeInContent: selectedOption.writeInContent,
+                oId: formEl.options[i].id,
+                writeInContent: formEl.options[i].writeInContent,
               });
             }
           }
@@ -3524,14 +3517,14 @@
               formEl.inputType === 'SINGLE_SELECT' &&
               (formEl.selected || formEl.selected === 0)
             ) {
-              const selectedOption = formEl.options.find(
-                (option) => option.id === formEl.selected
-              );
-              obj.value = selectedOption.mfCode
-                ? `${selectedOption.value}->${selectedOption.mfCode}`
-                : selectedOption.value.toString();
-              obj.writeInContent = selectedOption.writeInContent || '';
-              if (selectedOption.itemType === 'WRITE_IN') {
+              obj.value = formEl.options[formEl.selected].mfCode
+                ? `${formEl.options[formEl.selected].value}->${
+                    formEl.options[formEl.selected].mfCode
+                  }`
+                : formEl.options[formEl.selected].value.toString();
+              obj.writeInContent =
+                formEl.options[formEl.selected].writeInContent || '';
+              if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
                 obj.isWriteInContentField = true;
               }
             } else if (
@@ -3543,19 +3536,16 @@
               let selectedItem = [];
               let wrData = [];
               for (let i of formEl.selected) {
-                const selectedOption = formEl.options.find(
-                  (option) => option.id === i
-                );
-                if (selectedOption && selectedOption.mfCode) {
-                  value = `${selectedOption.value}->${selectedOption.mfCode}`;
-                } else if (selectedOption && selectedOption.value) {
-                  value = selectedOption.value;
+                if (formEl.options[i] && formEl.options[i].mfCode) {
+                  value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+                } else if (formEl.options[i] && formEl.options[i].value) {
+                  value = formEl.options[i].value;
                 }
                 selectedItem.push(value);
-                if (selectedOption.itemType === 'WRITE_IN') {
+                if (formEl.options[i].itemType === 'WRITE_IN') {
                   wrData.push({
-                    oId: selectedOption.id,
-                    writeInContent: selectedOption.writeInContent,
+                    oId: formEl.options[i].id,
+                    writeInContent: formEl.options[i].writeInContent,
                   });
                 }
               }
@@ -3718,18 +3708,16 @@
                 if (item) {
                   const { inputType } = item.field;
                   if (inputType === 'MULTI_SELECT') {
-                    ele.selected = vm.setValueMultiselectID(item);
+                    ele.selected = vm.setValueMultiselect(item);
                     ele.gtfsId = item.gtfs.id;
                     parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === 'SINGLE_SELECT') {
-                    ele.selected = vm.setValueSingleselectID(item);
+                    ele.selected = vm.setValueSingleselect(item);
                     ele.gtfsId = item.gtfs.id;
                     ele.writeInContent = item.gtfs.writeInContent;
                     if (typeof ele.selected === 'number' && ele.selected >= 0) {
-                      const selectedOption = ele.options.find(
-                        (option) => option.id === ele.selected
-                      );
-                      selectedOption.writeInContent = item.gtfs.writeInContent;
+                      ele.options[ele.selected].writeInContent =
+                        item.gtfs.writeInContent;
                     }
                   } else {
                     ele.gtfsId = item.gtfs.id;
@@ -3841,10 +3829,10 @@
                   if (item) {
                     const { inputType } = item.field;
                     if (inputType === 'MULTI_SELECT') {
-                      ele.selected = vm.setValueMultiselectID(item);
+                      ele.selected = vm.setValueMultiselect(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'SINGLE_SELECT') {
-                      ele.selected = vm.setValueSingleselectID(item);
+                      ele.selected = vm.setValueSingleselect(item);
                       ele.gtfsId = item.gtfs.id;
                     } else {
                       ele.selected = item.gtfs.value;

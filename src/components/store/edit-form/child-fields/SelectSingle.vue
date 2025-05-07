@@ -25,13 +25,13 @@
             >
               <v-card
                 :input-value="active"
-                @click="select(op.id, $event)"
-                @keydown.enter="handleEnter(op.id)"
+                @click="select(op.index, $event)"
+                @keydown.enter="handleEnter(op.index)"
                 flat
                 style="border: 1px solid transparent"
                 class="d-flex flex-column align-stretch w-100 gallery-card"
                 :class="[
-                  op.id === settings ? 'gallery-selected' : '',
+                  op.index === settings ? 'gallery-selected' : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
                   op.itemType === 'WRITE_IN'
                     ? 'justify-center write-in-background'
@@ -43,7 +43,7 @@
                 <!-- checkmark -->
                 <v-fade-transition>
                   <div
-                    v-if="op.id === settings"
+                    v-if="op.index === settings"
                     style="position: absolute; top: 4px; left: 4px; z-index: 2"
                   >
                     <div class="d-flex align-center justify-center">
@@ -104,7 +104,7 @@
                   >
                     <write-in-option
                       :option="op"
-                      :disabled="op.id !== settings"
+                      :disabled="op.index !== settings"
                       @content-changed="dataChanged = true"
                       @update-option="$emit('update-option')"
                     />
@@ -171,12 +171,7 @@
               class="caps pb-2 list-header"
             >
               {{ op.value }}
-              <ItemListChip
-                v-if="op.status === 'draftItem'"
-                name="Draft Item"
-                color="draft"
-                class="text-none no-letter-spacing"
-              />
+
               <!-- manf code -->
               <div class="header-manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
@@ -184,9 +179,9 @@
             </v-card-subtitle>
             <v-list-item
               v-else-if="isVisible(op)"
-              @click="select(op.id, $event)"
-              @keydown.enter="handleEnter(op.id)"
-              :value="op.id"
+              @click="select(index, $event)"
+              @keydown.enter="handleEnter(index)"
+              :value="index"
               tabindex="-1"
               class="pl-4 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
@@ -211,11 +206,6 @@
                         {{ op.mfCode }}
                       </div>
                     </div>
-                    <ItemListChip
-                      v-if="op.status === 'draftItem'"
-                      name="Draft Item"
-                      color="draft"
-                    />
                     <div v-if="op.itemType === 'WRITE_IN'">
                       <write-in-option
                         :option="op"
@@ -306,7 +296,6 @@
   import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
   import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
   import GalleryImage from './components/GalleryImage.vue';
-  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditDesignSelectField',
@@ -315,7 +304,6 @@
       OverwriteModal,
       WriteInOption,
       GalleryImage,
-      ItemListChip,
     },
     mixins: [mixin],
     props: {
@@ -407,9 +395,7 @@
         return;
       }
 
-      const op = this.item.options.find(
-        (option) => option.id === this.settings
-      );
+      const op = this.item.options[this.settings];
       if (
         op &&
         this.bAutoLink &&
@@ -435,10 +421,7 @@
       }),
       optionName() {
         if (typeof this.settings === 'number' && this.settings > -1) {
-          const option = this.item.options.find(
-            (option) => option.id === this.settings
-          );
-          return option ? option.value : '';
+          return this.item.options[this.settings].value;
         }
         return '';
       },
@@ -463,9 +446,7 @@
         if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
           return false;
         }
-        const op = this.item.options.find(
-          (option) => option.id === this.settings
-        );
+        const op = this.item.options[this.settings];
         return this.curLinkedField.fieldOption.id === op.id;
       },
     },
@@ -521,22 +502,13 @@
         this.parseExtraField(this.item);
         this.getDefaultField();
         if (Object.keys(this.item).length) {
-          const selectedOptionExists =
-            this.item.selected &&
-            this.item.options.some(
-              (option) => option.id === this.item.selected
-            );
-          if (!selectedOptionExists) {
-            this.settings = '';
-          } else {
-            this.settings = this.item.selected;
-          }
+          this.settings = this.item.selected;
           const typeOfSelectedVal = typeof this.item.selected;
           if (typeOfSelectedVal !== 'number') {
             // this.initialVal = this.item.selected ? this.item.selected : -1;
             this.initialVal = -1;
           } else {
-            this.initialVal = selectedOptionExists ? this.item.selected : -1;
+            this.initialVal = this.item.selected >= 0 ? this.item.selected : -1;
           }
           this.$forceUpdate();
         }
@@ -559,10 +531,7 @@
         if (isNullish(this.settings) || !this.item.options[this.settings]) {
           return false;
         }
-        return (
-          this.item.options.find((option) => option.id === this.settings).id ===
-          op.id
-        );
+        return this.item.options[this.settings].id === op.id;
       },
       parseExtraField(field) {
         const arr = (field.extra || '').split(',');
@@ -581,9 +550,7 @@
         } else {
           if (
             this.bAutoNext &&
-            this.item.options.find((option) => option.id === index).itemType !==
-              'WRITE_IN'
-            // this.item.options[index].itemType !== 'WRITE_IN'
+            this.item.options[index].itemType !== 'WRITE_IN'
           ) {
             this.startTimer = true;
           }
@@ -900,8 +867,5 @@
     .v-progress-circular__underlay {
       stroke: rgba(158, 158, 158, 0); //.04 default opacity
     }
-  }
-  .no-letter-spacing {
-    letter-spacing: normal !important;
   }
 </style>
