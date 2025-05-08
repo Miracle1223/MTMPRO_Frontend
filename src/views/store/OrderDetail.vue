@@ -560,7 +560,7 @@
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
-                dark
+                :dark="isFreeTier ? garmentsCount < 15 : true"
                 color="primary"
                 :class="
                   $vuetify.breakpoint.xs
@@ -570,6 +570,7 @@
                     : 'mr-3 pl-3'
                 "
                 :loading="isloadingCO"
+                :disabled="isFreeTier && garmentsCount >= 15"
                 @click="handleAddGarmentsClicked"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
@@ -783,7 +784,15 @@
                   </div>
                 </v-card>
                 <!-- Shortcut Card -->
-                <v-card v-else outlined class="mx-2 mt-2 px-2" min-height="284">
+                <v-card
+                  v-else
+                  outlined
+                  class="mx-2 mt-2 px-2"
+                  min-height="284"
+                  :class="{
+                    'card-disabled': isFreeTier && garmentsCount >= 15,
+                  }"
+                >
                   <v-card-subtitle
                     class="caps text-center pb-1"
                     :class="!pinnedGarments.length ? 'pt-6' : ''"
@@ -1165,6 +1174,8 @@
     },
     computed: {
       ...mapGetters([
+        'garmentsCount',
+        'isFreeTier',
         'ongoingCustomer',
         'storeId',
         'isMultiStoreEnabled',
@@ -1240,6 +1251,7 @@
     },
     methods: {
       ...mapActions({
+        fetchGarmentsCount: 'fetchGarmentsCount',
         setLoading: 'setLoading',
         fetchCustomerWithNoLoading: 'customer/fetchCustomerWithNoLoading',
         fetchGarmentType: 'customer/fetchGarmentType',
@@ -1598,10 +1610,12 @@
         this.loadCards = false;
       },
       async addToGarments(items) {
+        const vm = this;
         if (items) {
           this.loadCards = true;
           await this.fetchGarmentCards();
         }
+        this.fetchGarmentsCount(vm.storeId);
         this.loadCards = false;
       },
       async updateCard(isLoading = true) {
@@ -2959,6 +2973,11 @@
 <style scoped lang="scss">
   ::v-deep .pinned-garment-type {
     font-size: 0.875rem;
+  }
+
+  .card-disabled {
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .pin-active {
