@@ -137,12 +137,19 @@
             <!-- <div><v-divider vertical></v-divider></div> -->
             <v-col cols="12" md="6" sm="6" class="pl-7">
               <v-switch
+                label="Free Tier"
+                v-model="form.isFreeTier"
+                hide-details
+                dense
+                inset
+                class="mt-0"
+              ></v-switch>
+              <v-switch
                 label="Fabric Purchase Ordering"
                 v-model="form.isPOEnabled"
                 hide-details
                 dense
                 inset
-                class="mt-0"
               ></v-switch>
               <v-switch
                 label="Gallery View"
@@ -276,6 +283,7 @@
         state: '',
         zip: '',
         expirationDate: '',
+        isFreeTier: false,
         isPOEnabled: false,
         isGalleryEnabled: false,
         isLinkedEnabled: false,
@@ -341,6 +349,7 @@
           this.form.state = '';
           this.form.zip = '';
           this.form.expirationDate = '';
+          this.form.isFreeTier = false;
           this.form.isPOEnabled = false;
           this.form.isGalleryEnabled = false;
           this.form.isLinkedEnabled = false;
@@ -427,6 +436,7 @@
               expirationDate: vm.form.expirationDate
                 ? vm.form.expirationDate
                 : null,
+              isFreeTier: vm.form.isFreeTier,
               isPOEnabled: vm.form.isPOEnabled,
               isGalleryEnabled: vm.form.isGalleryEnabled,
               isLinkedEnabled: vm.form.isLinkedEnabled,
