@@ -629,6 +629,7 @@
             );
           });
           checkVisibleFields(fields, true);
+          childFields = childFields.filter((field) => field.isVisible);
         }
 
         childFields = childFields.filter((field) => {

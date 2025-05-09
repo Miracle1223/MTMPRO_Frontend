@@ -136,7 +136,11 @@ const checkConditionForForm = (curField, obj) => {
 
   if (Array.isArray(selectedOptionIndex)) {
     const options = selectedOptionIndex
-      .map((i) => curField.options[i])
+      .map(
+        (i) =>
+          curField.options[i] ||
+          curField.options.find((option) => option.id === i)
+      )
       .filter((o) => o);
     if (obj.isChosen == 2 && !options.length) {
       return true;
@@ -145,7 +149,9 @@ const checkConditionForForm = (curField, obj) => {
       obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
     );
   } else {
-    const option = curField.options[selectedOptionIndex];
+    const option =
+      curField.options[selectedOptionIndex] ||
+      curField.options.find((option) => option.id === selectedOptionIndex);
     if (obj.isChosen == 2 && !option) {
       return true;
     }
