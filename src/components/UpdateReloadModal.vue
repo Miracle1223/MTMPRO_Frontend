@@ -1,14 +1,19 @@
 <template>
   <div>
     <v-container>
-      <v-card flat class="mx-6 mt-2 mb-4" color="#fbf8e9">
+      <v-card
+        flat
+        class="mx-6 mt-2 mb-4"
+        color="#fbf8e9"
+        style="border: 1px solid rgb(230 223 188)"
+      >
         <v-card-text
-          class="notice-text d-flex flex-row align-center py-3 warning--text text--darken-1"
+          class="notice-text d-flex flex-row align-center py-3 warning--text text--darken-1 caption"
         >
           MTMPRO has pending updates. Please update the application to prevent
           errors. The page will refresh when updating.
           <v-spacer></v-spacer>
-          <router-link
+          <!-- <router-link
             to="/help/1"
             class="ml-2 mr-6"
             style="border-bottom: none"
@@ -20,16 +25,15 @@
                 mdi-open-in-new
               </v-icon>
             </v-btn>
-          </router-link>
+          </router-link> -->
           <v-btn
-            large
-            dark
-            color="warning"
             @touchstart="reload()"
             @click="reload()"
-            class="reload-btn"
+            color="warning"
+            dark
+            elevation="0"
           >
-            <v-icon color="white" left>mdi-refresh</v-icon>
+            <v-icon color="white" left size="16">mdi-refresh</v-icon>
             Update
           </v-btn>
         </v-card-text>
@@ -39,12 +43,14 @@
 </template>
 
 <script>
+  import serviceWorkerMixin from '@/serviceWorkerMixin';
   export default {
+    mixins: [serviceWorkerMixin],
     // data() {},
     methods: {
       reload() {
-        localStorage.setItem('isReloadRequired', 'false');
-        location.reload(true);
+        // Use the logic from the mixin instead
+        this.refreshApp();
       },
     },
   };
@@ -56,9 +62,6 @@
       rgba(0, 0, 0, 0.5) 0px 1px 3px -2px;
     animation: pulse-animation 2s infinite;
   }
-  .pulse {
-  }
-
   @keyframes pulse-animation {
     0% {
       box-shadow: 0 0 0 0px rgba(202, 138, 10, 0.8);
