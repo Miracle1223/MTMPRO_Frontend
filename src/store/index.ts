@@ -36,8 +36,22 @@ export default new Vuex.Store({
     isOpenModalInSettings: false,
     isApplying: false,
     isGlobal: false,
+    garmentsCount: 0,
+    swUpdateAvailable: false,
+    swRegistration: null,
   },
   mutations: {
+    setSWUpdate(state, registration) {
+      state.swUpdateAvailable = true;
+      state.swRegistration = registration;
+    },
+    clearSWUpdate(state) {
+      state.swUpdateAvailable = false;
+      state.swRegistration = null;
+    },
+    setGarmentsCount(state, count) {
+      state.garmentsCount = count;
+    },
     setLoading(state, isLoading) {
       state.loading = isLoading;
     },
@@ -441,9 +455,19 @@ export default new Vuex.Store({
     setIsGlobal(context, isGlobal) {
       context.commit('setIsGlobal', isGlobal);
     },
+    async fetchGarmentsCount({ commit }, storeId) {
+      try {
+        const resp = await http.get(`/stores/${storeId}`);
+        const response = resp.data;
+        commit('setGarmentsCount', response.garmentsCount);
+      } catch (error) {
+        console.error('Error', error);
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
+    garmentsCount: (state) => state.garmentsCount,
 
     // store
     storeId: (state) => state.storeId,
@@ -455,6 +479,7 @@ export default new Vuex.Store({
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
+    isFreeTier: (state) => state.store?.isFreeTier,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     isLogicField: (state) =>

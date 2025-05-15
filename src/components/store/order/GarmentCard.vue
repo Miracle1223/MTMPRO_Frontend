@@ -2644,6 +2644,7 @@
     },
     methods: {
       ...mapActions({
+        fetchGarmentsCount: 'fetchGarmentsCount',
         handleImgUpload: 'measurement/handleImgUpload',
       }),
       ...mapMutations({
@@ -2947,6 +2948,7 @@
           this.$root.openSnackbar(obj);
 
           this.$refs.removeModal.cancel();
+          this.fetchGarmentsCount(this.storeId);
         } catch (error) {
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,

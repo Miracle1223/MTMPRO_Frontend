@@ -300,7 +300,8 @@
                     !previewMode &&
                     !searchFields &&
                     !secondFabric &&
-                    !checkForm
+                    !checkForm &&
+                    garment.fabricCount > 1
                   "
                   @click="secondFabric = !secondFabric"
                   small
