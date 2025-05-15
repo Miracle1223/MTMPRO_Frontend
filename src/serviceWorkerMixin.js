@@ -1,3 +1,5 @@
+import store from './store/index';
+
 export default {
   data() {
     return {
@@ -13,10 +15,36 @@ export default {
     });
 
     // Listen for a custom event when a new service worker is available
-    window.addEventListener('swUpdated', this.updateAvailable, { once: true });
-    console.log('Service Worker update mixin activated');
+    // window.addEventListener('swUpdated', this.updateAvailable, { once: true });
+    // Check if there's already a waiting service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg?.waiting) {
+          this.notifyUpdate(reg);
+        }
+
+        // Listen for new service workers
+        if (reg) {
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker?.addEventListener('statechange', () => {
+              if (
+                newWorker.state === 'installed' &&
+                navigator.serviceWorker.controller
+              ) {
+                this.notifyUpdate(reg);
+              }
+            });
+          });
+        }
+      });
+      console.log('Service Worker update mixin activated');
+    }
   },
   methods: {
+    notifyUpdate(registration) {
+      store.commit('setSWUpdate', registration);
+    },
     updateAvailable(event) {
       // This gets called when you detect a new SW is available
       this.refreshApp(event.detail?.registration);
@@ -32,6 +60,7 @@ export default {
       }
 
       const reloadPage = () => {
+        store.commit('clearSWUpdate');
         setTimeout(() => {
           window.location.reload();
         }, 100); // slight delay to allow cache clearing

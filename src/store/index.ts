@@ -37,8 +37,18 @@ export default new Vuex.Store({
     isApplying: false,
     isGlobal: false,
     garmentsCount: 0,
+    swUpdateAvailable: false,
+    swRegistration: null,
   },
   mutations: {
+    setSWUpdate(state, registration) {
+      state.swUpdateAvailable = true;
+      state.swRegistration = registration;
+    },
+    clearSWUpdate(state) {
+      state.swUpdateAvailable = false;
+      state.swRegistration = null;
+    },
     setGarmentsCount(state, count) {
       state.garmentsCount = count;
     },
