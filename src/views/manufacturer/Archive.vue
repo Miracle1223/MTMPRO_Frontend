@@ -500,10 +500,11 @@
           const location = window.location.origin;
           const resp = await vm.$http.post(
             `/garment/portal/download-garment-pdf/${garmentId}?isMeasurement=${isMeasurement}`,
-            { location: location }
+            { location: location },
+            { responseType: 'blob' }
           );
-          const arr = new Uint8Array(resp.data.data);
-          const blob = new Blob([arr], { type: 'application/pdf' });
+          // const arr = new Uint8Array(resp.data.data);
+          const blob = new Blob([resp.data], { type: 'application/pdf' });
           const a = document.createElement('a');
           a.style.display = 'none';
           const url = window.URL.createObjectURL(blob);

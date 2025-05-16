@@ -2324,10 +2324,11 @@
           `/garment/download-garment-pdf/${garmentId}/${storeId}`,
           {
             location: location,
-          }
+          },
+          { responseType: 'blob' }
         );
-        const arr = new Uint8Array(resp.data.data);
-        const blob = new Blob([arr], { type: 'application/pdf' });
+        // const arr = new Uint8Array(resp.data.data);
+        const blob = new Blob([resp.data], { type: 'application/pdf' });
         const a = document.createElement('a');
         a.style.display = 'none';
         const url = window.URL.createObjectURL(blob);
