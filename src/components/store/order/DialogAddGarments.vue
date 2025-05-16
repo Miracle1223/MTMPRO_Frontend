@@ -121,6 +121,7 @@
                             small
                             icon
                             class="ml-2"
+                            :disabled="isFreeTier && selectedItems === addLimit"
                             @click="manu.quantity++, selectedItems++"
                           >
                             <v-icon size="20">mdi-plus</v-icon>
@@ -412,7 +413,16 @@
       document.addEventListener('keydown', this.toggleExpandWithNumber);
     },
     computed: {
-      ...mapGetters(['storeId', 'isGarmentShortcutEnabled', 'ongoingCustomer']),
+      ...mapGetters([
+        'storeId',
+        'isGarmentShortcutEnabled',
+        'ongoingCustomer',
+        'isFreeTier',
+        'garmentsCount',
+      ]),
+      addLimit() {
+        return 15 - this.garmentsCount;
+      },
       disableAddButton() {
         if (this.selectedItems === 0) {
           return true;

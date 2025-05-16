@@ -316,6 +316,29 @@
           <span class="ml-2">days remaining</span>
         </v-card-text>
 
+        <!-- Progress bar -->
+        <template
+          v-if="
+            $auth.isAuthenticated && storeId && garmentsCount < 15 && isFreeTier
+          "
+        >
+          <div
+            class="d-flex align-center text-xs"
+            style="min-width: 250px; font-size: 14px"
+          >
+            <v-progress-linear
+              :value="(garmentsCount / 15) * 100"
+            ></v-progress-linear>
+            {{ garmentsCount }}/15
+          </div>
+        </template>
+        <template v-else-if="$auth.isAuthenticated && storeId && isFreeTier">
+          <div class="text-xs" style="min-width: 250px; font-size: 13px">
+            <v-progress-linear :value="100" color="red"></v-progress-linear>
+            <span class="ml-2">You've reached max limit. Please upgrade</span>
+          </div>
+        </template>
+
         <!-- Add New Button -->
         <v-menu
           left
@@ -968,6 +991,7 @@
     },
     methods: {
       ...mapActions([
+        'fetchGarmentsCount',
         'setStore',
         'setPortal',
         'addNotification',
@@ -1191,6 +1215,7 @@
         try {
           const resp = await vm.$http.get(`/stores/${vm.storeId}`);
           vm.setStore(resp.data);
+          this.fetchGarmentsCount(vm.storeId);
           vm.hasManuPortal = await vm.checkHasManuPortal();
           return resp.data;
         } catch (error) {
@@ -1307,23 +1332,26 @@
       },
     },
     computed: {
-      ...mapGetters([
-        'storeId',
-        'storeLogo',
-        'isPOEnabled',
-        'isReviewProcess',
-        'isUseReviewProcess',
-        'storeName',
-        'curStoreName',
-        'isCalendarEnabled',
-        'portalId',
-        'portalName',
-        'hasUnreadNotifications',
-        'numberOfUnreadNotifications',
-        'pinnedOrders',
-        'isReloadRequired',
-        'pinNavDrawer',
-      ]),
+      ...mapGetters({
+        storeId: 'storeId',
+        storeLogo: 'storeLogo',
+        isPOEnabled: 'isPOEnabled',
+        isReviewProcess: 'isReviewProcess',
+        isUseReviewProcess: 'isUseReviewProcess',
+        storeName: 'storeName',
+        curStoreName: 'curStoreName',
+        isCalendarEnabled: 'isCalendarEnabled',
+        portalId: 'portalId',
+        portalName: 'portalName',
+        hasUnreadNotifications: 'hasUnreadNotifications',
+        numberOfUnreadNotifications: 'numberOfUnreadNotifications',
+        pinnedOrders: 'pinnedOrders',
+        isReloadRequired: 'isReloadRequired',
+        pinNavDrawer: 'pinNavDrawer',
+        hideGlobalUi: 'isGlobal',
+        garmentsCount: 'garmentsCount',
+        isFreeTier: 'isFreeTier',
+      }),
       routerKey() {
         if (this.$route.name === 'orders-details') {
           return this.$route.path;

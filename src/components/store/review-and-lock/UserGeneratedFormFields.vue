@@ -629,9 +629,7 @@
             );
           });
           checkVisibleFields(fields, true);
-          childFields = childFields.filter(
-            (field) => field.isVisible && field.inputType !== 'WRAP_SECTION'
-          );
+          childFields = childFields.filter((field) => field.isVisible);
         }
         childFields = childFields.filter((field) => {
           if (field.isHideEmpty && checkEmpty(field)) {
