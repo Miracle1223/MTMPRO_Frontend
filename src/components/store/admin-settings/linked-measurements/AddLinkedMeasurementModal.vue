@@ -32,6 +32,18 @@
                 hint="Example 'Skin Chest'"
               ></v-text-field>
             </v-form>
+            <v-select
+              v-model="selectedMeasurementType"
+              :items="measurementTypeOptions"
+              item-text="text"
+              item-value="value"
+              dense
+              outlined
+              class="pr-3 mb-4"
+              hide-details
+              placeholder="Measurement Type"
+              v-if="option != 'options'"
+            ></v-select>
           </v-col>
           <v-spacer></v-spacer>
           <v-col class="col-md-6 col-sm-6 col-xs-12 col-12">
@@ -93,6 +105,14 @@
           hide-default-footer
           style="min-height: 150px"
         >
+          <template v-slot:item.fieldName="{ item }">
+            <div>
+              {{ item.fieldName }}
+              <div v-if="item.field.measurementType" class="caption grey--text">
+                {{ item.field.measurementType }}
+              </div>
+            </div>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small color="error" icon @click="removeItem(item)">
               <v-icon size="16">mdi-trash-can-outline</v-icon>
@@ -163,6 +183,13 @@
           { text: 'Option', value: 'optionName', width: '20%' },
           { value: 'action', sortable: false, align: 'right', width: '50px' },
         ],
+        measurementTypeOptions: [
+          { text: 'Skin', value: 'Skin' },
+          { text: 'Finished', value: 'Finished' },
+          { text: 'Posture', value: 'Posture' },
+          { text: 'Other', value: 'Other' },
+        ],
+        selectedMeasurementType: null,
         linkName: '',
         dataForMeasurement: [],
         dataForOption: [],
@@ -190,6 +217,7 @@
       init() {
         this.option = 'measurements';
         this.linkName = '';
+        this.selectedMeasurementType = null;
         this.valid = true;
         this.dataForMeasurement = [];
         this.dataForOption = [];
@@ -230,6 +258,7 @@
             storeId: vm.storeId,
             fieldIds: [],
             optionIds: [],
+            suggestionMeasurementType: vm.selectedMeasurementType,
           };
           payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
           if (vm.option == 'options') {
