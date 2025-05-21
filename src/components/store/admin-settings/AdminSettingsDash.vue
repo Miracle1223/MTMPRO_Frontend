@@ -89,7 +89,12 @@
               Active Manufacturers
             </div>
             <div class="mt-4">
-              <v-btn depressed class="mr-2" @click="$refs.createModal.open()">
+              <v-btn
+                depressed
+                class="mr-2"
+                @click="$refs.createModal.open()"
+                :disabled="isFreeTier && storeInfo.numberOfManufacturers >= 2"
+              >
                 <v-icon size="16" left>mdi-plus</v-icon>
                 Add Manufacturer
               </v-btn>
@@ -257,6 +262,7 @@
         'isLinkedEnabled',
         'isCalendarEnabled',
         'isPOEnabled',
+        'isFreeTier',
       ]),
       itemsforTemplate() {
         this.forms.forEach((el) => {

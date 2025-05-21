@@ -29,6 +29,7 @@
                   @click="downloadForm()"
                   class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
+                  :disabled="isGarmentTypePage"
                 >
                   <v-icon size="17" left>mdi-table</v-icon>
                   Download Excel Worksheet
@@ -117,7 +118,7 @@
                     :sectionFields="sectionFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
-                    :form="prevItem"
+                    :form="prevItem || prevGt"
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
@@ -242,10 +243,14 @@
         }
       },
       formId() {
-        return this.prevItem ? this.prevItem.id : null;
+        return this.prevItem ? this.prevItem.id : this.prevGt.id;
       },
       isDisplayPostureField() {
-        return this.prevItem ? this.prevItem.isDisplayPostureField : true;
+        return this.prevItem
+          ? this.prevItem.isDisplayPostureField
+          : this.prevGt
+          ? this.prevGt.isDisplayPostureField
+          : true;
       },
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
@@ -423,8 +428,8 @@
             options
           );
           this.$emit('field-update', {
-            id: vm.garmentTypeId,
-            length: gttToFields.length,
+            ...this.prevGt,
+            length: sectionGttToFields.length + designGttToFields.length,
           });
         } catch (error) {
           const obj = {
@@ -602,12 +607,12 @@
               ...vm.sectionFields,
               ...vm.mainFields,
             ];
-            vm.garment[1].name = vm.garmentType;
+            vm.garment[1].name = vm.garmentType || vm.prevGt.name;
             vm.garment[1].sections = [];
-            vm.garment[1].formObj = vm.prevItem;
+            vm.garment[1].formObj = vm.prevItem || vm.prevGt;
             vm.garment[1].measurementSection = null;
-            vm.garment[1].garmentType = vm.prevItem.garmentType;
-            vm.garment[1].manufacturer = vm.prevItem.manufacturer;
+            vm.garment[1].garmentType = vm.prevItem?.garmentType || vm.prevGt;
+            vm.garment[1].manufacturer = vm.prevItem?.manufacturer || {};
           }
           this.checkMeasurementSections();
           setTimeout(() => {
@@ -675,6 +680,7 @@
       },
       closePreviewMode() {
         this.previewMode = false;
+        this.fetchFields();
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);

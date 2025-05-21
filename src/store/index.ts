@@ -32,10 +32,26 @@ export default new Vuex.Store({
     defaultCamera: '',
     defaultCameraForMobile: '',
     isOpenMeasurement: false,
+    isOpenMasterMeasurement: false,
     isOpenModalInSettings: false,
     isApplying: false,
+    isGlobal: false,
+    garmentsCount: 0,
+    swUpdateAvailable: false,
+    swRegistration: null,
   },
   mutations: {
+    setSWUpdate(state, registration) {
+      state.swUpdateAvailable = true;
+      state.swRegistration = registration;
+    },
+    clearSWUpdate(state) {
+      state.swUpdateAvailable = false;
+      state.swRegistration = null;
+    },
+    setGarmentsCount(state, count) {
+      state.garmentsCount = count;
+    },
     setLoading(state, isLoading) {
       state.loading = isLoading;
     },
@@ -154,6 +170,9 @@ export default new Vuex.Store({
     setOpenMeasurement(state, isOpenMeasurement) {
       state.isOpenMeasurement = isOpenMeasurement;
     },
+    setOpenMasterMeasurement(state, isOpenMasterMeasurement) {
+      state.isOpenMasterMeasurement = isOpenMasterMeasurement;
+    },
     setOpenModalInSettings(state, isOpenModalInSettings) {
       state.isOpenModalInSettings = isOpenModalInSettings;
     },
@@ -166,6 +185,9 @@ export default new Vuex.Store({
     ) {
       state.store.isMasterMeasurementFormEnabledForStore =
         isMasterMeasurementFormEnabledForStore;
+    },
+    setIsGlobal(state, isGlobal) {
+      state.isGlobal = isGlobal;
     },
   },
   actions: {
@@ -225,6 +247,9 @@ export default new Vuex.Store({
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit('setOpenMeasurement', isOpenMeasurement);
+    },
+    setOpenMasterMeasurement(context, isOpenMasterMeasurement) {
+      context.commit('setOpenMasterMeasurement', isOpenMasterMeasurement);
     },
     setIsApplying(context, isApplying) {
       context.commit('setIsApplying', isApplying);
@@ -427,9 +452,22 @@ export default new Vuex.Store({
     setOpenModalInSettings(context, isOpenModalInSettings) {
       context.commit('setOpenModalInSettings', isOpenModalInSettings);
     },
+    setIsGlobal(context, isGlobal) {
+      context.commit('setIsGlobal', isGlobal);
+    },
+    async fetchGarmentsCount({ commit }, storeId) {
+      try {
+        const resp = await http.get(`/stores/${storeId}`);
+        const response = resp.data;
+        commit('setGarmentsCount', response.garmentsCount);
+      } catch (error) {
+        console.error('Error', error);
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
+    garmentsCount: (state) => state.garmentsCount,
 
     // store
     storeId: (state) => state.storeId,
@@ -441,6 +479,7 @@ export default new Vuex.Store({
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
+    isFreeTier: (state) => state.store?.isFreeTier,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     isLogicField: (state) =>
@@ -478,6 +517,7 @@ export default new Vuex.Store({
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
     isOpenMeasurement: (state) => state.isOpenMeasurement,
+    isOpenMasterMeasurement: (state) => state.isOpenMasterMeasurement,
     isMeasurementBoundary: (state) =>
       state.store && state.store.isMeasurementBoundary,
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
@@ -493,6 +533,7 @@ export default new Vuex.Store({
     defaultCamera: (state) => state.defaultCamera,
     defaultCameraForMobile: (state) => state.defaultCameraForMobile,
     isApplying: (state) => state.isApplying,
+    isGlobal: (state) => state.isGlobal,
   },
   modules: {
     customer,

@@ -1055,6 +1055,24 @@ const addDelay = async (ms) => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
 
+const getPronoun = (pronoun) => {
+  const pronounsObj = {
+    he: 'He/Him',
+    she: 'She/Her',
+    they: 'They/Them',
+  };
+  return pronounsObj[pronoun] || pronoun;
+};
+
+const globalErrorShow = async (vmInstance, error) => {
+  const message = error?.response?.statusText || 'An error occurred';
+  const obj = {
+    message: `${message}`,
+    color: 'error',
+  };
+  vmInstance.$root.openSnackbar(obj);
+};
+
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
@@ -1101,4 +1119,6 @@ export {
   LONG_TAP_TIMEOUT,
   Carriers,
   addDelay,
+  getPronoun,
+  globalErrorShow,
 };

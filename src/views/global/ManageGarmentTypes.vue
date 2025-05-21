@@ -80,7 +80,7 @@
     </v-card>
     <manage-template
       ref="mt"
-      @field-update="updateGarmentCount"
+      @field-update="updateGarment"
       @closed="$router.push('/garment-types')"
     ></manage-template>
   </v-container>
@@ -90,6 +90,7 @@
   import CreateGarmentTypeModal from '@/components/global/garmentTypes/CreateGarmentTypeModal';
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
   import { mapActions } from 'vuex';
+  import { globalErrorShow } from '@/utils/utils';
   export default {
     props: {
       to: String,
@@ -118,11 +119,7 @@
         await this.getGarmentTypes();
         this.setLoading(false);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
+        globalErrorShow(this, error);
       }
     },
     methods: {
@@ -136,16 +133,22 @@
         this.getGarmentTypes();
       },
       async getGarmentTypes() {
-        const resp = await this.$http.get('/garment-types');
-        this.garmentTypes = resp.data;
-        this.garmentTypes.forEach((element, index) => {
-          element['sNo'] = ++index;
-        });
+        try {
+          const resp = await this.$http.get('/garment-types');
+          this.garmentTypes = resp.data;
+          this.garmentTypes.forEach((element, index) => {
+            element['sNo'] = ++index;
+          });
+        } catch (error) {
+          throw error;
+        }
       },
-      updateGarmentCount({ id, length }) {
-        if (!id) return;
-        let garment = this.garmentTypes.find((gar) => gar.id === id);
-        garment.length = length;
+      updateGarment(updatedGarment) {
+        if (!updatedGarment.id) return;
+        const garment = this.garmentTypes.find(
+          (gar) => gar.id === updatedGarment.id
+        );
+        if (garment) Object.assign(garment, updatedGarment);
       },
     },
   };

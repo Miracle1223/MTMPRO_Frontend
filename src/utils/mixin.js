@@ -48,6 +48,48 @@ export default {
         return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
       }
     },
+    setValueMultiselectID(item) {
+      const { value } = item.gtfs;
+      let splitedValue = [];
+      if (value && isNaN(value[0])) {
+        const splitedValueByComma = value.split(',');
+        splitedValueByComma.forEach((element) => {
+          if (element) {
+            let val = element.split('->');
+            const FindItem = item.field.options.filter(
+              (el) => val[0] === el.value
+            );
+            if (FindItem?.length > 0) {
+              splitedValue.push(FindItem[0].id);
+            }
+          }
+        });
+      } else if (value === '') {
+        return splitedValue;
+      } else if (value || value == 0) {
+        splitedValue = value.split(',').map((el) => parseInt(el));
+      }
+      return splitedValue;
+    },
+    setValueSingleselectID(item) {
+      const { value } = item.gtfs;
+      const { options } = item.field;
+      let val = value.split('->');
+      let index = null;
+      if (options.length) {
+        options.forEach((el) => {
+          if (el.value === val[0]) {
+            index = el.id;
+          }
+        });
+      }
+      if (index === 0 || index) {
+        return index;
+      } else {
+        const splitedValue = value.split();
+        return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
+      }
+    },
     arraysEqual(a, b) {
       if (a == null || b == null) return false;
       for (var i = 0; i < a.length; ++i) {

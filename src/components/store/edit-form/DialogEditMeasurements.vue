@@ -854,13 +854,27 @@
                                 mdi-hanger
                               </v-icon>
                               <span
-                                v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
-                                class="mr-6"
-                              ></span>
-                              {{ cfsubitem.name }}
-                              <span v-if="cfsubitem.required" class="asterisk">
-                                *
+                                :class="{
+                                  'mr-1': cfsubitem.status === 'draft',
+                                }"
+                              >
+                                <span
+                                  v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
+                                  class="mr-6"
+                                ></span>
+                                {{ cfsubitem.name }}
+                                <span
+                                  v-if="cfsubitem.required"
+                                  class="asterisk"
+                                >
+                                  *
+                                </span>
                               </span>
+                              <ItemListChip
+                                v-if="cfsubitem.status === 'draft'"
+                                name="Draft Preview"
+                                color="draft"
+                              />
                               <!-- measurement type in list -->
                               <div
                                 class="caption grey--text list-measurement-type"
@@ -1429,6 +1443,7 @@
   } from '@/utils/logicUtils';
   import { mapActions, mapGetters } from 'vuex';
   import { init } from 'logrocket';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditMeasurementModal',
@@ -1497,6 +1512,7 @@
       EditDesignSelectNumericTryOn,
       EditDesignAlterationField,
       MeasurementProfileChip,
+      ItemListChip,
     },
     data() {
       return {
@@ -1729,59 +1745,19 @@
           // let measurementData = JSON.parse(JSON.stringify(vm.garment));
           let measurementData = [];
           this.garment.forEach((el) => {
-            const arr = [...el.form];
-            // if (
-            //   !this.previewMode &&
-            //   !this.templateMode &&
-            //   this.ongoingCustomer &&
-            //   el.manufacturer &&
-            //   el.garmentType &&
-            //   el.garmentType.id &&
-            //   el.manufacturer.id
-            // ) {
-            //   const tryonSizeField = this.tryonSizeFields.find((field) => {
-            //     return (
-            //       field.customerId == this.ongoingCustomer.id &&
-            //       field.garmentTypeId == el.garmentType.id &&
-            //       field.manufacturerId == el.manufacturer.id
-            //     );
-            //   });
-            //   if (tryonSizeField) {
-            //     arr.unshift({
-            //       adminSnapshot: true,
-            //       createdBy: "managedForm",
-            //       extra: "list,md,none,none",
-            //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-            //       globalField: null,
-            //       globalStatus: true,
-            //       header: "Custom form",
-            //       hint: "",
-            //       id: 0,
-            //       inputType: "TRY_ON_SIZE",
-            //       tryonSizeField: true,
-            //       isGlobal: true,
-            //       isTopField: false,
-            //       isVisible: true,
-            //       logic: "",
-            //       mfCode: null,
-            //       name: "Try-on Size",
-            //       options: [],
-            //       parentGarmentType: {},
-            //       parentManufacturer: {},
-            //       required: false,
-            //       selectStatus: true,
-            //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-            //       sortOrder: 0,
-            //       store: null,
-            //       tid: -1,
-            //       toShow: true,
-            //       type: "MEASUREMENT",
-            //     });
-            //   }
-            // }
+            const filteredForm = el.form.filter((field) => {
+              return field.status !== 'draft' || this.previewMode;
+            });
+            filteredForm.forEach((field) => {
+              if (Array.isArray(field.options)) {
+                field.options = field.options.filter((option) => {
+                  return option.status !== 'draftItem' || this.previewMode;
+                });
+              }
+            });
             measurementData.push({
               ...el,
-              form: arr,
+              form: filteredForm,
             });
           });
 
@@ -1999,12 +1975,22 @@
           let tcounter = 0;
 
           if (vm.useTemplate) {
-            if (vm.curTemplate && vm.curTemplate.activeSectionId) {
+            const sections = vm.curSelectedGarmentGroup?.sections;
+            const getSection = (id = null) => {
+              return sections.find((el) => (id ? el.id === id : el.selected));
+            };
+            if (
+              vm.curTemplate &&
+              vm.curTemplate.id &&
+              sections &&
+              sections.length
+            ) {
+              const templateActiveTab = getSection(
+                vm.curTemplate.activeSectionId
+              );
               vm.handleUpdateSelectedMeasurementSection(
                 vm.curSelectedGarmentGroup,
-                {
-                  id: vm.curTemplate.activeSectionId,
-                }
+                templateActiveTab
               );
             }
             measurementData.forEach((el) => {
@@ -2015,10 +2001,6 @@
               el.form.forEach((field) => {
                 const curField = vm.templateData.find((data) => {
                   return data.field.id == field.id;
-                  // return (
-                  //   data.field.name == field.name &&
-                  //   data.field.inputType == field.inputType
-                  // );
                 });
 
                 if (!curField) {
@@ -2060,11 +2042,8 @@
                 }
               });
             });
-
-            if (vm.useTemplate) {
-              this.saveData();
-              this.setComponent();
-            }
+            this.saveData();
+            this.setComponent();
             vm.useTemplate = false;
           }
 
@@ -2076,11 +2055,6 @@
                 if (vm.checkForm && this.isValidField(field)) {
                   field.toShow = false;
                 }
-                // if (field.toShow) {
-                //   sectionContainsRequiredFields = true;
-                //   field.tid = tcounter;
-                //   tcounter += 1;
-                // }
                 if (
                   field.inputType === 'SECTION' ||
                   field.inputType === 'TRY_ON_SIZE' ||
@@ -2363,7 +2337,10 @@
               let selectedItem = [];
               if (el.selected) {
                 for (let i of el.selected) {
-                  selectedItem.push(el.options[i].value);
+                  const selectedOption = el.options.find(
+                    (option) => option.id === i
+                  );
+                  selectedItem.push(selectedOption.value);
                 }
                 obj.value = selectedItem.toString();
               } else {
@@ -2371,7 +2348,10 @@
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
-                obj.value = el.options[el.selected].value.toString();
+                const selectedOption = el.options.find(
+                  (option) => option.id === el.selected
+                );
+                obj.value = selectedOption.value.toString();
               } else {
                 obj.value = '';
               }
@@ -2767,6 +2747,21 @@
             const resp = await vm.$http.get(
               `/tryon-size-template/single/${param.id}`
             );
+            const sections = this.curSelectedGarmentGroup?.sections;
+            if (sections && sections.length) {
+              const getSection = (id = null) => {
+                return sections.find((el) => (id ? el.id === id : el.selected));
+              };
+              const templateActiveSection = getSection(
+                resp.data[0].templateDetail.activeSectionId
+              );
+              if (templateActiveSection) {
+                this.handleClickMeasurementSection(
+                  this.curSelectedGarmentGroup,
+                  templateActiveSection
+                );
+              }
+            }
             await vm.updateTryonSizeField(param);
             vm.templateData = resp.data;
           } else {
@@ -2820,7 +2815,7 @@
         }
 
         if (field.inputType === 'SINGLE_SELECT') {
-          let v = field.options[field.selected];
+          let v = field.options.find((option) => option.id === field.selected);
           let value = null;
           if (v) {
             value = v.value;
@@ -3387,9 +3382,9 @@
           vm.defaultProfileFields = resp.data.map((item) => {
             const inputType = item.field.inputType;
             if (inputType === 'MULTI_SELECT') {
-              item.selected = vm.setValueMultiselect(item);
+              item.selected = vm.setValueMultiselectID(item);
             } else if (inputType === 'SINGLE_SELECT') {
-              item.selected = vm.setValueSingleselect(item);
+              item.selected = vm.setValueSingleselectID(item);
             } else {
               item.selected = item.gtfs.value;
             }

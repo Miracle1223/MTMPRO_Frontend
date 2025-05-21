@@ -26,12 +26,12 @@
             >
               <v-card
                 :input-value="active"
-                @click="select(op.index)"
-                @keydown.enter="handleEnter(op.index)"
+                @click="select(op.id)"
+                @keydown.enter="handleEnter(op.id)"
                 flat
                 class="d-flex flex-column align-stretch w-100 gallery-card"
                 :class="[
-                  settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '',
+                  settings.indexOf(op.id) >= 0 ? 'gallery-selected' : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
                   op.itemType === 'WRITE_IN'
                     ? 'justify-center write-in-background'
@@ -43,7 +43,7 @@
                 <!-- checkmark -->
 
                 <v-icon
-                  v-if="settings.indexOf(op.index) >= 0"
+                  v-if="settings.indexOf(op.id) >= 0"
                   size="24"
                   color="primary"
                   class="checkmark-active"
@@ -78,6 +78,12 @@
                   <div class="black--text" style="font-size: 0.9rem">
                     {{ op.value }}
                   </div>
+                  <ItemListChip
+                    v-if="op.status === 'draftItem'"
+                    name="Draft Item"
+                    color="draft"
+                    class="align-self-center"
+                  />
                   <!-- manf code -->
                   <div class="manf-code" v-if="showManuCode">
                     {{ op.mfCode }}
@@ -96,7 +102,7 @@
                   >
                     <write-in-option
                       :option="op"
-                      :disabled="settings.indexOf(op.index) === -1"
+                      :disabled="settings.indexOf(op.id) === -1"
                       @content-changed="dataChanged = true"
                       @update-option="$emit('update-option')"
                     />
@@ -128,7 +134,12 @@
               class="caps pl-8 pt-8 pb-2"
             >
               {{ op.value }}
-
+              <ItemListChip
+                v-if="op.status === 'draftItem'"
+                name="Draft Item"
+                color="draft"
+                class="text-none no-letter-spacing"
+              />
               <!-- manf code -->
               <div class="header-manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
@@ -136,8 +147,8 @@
             </v-card-subtitle>
             <v-list-item
               v-else-if="isVisible(op)"
-              :value="index"
-              @keydown.enter="handleEnter(index)"
+              :value="op.id"
+              @keydown.enter="handleEnter(op.id)"
               tabindex="-1"
               class="pl-4 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
@@ -161,6 +172,11 @@
                         {{ op.mfCode }}
                       </div>
                     </div>
+                    <ItemListChip
+                      v-if="op.status === 'draftItem'"
+                      name="Draft Item"
+                      color="draft"
+                    />
                     <div v-if="op.itemType === 'WRITE_IN'">
                       <write-in-option
                         :option="op"
@@ -215,12 +231,14 @@
   import { getSelectOptionItems } from '@/utils/utils';
   import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
   import GalleryImage from './components/GalleryImage.vue';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditDesignMultipleSelectField',
     components: {
       WriteInOption,
       GalleryImage,
+      ItemListChip,
     },
     mixins: [mixin],
     props: {
@@ -311,15 +329,16 @@
       setDefault() {
         this.parseExtraField(this.item);
         if (Object.keys(this.item).length) {
-          this.settings = this.item.selected || [];
+          const selectedOption = this.item.selected.filter((id) =>
+            this.item.options.some((option) => option.id === id)
+          );
+          this.settings = this.item.selected ? selectedOption : [];
           // this.initialVal = this.item.selected ? this.item.selected : [-1];
           const typeOfSelectedVal = typeof this.item.selected;
           if (typeOfSelectedVal !== 'object') {
             this.initialVal = [-1];
           } else {
-            this.initialVal = this.item.selected
-              ? [...this.item.selected]
-              : [-1];
+            this.initialVal = this.item.selected ? selectedOption : [-1];
           }
           this.$forceUpdate();
         }
@@ -383,5 +402,8 @@
   }
   .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
     font-size: 24px;
+  }
+  .no-letter-spacing {
+    letter-spacing: normal !important;
   }
 </style>

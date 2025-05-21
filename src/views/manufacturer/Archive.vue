@@ -12,174 +12,52 @@
             style="max-width: 250px"
             dense
             prepend-inner-icon="mdi-magnify"
+            v-model="searchGarment"
           ></v-text-field>
         </div>
         <v-tabs v-model="tab" ref="tabs" color="#444">
           <v-tab href="#completed">Completed</v-tab>
           <v-tab href="#cancelled">Cancelled</v-tab>
           <v-tabs-items :value="tab" class="pt-1">
-            <v-tab-item value="completed" class="mb-10" :transition="false">
+            <v-tab-item :value="tab" class="mb-10" :transition="false">
               <v-card-text class="pa-0">
                 <v-data-table
+                  fixed-header
+                  flat
                   ref="dataTable"
                   mobile-breakpoint="200"
-                  fixed-header
-                  hide-default-footer
                   class="status-check custom-scroll"
                   loading-text="Loading garments..."
-                  disable-pagination
-                  :headers="completedHeader"
-                  :items="completedGarments"
+                  no-data-text="No Data"
+                  no-results-text="No search result"
+                  :headers="tableHeader"
                   :loading="isLoading"
-                  flat
-                  no-data-text="No Data"
+                  :items="curPageItems"
                   :item-class="itemRowBackground"
+                  :items-per-page="itemsPerPage"
+                  :footer-props="{
+                    itemsPerPageOptions: [5, 10, 15, 20, 50, 100],
+                  }"
+                  :server-items-length="
+                    tab == 'completed'
+                      ? completedGarmentsTotalItems
+                      : cancelledGarmentsTotalItems
+                  "
+                  :page="
+                    tab == 'completed'
+                      ? completedGarmentsCurPage
+                      : cancelledGarmentsCurPage
+                  "
+                  @update:page="updatePagination"
+                  @update:items-per-page="updateItemsPerPage"
                 >
                   <template v-slot:[`item.created`]="{ item }">
                     <date-span :date="item.created" />
                   </template>
-                  <template v-slot:[`item.store`]="{ item }">
-                    {{ storeName(item) }}
-                  </template>
-                  <template v-slot:[`item.customer`]="{ item }">
-                    {{ item.customer }}
-                  </template>
-                  <template v-slot:[`item.mfrRef`]="{ item }">
-                    {{ item.mfrRef }}
-                  </template>
-                  <template v-slot:[`item.estShippingDate`]="{ item }">
-                    {{ item.estShippingDate }}
-                  </template>
-                  <template v-slot:[`item.priority`]="{ item }">
-                    <span class="text-capitalize">{{ item.priority }}</span>
-                  </template>
-                  <template v-slot:[`item.fabric`]="{ item }">
-                    <div class="d-flex flex-column">
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName }}</div>
-                        <div v-if="item.fabricNumber">
-                          &nbsp;{{ item.fabricNumber }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.firstFabricStatus"
-                            :sendDate="item.firstFabricSendDate"
-                          />
-                        </div>
-                      </div>
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName2 }}</div>
-                        <div v-if="item.fabricNumber2">
-                          &nbsp;{{ item.fabricNumber2 }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.secondFabricStatus"
-                            :sendDate="item.secondFabricSendDate"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <template v-slot:[`item.status`]="{ item }">
-                    <!-- Current Status Chip -->
-                    <div class="d-flex align-center">
-                      <v-chip
-                        class="px-2"
-                        dark
-                        small
-                        label
-                        :color="item.statuses.color"
-                      >
-                        {{ item.statuses.name }}
-                      </v-chip>
-                    </div>
-                  </template>
-                  <template v-slot:[`item.priorityCol`]="{ item }">
-                    <v-icon v-if="item.priority === 'rush'" color="error">
-                      mdi-timer
-                    </v-icon>
-                  </template>
-
-                  <template v-slot:[`item.expectedBy`]="{ item }">
-                    <date-span :date="item.expectedBy" />
-                  </template>
-                  <template v-slot:[`item.statusDate`]="{ item }">
-                    <div v-if="item.isExpired" class="expired-day">
-                      {{ diffDate(item.status_date) }}
-                    </div>
-                    <div v-else>{{ diffDate(item.status_date) }}</div>
-                  </template>
-                  <!-- Actions -->
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="{ on }">
-                        <v-btn icon @click="downloadPdf(item, false)" v-on="on">
-                          <v-icon size="19">mdi-tray-arrow-down</v-icon>
-                        </v-btn>
-                      </template>
-                      <span>Download</span>
-                    </v-tooltip>
-                    <v-tooltip bottom>
-                      <template v-slot:activator="{ on }">
-                        <v-btn icon @click="viewForm(item)" v-on="on">
-                          <v-icon size="19">mdi-file-eye-outline</v-icon>
-                        </v-btn>
-                      </template>
-                      <span>Preview</span>
-                    </v-tooltip>
-                    <v-tooltip bottom>
-                      <template v-slot:activator="{ on }">
-                        <v-btn
-                          icon
-                          @click="
-                            $refs.garmentStatusTimeline.open(
-                              item.garmentId,
-                              item.submittedUser,
-                              item.createdBy,
-                              item.garmentType,
-                              item.fabric.fabricImage,
-                              item.garmentNumber,
-                              item.form &&
-                                item.form.manufacturer &&
-                                item.form.manufacturer.showName,
-                              item.garmentStatus
-                            )
-                          "
-                          v-on="on"
-                        >
-                          <v-icon size="19">mdi-history</v-icon>
-                        </v-btn>
-                      </template>
-                      <span>Garment History</span>
-                    </v-tooltip>
-                  </template>
-                </v-data-table>
-              </v-card-text>
-            </v-tab-item>
-            <v-tab-item value="cancelled" class="mb-10" :transition="false">
-              <v-card-text class="pa-0">
-                <v-data-table
-                  ref="dataTable"
-                  mobile-breakpoint="200"
-                  fixed-header
-                  hide-default-footer
-                  class="status-check custom-scroll"
-                  loading-text="Loading garments..."
-                  disable-pagination
-                  :headers="header"
-                  :items="cancelledGarments"
-                  :loading="isLoadingCancelled"
-                  flat
-                  no-data-text="No Data"
-                  :item-class="itemRowBackground"
-                >
-                  <template v-slot:[`item.created`]="{ item }">
-                    <date-span :date="item.created" />
-                  </template>
-                  <template v-slot:[`item.cancelledDate`]="{ item }">
+                  <template
+                    v-if="tab !== 'completed'"
+                    v-slot:[`item.cancelledDate`]="{ item }"
+                  >
                     <date-span :date="item.cancelledDate" />
                   </template>
                   <template v-slot:[`item.store`]="{ item }">
@@ -334,6 +212,7 @@
     invalidStatus,
     convertOrderStatus,
   } from '@/utils/statusUtils';
+  import { globalErrorShow } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import AddShipmentModal from '@/components/manufacturer/shipping/AddShipmentModal.vue';
   import GarmentStatusTimelineForManufacturer from '@/components/manufacturer/status/GarmentStatusTimelineForManufacturer';
@@ -352,11 +231,9 @@
     filters,
     data() {
       return {
-        loading: false,
         language: 'eng',
         tab: 'completed',
         isLoading: false,
-        isLoadingCancelled: false,
         completedGarments: [],
         cancelledGarments: [],
         orderStatuses,
@@ -373,9 +250,19 @@
         order: {},
         fields: {},
         loadingRLModal: false,
-        header: [
+        completedGarmentsCurPage: 1,
+        cancelledGarmentsCurPage: 1,
+        completedGarmentsTotalItems: 0,
+        cancelledGarmentsTotalItems: 0,
+        itemsPerPage: 20,
+        searchGarment: '',
+      };
+    },
+    computed: {
+      ...mapGetters(['portalId', 'ongoingCustomer']),
+      tableHeader() {
+        const baseHeader = [
           { text: 'Rcvd', value: 'created', width: 60 },
-          { text: 'Cancelled Date', value: 'cancelledDate' },
           // { text: "", value: "createdBy", width: 40, sortable: false },
           {
             text: 'Account',
@@ -425,18 +312,33 @@
             sortable: false,
             cellClass: 'actions',
           },
-        ],
-      };
-    },
-    computed: {
-      ...mapGetters(['portalId', 'ongoingCustomer']),
-      completedHeader() {
-        return this.header.filter((el) => el.value !== 'cancelledDate');
+        ];
+        if (this.tab === 'cancelled') {
+          baseHeader.splice(1, 0, {
+            text: 'Cancelled Date',
+            value: 'cancelledDate',
+          });
+        }
+        return baseHeader;
+      },
+      curPageItems() {
+        const allItems =
+          this.tab === 'completed'
+            ? this.completedGarments
+            : this.cancelledGarments;
+        if (!this.searchGarment) return allItems;
+        return allItems.filter((item) =>
+          this.customSearch(this.searchGarment, item)
+        );
       },
     },
     mounted() {
-      this.getCompletedGarments();
-      this.getCancelledGarments();
+      this.fetchPaginatedGarment(this.tab);
+    },
+    watch: {
+      tab(newTab) {
+        this.fetchPaginatedGarment(newTab);
+      },
     },
     methods: {
       ...mapActions({
@@ -446,6 +348,21 @@
         fetchCustomerWithNoLoadingOnPortal:
           'customer/fetchCustomerWithNoLoadingOnPortal',
       }),
+      customSearch(searchText, item) {
+        const normalize = (str) =>
+          (str || '').toString().toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const search = normalize(searchText);
+        return (
+          normalize(item.customer).includes(search) ||
+          normalize(item.mfrRef).includes(search) ||
+          normalize(item.store).includes(search) ||
+          normalize(item.garmentType).includes(search) ||
+          normalize(item.garmentNumber).includes(search) ||
+          normalize(item.form?.manufacturer?.name).includes(search) ||
+          normalize(item.status).includes(search)
+        );
+      },
       diffDate(arg0) {
         if (!arg0) {
           return 0;
@@ -456,50 +373,6 @@
       },
       storeName(garment) {
         return garment.order && garment.order.store && garment.order.store.name;
-      },
-      async getCompletedGarments() {
-        const vm = this;
-        try {
-          vm.isLoading = true;
-          const resp = await vm.$http.get(
-            `/m/portals/completed/${vm.portalId}`
-          );
-          vm.completedGarments = resp.data.map((el) => {
-            const obj = {};
-            vm.updateGarment(obj, el);
-            return obj;
-          });
-          vm.isLoading = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-          return false;
-        }
-      },
-      async getCancelledGarments() {
-        const vm = this;
-        try {
-          vm.isLoadingCancelled = true;
-          const resp = await vm.$http.get(
-            `/m/portals/cancelled/${vm.portalId}`
-          );
-          vm.cancelledGarments = resp.data.map((el) => {
-            const obj = {};
-            vm.updateGarment(obj, el);
-            return obj;
-          });
-          vm.isLoadingCancelled = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-          return false;
-        }
       },
       getLastGarmentOrderStatus(garment) {
         const { garmentWorkflowStatusHistory } = garment;
@@ -627,10 +500,11 @@
           const location = window.location.origin;
           const resp = await vm.$http.post(
             `/garment/portal/download-garment-pdf/${garmentId}?isMeasurement=${isMeasurement}`,
-            { location: location }
+            { location: location },
+            { responseType: 'blob' }
           );
-          const arr = new Uint8Array(resp.data.data);
-          const blob = new Blob([arr], { type: 'application/pdf' });
+          // const arr = new Uint8Array(resp.data.data);
+          const blob = new Blob([resp.data], { type: 'application/pdf' });
           const a = document.createElement('a');
           a.style.display = 'none';
           const url = window.URL.createObjectURL(blob);
@@ -669,11 +543,7 @@
           window.URL.revokeObjectURL(url);
           vm.$refs.downloadPdfSnack.close();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       formatDate(date) {
@@ -696,11 +566,7 @@
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           vm.loadingRLModal = false;
         }
       },
@@ -781,12 +647,7 @@
             setData(vm.garment);
           }
         } catch (error) {
-          console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         setTimeout(() => {
           vm.hardreload = true;
@@ -800,11 +661,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           return false;
         }
       },
@@ -814,11 +671,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           return false;
         }
       },
@@ -888,6 +741,51 @@
             }
           }
         });
+      },
+      async fetchPaginatedGarment(tab) {
+        try {
+          this.isLoading = true;
+          const isCompleteTab = tab === 'completed';
+          const page = isCompleteTab
+            ? this.completedGarmentsCurPage
+            : this.cancelledGarmentsCurPage;
+          const resp = await this.$http.get(
+            `/m/portals/${tab}/${this.portalId}`,
+            {
+              params: {
+                page,
+                pageSize: this.itemsPerPage,
+              },
+            }
+          );
+          const transformData = resp.data.data.map((el) => {
+            const obj = {};
+            this.updateGarment(obj, el);
+            return obj;
+          });
+          if (isCompleteTab) {
+            this.completedGarments = transformData;
+            this.completedGarmentsTotalItems = resp.data.total;
+          } else {
+            this.cancelledGarments = transformData;
+            this.cancelledGarmentsTotalItems = resp.data.total;
+          }
+          this.isLoading = false;
+        } catch (error) {
+          globalErrorShow(this, error);
+        }
+      },
+      updatePagination(newPage) {
+        if (this.tab == 'completed') {
+          this.completedGarmentsCurPage = newPage;
+        } else {
+          this.cancelledGarmentsCurPage = newPage;
+        }
+        this.fetchPaginatedGarment(this.tab);
+      },
+      updateItemsPerPage(itemsPerPage) {
+        this.itemsPerPage = itemsPerPage;
+        this.fetchPaginatedGarment(this.tab);
       },
     },
   };

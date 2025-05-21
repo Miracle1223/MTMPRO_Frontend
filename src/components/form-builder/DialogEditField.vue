@@ -34,17 +34,18 @@
             >
               <div v-for="(inputType, i) in inputTypes" :key="i">
                 <template v-if="inputType.separator">
-                  <v-card-subtitle class="caps pt-6 pl-0 pr-0 pb-2">
+                  <v-card-subtitle class="caps pt-8 pl-0 pr-0 pb-2">
                     {{ inputType.name }}
                   </v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable style="height: 64px" class="pl-2">
+                  <v-list-item selectable class="pl-2 py-1">
                     <v-list-item-icon
-                      class="pl-2 pr-1 d-flex justify-center align-self-center"
+                      class="pl-2 pr-1 align-self-start"
+                      style="margin-top: 13px !important"
                     >
                       <div class="d-flex">
-                        <v-icon size="22">{{ inputType.icon }}</v-icon>
+                        <v-icon size="24">{{ inputType.icon }}</v-icon>
                         <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'">
                           <v-icon size="14" class="plus-minus-icon">
                             mdi-plus
@@ -58,7 +59,10 @@
                       </div>
                     </v-list-item-icon>
                     <v-list-item-title style="padding: 12px 0">
-                      <div>
+                      <div
+                        style="font-weight: 500; margin-bottom: 4px"
+                        class="grey--text text--darken-3"
+                      >
                         {{ inputType.name }}
                       </div>
                       <div class="caption">
@@ -66,6 +70,7 @@
                       </div>
                     </v-list-item-title>
                   </v-list-item>
+                  <v-divider class="grey lighten-4"></v-divider>
                 </template>
               </div>
             </v-list-item-group>
@@ -78,10 +83,60 @@
           <v-col>
             <template v-if="!addItemMode">
               <!-- without menu -->
-              <v-card-title class="d-flex justify-space-between align-center">
-                <span>{{ editing ? 'Edit Field' : 'Add Field' }}</span>
-                <!-- template menu -->
-                <!-- <v-btn
+              <div class="d-flex justify-space-between align-center mb-4">
+                <v-card-title style="white-space: nowrap">
+                  {{ editing ? 'Edit Field' : 'Add Field' }}
+                </v-card-title>
+                <v-card-text class="d-flex pb-0 pt-1 pr-6">
+                  <v-select
+                    v-model="field.status"
+                    class="ml-auto publish-status-select"
+                    :items="publishStatusOptions"
+                    item-text="text"
+                    item-value="value"
+                    dense
+                    outlined
+                    flat
+                    style="max-width: 140px"
+                    hide-details
+                  >
+                    <template v-slot:item="data">
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <div class="d-flex align-center">
+                            <v-icon
+                              :color="data.item.color"
+                              size="8"
+                              class="mr-2"
+                            >
+                              mdi-circle
+                            </v-icon>
+                            {{ data.item.text }}
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </template>
+
+                    <template v-slot:selection="data">
+                      <v-list-item-content>
+                        <div class="d-flex align-center">
+                          <v-icon
+                            :color="data.item.color"
+                            size="8"
+                            class="mr-2"
+                          >
+                            mdi-circle
+                          </v-icon>
+                          {{ data.item.text }}
+                        </div>
+                      </v-list-item-content>
+                    </template>
+                  </v-select>
+                </v-card-text>
+              </div>
+
+              <!-- template menu -->
+              <!-- <v-btn
                 @click="saveTemplate()"
                 v-if="field.name && field.inputType"
                 depressed
@@ -99,7 +154,7 @@
               >
                 Load Field
               </v-btn> -->
-              </v-card-title>
+
               <v-card-text class="pt-0">
                 <v-row class="mb-2">
                   <!-- Field Name -->
@@ -143,8 +198,8 @@
                               v-on="on"
                               slot="append"
                               size="16"
-                              color="grey"
-                              style="margin-top: 4px"
+                              color="grey lighten-1"
+                              style="margin-top: 4px; margin-right: 4px"
                             >
                               mdi-information-outline
                             </v-icon>
@@ -213,13 +268,13 @@
                     <template v-slot:label>
                       <div>
                         Required field
-                        <v-tooltip bottom>
+                        <v-tooltip bottom max-width="250">
                           <template v-slot:activator="{ on }">
                             <v-icon
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -247,7 +302,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -263,7 +318,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -294,6 +349,7 @@
                       field.inputType != 'FIXED_VALUE'
                     "
                     autoComplete="nope"
+                    autofocus
                   ></v-text-field>
                 </v-slide-y-transition>
                 <!-- Add Char Limit -->
@@ -304,7 +360,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -328,6 +384,7 @@
                     type="number"
                     @keydown.enter.prevent
                     @input="updateCharLimit"
+                    autofocus
                   ></v-text-field>
                 </v-slide-y-transition>
                 <!-- Display search bar -->
@@ -341,7 +398,7 @@
                 >
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -357,7 +414,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -390,7 +447,7 @@
                   <v-switch
                     v-if="!isMMField"
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -406,7 +463,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -426,7 +483,7 @@
                 <div class="ml-n1" style="max-width: fit-content">
                   <v-switch
                     class="ma-0"
-                    color="primary darken-1"
+                    color="primary"
                     dense
                     inset
                     hide-details
@@ -442,7 +499,7 @@
                               v-on="on"
                               class="ml-1"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                               style="margin-top: -1px"
                             >
                               mdi-information-outline
@@ -501,7 +558,7 @@
                       </v-card-title>
                       <v-switch
                         class="ma-0 mt-3"
-                        color="primary darken-1"
+                        color="primary"
                         dense
                         inset
                         hide-details
@@ -517,7 +574,7 @@
                                 <v-icon
                                   v-on="on"
                                   size="15"
-                                  color="grey"
+                                  color="grey lighten-1"
                                   style="margin-top: -3px; margin-left: 4px"
                                 >
                                   mdi-information-outline
@@ -571,7 +628,7 @@
                                     v-on="on"
                                     slot="append"
                                     size="15"
-                                    color="grey"
+                                    color="grey lighten-1"
                                     style="margin-top: 4px"
                                   >
                                     mdi-information-outline
@@ -588,7 +645,7 @@
                       </v-row>
                       <v-switch
                         class="ma-0 mt-5"
-                        color="primary darken-1"
+                        color="primary"
                         dense
                         inset
                         hide-details
@@ -758,7 +815,7 @@
                     <v-card-title class="px-0">Trands Options</v-card-title>
                     <v-switch
                       class="ma-0"
-                      color="primary darken-1"
+                      color="primary"
                       dense
                       inset
                       hide-details
@@ -907,6 +964,52 @@
                           ></v-radio>
                         </v-radio-group>
                       </v-col>
+                      <!-- Draft Status -->
+                      <v-col class="col-12 col-md-12">
+                        <v-select
+                          v-model="option.status"
+                          class="item-status-select"
+                          :items="publishStatusItemsOptions"
+                          item-text="text"
+                          item-value="value"
+                          dense
+                          outlined
+                          style="max-width: 170px"
+                          hide-details
+                        >
+                          <template v-slot:item="data">
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                <div class="d-flex align-center">
+                                  <v-icon
+                                    :color="data.item.color"
+                                    size="8"
+                                    class="mr-2"
+                                  >
+                                    mdi-circle
+                                  </v-icon>
+                                  {{ data.item.text }}
+                                </div>
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </template>
+
+                          <template v-slot:selection="data">
+                            <v-list-item-content>
+                              <div class="d-flex align-center">
+                                <v-icon
+                                  :color="data.item.color"
+                                  size="8"
+                                  class="mr-2"
+                                >
+                                  mdi-circle
+                                </v-icon>
+                                {{ data.item.text }}
+                              </div>
+                            </v-list-item-content>
+                          </template>
+                        </v-select>
+                      </v-col>
                       <!-- Option Name -->
                       <v-col class="col-12 col-md-7">
                         <form autocomplete="off">
@@ -952,7 +1055,7 @@
                                   v-on="on"
                                   slot="append"
                                   size="15"
-                                  color="grey"
+                                  color="grey lighten-1"
                                   style="margin-top: 4px"
                                 >
                                   mdi-information-outline
@@ -1021,7 +1124,7 @@
                               class="mr-1"
                               style="margin-top: 3px"
                               size="15"
-                              color="grey"
+                              color="grey lighten-1"
                             >
                               mdi-information-outline
                             </v-icon>
@@ -1058,7 +1161,7 @@
                       >
                         <v-switch
                           class="ma-0"
-                          color="primary darken-1"
+                          color="primary"
                           dense
                           inset
                           hide-details
@@ -1074,7 +1177,7 @@
                                     v-on="on"
                                     class="ml-1"
                                     size="15"
-                                    color="grey"
+                                    color="grey lighten-1"
                                     style="margin-top: -1px"
                                   >
                                     mdi-information-outline
@@ -1258,6 +1361,12 @@
                                     {{ opt.mfCode }}
                                   </div>
                                 </div>
+                                <item-list-chip
+                                  v-if="opt.status === 'draftItem'"
+                                  name="Draft"
+                                  color="draft"
+                                  class="ml-1"
+                                />
                                 <v-chip
                                   v-if="opt.itemType === 'WRITE_IN'"
                                   small
@@ -1427,6 +1536,7 @@
     OrderedList,
     History,
   } from 'tiptap-vuetify';
+  import ItemListChip from './ItemListChip.vue';
 
   export default {
     components: {
@@ -1435,6 +1545,7 @@
       EditLogicModal,
       LogicDescription,
       TiptapVuetify,
+      ItemListChip,
     },
     props: {
       editField: Object,
@@ -1459,6 +1570,14 @@
     filters,
     data() {
       return {
+        publishStatusOptions: [
+          { text: 'Published', value: 'published', color: 'success' },
+          { text: 'Draft', value: 'draft', color: 'draft' },
+        ],
+        publishStatusItemsOptions: [
+          { text: 'Published Item', value: 'publishedItem', color: 'success' },
+          { text: 'Draft Item', value: 'draftItem', color: 'draft' },
+        ],
         addItemMode: false,
         addItemBottom: true,
         gallery: false,
@@ -1597,6 +1716,7 @@
           image: null,
           hasDescription: false,
           description: '',
+          status: 'publishedItem',
         },
         editing: false,
         loading: false,
@@ -1775,6 +1895,7 @@
         this.option.icon = item.icon || null; // Add the icon
         this.option.hasDescription = false;
         this.option.description = '';
+        this.option.status = 'publishedItem';
 
         this.$nextTick(() => {
           if (this.$refs.optionName) {
@@ -1942,6 +2063,7 @@
           image_url: '',
           hasDescription: this.option.hasDescription,
           description: this.option.description,
+          status: this.option.status,
         };
         if (newField.image) {
           const fr = new FileReader();
@@ -2297,16 +2419,18 @@
           const activeSection = sections.find((el) => el.selected);
           const activeSectionSortOrder = activeSection?.sortOrder || 0;
 
-          let sectionFields = logicFields.filter((el) => el.sectionId);
+          let sectionFields = logicFields
+            .filter((el) => el.sectionId)
+            .sort(
+              (a, b) =>
+                a.sectionObj?.sectionSortOrder -
+                  b.sectionObj?.sectionSortOrder || a.sortOrder - b.sortOrder
+            );
+
           let mainFields = logicFields
             .filter((el) => !el.sectionId)
             .sort((a, b) => a.sortOrder - b.sortOrder);
 
-          sectionFields.sort(
-            (a, b) =>
-              a.sectionObj?.sectionSortOrder - b.sectionObj?.sectionSortOrder ||
-              a.sortOrder - b.sortOrder
-          );
           let sortedFields = [...mainFields];
           if (activeSectionSortOrder) {
             sortedFields.splice(
@@ -2320,10 +2444,11 @@
             sortOrder: index,
           }));
         } else {
-          this.editLogicFields = this.fields.map((el, index) => ({
-            ...el,
-          }));
+          this.editLogicFields = this.filteredFields;
         }
+        this.editLogicFields = this.editLogicFields.filter(
+          (el) => el.id !== this.field.id
+        );
         setTimeout(() => {
           this.$refs.editLogicModal.open(this.field);
         });
@@ -2352,7 +2477,7 @@
     transition: color 0.2s ease; //keeps desc btn from jumping on drag
   }
   .item-name-wrapper {
-    width: 50%;
+    // width: 50%;
   }
   .item-name {
     text-wrap: nowrap;
@@ -2459,6 +2584,30 @@
     }
     &:hover .hover-toggle {
       visibility: visible;
+    }
+  }
+  .publish-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
+        }
+      }
+    }
+  }
+  .item-status-select {
+    &::v-deep {
+      .v-select__selections {
+        input {
+          display: none;
+        }
+        i.v-icon {
+          margin-left: 4px;
+        }
+      }
     }
   }
 </style>

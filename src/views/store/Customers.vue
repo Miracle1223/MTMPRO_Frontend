@@ -149,6 +149,7 @@
             <router-link :to="'/customers/' + item.id + '?tab=orders'">
               {{ item | name }}
             </router-link>
+            <span v-if="item.pronouns">({{ getPronoun(item.pronouns) }})</span>
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate }}</span>
@@ -263,6 +264,7 @@
   //import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
+  import { getPronoun } from '@/utils/utils';
   import _ from 'lodash';
 
   export default {
@@ -277,6 +279,7 @@
       await this.getStoreUsers();
     },
     mounted() {
+      document.addEventListener('keydown', this.findCustomer);
       if (this.isAddModal) {
         this.setAddModal(false);
         this.$refs.DialogCustomerInfo.open();
@@ -284,6 +287,9 @@
       if (!this.hasAdminAccess) {
         this.headers = this.headers.filter((item) => item.value !== 'user');
       }
+    },
+    beforeDestroy() {
+      document.removeEventListener('keydown', this.findCustomer);
     },
     data() {
       return {
@@ -387,6 +393,7 @@
         setLoading: 'setLoading',
         setAddModal: 'customer/setAddModal',
       }),
+      getPronoun,
       selectItem(item) {
         this.$router.push({ path: `/customers/${item.id}` });
       },
@@ -531,6 +538,17 @@
         this.fetchStoreTags();
         this.getStoreUsers();
         this.selectedTags = selectedTags.map((item) => item.id);
+      },
+      findCustomer(e) {
+        const isFindShortCut =
+          (e.key === 'c' || e.key === 'C') && (e.ctrlKey || e.metaKey);
+        if (!isFindShortCut) return;
+        const selection = window.getSelection();
+        const selectedText = selection?.toString().trim() || '';
+        if (selectedText) {
+          e.preventDefault(); // Prevent actual copy
+          this.search = selectedText;
+        }
       },
     },
     filters,
