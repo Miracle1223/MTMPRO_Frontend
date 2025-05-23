@@ -378,7 +378,7 @@
                     (str) => str === optionsel.value
                   );
                   if (valFound) {
-                    selectedArray.push(i);
+                    selectedArray.push(optionsel.id);
                   }
                 });
                 mapel['selected'] = selectedArray;
@@ -390,7 +390,7 @@
                     (str) => str === optionsel.value
                   );
                   if (valFound) {
-                    selectedArray.push(i);
+                    selectedArray.push(optionsel.id);
                   }
                 });
                 mapel['selected'] = selectedArray[0];
