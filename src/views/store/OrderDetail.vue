@@ -60,7 +60,7 @@
                       >
                         {{ customer | name }}
                       </router-link>
-                      <span v-if="customer.pronouns">
+                      <span v-if="customer && customer.pronouns">
                         ({{ getPronoun(customer.pronouns) }})
                       </span>
                     </div>

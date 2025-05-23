@@ -23,7 +23,7 @@
     <!-- global admin button group -->
     <v-card
       outlined
-      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage && !isGlobal"
       class="mb-7 pa-4"
     >
       <v-icon class="mr-4" color="grey" size="20">mdi-earth</v-icon>
@@ -95,7 +95,6 @@
       <v-btn
         @click="$refs.addStyleFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
-        v-if="!isGarmentTypePage"
         text
       >
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
@@ -534,7 +533,7 @@
       };
     },
     computed: {
-      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
+      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo', 'isGlobal']),
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
       },
@@ -661,7 +660,8 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-        field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
+        field.parentManufacturerId =
+          this.parentGarInfo?.manufacturer?.id ?? null;
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
@@ -683,6 +683,7 @@
             el.wrapSection = field.wrapSection;
             el.sortOrder = field.sortOrder;
             el.charLimit = field.charLimit;
+            el.status = field.status;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {
@@ -899,7 +900,7 @@
             fieldId,
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };
@@ -925,7 +926,7 @@
             fieldIds: fieldIds.map((el) => el.id),
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };

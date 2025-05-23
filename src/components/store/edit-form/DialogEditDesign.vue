@@ -548,13 +548,22 @@
                               : ''
                           "
                         >
-                          <template v-if="isFabricFields(index)">
-                            {{ cfsubitem.name | updateFabricName }}
-                          </template>
-                          <template v-else>{{ cfsubitem.name }}</template>
-                          <span v-if="cfsubitem.required" class="asterisk">
-                            *
+                          <span
+                            :class="{ 'mr-1': cfsubitem.status === 'draft' }"
+                          >
+                            <template v-if="isFabricFields(index)">
+                              {{ cfsubitem.name | updateFabricName }}
+                            </template>
+                            <template v-else>{{ cfsubitem.name }}</template>
+                            <span v-if="cfsubitem.required" class="asterisk">
+                              *
+                            </span>
                           </span>
+                          <ItemListChip
+                            v-if="cfsubitem.status === 'draft'"
+                            name="Draft Preview"
+                            color="draft"
+                          />
                           <!-- <div
                                 v-if="cfsubitem.inputType == 'SECTION'"
                                 class="d-flex ml-auto"
@@ -985,6 +994,7 @@
   } from '@/utils/logicUtils';
   import _ from 'lodash';
   import { mapGetters } from 'vuex';
+  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
     name: 'EditDesignModal',
@@ -1037,6 +1047,7 @@
       EditDesignSingleLineTextFieldUnit,
       EditDesignSelectNumericAllowance,
       EditDesignSelectNumericTryOn,
+      ItemListChip,
     },
     data() {
       return {
@@ -1219,9 +1230,23 @@
             vm.fields.garmentType)
         ) {
           let singleGarmentFields = [...vm.fields.garmentType.childFields];
-          singleGarmentFields = singleGarmentFields.filter(
-            (el) => el.inputType !== 'WRAP_SECTION'
-          );
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            const isDraft = el.status === 'draft';
+            const isWrapSection = el.inputType === 'WRAP_SECTION';
+            if (isWrapSection) return false; // Always hide WRAP_SECTION
+            if (isDraft) return vm.previewMode; // Show draft only in preview mode
+            return true;
+          });
+          singleGarmentFields.forEach((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = field.options.filter((option) => {
+                const isDraftItem = option.status === 'draftItem';
+                if (isDraftItem) return vm.previewMode; // Show draftItem only in preview mode
+                return true;
+              });
+            }
+          });
+
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               singleGarmentFields.push(...secondFabricForm);
@@ -1505,9 +1530,22 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
           let tcounter = 0;
           let filteredBT = [...garmentTypeData[0].childFields];
-          filteredBT = filteredBT.filter(
-            (el) => el.inputType !== 'WRAP_SECTION'
-          );
+          filteredBT = filteredBT.filter((el) => {
+            const isDraft = el.status === 'draft';
+            const isWrapSection = el.inputType === 'WRAP_SECTION';
+            if (isWrapSection) return false; //hide wrapSection
+            if (isDraft) return vm.previewMode; // Show draft only in preview mode
+            return true;
+          });
+          filteredBT.forEach((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = field.options.filter((option) => {
+                const isDraftItem = option.status === 'draftItem';
+                if (isDraftItem) return vm.previewMode;
+                return true;
+              });
+            }
+          });
           if (vm.garment && vm.garment.isAllowFabric) {
             if (vm.secondFabric) {
               filteredBT.push(...secondFabricForm);
@@ -2283,17 +2321,17 @@
           obj['fieldId'] = val.id;
           if (val.inputType === 'SINGLE_SELECT') {
             if (val.selected || val.selected === 0) {
+              const selectedOption = val.options.find(
+                (option) => option.id === val.selected
+              );
               obj['value'] =
-                val.options[val.selected].value &&
-                val.options[val.selected].mfCode
-                  ? `${val.options[val.selected].value}->${
-                      val.options[val.selected].mfCode
-                    }`
-                  : val.options[val.selected].value
-                  ? `${val.options[val.selected].value}`
+                selectedOption.value && selectedOption.mfCode
+                  ? `${selectedOption.value}->${selectedOption.mfCode}`
+                  : selectedOption.value
+                  ? selectedOption.value
                   : '';
-              obj['writeInContent'] = val.options[val.selected].writeInContent;
-              if (val.options[val.selected].itemType === 'WRITE_IN') {
+              obj['writeInContent'] = selectedOption.writeInContent;
+              if (selectedOption.itemType === 'WRITE_IN') {
                 obj['isWriteInContentField'] = true;
               }
             }
@@ -2302,16 +2340,19 @@
             let wrData = [];
             if (val.selected) {
               for (let i of val.selected) {
-                if (val.options[i].mfCode) {
-                  value = `${val.options[i].value}->${val.options[i].mfCode}`;
+                const selectedOption = val.options.find(
+                  (option) => option.id === i
+                );
+                if (selectedOption.mfCode) {
+                  value = `${selectedOption.value}->${selectedOption.mfCode}`;
                 } else {
-                  value = val.options[i].value;
+                  value = selectedOption.value;
                 }
                 selectedItem.push(value);
-                if (val.options[i].itemType === 'WRITE_IN') {
+                if (selectedOption.itemType === 'WRITE_IN') {
                   wrData.push({
-                    oId: val.options[i].id,
-                    writeInContent: val.options[i].writeInContent,
+                    oId: selectedOption.id,
+                    writeInContent: selectedOption.writeInContent,
                   });
                 }
               }
@@ -2432,16 +2473,19 @@
                 let wrData = [];
                 if (element.selected) {
                   for (let i of element.selected) {
-                    if (element.options[i].mfCode) {
-                      value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                    const selectedOption = element.options.find(
+                      (option) => option.id === i
+                    );
+                    if (selectedOption.mfCode) {
+                      value = `${selectedOption.value}->${selectedOption.mfCode}`;
                     } else {
-                      value = element.options[i].value;
+                      value = selectedOption.value;
                     }
                     selectedItem.push(value);
-                    if (element.options[i].itemType === 'WRITE_IN') {
+                    if (selectedOption.itemType === 'WRITE_IN') {
                       wrData.push({
-                        oId: element.options[i].id,
-                        writeInContent: element.options[i].writeInContent,
+                        oId: selectedOption.id,
+                        writeInContent: selectedOption.writeInContent,
                       });
                     }
                   }
@@ -2452,20 +2496,17 @@
                 }
               } else if (element.inputType === 'SINGLE_SELECT') {
                 if (element.selected && element.selected >= 0) {
+                  const selectedOption = element.options.find(
+                    (option) => option.id === element.selected
+                  );
                   obj['value'] =
-                    element.options[element.selected].value &&
-                    element.options[element.selected].mfCode
-                      ? `${element.options[element.selected].value}->${
-                          element.options[element.selected].mfCode
-                        }`
-                      : element.options[element.selected].value
-                      ? `${element.options[element.selected].value}`
+                    selectedOption.value && selectedOption.mfCode
+                      ? `${selectedOption.value}->${selectedOption.mfCode}`
+                      : selectedOption.value
+                      ? `${selectedOption.value}`
                       : '';
-                  obj['writeInContent'] =
-                    element.options[element.selected].writeInContent;
-                  if (
-                    element.options[element.selected].itemType === 'WRITE_IN'
-                  ) {
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
                     obj['isWriteInContentField'] = true;
                   }
                 } else {
@@ -2514,16 +2555,19 @@
                 let wrData = [];
                 if (element.selected >= 0) {
                   for (let i of element.selected) {
-                    if (element.options[i].mfCode) {
-                      value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                    const selectedOption = element.options.find(
+                      (option) => option.id === i
+                    );
+                    if (selectedOption.mfCode) {
+                      value = `${selectedOption.value}->${selectedOption.mfCode}`;
                     } else {
-                      value = element.options[i].value;
+                      value = selectedOption.value;
                     }
                     selectedItem.push(value);
-                    if (element.options[i].itemType === 'WRITE_IN') {
+                    if (selectedOption.itemType === 'WRITE_IN') {
                       wrData.push({
-                        oId: element.options[i].id,
-                        writeInContent: element.options[i].writeInContent,
+                        oId: selectedOption.id,
+                        writeInContent: selectedOption.writeInContent,
                       });
                     }
                   }
@@ -2534,20 +2578,17 @@
                 }
               } else if (element.inputType === 'SINGLE_SELECT') {
                 if (element.selected >= 0) {
+                  const selectedOption = element.options.find(
+                    (option) => option.id === element.selected
+                  );
                   obj['value'] =
-                    element.options[element.selected].value &&
-                    element.options[element.selected].mfCode
-                      ? `${element.options[element.selected].value}->${
-                          element.options[element.selected].mfCode
-                        }`
-                      : element.options[element.selected].value
-                      ? `${element.options[element.selected].value}`
+                    selectedOption.value && selectedOption.mfCode
+                      ? `${selectedOption.value}->${selectedOption.mfCode}`
+                      : selectedOption.value
+                      ? `${selectedOption.value}`
                       : '';
-                  obj['writeInContent'] =
-                    element.options[element.selected].writeInContent;
-                  if (
-                    element.options[element.selected].itemType === 'WRITE_IN'
-                  ) {
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
                     obj['isWriteInContentField'] = true;
                   }
                 } else {
@@ -2596,16 +2637,19 @@
                 let wrData = [];
                 if (element.selected && element.selected.length) {
                   for (let i of element.selected) {
-                    if (element.options[i].mfCode) {
-                      value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                    const selectedOption = element.options.find(
+                      (option) => option.id === i
+                    );
+                    if (selectedOption.mfCode) {
+                      value = `${selectedOption.value}->${selectedOption.mfCode}`;
                     } else {
-                      value = element.options[i].value;
+                      value = selectedOption.value;
                     }
                     selectedItem.push(value);
-                    if (element.options[i].itemType === 'WRITE_IN') {
+                    if (selectedOption.itemType === 'WRITE_IN') {
                       wrData.push({
-                        oId: element.options[i].id,
-                        writeInContent: element.options[i].writeInContent,
+                        oId: selectedOption.id,
+                        writeInContent: selectedOption.writeInContent,
                       });
                     }
                   }
@@ -2618,15 +2662,16 @@
                 element.inputType === 'SINGLE_SELECT' &&
                 element.selected >= 0
               ) {
+                const selectedOption = element.options.find(
+                  (option) => option.id === element.selected
+                );
                 obj['value'] =
-                  element.options[element.selected] &&
-                  (element.options[element.selected].value ||
-                    element.options[element.selected].value === 0)
-                    ? element.options[element.selected].value.toString()
+                  selectedOption &&
+                  (selectedOption.value || selectedOption.value === 0)
+                    ? selectedOption.value.toString()
                     : '';
-                obj['writeInContent'] =
-                  element.options[element.selected].writeInContent;
-                if (element.options[element.selected].itemType === 'WRITE_IN') {
+                obj['writeInContent'] = selectedOption.writeInContent;
+                if (selectedOption.itemType === 'WRITE_IN') {
                   obj['isWriteInContentField'] = true;
                 }
               } else {
@@ -2685,16 +2730,19 @@
                   let wrData = [];
                   if (element.selected) {
                     for (let i of element.selected) {
-                      if (element.options[i].mfCode) {
-                        value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                      const selectedOption = element.options.find(
+                        (option) => option.id === i
+                      );
+                      if (selectedOption.mfCode) {
+                        value = `${selectedOption.value}->${selectedOption.mfCode}`;
                       } else {
-                        value = element.options[i].value;
+                        value = selectedOption.value;
                       }
                       selectedItem.push(value);
-                      if (element.options[i].itemType === 'WRITE_IN') {
+                      if (selectedOption.itemType === 'WRITE_IN') {
                         wrData.push({
-                          oId: element.options[i].id,
-                          writeInContent: element.options[i].writeInContent,
+                          oId: selectedOption.id,
+                          writeInContent: selectedOption.writeInContent,
                         });
                       }
                     }
@@ -2705,15 +2753,15 @@
                   }
                 } else if (element.inputType === 'SINGLE_SELECT') {
                   if (element.selected) {
-                    obj['value'] = element.options[element.selected]
-                      ? element.options[element.selected].value.toString()
+                    const selectedOption = element.options.find(
+                      (option) => option.id === element.selected
+                    );
+                    obj['value'] = selectedOption
+                      ? selectedOption.value.toString()
                       : '';
-                    obj['writeInContent'] =
-                      element.options[element.selected].writeInContent;
+                    obj['writeInContent'] = selectedOption.writeInContent;
 
-                    if (
-                      element.options[element.selected].itemType === 'WRITE_IN'
-                    ) {
+                    if (selectedOption.itemType === 'WRITE_IN') {
                       obj['isWriteInContentField'] = true;
                     }
                   } else {
@@ -2764,11 +2812,14 @@
                   let wrData = [];
                   if (element.selected >= 0) {
                     for (let i of element.selected) {
-                      selectedItem.push(element.options[i].value);
-                      if (element.options[i].itemType === 'WRITE_IN') {
+                      const selectedOption = element.options.find(
+                        (option) => option.id === i
+                      );
+                      selectedItem.push(selectedOption.value);
+                      if (selectedOption.itemType === 'WRITE_IN') {
                         wrData.push({
-                          oId: element.options[i].id,
-                          writeInContent: element.options[i].writeInContent,
+                          oId: selectedOption.id,
+                          writeInContent: selectedOption.writeInContent,
                         });
                       }
                     }
@@ -2779,20 +2830,17 @@
                   }
                 } else if (element.inputType === 'SINGLE_SELECT') {
                   if (element.selected >= 0) {
+                    const selectedOption = element.options.find(
+                      (option) => option.id === element.selected
+                    );
                     obj['value'] =
-                      element.options[element.selected].value &&
-                      element.options[element.selected].mfCode
-                        ? `${element.options[element.selected].value}->${
-                            element.options[element.selected].mfCode
-                          }`
-                        : element.options[element.selected].value
-                        ? `${element.options[element.selected].value}`
+                      selectedOption.value && selectedOption.mfCode
+                        ? `${selectedOption.value}->${selectedOption.mfCode}`
+                        : selectedOption.value
+                        ? `${selectedOption.value}`
                         : '';
-                    obj['writeInContent'] =
-                      element.options[element.selected].writeInContent;
-                    if (
-                      element.options[element.selected].itemType === 'WRITE_IN'
-                    ) {
+                    obj['writeInContent'] = selectedOption.writeInContent;
+                    if (selectedOption.itemType === 'WRITE_IN') {
                       obj['isWriteInContentField'] = true;
                     }
                   } else {
@@ -2842,11 +2890,14 @@
                   let wrData = [];
                   if (element.selected && element.selected.length) {
                     for (let i of element.selected) {
-                      selectedItem.push(element.options[i].value);
-                      if (element.options[i].itemType === 'WRITE_IN') {
+                      const selectedOption = element.options.find(
+                        (option) => option.id === i
+                      );
+                      selectedItem.push(selectedOption.value);
+                      if (selectedOption.itemType === 'WRITE_IN') {
                         wrData.push({
-                          oId: element.options[i].id,
-                          writeInContent: element.options[i].writeInContent,
+                          oId: selectedOption.id,
+                          writeInContent: selectedOption.writeInContent,
                         });
                       }
                     }
@@ -2859,17 +2910,16 @@
                   element.inputType === 'SINGLE_SELECT' &&
                   element.selected >= 0
                 ) {
+                  const selectedOption = element.options.find(
+                    (option) => option.id === element.selected
+                  );
                   obj['value'] =
-                    element.options[element.selected] &&
-                    (element.options[element.selected].value ||
-                      element.options[element.selected].value === 0)
-                      ? element.options[element.selected].value.toString()
+                    selectedOption &&
+                    (selectedOption.value || selectedOption.value === 0)
+                      ? selectedOption.value.toString()
                       : '';
-                  obj['writeInContent'] =
-                    element.options[element.selected].writeInContent;
-                  if (
-                    element.options[element.selected].itemType === 'WRITE_IN'
-                  ) {
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
                     obj['isWriteInContentField'] = true;
                   }
                 } else {

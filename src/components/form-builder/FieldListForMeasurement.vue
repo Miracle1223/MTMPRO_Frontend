@@ -9,7 +9,7 @@
     <!-- global admin button -->
     <v-card
       outlined
-      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage && !isGlobal"
       class="mb-7 pa-4"
     >
       <v-icon class="mr-4" color="grey" size="20">mdi-earth</v-icon>
@@ -164,33 +164,33 @@
             force-fallback="true"
             @change="updateDragSortOrderTopFields"
           >
-            <transition-group name="field" tag="div">
-              <!-- Form Fields -->
-              <div v-for="field in topFields" :key="field.id" class="field">
-                <!-- Field Item - Body Profile Section -->
-                <FieldListItem
-                  :field="field"
-                  :drag="drag"
-                  :dragItem="dragItem"
-                  :clonedField="clonedField"
-                  :isLogicField="isLogicField"
-                  :logicObj="logicObj(field)"
-                  @edit-field="editField"
-                  @copy-field="copyField"
-                  @update-drag-item="dragItem = $event"
-                  @open-delete-dialog="openDeleteDialog"
-                />
-                <!-- Add Item Between Fields -->
-                <AddItemBetween
-                  :fieldId="field.id"
-                  :dragItem="dragItem"
-                  :drag="drag"
-                  :highlightHint.sync="highlightHint"
-                  :hoverAddField.sync="hoverAddField"
-                  @add-field="addFieldInbetween(field, true)"
-                />
-              </div>
-            </transition-group>
+            <!-- <transition-group name="field" tag="div"> -->
+            <!-- Form Fields -->
+            <div v-for="field in topFields" :key="field.id" class="field">
+              <!-- Field Item - Body Profile Section -->
+              <FieldListItem
+                :field="field"
+                :drag="drag"
+                :dragItem="dragItem"
+                :clonedField="clonedField"
+                :isLogicField="isLogicField"
+                :logicObj="logicObj(field)"
+                @edit-field="editField"
+                @copy-field="copyField"
+                @update-drag-item="dragItem = $event"
+                @open-delete-dialog="openDeleteDialog"
+              />
+              <!-- Add Item Between Fields -->
+              <AddItemBetween
+                :fieldId="field.id"
+                :dragItem="dragItem"
+                :drag="drag"
+                :highlightHint.sync="highlightHint"
+                :hoverAddField.sync="hoverAddField"
+                @add-field="addFieldInbetween(field, true)"
+              />
+            </div>
+            <!-- </transition-group> -->
           </draggable>
         </v-list>
       </template>
@@ -246,6 +246,7 @@
           @change="handleChangeSection"
           row
           class="ml-3 section-chips"
+          mandatory
         >
           <draggable
             :list="sections"
@@ -282,7 +283,6 @@
       <v-btn
         @click="$refs.addMeasurementFieldModal.open(false)"
         :block="$vuetify.breakpoint.xs"
-        v-if="!isGarmentTypePage"
         text
       >
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
@@ -721,7 +721,10 @@
     async mounted() {
       this.isDisplayPostureField = this.isDisplayPostureFieldValue;
       if (!this.isGarmentTypePage) await this.fetchFormById();
-      else this.handleUpdateSection(this.form);
+      else {
+        this.handleUpdateSection(this.form);
+        this.setInitialSection();
+      }
       this.bottomFields = this.mainFields.map((field) => {
         field.isSection = false;
         return field;
@@ -741,7 +744,7 @@
       this.setOverflowOnVWindow();
     },
     computed: {
-      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
+      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo', 'isGlobal']),
       isGarmentTypePage() {
         return this.$route.name === 'garment-types';
       },
@@ -795,6 +798,7 @@
             el.isHideEmpty = field.isHideEmpty;
             el.isDividedByTwo = field.isDividedByTwo;
             el.measurementType = field.measurementType;
+            el.status = field.status;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {
@@ -856,15 +860,25 @@
         // Open the delete modal and pass the field name to show in the dialog
         this.$refs.removeModal.open(field.name);
       },
-      removeField() {
+      async removeField() {
         const field = this.fieldToBeRemoved;
         this.loadingRemove = true;
-        this.$emit('deletefield', field);
-        this.bottomFields = this.bottomFields.filter((f) => f.id !== field.id);
-        this.loadingRemove = false;
-        this.fieldToBeRemoved = null;
-        this.$refs.removeModal.cancel();
-        this.updateDragSortOrder();
+        const success = await this.$emit('deletefield', field);
+        if (success) {
+          this.bottomFields = this.bottomFields.filter(
+            (f) => f.id !== field.id
+          );
+          this.loadingRemove = false;
+          this.fieldToBeRemoved = null;
+          this.$refs.removeModal.cancel();
+          this.updateDragSortOrder();
+        } else {
+          this.loadingRemove = false;
+          this.$root.openSnackbar({
+            message: 'Failed to delete field',
+            color: 'error',
+          });
+        }
       },
       resetRemovePrompt() {
         // being called via parent ( ManageTemplate.vue )
@@ -1019,7 +1033,7 @@
             fieldId,
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };
@@ -1045,7 +1059,7 @@
             fieldIds: fieldIds.map((el) => el.id),
             ids,
             storeId: vm.storeId,
-            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            manufacturerId: vm.parentGarInfo?.manufacturer?.id ?? null,
             garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
             globalStatus,
           };
@@ -1086,10 +1100,10 @@
         }
       },
       handleUpdateSection(formData) {
-        this.toggleSection = formData.toggleSection;
-        this.isDisplayPostureField = formData.isDisplayPostureField;
-        this.form.toggleSection = formData.toggleSection;
-        this.updateSection(formData.toggleSection);
+        this.toggleSection = formData?.toggleSection;
+        this.isDisplayPostureField = formData?.isDisplayPostureField;
+        this.form.toggleSection = formData?.toggleSection;
+        this.updateSection(formData?.toggleSection);
         this.updateBottomFields();
       },
       updateSection(toggleSection) {
@@ -1160,10 +1174,19 @@
           this.$root.openSnackbar(obj);
         }
       },
+      setInitialSection() {
+        if (this.sections?.length) {
+          this.sectionId = this.sections[0].id;
+          this.curSectionFields = this.sectionFields.filter(
+            (el) => el.sectionId === this.sectionId
+          );
+        }
+      },
       async fetchFormById() {
         try {
           const resp = await this.$http.get(`/forms/${this.formId}`);
           this.handleUpdateSection(resp.data);
+          this.setInitialSection();
           return;
         } catch (error) {
           const obj = {
@@ -1210,6 +1233,7 @@
             `/${type}/measurement-section/sort/${this.formId}/${this.sectionId}/${sortOrder}`
           );
           this.handleUpdateSection(resp.data);
+          this.setInitialSection();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
