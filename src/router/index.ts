@@ -8,6 +8,7 @@ import VueRouter from 'vue-router';
 import { authGuard } from '../auth/authGuard';
 import { adminGuard } from '../auth/adminGuard';
 import { multiguard } from '../auth/multiguard';
+import { checkVersionSkew } from '../utils/versionChecker.js';
 // import { checkLoginGuard } from "../auth/checkLoginGuard";
 Vue.use(VueRouter);
 import { globalRoutes } from './globalRoutes';
@@ -101,4 +102,18 @@ const router = new VueRouter({
   },
 });
 
+router.afterEach(() => {
+  checkVersionSkew(() => {
+    window.location.reload();
+  });
+});
+
+setInterval(
+  () => {
+    checkVersionSkew(() => {
+      window.location.reload();
+    });
+  },
+  5 * 60 * 1000
+);
 export default router;
