@@ -560,7 +560,7 @@
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
-                :dark="isFreeTier ? garmentsCount < 15 : true"
+                :dark="isFreeTier ? garmentsCount < 10 : true"
                 color="primary"
                 :class="
                   $vuetify.breakpoint.xs
@@ -570,7 +570,7 @@
                     : 'mr-3 pl-3'
                 "
                 :loading="isloadingCO"
-                :disabled="isFreeTier && garmentsCount >= 15"
+                :disabled="isFreeTier && garmentsCount >= 10"
                 @click="handleAddGarmentsClicked"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
@@ -790,7 +790,7 @@
                   class="mx-2 mt-2 px-2"
                   min-height="284"
                   :class="{
-                    'card-disabled': isFreeTier && garmentsCount >= 15,
+                    'card-disabled': isFreeTier && garmentsCount >= 10,
                   }"
                 >
                   <v-card-subtitle
@@ -1623,6 +1623,7 @@
           this.loadCards = true;
         }
         await this.fetchGarmentCards(isLoading);
+        this.fetchGarmentsCount(this.storeId);
         if (isLoading) {
           this.loadCards = false;
         }

@@ -6,17 +6,27 @@
       fabric setup, and order submissions.
     </v-card-text>
     <div class="px-6">
-      <v-btn
-        id="new-form"
-        color="primary"
-        dark
-        @click="$refs.createModal.open()"
-        :block="$vuetify.breakpoint.xs"
-        class="mt-3 mb-6"
-      >
-        <v-icon left size="16" dark>mdi-plus</v-icon>
-        Add Manufacturer
-      </v-btn>
+      <div class="d-flex align-baseline" style="gap: 8px">
+        <v-btn
+          id="new-form"
+          color="primary"
+          :dark="isFreeTier ? activeManufacturers.length < 2 : true"
+          @click="$refs.createModal.open()"
+          :block="$vuetify.breakpoint.xs"
+          :disabled="isFreeTier && activeManufacturers.length >= 2"
+          class="mt-3 mb-6"
+        >
+          <v-icon left size="16" dark>mdi-plus</v-icon>
+          Add Manufacturer
+        </v-btn>
+        <div
+          v-if="isFreeTier && activeManufacturers.length >= 2"
+          class="red--text text--small"
+        >
+          You've reached maximum number of manufacturer. Please upgrade your
+          account.
+        </div>
+      </div>
       <v-tabs v-model="activeTab" color="primary">
         <v-tab>
           <!-- <v-icon color="success" size="8" class="mr-2">mdi-circle</v-icon> -->
@@ -272,7 +282,7 @@
       };
     },
     computed: {
-      ...mapGetters(['storeId', 'isOpenModalInSettings']),
+      ...mapGetters(['storeId', 'isOpenModalInSettings', 'isFreeTier']),
       activeManufacturers() {
         return this.manufacturers?.filter((manu) => manu.active) || [];
       },

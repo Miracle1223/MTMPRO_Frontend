@@ -50,7 +50,12 @@
           >
             <v-icon>mdi-minus</v-icon>
           </v-btn>
-          <v-btn icon class="ml-2" @click="selectedItems++">
+          <v-btn
+            icon
+            class="ml-2"
+            @click="selectedItems++"
+            :disabled="isFreeTier && selectedItems === addLimit"
+          >
             <v-icon>mdi-plus</v-icon>
           </v-btn>
 
@@ -89,6 +94,7 @@
 </template>
 
 <script>
+  import { mapGetters } from 'vuex';
   export default {
     props: {
       garment: {
@@ -107,6 +113,10 @@
       };
     },
     computed: {
+      ...mapGetters(['garmentsCount', 'isFreeTier']),
+      addLimit() {
+        return 10 - this.garmentsCount;
+      },
       disableMinusButton() {
         if (this.selectedItems === 1) {
           return true;

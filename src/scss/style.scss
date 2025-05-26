@@ -160,6 +160,11 @@ html {
   letter-spacing: 0.02em !important;
 }
 
+.explainer {
+  font-size: 0.8rem !important;
+  line-height: 1.2rem !important;
+}
+
 .elevation-half {
   box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important; // rgba(33, 35, 38, .6) 0px 5px 3px -5px
 }
@@ -1838,11 +1843,6 @@ tr {
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;
-}
-
-.explainer {
-  font-size: 0.8rem !important;
-  line-height: 1.2rem !important;
 }
 
 //adjust position of elements in dense solo flat (search bars)
