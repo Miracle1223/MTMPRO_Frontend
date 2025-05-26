@@ -185,6 +185,13 @@
         }
         this.selectUpdateStatus(status);
       },
+      getCreatedBy() {
+        const user = this.$auth.user;
+        const fullName = `${user['https://api.mtmpro.com/firstName']} ${user['https://api.mtmpro.com/lastName']}`;
+        const picture = user.picture;
+
+        return `${picture}|${fullName}`; // split using `|`
+      },
       async selectUpdateStatus(status) {
         // var scrollContainer = this.$el.querySelector(
         //   ".v-navigation-drawer__content"
@@ -201,7 +208,7 @@
             '/garment/garmentworkflowhistory/last/' + this.garmentId,
             {
               note: '',
-              createdBy: this.$auth.user.picture,
+              createdBy: this.getCreatedBy(),
               submittedUser: this.$auth.user.sub,
               historyId: 0,
               statusWorkflow: statusName,

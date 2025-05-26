@@ -29,9 +29,10 @@
           <v-btn
             v-if="pinNavDrawer && $auth.isGlobalAdmin"
             icon
-            @click="hideGlobalUi = !hideGlobalUi"
+            @click="setIsGlobal(!hideGlobalUi)"
           >
             <v-icon size="19" color="grey">
+              tests
               {{ hideGlobalUi ? 'mdi-earth-plus' : 'mdi-earth-off' }}
             </v-icon>
           </v-btn>
@@ -929,7 +930,6 @@
       messages: [],
       objects: [],
       showPinMenu: false,
-      hideGlobalUi: false,
       expectedData: null,
       maxDays: 30,
       minDays: 3,
@@ -1004,6 +1004,7 @@
         'getLatestAppVersion',
         'setPinNavDrawer',
         'setDefaultCamera',
+        'setIsGlobal',
       ]),
 
       newCustomer(e) {
