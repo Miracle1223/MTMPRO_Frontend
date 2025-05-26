@@ -421,7 +421,7 @@
         'garmentsCount',
       ]),
       addLimit() {
-        return 15 - this.garmentsCount;
+        return 10 - this.garmentsCount;
       },
       disableAddButton() {
         if (this.selectedItems === 0) {

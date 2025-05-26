@@ -2,7 +2,6 @@
   <div>
     <v-container>
       <v-card
-        v-if="showBanner"
         flat
         class="mx-6 mt-2 mb-4"
         color="#fbf8e9"
@@ -16,7 +15,7 @@
           </span>
           <span v-else>
             MTMPRO has pending updates. Please update the application to prevent
-            errors. The page will refresh when updating.
+            errors. MTMPRO will automatically update if no activity is detected.
           </span>
           <v-spacer></v-spacer>
           <!-- <router-link
@@ -43,6 +42,15 @@
             Update
           </v-btn>
         </v-card-text>
+        <v-progress-linear
+          v-if="showCountdown"
+          :value="progressValue"
+          height="4"
+          color="warning"
+          absolute
+          bottom
+          rounded
+        />
       </v-card>
     </v-container>
   </div>
@@ -67,6 +75,10 @@
     },
     computed: {
       ...mapState(['swUpdateAvailable', 'swRegistration']),
+      progressValue() {
+        const totalSeconds = 10; // match your countdown duration
+        return ((totalSeconds - this.secondsLeft) / totalSeconds) * 100;
+      },
     },
     watch: {
       swUpdateAvailable(newVal) {

@@ -1414,7 +1414,7 @@
                         (str) => str === optionsel.value
                       );
                       if (valFound) {
-                        selectedArray.push(i);
+                        selectedArray.push(optionsel.id);
                       }
                     });
                     mapel.selected = selectedArray;
@@ -1426,7 +1426,7 @@
                         (str) => str === optionsel.value
                       );
                       if (valFound) {
-                        selectedArray.push(i);
+                        selectedArray.push(optionsel.id);
                       }
                     });
                     mapel.selected = selectedArray[0];
@@ -1722,7 +1722,7 @@
                             (str) => str === optionsel.value
                           );
                           if (valFound) {
-                            selectedArray.push(i);
+                            selectedArray.push(optionsel.id);
                           }
                         });
                         mapel.selected = selectedArray;
@@ -1734,7 +1734,7 @@
                             (str) => str === optionsel.value
                           );
                           if (valFound) {
-                            selectedArray.push(i);
+                            selectedArray.push(optionsel.id);
                           }
                         });
                         mapel.selected = selectedArray[0];
@@ -3128,7 +3128,10 @@
               let selectedItem = [];
               if (el.selected) {
                 for (let i of el.selected) {
-                  selectedItem.push(el.options[i].value);
+                  const selectedOption = el.options.find(
+                    (option) => option.id === i
+                  );
+                  selectedItem.push(selectedOption.value);
                 }
                 obj.value = selectedItem.toString();
               } else {
@@ -3136,7 +3139,10 @@
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
-                obj.value = el.options[el.selected].value.toString();
+                const selectedOption = el.options.find(
+                  (option) => option.id === el.selected
+                );
+                obj.value = selectedOption.value.toString();
               } else {
                 obj.value = '';
               }
