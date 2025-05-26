@@ -104,6 +104,7 @@
         }
       },
       reload() {
+        localStorage.setItem('isReloadRequired', 'false');
         // Use the logic from the mixin instead
         this.refreshApp(this.swRegistration);
         this.cancelCountdown();
