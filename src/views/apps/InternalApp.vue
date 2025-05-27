@@ -317,7 +317,7 @@
           <span class="ml-2">days remaining</span>
         </v-card-text>
 
-        <!-- Progress bar -->
+        <!-- Freemium Garment Count -->
         <template
           v-if="
             $auth.isAuthenticated && storeId && garmentsCount < 15 && isFreeTier
