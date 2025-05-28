@@ -663,6 +663,7 @@
       },
       async saveIndividual(item) {
         const vm = this;
+        if (!item) return;
         const formEl = item.val;
         const itemEl = item.res;
         vm.linearLoading++;
@@ -678,11 +679,7 @@
         const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
         const customerId = this.ongoingCustomer.id;
         const typeOF = typeof formEl.selected;
-        let obj = {
-          isReadonlyField: formEl.isReadonlyField,
-          writeInContent: '',
-          isWriteInContentField: false,
-        };
+        let obj = { writeInContent: '', isWriteInContentField: false };
         if (typeOF !== 'number' && formEl.selected && !formEl.bookendType) {
           obj['fieldId'] = formEl.id;
           obj['value'] = formEl.selected.toString();
@@ -714,11 +711,6 @@
         ) {
           obj['fieldId'] = formEl.id;
           obj['value'] = formEl.selected.toString();
-          obj['writeInContent'] =
-            formEl.options[formEl.selected].writeInContent || '';
-          if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
-            obj['isWriteInContentField'] = true;
-          }
         } else if (typeOF === 'number' && !formEl.bookendType) {
           obj['fieldId'] = formEl.id;
           obj['value'] = '';
@@ -750,14 +742,24 @@
         if (typeOF === 'number' && formEl.selected >= 0 && formEl.bookendType) {
           obj['fieldId'] = formEl.fieldId;
           obj['value'] = formEl.selected.toString();
-          obj['writeInContent'] =
-            formEl.options[formEl.selected].writeInContent || '';
-          if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
-            obj['isWriteInContentField'] = true;
-          }
         } else if (typeOF === 'number' && formEl.bookendType) {
           obj['fieldId'] = formEl.fieldId;
           obj['value'] = '';
+        }
+        if (
+          formEl.inputType === 'SINGLE_SELECT' &&
+          (formEl.selected || formEl.selected === 0)
+        ) {
+          const selectedOption = formEl.options.find(
+            (option) => option.id === formEl.selected
+          );
+          obj['value'] = selectedOption.mfCode
+            ? `${formEl.selected}->${selectedOption.mfCode}`
+            : formEl.selected.toString();
+          obj['writeInContent'] = selectedOption.writeInContent || '';
+          if (selectedOption.itemType === 'WRITE_IN') {
+            obj['isWriteInContentField'] = true;
+          }
         } else if (
           formEl.inputType === 'MULTI_SELECT' &&
           formEl.selected &&
@@ -767,16 +769,19 @@
           let selectedItem = [];
           let wrData = [];
           for (let i of formEl.selected) {
-            if (formEl.options[i] && formEl.options[i].mfCode) {
-              value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
-            } else if (formEl.options[i] && formEl.options[i].value) {
-              value = formEl.options[i].value;
+            const selectedOption = formEl.options.find(
+              (option) => option.id === i
+            );
+            if (selectedOption && selectedOption.mfCode) {
+              value = `${selectedOption.value}->${selectedOption.mfCode}`;
+            } else if (selectedOption && selectedOption.value) {
+              value = selectedOption.value;
             }
             selectedItem.push(value);
-            if (formEl.options[i].itemType === 'WRITE_IN') {
+            if (selectedOption.itemType === 'WRITE_IN') {
               wrData.push({
-                oId: formEl.options[i].id,
-                writeInContent: formEl.options[i].writeInContent,
+                oId: selectedOption.id,
+                writeInContent: selectedOption.writeInContent,
               });
             }
           }
@@ -819,7 +824,9 @@
             const resp = await vm.$http.post('measurement/master/solo', param);
           } catch (error) {
             const obj = {
-              message: `${error.response.statusText}`,
+              message: `${
+                error.response?.statusText ?? 'Something went wrong'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -838,13 +845,11 @@
         for (const itemEl of item) {
           const garmentTypeId = itemEl.garmentType
             ? itemEl.garmentType.id
-            : itemEl.id
-            ? itemEl.id
             : null;
           const manufactureId = itemEl.manufacturer
             ? itemEl.manufacturer.id
             : null;
-          const customerId = parseInt(vm.$router.currentRoute.params.id);
+          const customerId = this.ongoingCustomer.id;
           for (const formEl of itemEl.form) {
             const typeOF = typeof formEl.selected;
             let obj = {
@@ -857,7 +862,8 @@
                 obj['gtfsId'] = formEl.gtfsId;
               }
               obj['fieldId'] = formEl.id;
-              obj['value'] = formEl.selected.toString();
+              obj['value'] =
+                formEl.selected != '<p></p>' ? formEl.selected.toString() : '';
             } else if (typeOF !== 'number' && !formEl.bookendType) {
               if (formEl.gtfsId) {
                 obj['gtfsId'] = formEl.gtfsId;
@@ -907,11 +913,11 @@
             }
             if (typeOF !== 'number' && formEl.selected && formEl.bookendType) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               obj['value'] = formEl.selected.toString();
             } else if (typeOF !== 'number' && formEl.bookendType) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               obj['value'] = '';
             }
             if (
@@ -921,7 +927,7 @@
               formEl.bookendType
             ) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               let uploadedImage = await vm.handleImgUpload(formEl.selected);
               formEl['url'] = uploadedImage ? uploadedImage.imgUrl : '';
               obj['value'] = uploadedImage ? uploadedImage.imgUrl : '';
@@ -931,7 +937,7 @@
               formEl.bookendType
             ) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               obj['value'] = '';
             }
             if (
@@ -940,26 +946,28 @@
               formEl.bookendType
             ) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               obj['value'] = formEl.selected.toString();
             } else if (typeOF === 'number' && formEl.bookendType) {
               obj['gtfsId'] = formEl.gtfsId;
-              obj['fieldId'] = null;
+              obj['fieldId'] = formEl.fieldId;
               obj['value'] = '';
             }
             if (
               formEl.inputType === 'SINGLE_SELECT' &&
               (formEl.selected || formEl.selected === 0)
             ) {
-              obj.value = formEl.options[formEl.selected].mfCode
-                ? `${formEl.options[formEl.selected].value}->${
-                    formEl.options[formEl.selected].mfCode
-                  }`
-                : formEl.options[formEl.selected].value.toString();
-              if (formEl.options[formEl.selected]) {
-                obj.writeInContent =
-                  formEl.options[formEl.selected].writeInContent || '';
-                if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
+              const selectedOption = formEl.options.find(
+                (option) =>
+                  option.id === formEl.selected ||
+                  option.displayOrder === formEl.selected
+              );
+              if (selectedOption) {
+                obj.value = selectedOption.mfCode
+                  ? `${selectedOption.value}->${selectedOption.mfCode}`
+                  : selectedOption.value.toString();
+                obj.writeInContent = selectedOption.writeInContent || '';
+                if (selectedOption.itemType === 'WRITE_IN') {
                   obj.isWriteInContentField = true;
                 }
               }
@@ -972,27 +980,30 @@
               let selectedItem = [];
               let wrData = [];
               for (let i of formEl.selected) {
-                if (formEl.options[i] && formEl.options[i].mfCode) {
-                  value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
-                } else {
-                  value = formEl.options[i] ? formEl.options[i].value : '';
+                const selectedOption = formEl.options.find(
+                  (option) => option.id === i
+                );
+                if (selectedOption && selectedOption.mfCode) {
+                  value = `${selectedOption.value}->${selectedOption.mfCode}`;
+                } else if (selectedOption && selectedOption.value) {
+                  value = selectedOption.value;
                 }
                 selectedItem.push(value);
-                if (formEl.options[i].itemType === 'WRITE_IN') {
+                if (selectedOption.itemType === 'WRITE_IN') {
                   wrData.push({
-                    oId: formEl.options[i].id,
-                    writeInContent: formEl.options[i].writeInContent,
+                    oId: selectedOption.id,
+                    writeInContent: selectedOption.writeInContent,
                   });
                 }
               }
-              obj.value = selectedItem.toString();
-              obj.writeInContent = JSON.stringify(wrData);
+              obj['value'] = selectedItem.toString();
+              obj['writeInContent'] = JSON.stringify(wrData);
             }
             if (Object.keys(obj).length) {
               const pair = {
                 customerId: customerId,
-                manufactureId: manufactureId ? manufactureId : null,
-                garmentTypeId: garmentTypeId ? garmentTypeId : null,
+                manufactureId: manufactureId,
+                garmentTypeId: garmentTypeId,
               };
               payload.push({ ...pair, ...obj });
             }
@@ -1008,6 +1019,13 @@
             }
           }
         }
+        let EmptyFlag = true;
+        for (var i = 0; i < payload.length; i++) {
+          if (payload[i].value) {
+            EmptyFlag = false;
+            break;
+          }
+        }
         if (payload && payload.length) {
           const param = {
             customerId: payload[0].customerId,
@@ -1015,29 +1033,40 @@
             create: [],
           };
           param.create = payload.filter(
-            (el) => el.gtfsId == null && el.gtfsId === undefined
+            (el) => el.gtfsId == null && el.gtfsId == undefined
           );
           param.update = payload.filter((el) => el.gtfsId || el.gtfsId === '');
           try {
             const resp = await vm.$http.post('measurement/master', param);
             if (!bSave) {
-              const obj = {
-                message: 'Measurements updated',
-                color: 'success',
-              };
+              let obj;
+              if (EmptyFlag) {
+                obj = {
+                  message: 'Form is empty',
+                  color: 'info',
+                };
+              } else {
+                obj = {
+                  message: 'Measurements updated',
+                  color: 'info',
+                };
+              }
+              // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);
-              vm.$emit('updateOngoingCustomer');
               vm.$refs.addMeasurementsModal.close();
               vm.loadingEMModal = false;
             }
           } catch (error) {
             const obj = {
-              message: `${error.response.statusText}`,
+              message: `${
+                error.response?.statusText ?? 'Something went wrong'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
             vm.loadingEMModal = false;
           }
+          vm.$emit('updateCards');
         } else {
           const obj = {
             message: 'Form is empty',
