@@ -3530,14 +3530,18 @@
               (formEl.selected || formEl.selected === 0)
             ) {
               const selectedOption = formEl.options.find(
-                (option) => option.id === formEl.selected
+                (option) =>
+                  option.id === formEl.selected ||
+                  option.displayOrder === formEl.selected
               );
-              obj.value = selectedOption.mfCode
-                ? `${selectedOption.value}->${selectedOption.mfCode}`
-                : selectedOption.value.toString();
-              obj.writeInContent = selectedOption.writeInContent || '';
-              if (selectedOption.itemType === 'WRITE_IN') {
-                obj.isWriteInContentField = true;
+              if (selectedOption) {
+                obj.value = selectedOption.mfCode
+                  ? `${selectedOption.value}->${selectedOption.mfCode}`
+                  : selectedOption.value.toString();
+                obj.writeInContent = selectedOption.writeInContent || '';
+                if (selectedOption.itemType === 'WRITE_IN') {
+                  obj.isWriteInContentField = true;
+                }
               }
             } else if (
               formEl.inputType === 'MULTI_SELECT' &&
