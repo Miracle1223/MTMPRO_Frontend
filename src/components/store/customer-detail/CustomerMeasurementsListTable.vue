@@ -480,14 +480,17 @@
                       ele.gtfsId = item.gtfs.id;
                       parseWriteInContentForMultiSelect(ele, item.gtfs);
                     } else if (inputType === 'SINGLE_SELECT') {
-                      ele.selected = vm.setValueSingleselect(item);
+                      ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                       ele.writeInContent = item.gtfs.writeInContent;
                       if (
                         typeof ele.selected === 'number' &&
                         ele.selected >= 0
                       ) {
-                        ele.options[ele.selected].writeInContent =
+                        const selectedOption = ele.options.find(
+                          (option) => option.id === ele.selected
+                        );
+                        selectedOption.writeInContent =
                           item.gtfs.writeInContent;
                       }
                     } else {
@@ -579,8 +582,11 @@
             callback();
           }
         } catch (error) {
+          console.error(error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${
+              error?.response?.statusText || 'Unexpected error occured'
+            }`,
             color: 'error',
           };
           if (emFor === 'item') {
@@ -1267,14 +1273,17 @@
                       ele.gtfsId = item.gtfs.id;
                       parseWriteInContentForMultiSelect(ele, item.gtfs);
                     } else if (inputType === 'SINGLE_SELECT') {
-                      ele.selected = vm.setValueSingleselect(item);
+                      ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                       ele.writeInContent = item.gtfs.writeInContent;
                       if (
                         typeof ele.selected === 'number' &&
                         ele.selected >= 0
                       ) {
-                        ele.options[ele.selected].writeInContent =
+                        const selectedOption = ele.options.find(
+                          (option) => option.id === ele.selected
+                        );
+                        selectedOption.writeInContent =
                           item.gtfs.writeInContent;
                       }
                     } else {
