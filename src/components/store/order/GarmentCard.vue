@@ -1453,6 +1453,7 @@
           <template v-slot:activator="{ on: onTooltip }">
             <v-btn
               icon
+              :disabled="isFreeTier && garmentsCount >= 10"
               @click="handleOpenDuplicateModalClicked(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
@@ -2091,6 +2092,8 @@
         ongoingCustomer: 'ongoingCustomer',
         storeId: 'storeId',
         isPOEnabled: 'isPOEnabled',
+        garmentsCount: 'garmentsCount',
+        isFreeTier: 'isFreeTier',
       }),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;

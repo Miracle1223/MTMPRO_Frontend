@@ -2,7 +2,6 @@
   <div>
     <v-container>
       <v-card
-        v-if="showBanner"
         flat
         class="mx-6 mt-2 mb-4"
         color="#fbf8e9"
@@ -105,6 +104,7 @@
         }
       },
       reload() {
+        localStorage.setItem('isReloadRequired', 'false');
         // Use the logic from the mixin instead
         this.refreshApp(this.swRegistration);
         this.cancelCountdown();

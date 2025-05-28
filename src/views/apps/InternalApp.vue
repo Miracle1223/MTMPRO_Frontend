@@ -320,7 +320,7 @@
         <!-- Freemium Garment Count -->
         <template
           v-if="
-            $auth.isAuthenticated && storeId && garmentsCount < 15 && isFreeTier
+            $auth.isAuthenticated && storeId && garmentsCount < 10 && isFreeTier
           "
         >
           <div
@@ -328,9 +328,9 @@
             style="min-width: 250px; font-size: 14px"
           >
             <v-progress-linear
-              :value="(garmentsCount / 15) * 100"
+              :value="(garmentsCount / 10) * 100"
             ></v-progress-linear>
-            {{ garmentsCount }}/15
+            {{ garmentsCount }}/10
           </div>
         </template>
         <template v-else-if="$auth.isAuthenticated && storeId && isFreeTier">

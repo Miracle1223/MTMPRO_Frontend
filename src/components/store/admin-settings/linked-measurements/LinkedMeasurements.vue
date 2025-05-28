@@ -75,7 +75,18 @@
             hide-default-footer
           >
             <template v-slot:[`item.type`]="{ item }">
-              <span v-if="item.type == 'measurements'">Measurement</span>
+              <span v-if="item.type == 'measurements'">
+                Measurement
+                <v-chip
+                  class="text-capitalize grey--text px-2 ml-auto"
+                  color="grey lighten-4"
+                  label
+                  small
+                  v-if="item.suggestionMeasurementType"
+                >
+                  {{ item.suggestionMeasurementType }}
+                </v-chip>
+              </span>
               <span v-else>Single Select</span>
             </template>
 
