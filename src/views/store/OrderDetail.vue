@@ -2329,17 +2329,18 @@
               formEl.inputType === 'SINGLE_SELECT' &&
               (formEl.selected || formEl.selected === 0)
             ) {
-              obj.value = formEl.options[formEl.selected].mfCode
-                ? `${formEl.options[formEl.selected].value}->${
-                    formEl.options[formEl.selected].mfCode
-                  }`
-                : formEl.options[formEl.selected].value.toString();
-              if (formEl.options[formEl.selected]) {
-                obj.writeInContent =
-                  formEl.options[formEl.selected].writeInContent || '';
-
-                if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
-                  obj['isWriteInContentField'] = true;
+              const selectedOption = formEl.options.find(
+                (option) =>
+                  option.id === formEl.selected ||
+                  option.displayOrder === formEl.selected
+              );
+              if (selectedOption) {
+                obj.value = selectedOption.mfCode
+                  ? `${selectedOption.value}->${selectedOption.mfCode}`
+                  : selectedOption.value.toString();
+                obj.writeInContent = selectedOption.writeInContent || '';
+                if (selectedOption.itemType === 'WRITE_IN') {
+                  obj.isWriteInContentField = true;
                 }
               }
             } else if (
