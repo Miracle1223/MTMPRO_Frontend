@@ -1188,9 +1188,6 @@
         try {
           const resp = await this.$http.get(`/forms/${this.formId}`);
           this.handleUpdateSection(resp.data);
-          setTimeout(() => {
-            this.setInitialSection();
-          }, 1000);
           return;
         } catch (error) {
           const obj = {
