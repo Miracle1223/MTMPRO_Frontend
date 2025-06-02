@@ -61,12 +61,13 @@
                 <div class="mb-2">
                   Which manufacturer would you like to add?
                 </div>
-                <div>
+                <div v-if="showAutocomplete">
                   <v-autocomplete
                     clearable
                     style="max-width: 350px"
                     outlined
                     hide-details
+                    @click:clear="resetToSearch"
                     @blur.prevent
                     v-model="manufacturerId"
                     :items="sortedArray"
@@ -79,7 +80,7 @@
                         : 'Search ' + manufacturers.length + ' manufacturers'
                     "
                     :hide-no-data="!searchInput"
-                    no-data-text="Manufacturer not found"
+                    :filter="() => true"
                     autofocus
                     item-text="name"
                     item-value="id"
@@ -94,15 +95,30 @@
                       <!-- <div v-else-if="loading">Loading...</div> -->
                     </template>
                     <template v-slot:no-data>
-                      <v-list dense class="py-0">
-                        <v-list-item>
-                          <v-list-item-content>
-                            <v-list-item-title>
-                              Manufacturer not found
-                            </v-list-item-title>
-                          </v-list-item-content>
-                        </v-list-item>
-                      </v-list>
+                      <v-card
+                        class="mx-auto d-flex flex-column align-center justify-center"
+                        elevation="0"
+                        style="max-width: 300px; cursor: pointer"
+                      >
+                        <v-img
+                          src="../../../../assets/imgs/Hand sewing-pana.png"
+                          alt="No manufacturer illustration"
+                          contain
+                          max-height="140"
+                        ></v-img>
+                        <div class="body-2">
+                          That manufacturer is not on our registry
+                        </div>
+                        <v-btn
+                          text
+                          color="primary"
+                          large
+                          style="font-size: large !important"
+                          @click="onAddOwnManufacturer"
+                        >
+                          + Add Your Own
+                        </v-btn>
+                      </v-card>
                     </template>
                     <template v-slot:item="data">
                       <v-list dense class="py-0 w-100">
@@ -130,6 +146,50 @@
                       </v-list>
                     </template>
                   </v-autocomplete>
+                  <div
+                    v-if="addingOwnManufacturer"
+                    class="mt-2"
+                    style="font-size: 13px"
+                  >
+                    You are adding your own manufacturer.
+                    <span @click="resetToSearch" style="cursor: pointer">
+                      Click here to start a new search.
+                    </span>
+                  </div>
+                  <div
+                    v-if="addingOwnManufacturer && similarManufacturer"
+                    class="mt-4 pa-4 d-flex justify-space-between"
+                    style="
+                      border-radius: 4px;
+                      background: #00000012;
+                      max-width: 400px;
+                    "
+                  >
+                    <span>
+                      Are you trying to add
+                      <strong>{{ similarManufacturer.name }}</strong>
+                      ?
+                    </span>
+                    <v-btn
+                      small
+                      color="primary"
+                      class="ml-4 px-6"
+                      @click="selectSimilarManufacturer"
+                    >
+                      Yes
+                    </v-btn>
+                  </div>
+                </div>
+                <div v-else class="d-flex align-center">
+                  <span class="subtitle-1">{{ manufacturerName }}</span>
+                  <v-icon
+                    small
+                    class="ml-2"
+                    style="cursor: pointer"
+                    @click="editManufacturer"
+                  >
+                    mdi-pencil
+                  </v-icon>
                 </div>
                 <!-- </v-col> -->
                 <!-- <v-slide-y-reverse-transition>
@@ -802,6 +862,11 @@
         manufacturers: [],
         garmentTypes: [],
         manufacturerId: null,
+        storeIds: [],
+        emailArray: [],
+        addingOwnManufacturer: false,
+        similarManufacturer: null,
+        showAutocomplete: true,
         manufacturerName: null,
         garmentTypeId: [],
         creating: false,
@@ -1111,6 +1176,8 @@
         this.isVerified = false;
         this.mfrSelected = false;
         this.searchInput = null;
+        this.addingOwnManufacturer = false;
+        this.similarManufacturer = null;
       },
       async createForm() {
         const vm = this;
@@ -1237,7 +1304,91 @@
         }
         return manu;
       },
+      async getAllStores(payload) {
+        try {
+          const resp = await this.$http.get(`manufacturers/stores/${payload}`);
+          this.storeIds = resp.data.map((obj) => obj.store.id);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async getManufEmails(storeId, param) {
+        try {
+          const resp = await this.$http.get(
+            `/manufacturers/email/${storeId}/${param}`
+          );
+          this.emails = resp.data;
+          if (resp.data && resp.data.length) {
+            this.emailArray[0] = resp.data[0].email;
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
       async handleAddManufacturer() {
+        const isCustom = this.manufacturerId === '__custom__';
+        let actualManufacturerId = this.manufacturerId;
+
+        this.addingManufacturer = true;
+
+        if (isCustom) {
+          const formData = {
+            name: this.manufacturerName,
+            storeId: null,
+            isSearchable: true,
+            isGlobal: false,
+            isUserOption: 1,
+            isRequiredFieldEnabled: false,
+            manuStoresIds: [this.storeId],
+          };
+          try {
+            const resp = await this.$http.post('/manufacturers', formData);
+            const newMfr = resp.data;
+            actualManufacturerId = newMfr.id;
+          } catch (error) {
+            const obj = {
+              message: `${error}`,
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+          }
+          // Reassign ID
+          this.manufacturerId = actualManufacturerId;
+        }
+
+        if (this.similarManufacturer) {
+          const storeId = this.similarManufacturer.store
+            ? this.similarManufacturer.store.id
+            : null;
+          await this.getManufEmails(storeId, this.similarManufacturer.id);
+          await this.getAllStores(this.similarManufacturer.id);
+          const payload2 = {
+            email: this.emailArray,
+            isRequiredFieldEnabled:
+              this.similarManufacturer.isRequiredFieldEnabled,
+            isSearchable: this.similarManufacturer.isSearchable,
+            isUserOption: this.similarManufacturer.isUserOption,
+            manuId: this.similarManufacturer.id,
+            manuStoresIds: [...this.storeIds, this.storeId],
+            portalId: this.similarManufacturer.portal?.id || null,
+            shippingAddress: this.similarManufacturer.shippingAddress,
+            showMeasurementType: this.similarManufacturer.showMeasurementType,
+            storeId: this.similarManufacturer.store
+              ? this.similarManufacturer.store.id
+              : null,
+            tryonFittingOption: this.similarManufacturer.tryonFittingOption,
+            tryonFittingType: this.similarManufacturer.tryonFittingType,
+          };
+          const resp = await this.$http.put(`/manufacturers/email`, payload2);
+        }
         const vm = this;
         const emails = [...vm.manufacturer.emails.map((el) => el.email)];
         if (!vm.manufacturer.isSetByGlobalAdmin) {
@@ -1295,10 +1446,107 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async onAddOwnManufacturer() {
+        const name = this.searchInput?.trim();
+        if (!name) return;
+        this.addingOwnManufacturer = true;
+        this.manufacturerId = '__custom__';
+        this.manufacturerName = name;
+
+        this.similarManufacturer = null;
+        try {
+          const resp = await this.$http.get('/manufacturers?fromGlobal=1');
+          const hiddenManufacturers = resp.data.filter(
+            (el) => el.isSearchable === true && el.isGlobal === false
+          );
+
+          const lowerSearch = name.toLowerCase().trim();
+          const splitSearch = lowerSearch.split(' ');
+          const firstWord = splitSearch[0];
+          const lastWord = splitSearch[splitSearch.length - 1];
+
+          this.similarManufacturer = hiddenManufacturers.find((m) => {
+            const mName = m.name.toLowerCase();
+            const mWords = mName.split(' ');
+            return (
+              mName.includes(lowerSearch) ||
+              mWords.some((word) => lowerSearch.includes(word)) ||
+              (mWords.includes(firstWord) && mWords.includes(lastWord))
+            );
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+
+        const tempId = '__custom__';
+
+        // Prevent duplicates
+        const alreadyInList = this.manufacturers.find((m) => m.id === tempId);
+        if (!alreadyInList) {
+          this.manufacturers.push({
+            id: tempId,
+            name: name,
+            isSearchable: true,
+          });
+        } else {
+          alreadyInList.name = name;
+        }
+
+        this.manufacturerId = tempId;
+        this.manufacturerName = name;
+        this.$nextTick(() => {
+          this.searchInput = name;
+          if (this.$refs.selectMfr) this.$refs.selectMfr.blur();
+        });
+      },
+      resetToSearch() {
+        this.addingOwnManufacturer = false;
+        this.manufacturerId = null;
+        this.searchInput = '';
+
+        const tempIndex = this.manufacturers.findIndex(
+          (m) => m.id === '__custom__'
+        );
+        if (tempIndex !== -1) {
+          this.manufacturers.splice(tempIndex, 1);
+        }
+        this.$refs.selectMfr.focus();
+      },
+      selectSimilarManufacturer() {
+        this.manufacturers.push(this.similarManufacturer);
+        this.manufacturerId = this.similarManufacturer.id;
+        this.addingOwnManufacturer = false;
+        this.showAutocomplete = false;
+
+        this.$nextTick(() => {
+          if (this.$refs.customName) {
+            this.$refs.customName.focus();
+          }
+        });
+      },
+      editManufacturer() {
+        this.showAutocomplete = true;
+        const tempIndex = this.manufacturers.findIndex(
+          (m) => m.id === '__custom__'
+        );
+        if (tempIndex !== -1) {
+          this.manufacturers.splice(tempIndex, 1);
+        }
+
+        this.$nextTick(() => {
+          if (this.$refs.selectMfr) {
+            this.$refs.selectMfr.focus();
+          }
+        });
+      },
     },
     watch: {
       async manufacturerId(value) {
-        if (value) {
+        if (typeof value === 'number') {
           const manufacturer = this.manufacturers.filter(
             (el) => el.id === value
           );
@@ -1309,6 +1557,16 @@
           this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
             this.manufacturerName
           );
+        } else if (value === '__custom__') {
+          // for custom manufacturers, creating a local object
+          this.manufacturerName = this.searchInput?.trim();
+          this.manufacturer = {
+            id: '__custom__',
+            name: this.manufacturerName,
+            emails: [],
+            fixedMail: '',
+            isSetByGlobalAdmin: false,
+          };
         } else {
           this.manufacturer = null;
           this.manufacturerName = null;

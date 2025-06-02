@@ -1592,7 +1592,7 @@
         isOpen: false,
         extensions: [Bold, ListItem, BulletList, OrderedList, History],
         isTiptapFocused: false,
-        field: { name: '', inputType: null, options: [] },
+        field: { name: '', inputType: null, options: [], status: 'published' },
         showInputTypes: false,
         showOptionTypes: false,
         customAltUpper: '',
@@ -2023,6 +2023,9 @@
         });
         if (!this.editing) {
           this.field = Object.assign({}, field);
+          if (!this.field.status || this.field.status === '') {
+            this.field.status = 'published';
+          }
           this.field.inputType = null;
           this.showInputTypes = true;
         } else {

@@ -711,6 +711,7 @@
         clonedField: null,
         isCloned: false,
         sectionId: null,
+        isInitialSectionSet: false,
         bottomFields: [],
         sections: [],
         curSectionFields: [],
@@ -1175,18 +1176,18 @@
         }
       },
       setInitialSection() {
-        if (this.sections?.length) {
+        if (!this.isInitialSectionSet && this.sections?.length) {
           this.sectionId = this.sections[0].id;
           this.curSectionFields = this.sectionFields.filter(
             (el) => el.sectionId === this.sectionId
           );
+          this.isInitialSectionSet = true;
         }
       },
       async fetchFormById() {
         try {
           const resp = await this.$http.get(`/forms/${this.formId}`);
           this.handleUpdateSection(resp.data);
-          this.setInitialSection();
           return;
         } catch (error) {
           const obj = {
