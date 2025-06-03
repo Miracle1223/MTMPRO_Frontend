@@ -8,78 +8,75 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card class="pa-1">
-      <v-card-title>Add Connection</v-card-title>
+      <v-card-title class="d-flex align-center">Create Connection</v-card-title>
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
-        <v-row>
-          <v-col class="col-md-5 col-sm-5 col-xs-12 col-12">
-            <v-card-subtitle class="caps pt-0 pb-2 px-0">
+        <!-- <v-card-subtitle class="caps pt-0 pb-2 px-0">
               Connection Name
-            </v-card-subtitle>
-            <v-form
-              ref="form"
-              autocomplete="off"
-              v-model="valid"
-              lazy-validation
-            >
-              <v-text-field
-                autofocus
-                v-model="linkName"
-                @keydown.enter.prevent
-                :rules="[rules.required]"
-                required
-                outlined
-                class="pr-3"
-                hint="Example 'Skin Chest'"
-              ></v-text-field>
-            </v-form>
-            <v-select
-              v-model="selectedMeasurementType"
-              :items="measurementTypeOptions"
-              item-text="text"
-              item-value="value"
-              dense
-              outlined
-              class="pr-3 mb-4"
-              hide-details
-              placeholder="Measurement Type"
-              v-if="option != 'options'"
-            ></v-select>
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-col class="col-md-6 col-sm-6 col-xs-12 col-12">
-            <v-card-subtitle class="caps pb-2 pt-0 px-0">
-              Connection Type
-            </v-card-subtitle>
-            <v-radio-group
-              v-model="option"
-              dense
-              hide-details
-              class="mt-0 pt-0 mb-4 d-flex"
-              :column="false"
-            >
-              <div style="width: 50%">
-                <v-radio
-                  :value="'measurements'"
-                  label="Measurement"
-                  class="font-weight-bold"
-                ></v-radio>
-                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer">
-                  For number values
-                </v-card-text>
+            </v-card-subtitle> -->
+        <div>
+          <div class="explainer mb-2 font-weight-bold">Connection Type</div>
+          <v-radio-group
+            v-model="option"
+            dense
+            hide-details
+            class="mt-0 pt-0 mb-6 d-flex flex-row"
+            :column="true"
+          >
+            <div class="d-flex align-center">
+              <v-radio :value="'measurements'" label="Measurement"></v-radio>
+              <div style="margin-top: -8px">
+                <v-slide-x-transition>
+                  <v-select
+                    v-model="selectedMeasurementType"
+                    :items="measurementTypeOptions"
+                    item-text="text"
+                    item-value="value"
+                    outlined
+                    class="ml-3"
+                    hide-details
+                    v-if="option != 'options'"
+                    dense
+                    style="max-width: 196px"
+                  ></v-select>
+                </v-slide-x-transition>
               </div>
-              <div style="width: 50%">
-                <v-radio
-                  :value="'options'"
-                  label="Single Select"
-                  class="font-weight-bold"
-                ></v-radio>
-                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer">
-                  For selectable options
-                </v-card-text>
-              </div>
-            </v-radio-group>
-          </v-col>
-        </v-row>
+              <!-- <v-card-text
+                    class="mt-n1 pr-0 py-0 caption"
+                    style="padding-left: 27px"
+                  >
+                    For number values
+                  </v-card-text> -->
+            </div>
+            <div>
+              <v-radio
+                :value="'options'"
+                label="Selectable Option"
+                style="max-width: fit-content"
+              ></v-radio>
+              <!-- <v-card-text
+                    class="mt-n1 pr-0 py-0 caption"
+                    style="padding-left: 27px"
+                  >
+                    For "Select One" fields
+                  </v-card-text> -->
+            </div>
+          </v-radio-group>
+        </div>
+        <div class="explainer mb-2 font-weight-bold">Connection Name</div>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <v-text-field
+            v-model="linkName"
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            required
+            outlined
+            class="pr-3 mb-6"
+            placeholder="Example 'Chest'"
+            hide-details
+            style="max-width: 330px"
+          ></v-text-field>
+        </v-form>
+
         <v-btn
           id="new-form"
           @click="openAddModal"
@@ -108,14 +105,18 @@
           <template v-slot:item.fieldName="{ item }">
             <div>
               {{ item.fieldName }}
-              <div v-if="item.field.measurementType" class="caption grey--text">
+              <div
+                v-if="item.field.measurementType"
+                class="caption grey--text"
+                style="text-transform: capitalize"
+              >
                 {{ item.field.measurementType }}
               </div>
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small color="error" icon @click="removeItem(item)">
-              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <v-icon size="18">mdi-link-variant-minus</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
           </template>

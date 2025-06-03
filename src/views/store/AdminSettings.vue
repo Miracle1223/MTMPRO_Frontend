@@ -247,7 +247,7 @@
           {
             title: 'Connected Measurements',
             path: 'connectedMeasurements',
-            icon: 'mdi-multicast',
+            icon: 'mdi-link-variant',
           },
           {
             title: 'Fit Profiles',
