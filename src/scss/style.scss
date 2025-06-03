@@ -2268,3 +2268,39 @@ tr {
 .apexcharts-toolbar {
   display: none !important;
 }
+
+
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+#google_translate_element {
+   .goog-logo-link {
+    display: none !important;
+  }
+
+  .goog-te-gadget {
+    color: transparent !important;
+  }
+}
+
+
+#goog-gt-tt, .goog-te-balloon-frame{display: none !important;} 
+.goog-text-highlight { background: none !important; box-shadow: none !important;}
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+  display: none !important;
+}
+
+ .notranslate {
+    -webkit-transform: none !important;
+    -moz-transform: none !important;
+    -ms-transform: none !important;
+    -o-transform: none !important;
+    transform: none !important;
+  }
+  body > .skiptranslate {
+    display: none I !important;
+}
+
+iframe#\:1\.container {
+    display: none !important;
+}
