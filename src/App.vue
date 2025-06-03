@@ -9,26 +9,25 @@
   export default {
     mounted() {
       // Only load once
-      if (!document.getElementById('google-translator-script')) {
-        const script = document.createElement('script');
-        script.src =
-          '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-        script.id = 'google-translator-script';
-        document.body.appendChild(script);
-
-        // Make init available globally
-        window.googleTranslateElementInit = () => {
-          if (window.google && window.google.translate) {
-            new window.google.translate.TranslateElement(
-              {
-                includedLanguages: 'en,es,zh-CN',
-                autoDisplay: true,
-              },
-              'google_translate_element'
-            );
-          }
-        };
-      }
+      // if (!document.getElementById('google-translator-script')) {
+      //   const script = document.createElement('script');
+      //   script.src =
+      //     '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      //   script.id = 'google-translator-script';
+      //   document.body.appendChild(script);
+      //   // Make init available globally
+      //   window.googleTranslateElementInit = () => {
+      //     if (window.google && window.google.translate) {
+      //       new window.google.translate.TranslateElement(
+      //         {
+      //           includedLanguages: 'en,es,zh-CN',
+      //           autoDisplay: true,
+      //         },
+      //         'google_translate_element'
+      //       );
+      //     }
+      //   };
+      // }
     },
   };
 </script>
