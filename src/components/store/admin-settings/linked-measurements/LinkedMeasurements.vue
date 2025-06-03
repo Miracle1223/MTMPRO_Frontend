@@ -3,10 +3,21 @@
     <v-card flat>
       <v-card-title class="headline pb-2">Connected Measurements</v-card-title>
       <v-card-text>
-        Automatically copy measurements across different garments and
-        manufacturers.
-        <router-link to="/help/248" class="underline">Learn more</router-link>
-        .
+        <p>
+          Automatically copy measurements across different garments and
+          manufacturers.
+        </p>
+        <p>
+          Create a connection for each measurement, or option you want to
+          connect.
+        </p>
+        <p>
+          When a connection is present, the first measurement entered for a
+          specific customer, will automatically be sent to all other
+          measurements within the connection for that customer.
+          <router-link to="/help/248" class="underline">Learn more</router-link>
+          .
+        </p>
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
@@ -53,8 +64,8 @@
             color="primary"
             class="mb-6"
           >
-            <v-icon left size="16" dark>mdi-plus</v-icon>
-            Add Connection
+            <v-icon left size="16" dark>mdi-link-variant</v-icon>
+            Create Connection
           </v-btn>
           <!-- <v-text-field
           placeholder="Search Templates"
