@@ -2322,7 +2322,8 @@
           if (val.inputType === 'SINGLE_SELECT') {
             if (val.selected || val.selected === 0) {
               const selectedOption = val.options.find(
-                (option) => option.id === val.selected
+                (option) =>
+                  option.id === val.selected || option.value == val.selected
               );
               obj['value'] =
                 selectedOption.value && selectedOption.mfCode
@@ -2497,7 +2498,9 @@
               } else if (element.inputType === 'SINGLE_SELECT') {
                 if (element.selected && element.selected >= 0) {
                   const selectedOption = element.options.find(
-                    (option) => option.id === element.selected
+                    (option) =>
+                      option.id == element.selected ||
+                      option.value == element.selected
                   );
                   obj['value'] =
                     selectedOption.value && selectedOption.mfCode
@@ -2579,7 +2582,9 @@
               } else if (element.inputType === 'SINGLE_SELECT') {
                 if (element.selected >= 0) {
                   const selectedOption = element.options.find(
-                    (option) => option.id === element.selected
+                    (option) =>
+                      option.id == element.selected ||
+                      option.value == element.selected
                   );
                   obj['value'] =
                     selectedOption.value && selectedOption.mfCode
@@ -2663,7 +2668,9 @@
                 element.selected >= 0
               ) {
                 const selectedOption = element.options.find(
-                  (option) => option.id === element.selected
+                  (option) =>
+                    option.id === element.selected ||
+                    option.value == element.selected
                 );
                 obj['value'] =
                   selectedOption &&
@@ -2754,7 +2761,9 @@
                 } else if (element.inputType === 'SINGLE_SELECT') {
                   if (element.selected) {
                     const selectedOption = element.options.find(
-                      (option) => option.id === element.selected
+                      (option) =>
+                        option.id === element.selected ||
+                        option.value == element.selected
                     );
                     obj['value'] = selectedOption
                       ? selectedOption.value.toString()
@@ -2831,7 +2840,9 @@
                 } else if (element.inputType === 'SINGLE_SELECT') {
                   if (element.selected >= 0) {
                     const selectedOption = element.options.find(
-                      (option) => option.id === element.selected
+                      (option) =>
+                        option.id === element.selected ||
+                        option.value == element.selected
                     );
                     obj['value'] =
                       selectedOption.value && selectedOption.mfCode
@@ -2911,7 +2922,9 @@
                   element.selected >= 0
                 ) {
                   const selectedOption = element.options.find(
-                    (option) => option.id === element.selected
+                    (option) =>
+                      option.id === element.selected ||
+                      option.value == element.selected
                   );
                   obj['value'] =
                     selectedOption &&
@@ -3140,7 +3153,8 @@
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
                 const selectedOption = el.options.find(
-                  (option) => option.id === el.selected
+                  (option) =>
+                    option.id === el.selected || option.value == el.selected
                 );
                 obj.value = selectedOption.value.toString();
               } else {
