@@ -1112,7 +1112,6 @@
         this.curAlteration = alteration;
       },
       tryToAddToList() {
-        // debugger;
         if (this.formStep != 2) {
           return;
         }

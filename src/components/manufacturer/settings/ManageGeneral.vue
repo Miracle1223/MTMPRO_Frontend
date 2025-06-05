@@ -7,6 +7,7 @@
           <v-card-text class="pt-0">
             Choose when garments are automatically moved out of processing and
             into the archive.
+            <!-- <google-translate /> -->
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
@@ -36,6 +37,7 @@
                 </v-btn>
               </div>
             </div>
+
             <!-- Vlad we will do this next part at a later time -->
             <!-- <div class="mt-8">
               Move shipments to archive after
@@ -87,10 +89,13 @@
 
 <script>
   import { mapGetters } from 'vuex';
+  //import GoogleTranslate from '@/components/GoogleTranslate.vue';
 
   export default {
     name: 'ManageGeneral',
-    components: {},
+    // components: {
+    //   GoogleTranslate,
+    // },
     data() {
       return {
         archivedDays: '',
