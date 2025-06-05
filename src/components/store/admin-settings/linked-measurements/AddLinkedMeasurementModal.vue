@@ -8,7 +8,9 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card class="pa-1">
-      <v-card-title class="d-flex align-center">Create Connection</v-card-title>
+      <v-card-title class="d-flex align-center">
+        {{ mode === 'edit' ? 'Edit Connection' : 'Create Connection' }}
+      </v-card-title>
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
         <!-- <v-card-subtitle class="caps pt-0 pb-2 px-0">
               Connection Name
@@ -92,6 +94,7 @@
         <v-data-table
           :headers="headers"
           :items="dataforTable"
+          group-by="group"
           :loading="false"
           :no-data-text="
             option == 'options'
@@ -106,7 +109,7 @@
             <div>
               {{ item.fieldName }}
               <div
-                v-if="item.field.measurementType"
+                v-if="item.field && item.field.measurementType"
                 class="caption grey--text"
                 style="text-transform: capitalize"
               >
@@ -115,10 +118,27 @@
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small color="error" icon @click="removeItem(item)">
+            <v-btn
+              v-if="item.group === 'Auto Suggestions'"
+              elevation="1"
+              small
+              @click="addMeasurement(item)"
+            >
+              <v-icon size="18" left>mdi-link-variant-plus</v-icon>
+              Add
+            </v-btn>
+            <v-btn v-else small color="error" icon @click="removeItem(item)">
               <v-icon size="18">mdi-link-variant-minus</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
+          </template>
+          <!-- Group header slot -->
+          <template v-slot:[`group.header`]="{ group }">
+            <tr v-if="group">
+              <td :colspan="headers.length" class="v-card__subtitle caps pl-1">
+                AUTO SUGGESTIONS
+              </td>
+            </tr>
           </template>
         </v-data-table>
       </v-card-text>
@@ -129,7 +149,9 @@
           depressed
           @click="saveLinkedMeasurement"
           :loading="saving"
-          :disabled="!linkName || !dataforTable.length"
+          :disabled="
+            !linkName || (!dataForMeasurement.length && !dataForOption.length)
+          "
         >
           Save
         </v-btn>
@@ -160,6 +182,14 @@
     },
     props: {
       activator: String,
+      mode: {
+        type: String,
+        default: 'add',
+      },
+      editItem: {
+        type: Object,
+        default: null,
+      },
       items: {
         type: Array,
         default: () => [],
@@ -190,11 +220,15 @@
           { text: 'Posture', value: 'Posture' },
           { text: 'Other', value: 'Other' },
         ],
-        selectedMeasurementType: null,
+        selectedMeasurementType: 'Skin',
+        suggestionData: [],
         linkName: '',
+        curItem: null,
         dataForMeasurement: [],
         dataForOption: [],
         rules: formInputRules,
+        manufacturers: [],
+        manufacturersIds: [],
       };
     },
     computed: {
@@ -204,26 +238,179 @@
           ? this.headersForOption
           : this.headersForMeasurement;
       },
+      filteredSuggestions() {
+        if (this.option === 'options') {
+          return [];
+        }
+        const search = this.linkName ? this.linkName.toLowerCase().trim() : '';
+        if (!search) return [];
+
+        // 2. Exclude items already in dataForMeasurement
+        const alreadyAddedIds = new Set(
+          this.dataForMeasurement.map((item) => item.field && item.field.id)
+        );
+
+        const searchWords = search.split(' ');
+        const firstWord = searchWords[0];
+        const lastWord = searchWords[searchWords.length - 1];
+
+        return this.suggestionData
+          .filter((item) => {
+            if (!item.name) return false;
+
+            // Exclude if already in manual list
+            if (alreadyAddedIds.has(item.id)) return false;
+            const fieldName = item.name.toLowerCase();
+            const fieldWords = fieldName.split(' ');
+
+            const nameMatches =
+              fieldName.includes(search) ||
+              searchWords.some((word) => fieldName.includes(word)) ||
+              (fieldWords.includes(firstWord) && fieldWords.includes(lastWord));
+
+            const selectedType = this.selectedMeasurementType
+              ? this.selectedMeasurementType.toLowerCase()
+              : '';
+
+            const itemType = item.measurementType
+              ? item.measurementType.toLowerCase()
+              : '';
+
+            const typeMatches =
+              itemType === selectedType || !item.measurementType;
+            return nameMatches && typeMatches;
+          })
+          .map((item) => ({
+            manuName: item.parentManufacturer.name,
+            garmentTypeName: item.parentGarmentType.name,
+            fieldName: item.name,
+            field: item,
+            measurementType: item.measurementType,
+            group: 'Auto Suggestions',
+          }));
+      },
       dataforTable() {
-        return this.option == 'options'
-          ? this.dataForOption
-          : this.dataForMeasurement;
+        const manual = (
+          this.option == 'options'
+            ? this.dataForOption
+            : this.dataForMeasurement
+        ).map((item) => ({ ...item, group: null }));
+        return [...manual, ...this.filteredSuggestions];
+      },
+    },
+    watch: {
+      dialog(v) {
+        if (v) {
+          this.init(
+            this.mode === 'edit' ? this.editItem || this.curItem : null
+          );
+          this.getManufacturers();
+        } else {
+          this.resetState();
+        }
       },
     },
     methods: {
-      open() {
-        this.dialog = true;
-        this.init();
+      open(item) {
+        this.dialog = false;
+        this.$nextTick(() => {
+          if (this.mode === 'edit') {
+            this.curItem = item || this.editItem;
+          } else {
+            this.curItem = null;
+          }
+          this.dialog = true;
+        });
       },
-      init() {
+      resetState() {
         this.option = 'measurements';
         this.linkName = '';
-        this.selectedMeasurementType = null;
+        this.selectedMeasurementType = 'Skin';
         this.valid = true;
+        this.saving = false;
         this.dataForMeasurement = [];
         this.dataForOption = [];
-        this.saving = false;
-        this.$refs.form && this.$refs.form.reset();
+        this.curItem = null;
+        this.suggestionData = [];
+        this.curItem = null;
+        this.manufacturers = [];
+        this.manufacturersIds = [];
+        // this.$refs.form && this.$refs.form.reset(); // Only if needed
+      },
+      async init(item) {
+        if (this.mode === 'edit' && item) {
+          this.curItem = item;
+          this.option = item.type;
+          this.linkName = item.name;
+          this.selectedMeasurementType = item.suggestionMeasurementType
+            ? item.suggestionMeasurementType
+            : 'Skin';
+          this.valid = true;
+          this.saving = false;
+          this.dataForMeasurement = [];
+          this.dataForOption = [];
+          if (item.type == 'options') {
+            this.dataForOption = await this.getDataFromFields(item.fields);
+          } else {
+            this.dataForMeasurement = await this.getDataFromFields(item.fields);
+          }
+        } else {
+          this.option = 'measurements';
+          this.linkName = '';
+          this.selectedMeasurementType = 'Skin';
+          this.valid = true;
+          this.dataForMeasurement = [];
+          this.dataForOption = [];
+          this.saving = false;
+          this.$refs.form && this.$refs.form.reset();
+        }
+      },
+      async getDataFromFields(fields) {
+        const vm = this;
+        try {
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          return fields
+            .map((item) => {
+              const field = item.field;
+              if (!field) {
+                return {};
+              }
+
+              const manu = field.parentManufacturer;
+              let active = true;
+              let manuName = manu ? manu.name : 'Master Form';
+              const manuShow =
+                manu && respShows.data.find((show) => show.manu.id == manu.id);
+              if (manuShow) {
+                active = manuShow.isShow;
+              }
+              let data = {
+                id: item.id,
+                field,
+                option: item.fieldOption,
+                manuName,
+                garmentTypeName: field.parentGarmentType
+                  ? field.parentGarmentType.name
+                  : 'NA',
+                fieldName: field.name,
+                optionName: '',
+                active,
+              };
+              if (this.option == 'options' && item.fieldOption) {
+                data.optionName = item.fieldOption.value;
+              }
+              return data;
+            })
+            .filter((el) => el.active);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
       openAddModal() {
         if (this.option == 'options') {
@@ -239,9 +426,20 @@
         this.dataForOption.push(item);
       },
       removeItem(item) {
-        const index = this.dataforTable.indexOf(item);
-        if (index >= 0) {
-          this.dataforTable.splice(index, 1);
+        if (this.option === 'options') {
+          const idx = this.dataForOption.findIndex(
+            (i) => i.field && item.field && i.field.id === item.field.id
+          );
+          if (idx !== -1) {
+            this.dataForOption.splice(idx, 1);
+          }
+        } else {
+          const idx = this.dataForMeasurement.findIndex(
+            (i) => i.field && item.field && i.field.id === item.field.id
+          );
+          if (idx !== -1) {
+            this.dataForMeasurement.splice(idx, 1);
+          }
         }
       },
       async saveLinkedMeasurement() {
@@ -261,22 +459,41 @@
             optionIds: [],
             suggestionMeasurementType: vm.selectedMeasurementType,
           };
-          payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
           if (vm.option == 'options') {
-            payload.optionIds = vm.dataforTable.map(
+            payload.suggestionMeasurementType = null;
+            payload.fieldIds = vm.dataForOption.map((item) => item.field.id);
+            payload.optionIds = vm.dataForOption.map(
               (item) => item.option && item.option.id
+            );
+          } else {
+            payload.fieldIds = vm.dataForMeasurement.map(
+              (item) => item.field.id
             );
           }
           vm.saving = true;
-          await vm.$http.post('/linked-measurement', { payload });
-          const obj = {
-            message: 'Successfully added',
-            color: 'success',
-          };
-          vm.saving = false;
-          vm.$root.openSnackbar(obj);
-          vm.dialog = false;
-          vm.$emit('added');
+          if (this.mode === 'edit') {
+            await vm.$http.put(`/linked-measurement/${vm.curItem.id}`, {
+              payload,
+            });
+            vm.saving = false;
+            const obj = {
+              message: 'Successfully updated',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.dialog = false;
+            vm.$emit('updated');
+          } else {
+            await vm.$http.post('/linked-measurement', { payload });
+            const obj = {
+              message: 'Successfully added',
+              color: 'success',
+            };
+            vm.saving = false;
+            vm.$root.openSnackbar(obj);
+            vm.dialog = false;
+            vm.$emit('added');
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -297,7 +514,7 @@
       getAllFieldIds() {
         return [
           ...this.getFieldIds(),
-          ...this.dataforTable.map(({ field }) => field.id),
+          ...this.dataForMeasurement.map(({ field }) => field.id),
         ];
       },
       getOptionIds() {
@@ -316,6 +533,69 @@
             ({ fieldOption }) => fieldOption && fieldOption.id
           ),
         ];
+      },
+      async getManufacturers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/manufacturers?storeId=${vm.storeId}`
+          );
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          resp.data.forEach((manu) => {
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
+            );
+            if (manuShow) {
+              manu.active = manuShow.isShow;
+            } else {
+              manu.active = true;
+            }
+          });
+          vm.manufacturers = resp.data.filter((manu) => manu.active);
+          vm.manufacturersIds = vm.manufacturers.map((manu) => manu.id);
+          const payload = {
+            parentGarmentIds: [],
+            manufacturerIds: vm.manufacturersIds,
+            storeId: vm.storeId,
+          };
+          const response = await vm.$http.post('/field/get-fields', payload);
+          this.suggestionData = response.data.filter(
+            (f) =>
+              f.type === 'MEASUREMENT' &&
+              (f.inputType == 'NUMERIC' ||
+                f.inputType == 'NUMERIC_ALLOWANCE') &&
+              f.parentGarmentType
+          );
+
+          const usedFieldIds = new Set(this.getAllFieldIds());
+
+          this.suggestionData = this.suggestionData.filter(
+            (f) => !usedFieldIds.has(f.id)
+          );
+
+          vm.manufacturers.forEach((el) => {
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === vm.storeId) {
+                  el['showName'] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              el['showName'] = el.name;
+            }
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
     },
   };

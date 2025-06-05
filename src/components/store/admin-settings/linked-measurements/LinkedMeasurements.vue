@@ -59,7 +59,7 @@
         <v-card flat :disabled="!isLinkedEnabled">
           <v-btn
             id="new-form"
-            @click="$refs.addLinkedMeasurementsModal.open()"
+            @click="openAddModal"
             :block="$vuetify.breakpoint.xs"
             color="primary"
             class="mb-6"
@@ -127,13 +127,16 @@
       <add-linked-measurement-modal
         ref="addLinkedMeasurementsModal"
         :items="items"
+        :mode="modalMode"
+        :edit-item="editItem"
         @added="fetchLinkedMeasurements"
+        @updated="fetchLinkedMeasurements"
       ></add-linked-measurement-modal>
-      <edit-linked-measurement-modal
+      <!-- <edit-linked-measurement-modal
         ref="editLinkedMeasurementsModal"
         :items="items"
         @updated="fetchLinkedMeasurements"
-      ></edit-linked-measurement-modal>
+      ></edit-linked-measurement-modal> -->
       <dialog-delete-item
         :item="'template'"
         :isLoading="loadingRemove"
@@ -147,7 +150,7 @@
 
 <script>
   import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
-  import EditLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue';
+  // import EditLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import { mapActions, mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -158,7 +161,7 @@
     mixins: [mixin],
     components: {
       AddLinkedMeasurementModal,
-      EditLinkedMeasurementModal,
+      // EditLinkedMeasurementModal,
       DialogDeleteItem,
       UpgradeModal,
     },
@@ -172,6 +175,8 @@
         items: [],
         curItem: {},
         loadingRemove: false,
+        editItem: null,
+        modalMode: 'add',
       };
     },
     created() {
@@ -193,8 +198,15 @@
         this.curItem = param;
         this.$refs.removeModal.open();
       },
+      openAddModal() {
+        this.modalMode = 'add';
+        this.editItem = null;
+        this.$refs.addLinkedMeasurementsModal.open();
+      },
       editLinkedMeasurement(item) {
-        this.$refs.editLinkedMeasurementsModal.open(item);
+        this.modalMode = 'edit';
+        this.editItem = item;
+        this.$refs.addLinkedMeasurementsModal.open(item);
       },
       async fetchLinkedMeasurements() {
         const vm = this;
