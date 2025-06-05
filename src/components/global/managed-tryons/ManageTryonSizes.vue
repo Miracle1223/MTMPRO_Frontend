@@ -293,7 +293,7 @@
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
-                    (str) => str === optionsel.value
+                    (str) => str == optionsel.value || str == optionsel.id
                   );
                   if (valFound) {
                     selectedArray.push(i);
@@ -305,7 +305,7 @@
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
-                    (str) => str === optionsel.value
+                    (str) => str == optionsel.value || str == optionsel.id
                   );
                   if (valFound) {
                     selectedArray.push(i);
