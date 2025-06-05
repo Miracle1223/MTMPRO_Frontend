@@ -25,8 +25,8 @@
             >
               <v-card
                 :input-value="active"
-                @click="select(op.id, $event)"
-                @keydown.enter="handleEnter(op.id)"
+                @click="select(op, $event)"
+                @keydown.enter="handleEnter(op)"
                 flat
                 style="border: 1px solid transparent"
                 class="d-flex flex-column align-stretch w-100 gallery-card"
@@ -184,8 +184,8 @@
             </v-card-subtitle>
             <v-list-item
               v-else-if="isVisible(op)"
-              @click="select(op.id, $event)"
-              @keydown.enter="handleEnter(op.id)"
+              @click="select(op, $event)"
+              @keydown.enter="handleEnter(op)"
               :value="op.id"
               tabindex="-1"
               class="pl-4 d-flex align-center"
@@ -489,8 +489,8 @@
             return baseClass;
         }
       },
-      handleEnter(index) {
-        this.settings = index;
+      handleEnter(op) {
+        this.settings = op.id;
       },
       update() {
         let updatedVal = this.item;
@@ -498,6 +498,7 @@
         this.$emit('update', updatedVal);
       },
       setValue(value) {
+        console.log('===========>', value);
         this.settings = value;
       },
       async handleApply() {
@@ -522,21 +523,25 @@
         this.getDefaultField();
         if (Object.keys(this.item).length) {
           const selectedOptionExists =
-            this.item.selected &&
-            this.item.options.some(
-              (option) => option.id === this.item.selected
-            );
+            this.item.selected != null &&
+            this.item.selected !== undefined &&
+            (this.item.options.some(
+              (option) => option.id == this.item.selected
+            ) ||
+              this.item.options.length > this.item.selected);
           if (!selectedOptionExists) {
             this.settings = '';
           } else {
-            this.settings = this.item.selected;
+            this.settings = this.getIdFromItem(this.item);
           }
           const typeOfSelectedVal = typeof this.item.selected;
           if (typeOfSelectedVal !== 'number') {
             // this.initialVal = this.item.selected ? this.item.selected : -1;
             this.initialVal = -1;
           } else {
-            this.initialVal = selectedOptionExists ? this.item.selected : -1;
+            this.initialVal = selectedOptionExists
+              ? this.getIdFromItem(this.item)
+              : -1;
           }
           this.$forceUpdate();
         }
@@ -570,24 +575,28 @@
         this.gallerySize = arr[1] || 'md';
         // this.hint = arr[2] == "display";
       },
-      select(index, event) {
+      select(op, event) {
         if (event instanceof KeyboardEvent) {
           return;
         }
-        if (this.settings === index) {
+        if (this.settings === op.index || this.settings === op.id) {
           this.settings = undefined;
           this.startTimer = false;
           this.progress = 0;
         } else {
           if (
             this.bAutoNext &&
-            this.item.options.find((option) => option.id === index).itemType !==
-              'WRITE_IN'
+            (this.item.options.find((option) => option.id === op.id)
+              .itemType !== 'WRITE_IN' ||
+              (op.index != null &&
+                op.index != undefined &&
+                this.item.options.length > op.index &&
+                this.item.options[op.index].itemType !== 'WRITE_IN'))
             // this.item.options[index].itemType !== 'WRITE_IN'
           ) {
             this.startTimer = true;
           }
-          this.settings = index;
+          this.settings = op.id;
           this.progress = 0;
         }
       },
@@ -597,66 +606,6 @@
         const mfCode = opt.mfCode || '';
         return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
       },
-      // async checkLinked() {
-      //   const vm = this;
-      //   if (vm.applying) {
-      //     return;
-      //   }
-      //
-      //   try {
-      //     let linkedField = null;
-      //     let linked = vm.linked.find((data) => {
-      //       linkedField = data.fields.find((f) => f.field.id === vm.item.id);
-      //       return linkedField;
-      //     });
-      //     if (!linked || !linkedField) {
-      //       return;
-      //     }
-      //     const payload = {
-      //       linkedId: linked.id,
-      //       linkedFieldId: linkedField.id,
-      //       garmentId: vm.garmentId,
-      //       storeId: vm.storeId,
-      //       value: vm.settings,
-      //       gtfsId: vm.item.gtfsId,
-      //       customerId: vm.ongoingCustomer.id,
-      //     };
-      //     const resp = await vm.$http.post("/linked-measurement/check", {
-      //       payload,
-      //     });
-      //     resp.data.forEach((item) => {
-      //       const manu = item.field.parentManufacturer;
-      //       if (manu.displayName && manu.displayName.length) {
-      //         manu.displayName.forEach((ele) => {
-      //           if (ele.storeId === this.storeId) {
-      //             item["showName"] = ele.displayName ? ele.displayName : null;
-      //           }
-      //         });
-      //       } else {
-      //         item["showName"] = manu.name;
-      //       }
-      //       if (!item.showName) {
-      //         item.showName = manu.name;
-      //       }
-      //       item.garmentType =
-      //         item.field.parentGarmentType && item.field.parentGarmentType.name;
-      //       item.fieldName = item.field.name;
-      //     });
-      //     vm.fields = resp.data;
-      //
-      //     if (vm.fields.length) {
-      //       vm.$refs.overwriteModal.open();
-      //     } else {
-      //       vm.applyToLinked();
-      //     }
-      //   } catch (error) {
-      //     const obj = {
-      //       message: `${error.response.statusText}`,
-      //       color: "error",
-      //     };
-      //     vm.$root.openSnackbar(obj);
-      //   }
-      // },
       setLinkedItem() {
         let linkedField = null;
         let linked = this.linked.find((data) => {
@@ -868,6 +817,13 @@
         vm.applying = false;
         vm.setIsApplying(false);
       },
+      getIdFromItem(item) {
+        if (item.options.length > item.selected) {
+          return item.options[item.selected].id;
+        } else {
+          return item.selected;
+        }
+      },
     },
   };
 </script>
@@ -878,29 +834,36 @@
     position: absolute;
     // left: 30px;
   }
+
   .link-button.list::v-deep .v-btn__content {
     margin-top: -2px !important;
   }
+
   .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
     content: '\F0133';
     font-size: 24px;
   }
+
   .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
     content: '\F0766';
     font-size: 24px;
   }
+
   .v-progress-circular::v-deep {
     &.custom--text {
       color: rgba(215, 215, 209, 0.7) !important;
       caret-color: rgba(215, 215, 209, 0.7) !important;
     }
+
     .v-progress-circular__overlay {
       transition: none;
     }
+
     .v-progress-circular__underlay {
       stroke: rgba(158, 158, 158, 0); //.04 default opacity
     }
   }
+
   .no-letter-spacing {
     letter-spacing: normal !important;
   }
