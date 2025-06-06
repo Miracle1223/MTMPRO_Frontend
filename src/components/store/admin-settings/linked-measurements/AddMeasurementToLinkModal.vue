@@ -50,7 +50,7 @@
               </v-card-subtitle>
               <v-list dense class="select-list">
                 <v-list-item-group v-model="curManuIndex">
-                  <div v-for="manu in manufacturers" :key="manu.id">
+                  <div v-for="manu in sortedManufacturers" :key="manu.id">
                     <v-list-item
                       @click="handleClickManufacturer"
                       active-class="selected"
@@ -150,24 +150,40 @@
                       active-class="selected"
                     >
                       <v-list-item-content>
-                        <v-list-item-title>
-                          {{ field.name }}
-                        </v-list-item-title>
-                        <div
-                          class="caption grey--text"
-                          v-if="
-                            field.inputType === 'NUMERIC' &&
-                            field.measurementType &&
-                            field.measurementType !== 'Other'
-                          "
-                        >
-                          {{ field.measurementType }}
-                        </div>
-                        <div
-                          class="caption grey--text"
-                          v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
-                        >
-                          Skin +
+                        <div class="d-flex justify-start">
+                          <div>
+                            <v-list-item-title>
+                              {{ field.name }}
+                            </v-list-item-title>
+                            <div
+                              class="caption grey--text"
+                              v-if="
+                                field.inputType === 'NUMERIC' &&
+                                field.measurementType &&
+                                field.measurementType !== 'Other'
+                              "
+                            >
+                              {{ field.measurementType }}
+                            </div>
+                            <div
+                              class="caption grey--text"
+                              v-else-if="
+                                field.inputType === 'NUMERIC_ALLOWANCE'
+                              "
+                            >
+                              Skin +
+                            </div>
+                          </div>
+
+                          <v-chip
+                            class="text-capitalize grey--text px-2 ml-2"
+                            color="grey lighten-2"
+                            label
+                            small
+                            v-if="fieldIds.includes(field.id)"
+                          >
+                            Already Connected
+                          </v-chip>
                         </div>
                       </v-list-item-content>
                     </v-list-item>
@@ -265,7 +281,7 @@
         if (this.isNullish(this.curManuIndex)) {
           return [];
         }
-        const curManu = this.manufacturers[this.curManuIndex];
+        const curManu = this.sortedManufacturers[this.curManuIndex];
         if (!curManu) {
           return [];
         }
@@ -292,6 +308,15 @@
         }
         const regex = new RegExp(this.search, 'i');
         return this.fields.filter((f) => f.name.search(regex) >= 0);
+      },
+      sortedManufacturers() {
+        return [...this.manufacturers].sort((a, b) => {
+          if (!a.name) return -1;
+          if (!b.name) return 1;
+          return a.name.localeCompare(b.name, undefined, {
+            sensitivity: 'base',
+          });
+        });
       },
     },
     methods: {
@@ -374,7 +399,7 @@
           if (isNullish(vm.curManuIndex)) {
             return;
           }
-          const curManuId = vm.manufacturers[vm.curManuIndex].id;
+          const curManuId = vm.sortedManufacturers[vm.curManuIndex].id;
           const resp = await vm.$http.get(
             `/field?parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
           );
@@ -401,7 +426,7 @@
           if (isNullish(vm.curManuIndex) || isNullish(vm.curGarmentTypeIndex)) {
             return;
           }
-          const curManuId = vm.manufacturers[vm.curManuIndex].id;
+          const curManuId = vm.sortedManufacturers[vm.curManuIndex].id;
           const curGarmentTypeId =
             vm.curForms[vm.curGarmentTypeIndex].garmentType.id;
           const resp = await vm.$http.get(
@@ -449,7 +474,7 @@
         if (isNullish(this.curFieldIndex)) {
           return;
         }
-        const curManu = this.manufacturers[this.curManuIndex];
+        const curManu = this.sortedManufacturers[this.curManuIndex];
         const curGarmentType = this.curForms[this.curGarmentTypeIndex];
         const curField = this.curFields[this.curFieldIndex];
         if (!curManu) {
