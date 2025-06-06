@@ -13,15 +13,15 @@
     </v-card-title>
     <v-card-text class="pt-0">
       <p>
-        The billing portal can be used to review your current subscription and
-        update payment methods. Access is only available to Account Owners.
+        Please contact support to make changes to your subscription plan and
+        billing.
       </p>
       <p>
-        When logging into the portal, you must use the email address of the
-        primary billing contact for your account.
+        Email us at
+        <a href="mailto:info@mtmpro.com">info@mtmpro.com</a>
+        or call +1 571-500-2764.
       </p>
-      <p>Please contact support to upgrade or downgrade your subscription.</p>
-      <div>
+      <!-- <div>
         <v-btn
           elevation="1"
           @click="
@@ -33,7 +33,7 @@
           Continue
           <v-icon right dark size="16">mdi-open-in-new</v-icon>
         </v-btn>
-      </div>
+      </div> -->
     </v-card-text>
   </v-card>
 </template>
