@@ -818,6 +818,14 @@
         vm.setIsApplying(false);
       },
       getIdFromItem(item) {
+        if (
+          item.selected === null ||
+          item.selected === undefined ||
+          item.selected == '' ||
+          item.selected == -1
+        ) {
+          return -1;
+        }
         if (item.options.length > item.selected) {
           return item.options[item.selected].id;
         } else {
