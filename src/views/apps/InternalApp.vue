@@ -317,9 +317,14 @@
           <span class="ml-2">days remaining</span>
         </v-card-text>
 
-        <!-- Freemium Garment Count -->
+        <!-- Freemium garment count / hides on phone -->
         <v-card
-          v-if="$auth.isAuthenticated && storeId && isFreeTier"
+          v-if="
+            $auth.isAuthenticated &&
+            storeId &&
+            isFreeTier &&
+            $vuetify.breakpoint.smAndUp
+          "
           flat
           class="mr-4 free-tier-notice"
           style="margin-top: 6px !important"
