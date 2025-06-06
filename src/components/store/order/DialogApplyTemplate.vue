@@ -223,7 +223,9 @@
           }
           if (field.inputType == 'SINGLE_SELECT') {
             let index = field.options.findIndex(
-              (opt) => opt.value == templateField.value
+              (opt) =>
+                opt.value == templateField.value ||
+                opt.id == templateField.value
             );
             if (index == -1) {
               index = null;

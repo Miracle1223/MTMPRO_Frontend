@@ -2349,7 +2349,8 @@
             } else if (el.inputType === 'SINGLE_SELECT') {
               if (el.selected || el.selected === 0) {
                 const selectedOption = el.options.find(
-                  (option) => option.id === el.selected
+                  (option) =>
+                    option.id === el.selected || option.value == el.selected
                 );
                 obj.value = selectedOption.value.toString();
               } else {
@@ -2698,7 +2699,7 @@
             });
           } else {
             ele.form.forEach((el) => {
-              if (el.name === val.name && el.id === val.id) {
+              if (el.name == val.name && el.id == val.id) {
                 el.selected = val.selected;
               }
             });
@@ -3476,7 +3477,7 @@
           }
           item.sections = sections;
           if (item.measurementSection) {
-            item.activeSectionId = item.measurementSection.sectionId;
+            item.activeSectionId = item.sections[0].id;
           } else if (sections.length) {
             const activeSection = sections[0];
             if (activeSection) {

@@ -26,12 +26,15 @@
             >
               <v-card
                 :input-value="active"
-                @click="select(op.id)"
-                @keydown.enter="handleEnter(op.id)"
+                @click="select(op)"
+                @keydown.enter="handleEnter(op)"
                 flat
                 class="d-flex flex-column align-stretch w-100 gallery-card"
                 :class="[
-                  settings.indexOf(op.id) >= 0 ? 'gallery-selected' : '',
+                  settings.indexOf(op.id) >= 0 ||
+                  settings.indexOf(op.index) >= 0
+                    ? 'gallery-selected'
+                    : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
                   op.itemType === 'WRITE_IN'
                     ? 'justify-center write-in-background'
@@ -43,7 +46,10 @@
                 <!-- checkmark -->
 
                 <v-icon
-                  v-if="settings.indexOf(op.id) >= 0"
+                  v-if="
+                    settings.indexOf(op.id) >= 0 ||
+                    settings.indexOf(op.index) >= 0
+                  "
                   size="24"
                   color="primary"
                   class="checkmark-active"
@@ -102,7 +108,10 @@
                   >
                     <write-in-option
                       :option="op"
-                      :disabled="settings.indexOf(op.id) === -1"
+                      :disabled="
+                        settings.indexOf(op.id) === -1 ||
+                        settings.indexOf(op.index) === -1
+                      "
                       @content-changed="dataChanged = true"
                       @update-option="$emit('update-option')"
                     />
@@ -148,7 +157,7 @@
             <v-list-item
               v-else-if="isVisible(op)"
               :value="op.id"
-              @keydown.enter="handleEnter(op.id)"
+              @keydown.enter="handleEnter(op)"
               tabindex="-1"
               class="pl-4 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
@@ -316,9 +325,9 @@
             return baseClass;
         }
       },
-      handleEnter(index) {
-        if (!this.settings.includes(index)) {
-          this.settings.push(index);
+      handleEnter(op) {
+        if (!this.settings.includes(op.id)) {
+          this.settings.push(op.id);
         }
       },
       update() {
@@ -329,9 +338,35 @@
       setDefault() {
         this.parseExtraField(this.item);
         if (Object.keys(this.item).length) {
-          const selectedOption = this.item.selected.filter((id) =>
-            this.item.options.some((option) => option.id === id)
-          );
+          if (
+            this.item.selected === undefined ||
+            this.item.selected === null ||
+            this.item.selected == ''
+          ) {
+            this.item.selected = [];
+          }
+          let selectedOption = this.item.selected
+            .map((selection) => {
+              if (
+                typeof selection === 'number' &&
+                this.item.options[selection]
+              ) {
+                return this.item.options[selection].id; // Return the id from the index
+              } else if (
+                typeof selection === 'string' ||
+                typeof selection === 'number'
+              ) {
+                const matchingOption = this.item.options.find(
+                  (option) => option.id === selection
+                );
+                if (matchingOption) {
+                  return matchingOption.id; // Return the matching id
+                }
+              }
+              return null;
+            })
+            .filter((id) => id != null);
+
           this.settings = this.item.selected ? selectedOption : [];
           // this.initialVal = this.item.selected ? this.item.selected : [-1];
           const typeOfSelectedVal = typeof this.item.selected;
@@ -352,8 +387,8 @@
         this.gallerySize = arr[1] || 'md';
         // this.hint = arr[2] == "display";
       },
-      select(index) {
-        let pos = this.settings.indexOf(index);
+      select(op) {
+        let pos = this.settings.indexOf(op.index);
         if (pos == -1) {
           this.settings.push(index);
         } else {
@@ -361,6 +396,7 @@
         }
       },
       setValue(value) {
+        console.log('multiple value', value);
         this.settings = value;
       },
       isVisible(opt) {
@@ -381,12 +417,15 @@
     top: 4px;
     left: 4px;
   }
+
   .checkmark-empty {
     z-index: 1;
   }
+
   .checkmark-background {
     z-index: 0;
   }
+
   .checkmark-active {
     position: absolute;
     top: 4px;
@@ -397,12 +436,15 @@
   .link-button.list::v-deep .v-btn__content {
     margin-top: -2px !important;
   }
+
   .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
     font-size: 24px;
   }
+
   .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
     font-size: 24px;
   }
+
   .no-letter-spacing {
     letter-spacing: normal !important;
   }

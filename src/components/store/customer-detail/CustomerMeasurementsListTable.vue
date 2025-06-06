@@ -476,10 +476,12 @@
                     const { inputType } = item.field;
                     ele.writeInContent = '';
                     if (inputType === 'MULTI_SELECT') {
+                      //TODO::Check this part
                       ele.selected = vm.setValueMultiselect(item);
                       ele.gtfsId = item.gtfs.id;
                       parseWriteInContentForMultiSelect(ele, item.gtfs);
                     } else if (inputType === 'SINGLE_SELECT') {
+                      //TODO::Check this part
                       ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                       ele.writeInContent = item.gtfs.writeInContent;
@@ -751,7 +753,9 @@
           (formEl.selected || formEl.selected === 0)
         ) {
           const selectedOption = formEl.options.find(
-            (option) => option.id === formEl.selected
+            (option) =>
+              option.id == formEl.selected ||
+              option.displayOrder == formEl.selected
           );
           obj['value'] = selectedOption.mfCode
             ? `${formEl.selected}->${selectedOption.mfCode}`
@@ -1298,10 +1302,12 @@
                   if (item) {
                     const { inputType } = item.field;
                     if (inputType === 'MULTI_SELECT') {
+                      //TODO::check
                       ele.selected = vm.setValueMultiselect(item);
                       ele.gtfsId = item.gtfs.id;
                       parseWriteInContentForMultiSelect(ele, item.gtfs);
                     } else if (inputType === 'SINGLE_SELECT') {
+                      //TODO::check
                       ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                       ele.writeInContent = item.gtfs.writeInContent;

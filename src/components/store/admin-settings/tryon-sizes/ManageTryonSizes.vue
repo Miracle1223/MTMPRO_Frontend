@@ -341,10 +341,10 @@
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
-                    (str) => str === optionsel.value
+                    (str) => str == optionsel.value || str == optionsel.id
                   );
                   if (valFound) {
-                    selectedArray.push(i);
+                    selectedArray.push(optionsel.id);
                   }
                 });
                 mapel['selected'] = selectedArray;
@@ -353,10 +353,10 @@
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
-                    (str) => str === optionsel.value
+                    (str) => str == optionsel.value || str == optionsel.id
                   );
                   if (valFound) {
-                    selectedArray.push(i);
+                    selectedArray.push(optionsel.id);
                   }
                 });
                 mapel['selected'] = selectedArray[0];
@@ -400,11 +400,12 @@
             console.error('checkMeasurementSections =>', form.toggleSection);
           }
           item.sections = sections;
-          if (!item.activeSectionId && item.sections.length) {
-            const activeSection = item.sections.find((el) => el.selected);
-            if (activeSection) {
-              item.activeSectionId = activeSection.id;
-            }
+          if (item.sections.length) {
+            // const activeSection = item.sections.find((el) => el.selected);
+            // if (activeSection) {
+            //   item.activeSectionId = activeSection.id;
+            // }
+            item.activeSectionId = item.sections[0].id;
           }
         }
       },
