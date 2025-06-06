@@ -378,7 +378,11 @@
               class="ml-3 px-1"
               dark
               elevation="0"
-              @click="$router.push('/account?tab=billing')"
+              @click="
+                $router.push('/account?tab=billing').catch((err) => {
+                  if (err.name !== 'NavigationDuplicated') throw err;
+                })
+              "
             >
               Upgrade
             </v-btn>
