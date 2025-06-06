@@ -317,28 +317,82 @@
           <span class="ml-2">days remaining</span>
         </v-card-text>
 
-        <!-- Progress bar -->
-        <template
+        <!-- Freemium garment count / hides on phone -->
+        <v-card
           v-if="
-            $auth.isAuthenticated && storeId && garmentsCount < 10 && isFreeTier
+            $auth.isAuthenticated &&
+            storeId &&
+            isFreeTier &&
+            $vuetify.breakpoint.smAndUp
           "
+          flat
+          class="mr-4 free-tier-notice"
+          style="margin-top: 6px !important"
         >
-          <div
-            class="d-flex align-center text-xs"
-            style="min-width: 250px; font-size: 14px"
+          <v-card-text
+            class="px-4 d-flex flex-row align-center"
+            style="width: max-content; padding-top: 2px; padding-bottom: 4px"
           >
-            <v-progress-linear
-              :value="(garmentsCount / 10) * 100"
-            ></v-progress-linear>
-            {{ garmentsCount }}/10
-          </div>
-        </template>
-        <template v-else-if="$auth.isAuthenticated && storeId && isFreeTier">
-          <div class="text-xs" style="min-width: 250px; font-size: 13px">
-            <v-progress-linear :value="100" color="red"></v-progress-linear>
-            <span class="ml-2">You've reached max limit. Please upgrade</span>
-          </div>
-        </template>
+            <div>
+              <v-card-subtitle
+                class="caps white--text pa-0"
+                style="
+                  color: rgba(255, 255, 255, 0.9) !important;
+                  font-weight: 400 !important;
+                "
+              >
+                Free Tier
+              </v-card-subtitle>
+              <template v-if="garmentsCount < 10">
+                <v-progress-linear
+                  color="white"
+                  :value="(garmentsCount / 10) * 100"
+                  height="2"
+                ></v-progress-linear>
+                <div
+                  class="explainer mt-1"
+                  style="
+                    color: rgba(255, 255, 255, 0.9);
+                    font-size: 0.725rem !important;
+                  "
+                >
+                  {{ 10 - garmentsCount }} free garments left in
+                  {{ new Date().toLocaleString('default', { month: 'long' }) }}
+                </div>
+              </template>
+              <template
+                v-else-if="$auth.isAuthenticated && storeId && isFreeTier"
+              >
+                <div
+                  class="explainer"
+                  style="
+                    color: rgba(255, 255, 255, 0.9);
+                    font-size: 0.725rem !important;
+                    margin-top: -3px;
+                    line-height: 1.2 !important;
+                    margin-bottom: 3px;
+                  "
+                >
+                  You have reached the limit of garments
+                  <br />
+                  for this month. Upgrade to add more.
+                </div>
+              </template>
+            </div>
+            <v-btn
+              class="ml-3 px-1"
+              dark
+              elevation="0"
+              @click="
+                $router.push('/account?tab=billing').catch((err) => {
+                  if (err.name !== 'NavigationDuplicated') throw err;
+                })
+              "
+            >
+              Upgrade
+            </v-btn>
+          </v-card-text>
+        </v-card>
 
         <!-- Add New Button -->
         <v-menu
