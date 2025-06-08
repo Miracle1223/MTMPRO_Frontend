@@ -390,13 +390,12 @@
       select(op) {
         let pos = this.settings.indexOf(op.index);
         if (pos == -1) {
-          this.settings.push(index);
+          this.settings.push(op.index);
         } else {
           this.settings.splice(pos, 1);
         }
       },
       setValue(value) {
-        console.log('multiple value', value);
         this.settings = value;
       },
       isVisible(opt) {
