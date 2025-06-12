@@ -455,7 +455,8 @@
                   v-if="
                     $auth.isStoreUser ||
                     $auth.isStoreAdmin ||
-                    $auth.isStoreOwner
+                    $auth.isStoreOwner ||
+                    $auth.isGlobalAdmin
                   "
                   icon
                   small
