@@ -181,7 +181,7 @@
                   class="pt-3 pb-2 pr-4 d-flex flex-row align-center justify-end"
                 >
                   <v-btn
-                    v-if="!$auth.isGlobalAdmin && !filterAdded"
+                    v-if="!filterAdded"
                     depressed
                     small
                     class="mr-2"
