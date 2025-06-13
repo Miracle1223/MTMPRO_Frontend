@@ -17,6 +17,7 @@
             required
             outlined
             :menu-props="{ offsetY: true }"
+            prepend-inner-icon="mdi-earth"
           ></v-select>
           <!-- Store -->
           <v-autocomplete
@@ -31,6 +32,7 @@
             tabindex="1"
             class="mb-6"
             outlined
+            prepend-inner-icon="mdi-earth"
           >
             <template v-slot:no-data>
               <v-list-item>

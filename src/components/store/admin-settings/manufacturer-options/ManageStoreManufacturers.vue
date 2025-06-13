@@ -6,7 +6,7 @@
       fabric setup, and order submissions.
     </v-card-text>
     <div class="px-6">
-      <div class="d-flex align-baseline" style="gap: 8px">
+      <div class="d-flex align-start">
         <v-btn
           id="new-form"
           color="primary"
@@ -21,10 +21,18 @@
         </v-btn>
         <div
           v-if="isFreeTier && activeManufacturers.length >= 2"
-          class="red--text text--small"
+          class="ml-4 mt-3 d-flex align-center"
         >
-          You've reached maximum number of manufacturer. Please upgrade your
-          account.
+          <div>
+            <v-chip class="free-tier-chip" label>FREE TIER</v-chip>
+          </div>
+          <v-card-text class="pa-0 ml-2 explainer">
+            You've reached maximum number of manufacturers.
+            <router-link to="/settings/billing">
+              <span class="underline">Upgrade your account</span>
+            </router-link>
+            to add more.
+          </v-card-text>
         </div>
       </div>
       <v-tabs v-model="activeTab" color="primary">
