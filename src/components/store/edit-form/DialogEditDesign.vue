@@ -1627,6 +1627,9 @@
               if (!vm.checkFormChanged && vm.checkForm) {
                 return;
               }
+              if (el.inputType == 'WRAP_SECTION') {
+                return;
+              }
               el.toShow = true;
             });
           }
@@ -1678,6 +1681,9 @@
             } else {
               val.forEach((fel) => {
                 if (!vm.checkFormChanged && vm.checkForm) {
+                  return;
+                }
+                if (fel.inputType == 'WRAP_SECTION') {
                   return;
                 }
                 fel.toShow = true;
