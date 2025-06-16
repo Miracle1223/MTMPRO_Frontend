@@ -2481,7 +2481,10 @@
                 if (element.selected) {
                   for (let i of element.selected) {
                     const selectedOption = element.options.find(
-                      (option) => option.id === i
+                      (option) =>
+                        option.id === i ||
+                        option.value == i ||
+                        option.displayOrder == i
                     );
                     if (selectedOption.mfCode) {
                       value = `${selectedOption.value}->${selectedOption.mfCode}`;
