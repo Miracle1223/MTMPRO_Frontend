@@ -388,9 +388,9 @@
         // this.hint = arr[2] == "display";
       },
       select(op) {
-        let pos = this.settings.indexOf(op.index);
+        let pos = this.settings.indexOf(op.id);
         if (pos == -1) {
-          this.settings.push(op.index);
+          this.settings.push(op.id);
         } else {
           this.settings.splice(pos, 1);
         }
