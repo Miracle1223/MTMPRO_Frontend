@@ -3859,7 +3859,10 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              if (el.field.options[arr[i]].value !== item.value[i].value) {
+              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
+              if (
+                !item.value.some((itemVal) => itemVal.value == selectedValue)
+              ) {
                 return true;
               }
             }
@@ -3870,7 +3873,7 @@
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return el.field.options[el.selected].value !== item.value.value;
+            return this.getSingleValueFromItem(el) !== item.value.value;
           } else {
             return el.selected !== item.value;
           }
@@ -3893,17 +3896,23 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              if (el.field.options[arr[i]].value !== item.value[i]) {
+              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
+              if (
+                !item.value.some((itemVal) => itemVal.value == selectedValue)
+              ) {
                 return true;
               }
             }
             return false;
           } else if (item.inputType === 'SINGLE_SELECT') {
-            const option = item.options[el.selected];
-            if (!option && isNonSelected(item.value.value)) {
+            const optionValue = this.getSingleValueFromItem(
+              item.options,
+              el.selected
+            );
+            if (!optionValue && isNonSelected(item.value.value)) {
               return false;
             }
-            return !option || option.value !== item.value.value;
+            return !optionValue || optionValue !== item.value.value;
           } else {
             return el.selected !== item.value;
           }
@@ -4510,6 +4519,57 @@
         }
         return null;
       },
+      getLockedSingleValueFromItem(item) {
+        if (
+          item.selected === null ||
+          item.selected === undefined ||
+          item.selected == '' ||
+          item.selected == -1
+        ) {
+          return null;
+        }
+        if (item.field.options.length > item.selected) {
+          return item.field.options[item.selected].value;
+        } else {
+          return (
+            item.field.options.find((el) => el.id === item.selected)?.value ||
+            null
+          );
+        }
+      },
+      getSingleValueFromItem(options, selectedValue) {
+        if (
+          selectedValue === null ||
+          selectedValue === undefined ||
+          selectedValue == '' ||
+          selectedValue == -1
+        ) {
+          return null;
+        }
+        if (options.length > selectedValue) {
+          return options[selectedValue].value;
+        } else {
+          return options.find((el) => el.id === selectedValue)?.value || null;
+        }
+      },
+      getLockedMultiValueFromItem(item, selectedValue) {
+        if (
+          selectedValue === null ||
+          selectedValue === undefined ||
+          selectedValue == '' ||
+          selectedValue == -1
+        ) {
+          return null;
+        }
+        if (item.field.options.length > selectedValue) {
+          return item.field.options[selectedValue].value;
+        } else {
+          return (
+            item.field.options.find((el) => el.id === selectedValue)?.value ||
+            null
+          );
+        }
+      },
     },
   };
 </script>
@@ -4517,6 +4577,7 @@
 <style lang="scss" scoped src="../scss/pdfgen.scss"></style>
 <style scoped lang="scss">
   @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
+
   html {
     height: 100% !important;
   }
