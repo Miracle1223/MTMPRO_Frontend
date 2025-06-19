@@ -25,50 +25,77 @@
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
           <v-fade-transition>
-            <div v-if="formStep > 1">
+            <div v-if="formStep > 1 && radioMode === 'garment'">
               {{ selectedManufacturerGarmentLabel }}
             </div>
-            <div v-else>Select a Garment</div>
+            <div v-else-if="formStep > 1 && radioMode === 'master'">
+              Master Measurement Form
+            </div>
+            <div v-else>
+              {{
+                radioMode === 'garment'
+                  ? 'Select a Garment'
+                  : 'Master Measurement Form'
+              }}
+            </div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
           <v-card-text class="px-0 mx-1">
-            <div class="mb-6">
-              Which garment would you like to create a try-on size for?
-            </div>
+            <v-radio-group
+              v-if="
+                isMasterMeasurementFormEnabled &&
+                isMasterMeasurementFormEnabledForStore
+              "
+              v-model="radioMode"
+              row
+              class="mb-4"
+            >
+              <v-radio label="For a Garment" value="garment"></v-radio>
+              <v-radio label="For the Master Form" value="master"></v-radio>
+            </v-radio-group>
+            <div v-if="radioMode === 'garment'">
+              <div class="mb-6">
+                Which garment would you like to create a try-on size for?
+              </div>
 
-            <v-select
-              :items="sortedManufacturers"
-              item-text="name"
-              item-value="id"
-              label="Select Manufacturer"
-              v-model="manufacturerId"
-              outlined
-              @keydown.enter.prevent
-              ref="selectInput1"
-              :menu-props="{ offsetY: true }"
-              style="width: calc(100% - 24px)"
-            />
-            <v-select
-              :items="garmentTypes"
-              item-text="name"
-              item-value="id"
-              label="Select Garment"
-              v-model="garmentTypeId"
-              outlined
-              @keydown.enter.prevent
-              ref="selectInput2"
-              :disabled="!manufacturerId"
-              :menu-props="{ offsetY: true }"
-              style="width: calc(100% - 24px)"
-              @change="formStep = 2"
-            />
+              <v-select
+                :items="sortedManufacturers"
+                item-text="name"
+                item-value="id"
+                label="Select Manufacturer"
+                v-model="manufacturerId"
+                outlined
+                @keydown.enter.prevent
+                ref="selectInput1"
+                :menu-props="{ offsetY: true }"
+                style="width: calc(100% - 24px)"
+              />
+              <v-select
+                :items="garmentTypes"
+                item-text="name"
+                item-value="id"
+                label="Select Garment"
+                v-model="garmentTypeId"
+                outlined
+                @keydown.enter.prevent
+                ref="selectInput2"
+                :disabled="!manufacturerId"
+                :menu-props="{ offsetY: true }"
+                style="width: calc(100% - 24px)"
+                @change="formStep = 2"
+              />
+            </div>
             <div class="mt-0 mb-5">
               <v-btn
                 color="primary"
                 @click="formStep = 2"
                 class="mr-2"
-                :disabled="!garmentTypeId || !manufacturerId"
+                :disabled="
+                  radioMode === 'garment'
+                    ? !garmentTypeId || !manufacturerId
+                    : radioMode !== 'master'
+                "
                 elevation="0"
               >
                 Next
@@ -164,8 +191,13 @@
                   style="max-width: calc(100% - 24px)"
                   v-if="!isValidCustomSize"
                 >
-                  Size name already exists for
-                  {{ selectedManufacturerGarmentLabel }}
+                  <template v-if="radioMode === 'master'">
+                    Size name already exists
+                  </template>
+                  <template v-else>
+                    Size name already exists for
+                    {{ selectedManufacturerGarmentLabel }}
+                  </template>
                 </div>
               </div>
             </v-fade-transition>
@@ -191,7 +223,7 @@
                 <v-icon right size="16">mdi-arrow-right</v-icon>
               </v-btn>
 
-              <v-btn text @click="formStep = 1">Back</v-btn>
+              <v-btn text @click="back()">Back</v-btn>
             </div>
           </v-card-text>
         </v-stepper-content>
@@ -220,6 +252,10 @@
         type: Array,
         default: () => [],
       },
+      mmfTemplates: {
+        type: Array,
+        default: () => [],
+      },
       isManaged: {
         type: Boolean,
         default: false,
@@ -227,6 +263,7 @@
     },
     data() {
       return {
+        radioMode: 'garment',
         formStep: 1,
         steps: 2,
         rules: formInputRules,
@@ -243,14 +280,23 @@
       };
     },
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters([
+        'storeId',
+        'isMasterMeasurementFormEnabled',
+        'isMasterMeasurementFormEnabledForStore',
+      ]),
       staticSizeMode() {
-        if (!this.garmentTypeId || !this.manufacturerId) return '';
-        const templates = this.templates.filter(
-          (item) =>
-            item.garmentType.id === this.garmentTypeId &&
-            item.manufacturer.id === this.manufacturerId
-        );
+        let templates;
+        if (this.radioMode === 'garment') {
+          if (!this.garmentTypeId || !this.manufacturerId) return '';
+          templates = this.templates.filter(
+            (item) =>
+              item.garmentType.id === this.garmentTypeId &&
+              item.manufacturer.id === this.manufacturerId
+          );
+        } else {
+          templates = this.mmfTemplates;
+        }
         if (!templates.length) return '';
         if (templates[0].length) {
           return 'size-length';
@@ -264,6 +310,13 @@
         return !!this.customSize;
       },
       isValidCustomSize() {
+        if (this.radioMode === 'master') {
+          return (
+            this.mmfTemplates.findIndex(
+              (item) => item.size === this.customSize.trim()
+            ) === -1
+          );
+        }
         if (this.sizeMode === 'size-length') return true;
         if (!this.garmentTypeId || !this.manufacturerId) return false;
         const templates = this.templates.filter(
@@ -305,13 +358,15 @@
           .sort((a, b) => a.name.localeCompare(b.name));
       },
       filteredLengths() {
-        if (!this.garmentTypeId && !this.manufacturerId) {
-          return this.lengths.map((item) => {
-            return {
-              text: item,
-              disabled: false,
-            };
-          });
+        if (this.radioMode === 'garment') {
+          if (!this.garmentTypeId && !this.manufacturerId) {
+            return this.lengths.map((item) => {
+              return {
+                text: item,
+                disabled: false,
+              };
+            });
+          }
         }
         const garmentTypeId = this.garmentTypeId;
         const manufacturerId = this.manufacturerId;
@@ -325,16 +380,27 @@
         }
         return this.lengths.map((length) => {
           let disabled = false;
-          if (
-            this.templates.some(
-              (template) =>
-                template.size == this.size &&
-                template.length == length &&
-                template.garmentType.id == garmentTypeId &&
-                template.manufacturer.id === manufacturerId
-            )
-          ) {
-            disabled = true;
+          if (this.radioMode === 'master') {
+            if (
+              this.mmfTemplates.some(
+                (template) =>
+                  template.size == this.size && template.length == length
+              )
+            ) {
+              disabled = true;
+            }
+          } else {
+            if (
+              this.templates.some(
+                (template) =>
+                  template.size == this.size &&
+                  template.length == length &&
+                  template.garmentType.id == garmentTypeId &&
+                  template.manufacturer.id === manufacturerId
+              )
+            ) {
+              disabled = true;
+            }
           }
           return {
             text: length,
@@ -378,6 +444,12 @@
         this.customSize = '';
         this.size = '';
         this.length = null;
+        this.radioMode = 'garment';
+      },
+      back() {
+        this.formStep = 1;
+        this.manufacturerId = null;
+        this.garmentTypeId = null;
       },
       async continueAddTemplate() {
         const vm = this;
@@ -396,9 +468,16 @@
           payload.size = vm.customSize;
         }
         try {
-          const url = this.isManaged
-            ? '/tryon-size-template/managed'
-            : '/tryon-size-template';
+          let url;
+          if (vm.radioMode === 'garment') {
+            url = this.isManaged
+              ? '/tryon-size-template/managed'
+              : '/tryon-size-template';
+          } else {
+            delete payload.manufacturerId;
+            delete payload.garmentTypeId;
+            url = '/tryon-size-template/mmf';
+          }
           const resp = await vm.$http.post(url, payload);
           if (resp.data && resp.data.length) {
             resp.data.forEach((el) => {

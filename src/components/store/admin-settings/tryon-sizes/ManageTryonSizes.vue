@@ -86,7 +86,9 @@
           </template>
 
           <template v-slot:[`item.garmentName`]="{ item }">
-            <span>{{ item.garmentType.name }}</span>
+            <span>
+              {{ item.garmentType ? item.garmentType.name : item.garmentName }}
+            </span>
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
@@ -95,7 +97,7 @@
               small
               elevation="1"
               class="mr-2"
-              @click="EditTemplate(item)"
+              @click="item?.isMMF ? EditMMTemplate(item) : EditTemplate(item)"
               :loading="btnloader === item.id"
             >
               <v-icon size="14" left>mdi-pencil</v-icon>
@@ -128,7 +130,7 @@
             </v-btn>
             <v-btn
               small
-              v-if="item.garmentType && item.store !== null"
+              v-if="(item.garmentType && item.store !== null) || item.isMMF"
               @click="deleteTemplate(item)"
               color="error"
               icon
@@ -144,11 +146,13 @@
           :forms="forms"
           :manufacturers="manufacturers"
           :templates="items"
+          :mmfTemplates="mmfitems"
           ref="addTemplateModal"
         />
         <tryon-size-copy-template-modal
           @copied="fetchAndEditTemplate"
           :templates="items"
+          :mmfTemplates="mmfitems"
           ref="copyTemplateModal"
         />
       </v-card-text>
@@ -157,6 +161,7 @@
         :forms="forms"
         :manufacturers="manufacturers"
         :templates="items"
+        :mmfTemplates="mmfitems"
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></tryon-size-rename-template-modal>
@@ -218,6 +223,8 @@
         forms: [],
         manufacturers: [],
         items: [],
+        mmfitems: [],
+        ismmfItem: false,
         search: '',
         garment: null,
         templateDetail: {},
@@ -233,58 +240,76 @@
       await this.fetchTemplates();
     },
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters([
+        'storeId',
+        'isMasterMeasurementFormEnabled',
+        'isMasterMeasurementFormEnabledForStore',
+      ]),
       dataforTable() {
         this.items.forEach((el) => {
           el.garmentName = el.garmentType.name;
         });
-        return this.items;
+        return [...this.mmfitems, ...this.items];
       },
     },
     methods: {
-      AddTemplate(val) {
+      async AddTemplate(val) {
         let newTemplate;
-        val.response.forEach((el) => {
-          if (
-            el.manufacturer.displayName &&
-            el.manufacturer.displayName.length
-          ) {
-            el.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.manufacturer['showName'] = ele.displayName;
-              }
-            });
-          } else {
-            el.manufacturer['showName'] = el.manufacturer.name;
-          }
-          if (!el.manufacturer.showName) {
-            el.manufacturer['showName'] = el.manufacturer.name;
-          }
-          if (
-            el.size == val.size &&
-            (el.length == val.length || (!el.length && !val.length))
-          ) {
-            newTemplate = JSON.parse(JSON.stringify(el));
-          }
+        if (!val.response[0].manufacturer) {
+          val.response.forEach((el) => {
+            if (
+              el.size == val.size &&
+              (el.length == val.length || (!el.length && !val.length))
+            ) {
+              newTemplate = JSON.parse(JSON.stringify(el));
+            }
+          });
+          await this.fetchTemplates();
+          this.EditMMTemplate(newTemplate);
+        } else {
+          val.response.forEach((el) => {
+            if (
+              el.manufacturer.displayName &&
+              el.manufacturer.displayName.length
+            ) {
+              el.manufacturer.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  el.manufacturer['showName'] = ele.displayName;
+                }
+              });
+            } else {
+              el.manufacturer['showName'] = el.manufacturer.name;
+            }
+            if (!el.manufacturer.showName) {
+              el.manufacturer['showName'] = el.manufacturer.name;
+            }
+            if (
+              el.size == val.size &&
+              (el.length == val.length || (!el.length && !val.length))
+            ) {
+              newTemplate = JSON.parse(JSON.stringify(el));
+            }
 
-          const showObj = el.manufacturer.shows.find(
-            (show) => show.storeId == this.storeId
-          );
-          if (showObj) {
-            el.manufacturer['active'] = showObj.isShow;
-          } else {
-            el.manufacturer['active'] = true;
-          }
-        });
-        this.items = val.response.filter((el) => el.manufacturer.active);
-        this.EditTemplate(newTemplate);
+            const showObj = el.manufacturer.shows.find(
+              (show) => show.storeId == this.storeId
+            );
+            if (showObj) {
+              el.manufacturer['active'] = showObj.isShow;
+            } else {
+              el.manufacturer['active'] = true;
+            }
+          });
+          this.items = val.response.filter((el) => el.manufacturer.active);
+          this.EditTemplate(newTemplate);
+        }
       },
       async fetchAndEditTemplate(val) {
         const vm = this;
         await vm.fetchTemplates();
 
         let newTemplate;
-        for (const item of vm.items) {
+        const collection = vm.ismmfItem ? vm.mmfitems : vm.items;
+        for (const item of collection) {
           if (
             item.size === val.size &&
             (item.length === val.length || (!item.length && !val.length))
@@ -294,8 +319,86 @@
         }
 
         if (newTemplate) {
-          vm.EditTemplate(newTemplate);
+          vm.ismmfItem
+            ? vm.EditMMTemplate(newTemplate)
+            : vm.EditTemplate(newTemplate);
         }
+      },
+      async EditMMTemplate(val) {
+        const vm = this;
+        const mmfId =
+          val?.mmfId || (typeof val.id === 'number' ? val.id : undefined);
+        vm.btnloader = mmfId;
+        vm.templateMode = true;
+
+        const obj = {
+          emFor: 'master-set',
+          name: val.garmentName,
+          form: [],
+          sections: [],
+          measurementSection: null,
+          activeSectionId: val.activeSectionId,
+        };
+        vm.templateDetail = val;
+        try {
+          const resp = await vm.$http.get(`/tryon-size-template/mmf/${mmfId}`);
+
+          let childFields = [];
+          if (resp && resp.data && resp.data.length) {
+            resp.data.forEach((el) => {
+              el.field['selected'] = el.value;
+              el.field['isReadonlyField'] = el.isReadonlyField;
+              el.field.mid = el.id;
+              // el.field.id = el.id;
+              el.field['templateDetail'] = el.templateDetail;
+              childFields.push(el.field);
+            });
+            childFields.map((mapel) => {
+              if (mapel.inputType === 'MULTI_SELECT') {
+                const selArray = mapel.selected.split(',');
+                let selectedArray = [];
+                mapel.options.forEach((optionsel, i) => {
+                  const valFound = selArray.find(
+                    (str) => str == optionsel.value || str == optionsel.id
+                  );
+                  if (valFound) {
+                    selectedArray.push(optionsel.id);
+                  }
+                });
+                mapel['selected'] = selectedArray;
+              } else if (mapel.inputType === 'SINGLE_SELECT') {
+                const selArray = mapel.selected.split();
+                let selectedArray = [];
+                mapel.options.forEach((optionsel, i) => {
+                  const valFound = selArray.find(
+                    (str) => str == optionsel.value || str == optionsel.id
+                  );
+                  if (valFound) {
+                    selectedArray.push(optionsel.id);
+                  }
+                });
+                mapel['selected'] = selectedArray[0];
+              }
+              return mapel;
+            });
+          } else {
+            vm.btnloader = false;
+            return;
+          }
+          obj.form = childFields;
+          vm.garment = [obj];
+          vm.checkMeasurementSections();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.btnloader = false;
+        setTimeout(() => {
+          vm.$refs.editManageTemplates.open(true, []);
+        }, 0);
       },
       async EditTemplate(val) {
         const vm = this;
@@ -417,9 +520,16 @@
         const vm = this;
         vm.loadingRemove = true;
         try {
-          const resp = await vm.$http.delete(
-            `/tryon-size-template/delete/${vm.deletingTemplate.id}`
-          );
+          let resp;
+          if (vm.ismmfItem) {
+            resp = await vm.$http.delete(
+              `/tryon-size-template/mmf/delete/${vm.deletingTemplate.mmfId}`
+            );
+          } else {
+            resp = await vm.$http.delete(
+              `/tryon-size-template/delete/${vm.deletingTemplate.id}`
+            );
+          }
           const obj = {
             message: `${resp.data}`,
             color: 'info',
@@ -439,6 +549,11 @@
       deleteTemplate(param) {
         this.deletingTemplate = {};
         this.deletingTemplate = param;
+        if (param.isMMF) {
+          this.ismmfItem = true;
+        } else {
+          this.ismmfItem = false;
+        }
         this.$refs.removeModal.open();
       },
       RenameTemplate(param) {
@@ -491,6 +606,23 @@
         const vm = this;
         const manuIds = vm.manufacturers.map((el) => el.id);
         try {
+          if (
+            this.isMasterMeasurementFormEnabled &&
+            this.isMasterMeasurementFormEnabledForStore
+          ) {
+            const mmfresp = await this.$http.get(
+              `/tryon-size-template/mmf/details/${vm.storeId}`
+            );
+            this.mmfitems = (mmfresp.data || []).map((el) => ({
+              ...el,
+              id: `mmf-${el.id}`,
+              mmfId: el.id,
+              garmentName: 'Master Measurement',
+              manufacturer: { name: '' },
+              isMMF: true,
+              name: `${el.size} ${el.length}`,
+            }));
+          }
           const resp = await this.$http.get(
             `/tryon-size-template/details/${vm.storeId}?manuIds=${manuIds}`
           );
@@ -577,6 +709,11 @@
         this.templateMode = false;
       },
       async copyTemplate(item) {
+        if (item.hasOwnProperty('isMMF')) {
+          this.ismmfItem = true;
+        } else {
+          this.ismmfItem = false;
+        }
         this.$refs.copyTemplateModal.open(item);
       },
     },
