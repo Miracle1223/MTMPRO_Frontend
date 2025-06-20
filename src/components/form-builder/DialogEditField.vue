@@ -2163,6 +2163,13 @@
             vm.field.parentManufacturerId = vm.parentGarInfo
               ? vm.parentGarInfo.manufacturer.id
               : null;
+          } else if (
+            vm.$route.name !== 'admin-settings' &&
+            vm.$route.name !== 'garment-types'
+          ) {
+            vm.field.parentManufacturerId = vm.parentGarInfo
+              ? vm.parentGarInfo.manufacturer.id
+              : null;
           }
           try {
             const resp = await vm.$http.put(
@@ -2198,6 +2205,13 @@
               ? vm.parentGarInfo.manufacturer.id
               : null;
             vm.field.globalStatus = false;
+          } else if (
+            vm.$route.name !== 'admin-settings' &&
+            vm.$route.name !== 'garment-types'
+          ) {
+            vm.field.parentManufacturerId = vm.parentGarInfo
+              ? vm.parentGarInfo.manufacturer.id
+              : null;
           }
           if (vm.field.isTopField) {
             vm.field.parentGarmentTypeId = null;
