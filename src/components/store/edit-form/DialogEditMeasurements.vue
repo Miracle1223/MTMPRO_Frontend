@@ -3602,7 +3602,7 @@
           }
           item.sections = sections;
           if (item.measurementSection) {
-            item.activeSectionId = item.sections[0]?.id;
+            item.activeSectionId = item.measurementSection.sectionId;
           } else if (sections.length) {
             const activeSection = sections[0];
             if (activeSection) {

@@ -508,7 +508,12 @@
             // if (activeSection) {
             //   item.activeSectionId = activeSection.id;
             // }
-            item.activeSectionId = item.sections[0].id;
+            if (!item.activeSectionId && item.sections.length) {
+              const activeSection = item.sections.find((el) => el.selected);
+              if (activeSection) {
+                item.activeSectionId = activeSection.id;
+              }
+            }
           }
         }
       },
