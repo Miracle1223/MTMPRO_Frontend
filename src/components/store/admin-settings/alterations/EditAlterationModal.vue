@@ -118,14 +118,7 @@
                           >
                             Rename
                           </v-btn>
-                          <v-btn
-                            icon
-                            small
-                            @click="
-                              $refs.removeModal.open(),
-                                (fieldToBeRemoved = field)
-                            "
-                          >
+                          <v-btn icon small @click="showRemoveDialog(field)">
                             <v-icon size="16" color="error">
                               mdi-trash-can-outline
                             </v-icon>
@@ -367,6 +360,23 @@
         this.resetForm();
         this.dialog = false;
       },
+      async showRemoveDialog(field) {
+        if (field.isNew) {
+          this.fieldToBeRemoved = field;
+          this.$refs.removeModal.open();
+          return;
+        }
+        const resp = await this.$http.post(
+          `/alteration-lists/check-alteration-field/${field.id}`
+        );
+        if (resp.data == true) {
+          this.$refs.removeModal.setError(
+            'This alteration field is used in alteration tickets.'
+          );
+        }
+        this.fieldToBeRemoved = field;
+        this.$refs.removeModal.open();
+      },
     },
   };
 </script>
@@ -377,23 +387,29 @@
     min-height: 46px;
     max-height: 46px;
   }
+
   .v-list-item::v-deep:not(:last-of-type) {
     border-bottom: 1px solid rgba(0, 0, 0, 0.07);
   }
+
   .v-list-item.alteration-item::v-deep {
     border-bottom: none;
   }
+
   .select-list::v-deep {
     .v-list-item {
       border-radius: 3px !important;
+
       &::before {
         border-radius: 3px !important;
       }
+
       &:hover::before {
         opacity: 0 !important;
         border-radius: 3px !important;
       }
     }
+
     // i {
     //   color: #bdbdbd;
     // }
@@ -406,6 +422,7 @@
         background: transparent !important;
         opacity: 0 !important;
       }
+
       // i {
       //   opacity: 0.8 !important;
       //   color: #000;
