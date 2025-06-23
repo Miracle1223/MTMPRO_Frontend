@@ -556,7 +556,7 @@
                                   cf.manufacturer.id,
                                   cf.garmentType.id
                                 ).length
-                              : true)
+                              : tryonSizeMMTemplates.length)
                           "
                           v-model="showTryonSize[index]"
                         >
@@ -577,7 +577,7 @@
                                     cf.manufacturer.id,
                                     cf.garmentType.id
                                   ).length
-                                : true
+                                : tryonSizeMMTemplates.length
                             "
                           >
                             <div>
