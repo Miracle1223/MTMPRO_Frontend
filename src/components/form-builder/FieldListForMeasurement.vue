@@ -1177,7 +1177,7 @@
       },
       setInitialSection() {
         if (!this.isInitialSectionSet && this.sections?.length) {
-          this.sectionId = this.sections[0].id;
+          this.sectionId = this.sections.filter((el) => el.selected)[0]?.id;
           this.curSectionFields = this.sectionFields.filter(
             (el) => el.sectionId === this.sectionId
           );

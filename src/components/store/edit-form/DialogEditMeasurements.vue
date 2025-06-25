@@ -3602,7 +3602,11 @@
           }
           item.sections = sections;
           if (item.measurementSection) {
-            item.activeSectionId = item.measurementSection.sectionId;
+            if (typeof item.measurementSection.sectionId == 'number') {
+              item.activeSectionId = item.measurementSection.sectionId;
+            } else {
+              item.activeSectionId = item.sections[0]?.id;
+            }
           } else if (sections.length) {
             const activeSection = sections[0];
             if (activeSection) {
@@ -3758,13 +3762,16 @@
     box-shadow: rgb(0, 0, 0) 0px 7px 7px 3px inset;
     background: #121212 !important;
     pointer-events: none;
+
     &:hover::before {
       opacity: 0.18 !important;
     }
   }
+
   .list-measurement-type::v-deep {
     margin: 2px 0 -2px 0;
   }
+
   .manf-name {
     width: fit-content;
     overflow: hidden;
@@ -3776,6 +3783,7 @@
   .v-text-field--solo-flat.v-input--dense::v-deep i {
     margin-top: 0;
   }
+
   .container-right {
     .v-input::v-deep {
       input {
@@ -3783,16 +3791,20 @@
       }
     }
   }
+
   .select-list::v-deep {
     .v-list-item {
       border-radius: 3px !important;
+
       &::before {
         border-radius: 3px !important;
       }
     }
+
     i {
       color: rgba(0, 0, 0, 0.5);
     }
+
     // .selected {
     //   background: $highlight-background-color !important;
     //   // border-left: 6px solid var(--v-primary-base);
@@ -3815,6 +3827,7 @@
     right: 0;
     top: 8px;
   }
+
   // .other-profile-field {
   //margin-left: -20px;
   // }
