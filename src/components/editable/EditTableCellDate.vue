@@ -45,7 +45,8 @@
       @click="toggleEditInput"
       :style="{ display: !item[activeKeyName] ? '' : 'none!important' }"
     >
-      <div>{{ item[keyName] | normalDate1 }}</div>
+      <!-- <div>{{ item[keyName] | normalDate1 }}</div> -->
+      <date-span :date="item[keyName]" />
       <v-icon size="15" class="ml-auto editPencilIcon" color="grey lighten-1">
         mdi-pencil
       </v-icon>
@@ -56,9 +57,13 @@
 <script>
   import mixin from '@/utils/mixin';
   import { filters } from '@/utils/filters';
+  import DateSpan from '../utility/DateSpan.vue';
 
   export default {
     name: 'EditDesignSingleLineTextField',
+    components: {
+      DateSpan,
+    },
     mixins: [mixin],
     filters,
     props: {
@@ -101,6 +106,12 @@
       },
       formatDate1(date) {
         if (!date) return null;
+        if (date instanceof Date) {
+          const mm = String(date.getMonth() + 1).padStart(2, '0');
+          const dd = String(date.getDate()).padStart(2, '0');
+          const yyyy = date.getFullYear();
+          date = `${mm}/${dd}/${yyyy}`; // e.g., "06/26/2025"
+        }
         let [month, day, year] = date.split('/');
         if (month.length == 1) {
           month = '0' + month;
