@@ -798,14 +798,10 @@
                     :class="!pinnedGarments.length ? 'pt-6' : ''"
                   >
                     <div>
-                      <v-icon
-                        style="margin-right: 6px"
-                        size="16"
-                        color="grey darken-1"
-                      >
+                      <v-icon size="14" color="grey darken-1" class="mr-2">
                         mdi-pin
                       </v-icon>
-                      Quick Add
+                      My Pinned Garments
                     </div>
                   </v-card-subtitle>
                   <template v-if="pinnedGarments.length">
