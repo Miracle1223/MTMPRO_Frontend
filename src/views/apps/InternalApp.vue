@@ -525,6 +525,16 @@
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
 
+        <!-- Google Translater -->
+        <div
+          v-if="
+            $auth.isAuthenticated && ($auth.isManufAdmin || $auth.isManufRep)
+          "
+          class="mr-4"
+        >
+          <GoogleTranslate />
+        </div>
+
         <!-- User Menu -->
         <v-menu
           left
@@ -814,6 +824,7 @@
   import { detectAnyAdblocker } from 'vue-adblock-detector';
   import ADDetector from 'a-detector-d';
   import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
+  import GoogleTranslate from '@/components/GoogleTranslate.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   // import FastClick from "fastclick";
@@ -842,6 +853,7 @@
       Notifications,
       PinnedOrders,
       UpdateReloadModal,
+      GoogleTranslate,
     },
     data: () => ({
       showMainMenu: true,

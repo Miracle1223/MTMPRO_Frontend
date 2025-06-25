@@ -52,8 +52,13 @@ export const useAuth0 = ({
           }
         );
         if (resp.ok) {
+          const userLanguage = await this.fetchUserLanguage(
+            authResult.idTokenPayload.sub,
+            authResult.accessToken
+          );
+
           this.error = '';
-          this.user = authResult.idTokenPayload;
+          this.user = { language: userLanguage, ...authResult.idTokenPayload };
           this.isAuthenticated = true;
           this.accessToken = authResult.accessToken;
           this.accessTokenClaims = jwtDecode(this.accessToken);
@@ -72,6 +77,27 @@ export const useAuth0 = ({
         this.accessToken = null;
         this.accessTokenClaims = null;
         this.authLoading = false;
+      },
+
+      /** Fetches the user language */
+      async fetchUserLanguage(userId, accessToken) {
+        try {
+          const response = await fetch(
+            `${process.env.VUE_APP_BASE_API_URL}/stores/user/language/${userId}`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            }
+          );
+
+          if (response.ok) {
+            const { language } = await response.json();
+            return language || 'en';
+          }
+          return 'en';
+        } catch (error) {
+          console.error('Language fetch error:', error);
+          return 'en';
+        }
       },
 
       /** Authenticates the user using the credential */

@@ -2,7 +2,7 @@
   <div class="my-2">
     <div style="max-width: 150px">
       <v-select
-        v-model="currentLanguage"
+        :value="currentLanguage"
         :items="languages"
         item-text="label"
         item-value="code"
@@ -16,7 +16,7 @@
           closeOnContentClick: true,
           nudgeBottom: 4,
         }"
-        @change="changeLanguage"
+        @change="handleLanguageChange"
         class="notranslate"
       >
         <template v-slot:selection="{ item }">
@@ -54,69 +54,70 @@
 </template>
 
 <script>
+  import { mapGetters, mapActions } from 'vuex';
   export default {
     name: 'GoogleTranslateComponent',
     data() {
       return {
-        currentLanguage: 'en',
         languages: [
           { code: 'en', label: 'EN', flag: '/english_flag.png' },
           { code: 'es', label: 'ES', flag: '/spain_flag.png' },
+          { code: 'it', label: 'IT', flag: '/italy_flag.png' },
           { code: 'zh-CN', label: 'ZH', flag: '/china_flag.png' },
+          { code: 'ja', label: 'JA', flag: '/japan_flag.png' },
         ],
       };
     },
-    mounted() {
-      const match = document.cookie.match(new RegExp('(^| )lang=([^;]+)'));
-      if (match && match[2]) {
-        this.currentLanguage = match[2];
-        this.changeLanguage(this.currentLanguage);
-      }
+    computed: {
+      ...mapGetters({ currentLanguage: 'language/currentLanguage' }),
     },
-    methods: {
-      changeLanguage(langCode) {
-        if (!langCode) return;
-
-        document.cookie = `lang=${langCode}; path=/; max-age=${
-          60 * 60 * 24 * 30
-        }`;
-
-        const translateSelect = document.querySelector('.goog-te-combo');
-        if (translateSelect) {
-          for (let i = 0; i < translateSelect.options.length; i++) {
-            if (translateSelect.options[i].value === langCode) {
-              translateSelect.selectedIndex = i;
-              translateSelect.dispatchEvent(new Event('change'));
-              break;
+    mounted() {
+      this.initializeLanguage();
+    },
+    watch: {
+      '$auth.user': {
+        async handler(newVal) {
+          if (newVal && this.$auth.isAuthenticated) {
+            const userLang = newVal.language || 'en';
+            if (this.currentLanguage !== userLang) {
+              await this.changeLanguage(userLang);
             }
           }
-        }
-
-        this.$nextTick(() => {
-          setTimeout(this.hideGoogleTranslateBar, 100);
-          setTimeout(this.hideGoogleTranslateBar, 500);
-        });
+        },
+        deep: true,
       },
+    },
+    methods: {
+      ...mapActions({
+        changeLanguage: 'language/changeLanguage',
+        updateUserLanguage: 'language/updateUserLanguage',
+      }),
+      async initializeLanguage() {
+        // Set language based on user preference or default to English
+        const defaultLang = this.$auth.isAuthenticated
+          ? this.$auth.user?.language || 'en'
+          : 'en';
 
-      hideGoogleTranslateBar() {
-        const skipEls = document.getElementsByClassName('skiptranslate');
-        Array.from(skipEls).forEach((el) => (el.style.display = 'none'));
+        await this.changeLanguage(defaultLang);
+      },
+      async handleLanguageChange(langCode) {
+        if (!langCode || langCode === this.currentLanguage) return;
 
-        const selectors = [
-          '.goog-te-banner-frame',
-          '.goog-te-menu-frame',
-          '#google_translate_element',
-          '.goog-te-gadget',
-          '.goog-te-combo',
-        ];
-        selectors.forEach((sel) => {
-          const el = document.querySelector(sel);
-          if (el) el.style.display = 'none';
-        });
+        try {
+          // Update language in store and Google Translate
+          await this.changeLanguage(langCode);
 
-        document.body.style.top = '';
-        document.body.style.position = '';
-        document.body.style.minHeight = '';
+          // Update user language preference if authenticated
+          if (this.$auth.isAuthenticated) {
+            const payload = {
+              userId: this.$auth.user.sub,
+              langCode,
+            };
+            await this.updateUserLanguage(payload);
+          }
+        } catch (error) {
+          console.error('Language update failed:', error);
+        }
       },
     },
   };
