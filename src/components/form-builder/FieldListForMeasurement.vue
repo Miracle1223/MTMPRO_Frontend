@@ -724,7 +724,7 @@
       if (!this.isGarmentTypePage) await this.fetchFormById();
       else {
         this.handleUpdateSection(this.form);
-        this.setInitialSection();
+        // this.setInitialSection();
       }
       this.bottomFields = this.mainFields.map((field) => {
         field.isSection = false;
@@ -1082,7 +1082,7 @@
           const resp = await vm.$http.put(
             `/${type}/measurement-section/order/${this.formId}`,
             {
-              toggleSection: JSON.stringify(vm.sections),
+              toggleSection: this.reorderSelectedSections(vm.sections),
             }
           );
           const obj = {
@@ -1099,6 +1099,17 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      reorderSelectedSections(sections) {
+        let obj = JSON.parse(JSON.stringify(sections));
+        obj.forEach((section, index) => {
+          if (index == 0) {
+            section.selected = 1;
+          } else {
+            section.selected = 0;
+          }
+        });
+        return JSON.stringify(obj);
       },
       handleUpdateSection(formData) {
         this.toggleSection = formData?.toggleSection;
@@ -1122,8 +1133,8 @@
           sec.isSection = true;
           return sec;
         });
-        const selectedSection = sections.find((el) => el.selected);
-        this.sectionId = selectedSection ? selectedSection.id : null;
+        // const selectedSection = sections.find((el) => el.selected);
+        // this.sectionId = selectedSection ? selectedSection.id : null;
         this.curSectionFields = this.sectionFields.filter(
           (el) => el.sectionId === this.sectionId
         );
@@ -1234,7 +1245,7 @@
             `/${type}/measurement-section/sort/${this.formId}/${this.sectionId}/${sortOrder}`
           );
           this.handleUpdateSection(resp.data);
-          this.setInitialSection();
+          //this.setInitialSection();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -1272,6 +1283,7 @@
     .v-chip {
       box-shadow: none;
     }
+
     .v-slide-item--active,
     .sortable-drag,
     .sortable-chosen,
@@ -1279,33 +1291,41 @@
       box-shadow: none !important;
       border: 1px solid var(--v-section-base) !important;
       border-radius: 20px !important;
+
       &:before {
         background: none;
       }
+
       &.v-chip--active {
         background-color: var(--v-section-base) !important;
         color: white !important;
       }
     }
+
     .move.handle {
       cursor: ew-resize;
       margin-right: 4px;
     }
   }
+
   .section-card::v-deep {
     border: 2px solid var(--v-section-base);
   }
+
   .theme--light.v-chip--active::before {
     opacity: 0;
   }
+
   .posture-switch::v-deep {
     .v-input__slot {
       align-items: flex-start;
+
       .v-input--selection-controls__input {
         margin-top: 3px;
       }
     }
   }
+
   .nudge-section-icon {
     margin-left: -2px !important; // adjusts hover icon on left for border in tab section
   }

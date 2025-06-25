@@ -504,10 +504,6 @@
           }
           item.sections = sections;
           if (item.sections.length) {
-            // const activeSection = item.sections.find((el) => el.selected);
-            // if (activeSection) {
-            //   item.activeSectionId = activeSection.id;
-            // }
             if (!item.activeSectionId && item.sections.length) {
               const activeSection = item.sections.find((el) => el.selected);
               if (activeSection) {
