@@ -10,6 +10,9 @@
         </v-card>
       </v-card-text>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
+      <v-card-text class="pt-0 error--text" v-if="errorText != ''">
+        * {{ errorText }}
+      </v-card-text>
       <v-card-text class="pt-0 mt-n2" v-if="hasPurchasedFabrics">
         <div
           class="notice-error notice--text px-4 py-4 mt-4 mb-3 d-flex flex-row align-start"
@@ -62,6 +65,7 @@
       return {
         isOpen: false,
         fieldName: '',
+        errorText: '',
       };
     },
     methods: {
@@ -69,10 +73,15 @@
         this.isOpen = true;
         this.fieldName = fieldName;
       },
+      setError(errorText) {
+        this.errorText = errorText;
+      },
       cancel() {
         this.isOpen = false;
+        this.errorText = '';
       },
       removeItem() {
+        this.errorText = '';
         this.$emit('remove');
       },
     },

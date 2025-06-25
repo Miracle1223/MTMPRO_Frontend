@@ -2010,6 +2010,21 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchMasterMeasurementTemplates() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/measurement-template/details/mmf/${vm.storeId}`
+          );
+          vm.measurementTemplates = convertMeasurementTemplates(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       closeEMModal() {
         const vm = this;
         vm.$refs.addMeasurementsModal.close();
@@ -2948,6 +2963,7 @@
             vm.childFields = vm.mBookendTop.concat(vm.childFields);
             manuIds = [...new Set(manuIds)];
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+            await vm.fetchMasterMeasurementTemplates();
             if (!bLinked) {
               vm.$refs.addMeasurementsModal.open(true, manuIds, true);
             }

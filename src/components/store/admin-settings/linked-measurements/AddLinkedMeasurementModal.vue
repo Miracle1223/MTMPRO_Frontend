@@ -104,6 +104,9 @@
           :items-per-page="-1"
           hide-default-footer
           style="min-height: 150px"
+          multi-sort
+          :sort-by="['manuName', 'garmentTypeName']"
+          :sort-desc="[false, false]"
         >
           <template v-slot:item.fieldName="{ item }">
             <div>
@@ -114,6 +117,15 @@
                 style="text-transform: capitalize"
               >
                 {{ item.field.measurementType }}
+              </div>
+              <div
+                class="caption grey--text"
+                v-else-if="
+                  item.field.inputType === 'NUMERIC_ALLOWANCE' &&
+                  selectedMeasurementType === 'Skin'
+                "
+              >
+                Skin +
               </div>
             </div>
           </template>
@@ -276,8 +288,14 @@
               ? item.measurementType.toLowerCase()
               : '';
 
-            const typeMatches =
-              itemType === selectedType || !item.measurementType;
+            let typeMatches = itemType === selectedType;
+
+            if (
+              item.inputType === 'NUMERIC_ALLOWANCE' &&
+              this.selectedMeasurementType === 'Skin'
+            ) {
+              typeMatches = true;
+            }
             return nameMatches && typeMatches;
           })
           .map((item) => ({

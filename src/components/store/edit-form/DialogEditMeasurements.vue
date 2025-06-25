@@ -549,12 +549,14 @@
                             cf.name !== 'customer photos' &&
                             !previewMode &&
                             !searchFields &&
-                            cf.manufacturer &&
-                            cf.garmentType &&
-                            getTryonSizeTemplates(
-                              cf.manufacturer.id,
-                              cf.garmentType.id
-                            ).length
+                            (!isMasterMeasurementForm
+                              ? cf.manufacturer &&
+                                cf.garmentType &&
+                                getTryonSizeTemplates(
+                                  cf.manufacturer.id,
+                                  cf.garmentType.id
+                                ).length
+                              : tryonSizeMMTemplates.length)
                           "
                           v-model="showTryonSize[index]"
                         >
@@ -568,12 +570,14 @@
                           </template>
                           <v-card
                             v-if="
-                              cf.manufacturer &&
-                              cf.garmentType &&
-                              getTryonSizeTemplates(
-                                cf.manufacturer.id,
-                                cf.garmentType.id
-                              ).length
+                              !isMasterMeasurementForm
+                                ? cf.manufacturer &&
+                                  cf.garmentType &&
+                                  getTryonSizeTemplates(
+                                    cf.manufacturer.id,
+                                    cf.garmentType.id
+                                  ).length
+                                : tryonSizeMMTemplates.length
                             "
                           >
                             <div>
@@ -637,7 +641,7 @@
                                       )"
                                       :key="'tryon' + index1"
                                       @click="
-                                        selectSize(size, cf.garmentType.id)
+                                        selectSize(size, cf?.garmentType?.id)
                                       "
                                     >
                                       <!-- class="pl-4 pr-10" -->
@@ -913,8 +917,9 @@
                             <!-- Old Measurement (If profile overwrite) -->
                             <div
                               v-if="
-                                cf.manufacturer &&
-                                cf.manufacturer.isUseFitProfiles &&
+                                (isMasterMeasurementForm ||
+                                  (cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles)) &&
                                 isDifferentFromDefault(cfsubitem)
                               "
                               class="grey--text"
@@ -957,8 +962,9 @@
                               :style="
                                 cfsubitem.inputType === 'NUMERIC'
                                   ? 'max-width:50%'
-                                  : cf.manufacturer &&
-                                    cf.manufacturer.isUseFitProfiles &&
+                                  : (isMasterMeasurementForm ||
+                                      (cf.manufacturer &&
+                                        cf.manufacturer.isUseFitProfiles)) &&
                                     isDifferentFromDefault(cfsubitem)
                                   ? 'margin-top: 8px;'
                                   : ''
@@ -1002,8 +1008,9 @@
                                 v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 :class="{
                                   'profile-blue':
-                                    cf.manufacturer &&
-                                    cf.manufacturer.isUseFitProfiles &&
+                                    (isMasterMeasurementForm ||
+                                      (cf.manufacturer &&
+                                        cf.manufacturer.isUseFitProfiles)) &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               >
@@ -1014,8 +1021,9 @@
                                 v-html="cfsubitem.selected"
                                 :class="{
                                   'profile-blue':
-                                    cf.manufacturer &&
-                                    cf.manufacturer.isUseFitProfiles &&
+                                    (isMasterMeasurementForm ||
+                                      (cf.manufacturer &&
+                                        cf.manufacturer.isUseFitProfiles)) &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               ></span>
@@ -1686,14 +1694,25 @@
         ) {
           return [];
         }
+        const templates = this.isMasterMeasurementForm
+          ? this.tryonSizeMMTemplates
+          : this.tryonSizeTemplates;
+
         return this.lengths
           .filter((item) => {
-            return this.tryonSizeTemplates.some((el) => {
-              return (
-                el.size == this.curTryonSize &&
-                el.length == item &&
-                el.garmentType.id == this.curGarmentTypeId
-              );
+            return templates.some((el) => {
+              const isSizeAndLengthMatch =
+                el.size === this.curTryonSize && el.length === item;
+              if (this.isMasterMeasurementForm) {
+                // Skip garmentType check
+                return isSizeAndLengthMatch;
+              } else {
+                // Include garmentType check
+                return (
+                  isSizeAndLengthMatch &&
+                  el.garmentType?.id === this.curGarmentTypeId
+                );
+              }
             });
           })
           .map((item) => {
@@ -1733,6 +1752,9 @@
       },
       measurementTemplates() {
         return this.templates.filter((el) => !el.tid.startsWith('tryon'));
+      },
+      tryonSizeMMTemplates() {
+        return this.templates;
       },
       tryonSizeTemplates() {
         return this.templates.filter((el) => el.tid.startsWith('tryon'));
@@ -1897,21 +1919,36 @@
               !this.previewMode &&
               !this.templateMode &&
               this.ongoingCustomer &&
-              el.manufacturer &&
-              el.garmentType &&
-              el.garmentType.id &&
-              el.manufacturer.id
+              (!this.isMasterMeasurementForm
+                ? el.manufacturer &&
+                  el.garmentType &&
+                  el.manufacturer.id &&
+                  el.garmentType.id
+                : true)
             ) {
               const tryonSizeField = this.tryonSizeFields.find((field) => {
-                return (
-                  field.customerId == this.ongoingCustomer.id &&
-                  field.garmentTypeId == el.garmentType.id &&
-                  field.manufacturerId == el.manufacturer.id &&
-                  (this.activeProfileIds.length === 0 ||
-                    field.customerProfileId === null ||
-                    this.activeProfileIds.includes(field.customerProfileId))
-                );
+                const isProfileMatch =
+                  this.activeProfileIds.length === 0 ||
+                  field.customerProfileId === null ||
+                  this.activeProfileIds.includes(field.customerProfileId);
+
+                if (this.isMasterMeasurementForm) {
+                  // Skip garmentTypeId and manufacturerId checks
+                  return (
+                    field.customerId == this.ongoingCustomer.id &&
+                    isProfileMatch
+                  );
+                } else {
+                  // Include garmentTypeId and manufacturerId checks
+                  return (
+                    field.customerId == this.ongoingCustomer.id &&
+                    field.garmentTypeId == el.garmentType?.id &&
+                    field.manufacturerId == el.manufacturer?.id &&
+                    isProfileMatch
+                  );
+                }
               });
+
               if (tryonSizeField) {
                 el.form.unshift({
                   adminSnapshot: true,
@@ -1994,8 +2031,10 @@
               );
             }
             measurementData.forEach((el) => {
-              if (el.name != this.templateGarmentName) {
-                return;
+              if (!this.isMasterMeasurementForm) {
+                if (el.name != this.templateGarmentName) {
+                  return;
+                }
               }
 
               el.form.forEach((field) => {
@@ -2370,7 +2409,14 @@
         try {
           let resp;
           if (vm.tryonTemplate) {
-            resp = await vm.$http.put('/tryon-size-template/field', payload);
+            if (vm.garment[0].manufacturer) {
+              resp = await vm.$http.put('/tryon-size-template/field', payload);
+            } else {
+              resp = await vm.$http.put(
+                '/tryon-size-template/mmf/field',
+                payload
+              );
+            }
           } else {
             resp = await vm.$http.put('/measurement-template/field', payload);
           }
@@ -2457,7 +2503,8 @@
           await this.getDefaultCustomerProfilesByFilter();
           if (
             (manuId && manuId.length) ||
-            (typeof manuId === 'number' && +manuId)
+            (typeof manuId === 'number' && +manuId) ||
+            isMasterMeasurementForm
           ) {
             this.fetchTryonFields();
           }
@@ -2745,9 +2792,15 @@
         try {
           vm.isClearAll = isClearAll;
           if (param.tid.startsWith('tryon')) {
-            const resp = await vm.$http.get(
-              `/tryon-size-template/single/${param.id}`
-            );
+            let resp;
+            if (this.isMasterMeasurementForm) {
+              resp = await vm.$http.get(`/tryon-size-template/mmf/${param.id}`);
+            } else {
+              resp = await vm.$http.get(
+                `/tryon-size-template/single/${param.id}`
+              );
+            }
+
             const sections = this.curSelectedGarmentGroup?.sections;
             if (sections && sections.length) {
               const getSection = (id = null) => {
@@ -2774,7 +2827,7 @@
           // vm.enableDeviation = enableDeviation;
           vm.enableDeviation = false;
           vm.useTemplate = true;
-          vm.templateGarmentName = param.garmentType.name;
+          vm.templateGarmentName = param?.garmentType?.name;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -2913,7 +2966,12 @@
         return arr;
       },
       sortedTryonSizeTemplates(index) {
-        let filteredArray = this.tryonSizeTemplates;
+        let filteredArray;
+        if (this.isMasterMeasurementForm) {
+          filteredArray = this.tryonSizeMMTemplates;
+        } else {
+          filteredArray = this.tryonSizeTemplates;
+        }
         if (this.searchSize[index]) {
           const lowerSearchString = this.searchSize[index].toLowerCase();
           filteredArray = filteredArray.filter((template) => {
@@ -2928,25 +2986,38 @@
         return filteredArray.slice().sort(compare);
       },
       getTryonSizeMode(cf, index) {
-        const arr = this.sortedTryonSizeTemplates(index).filter((template) => {
-          return (
-            template.garmentType.id === cf.garmentType.id &&
-            template.manufacturer.id == cf.manufacturer.id
-          );
-        });
+        let arr;
+        if (this.isMasterMeasurementForm) {
+          arr = this.sortedTryonSizeTemplates(index);
+        } else {
+          arr = this.sortedTryonSizeTemplates(index).filter((template) => {
+            return (
+              template.garmentType.id === cf.garmentType.id &&
+              template.manufacturer.id == cf.manufacturer.id
+            );
+          });
+        }
+
         if (!arr.length) return 'size-length';
         if (arr[0].length) return 'size-length';
         return 'custom';
       },
       getTryonSizeTemplateForManu(cf, index) {
-        const arr = this.sortedTryonSizeTemplates(index)
-          .filter((template) => {
-            return (
-              template.garmentType.id === cf.garmentType.id &&
-              template.manufacturer.id == cf.manufacturer.id
-            );
-          })
-          .map((template) => template.size);
+        let arr;
+        if (this.isMasterMeasurementForm) {
+          arr = this.sortedTryonSizeTemplates(index).map(
+            (template) => template.size
+          );
+        } else {
+          arr = this.sortedTryonSizeTemplates(index)
+            .filter((template) => {
+              return (
+                template.garmentType.id === cf.garmentType.id &&
+                template.manufacturer.id == cf.manufacturer.id
+              );
+            })
+            .map((template) => template.size);
+        }
         arr.sort();
         return [...new Set(arr)];
       },
@@ -3068,18 +3139,24 @@
             manufacturerIds.push(manufacturer.id);
             garmentTypeIds.push(garmentType.id);
           }
-
           const customerProfileId =
             this.customerProfiles.find(
               (el) => this.activeProfileIds.indexOf(el.id) > -1
             )?.id ?? null;
-
-          const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
-            customerId,
-            customerProfileId,
-            manufacturerIds,
-            garmentTypeIds,
-          });
+          let resp;
+          if (this.isMasterMeasurementForm) {
+            resp = await vm.$http.post(`/tryon-size-template/mmf/field/get`, {
+              customerId,
+              customerProfileId,
+            });
+          } else {
+            resp = await vm.$http.post(`/tryon-size-template/field/get`, {
+              customerId,
+              customerProfileId,
+              manufacturerIds,
+              garmentTypeIds,
+            });
+          }
           vm.tryonSizeFields = resp.data;
         } catch (error) {
           const obj = {
@@ -3092,21 +3169,30 @@
       async updateTryonSizeField(tryonTemplate) {
         const vm = this;
         try {
-          const garmentTypeId = tryonTemplate.garmentType.id;
-          const manufacturerId = tryonTemplate.manufacturer.id;
+          const garmentTypeId = tryonTemplate?.garmentType?.id || null;
+          const manufacturerId = tryonTemplate?.manufacturer?.id || null;
           const customerId = vm.ongoingCustomer.id;
           const customerProfileId =
             this.customerProfiles.find(
               (el) => this.activeProfileIds.indexOf(el.id) > -1
             )?.id ?? null;
-          await vm.$http.post(`/tryon-size-template/field`, {
-            garmentTypeId,
-            manufacturerId,
-            customerId,
-            customerProfileId,
-            size: tryonTemplate.size,
-            length: tryonTemplate.length,
-          });
+          if (this.isMasterMeasurementForm) {
+            await vm.$http.post(`/tryon-size-template/mmf/field`, {
+              customerId,
+              customerProfileId,
+              size: tryonTemplate.size,
+              length: tryonTemplate.length,
+            });
+          } else {
+            await vm.$http.post(`/tryon-size-template/field`, {
+              garmentTypeId,
+              manufacturerId,
+              customerId,
+              customerProfileId,
+              size: tryonTemplate.size,
+              length: tryonTemplate.length,
+            });
+          }
           await vm.fetchTryonFields();
         } catch (e) {
           const obj = {
@@ -3117,14 +3203,21 @@
         }
       },
       selectCustomSize(template, index, cf) {
-        const tryonTemplate = this.tryonSizeTemplates.find((el) => {
-          return (
-            el.size == template &&
-            !el.length &&
-            el.garmentType.id == cf.garmentType.id &&
-            el.manufacturer.id === cf.manufacturer.id
-          );
-        });
+        let tryonTemplate;
+        if (this.isMasterMeasurementForm) {
+          tryonTemplate = this.tryonSizeMMTemplates.find((el) => {
+            return el.size == template && !el.length;
+          });
+        } else {
+          tryonTemplate = this.tryonSizeTemplates.find((el) => {
+            return (
+              el.size == template &&
+              !el.length &&
+              el.garmentType.id == cf.garmentType.id &&
+              el.manufacturer.id === cf.manufacturer.id
+            );
+          });
+        }
         this.showTryonSize[index] = false;
         this.curTemplate = template;
         this.curSelectedGarmentGroup = cf;
@@ -3132,16 +3225,25 @@
       },
       selectSize(template, curGarmentTypeId) {
         this.curTryonSize = template;
-        this.curGarmentTypeId = curGarmentTypeId;
+        if (curGarmentTypeId) {
+          this.curGarmentTypeId = curGarmentTypeId;
+        }
       },
       selectLength(length, index, cf) {
-        const tryonTemplate = this.tryonSizeTemplates.find((el) => {
-          return (
-            el.size == this.curTryonSize &&
-            el.length == length &&
-            el.garmentType.id == this.curGarmentTypeId
-          );
-        });
+        let tryonTemplate;
+        if (this.isMasterMeasurementForm) {
+          tryonTemplate = this.tryonSizeMMTemplates.find((el) => {
+            return el.size == this.curTryonSize && el.length == length;
+          });
+        } else {
+          tryonTemplate = this.tryonSizeTemplates.find((el) => {
+            return (
+              el.size == this.curTryonSize &&
+              el.length == length &&
+              el.garmentType.id == this.curGarmentTypeId
+            );
+          });
+        }
         this.showTryonSize[index] = false;
         this.curTemplate = tryonTemplate;
         this.curSelectedGarmentGroup = cf;
@@ -3151,32 +3253,55 @@
         const vm = this;
 
         try {
-          const manufacturerId = cf.manufacturer.id;
-          const garmentTypeId = cf.garmentType.id;
-          const tryonSizeField = vm.tryonSizeFields.find(
-            (field) =>
-              field.garmentTypeId === garmentTypeId &&
-              field.manufacturerId === manufacturerId
-          );
+          let tryonSizeField;
+          let tryonSizeTemplate;
+          const manufacturerId = cf?.manufacturer?.id;
+          const garmentTypeId = cf?.garmentType?.id;
+          if (this.isMasterMeasurementForm) {
+            tryonSizeField = vm.tryonSizeFields[0];
+          } else {
+            tryonSizeField = vm.tryonSizeFields.find(
+              (field) =>
+                field.garmentTypeId === garmentTypeId &&
+                field.manufacturerId === manufacturerId
+            );
+          }
           vm.showTryonSize[index] = false;
           if (!tryonSizeField) {
             return false;
           }
-
-          await vm.$http.delete(
-            `/tryon-size-template/field/${tryonSizeField.id}`
-          );
-          const tryonSizeTemplate = vm.tryonSizeTemplates.find(
-            (el) =>
-              el.manufacturer.id === manufacturerId &&
-              el.garmentType.id === garmentTypeId &&
-              el.size === tryonSizeField.size &&
-              el.length === tryonSizeField.length
-          );
-          if (tryonSizeTemplate) {
-            const resp = await vm.$http.get(
-              `/tryon-size-template/single/${tryonSizeTemplate.id}`
+          if (this.isMasterMeasurementForm) {
+            await vm.$http.delete(
+              `/tryon-size-template/mmf/field/${tryonSizeField.id}`
             );
+            tryonSizeTemplate = vm.tryonSizeTemplates.find(
+              (el) =>
+                el.size === tryonSizeField.size &&
+                el.length === tryonSizeField.length
+            );
+          } else {
+            await vm.$http.delete(
+              `/tryon-size-template/field/${tryonSizeField.id}`
+            );
+            tryonSizeTemplate = vm.tryonSizeTemplates.find(
+              (el) =>
+                el.manufacturer.id === manufacturerId &&
+                el.garmentType.id === garmentTypeId &&
+                el.size === tryonSizeField.size &&
+                el.length === tryonSizeField.length
+            );
+          }
+          if (tryonSizeTemplate) {
+            let resp;
+            if (this.isMasterMeasurementForm) {
+              resp = await vm.$http.get(
+                `/tryon-size-template/mmf/${tryonSizeTemplate.id}`
+              );
+            } else {
+              resp = await vm.$http.get(
+                `/tryon-size-template/single/${tryonSizeTemplate.id}`
+              );
+            }
             for (const curField of resp.data) {
               const data = curField.field;
               if (!curField.value) {
@@ -3477,7 +3602,7 @@
           }
           item.sections = sections;
           if (item.measurementSection) {
-            item.activeSectionId = item.sections[0].id;
+            item.activeSectionId = item.measurementSection.sectionId;
           } else if (sections.length) {
             const activeSection = sections[0];
             if (activeSection) {

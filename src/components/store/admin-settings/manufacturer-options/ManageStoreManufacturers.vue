@@ -246,6 +246,7 @@
       @added="handleUpdate"
       ref="createModal"
       :existingforms="forms"
+      :storeManufacturers="manufacturers"
     ></create-form-modal>
     <form-builder
       :manufacturer="manufacturer"

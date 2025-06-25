@@ -1627,6 +1627,9 @@
               if (!vm.checkFormChanged && vm.checkForm) {
                 return;
               }
+              if (el.inputType == 'WRAP_SECTION') {
+                return;
+              }
               el.toShow = true;
             });
           }
@@ -1678,6 +1681,9 @@
             } else {
               val.forEach((fel) => {
                 if (!vm.checkFormChanged && vm.checkForm) {
+                  return;
+                }
+                if (fel.inputType == 'WRAP_SECTION') {
                   return;
                 }
                 fel.toShow = true;
@@ -2475,7 +2481,10 @@
                 if (element.selected) {
                   for (let i of element.selected) {
                     const selectedOption = element.options.find(
-                      (option) => option.id === i
+                      (option) =>
+                        option.id === i ||
+                        option.value == i ||
+                        option.displayOrder == i
                     );
                     if (selectedOption.mfCode) {
                       value = `${selectedOption.value}->${selectedOption.mfCode}`;
