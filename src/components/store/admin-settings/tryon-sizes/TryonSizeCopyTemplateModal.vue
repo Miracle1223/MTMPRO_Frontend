@@ -48,8 +48,11 @@
           hide-details
         ></v-text-field>
         <div class="mt-4 notice-error py-2 px-4 mb-4" v-if="!isValidCustomSize">
-          Size name already exists for
-          {{ item.manufacturer.name }} {{ item.garmentType.name }}
+          <template v-if="isMMF">Size name already exists</template>
+          <template v-else>
+            Size name already exists for
+            {{ item.manufacturer.name }} {{ item.garmentType.name }}
+          </template>
         </div>
       </v-card-text>
       <v-card-actions class="text-right pt-6">
@@ -80,6 +83,10 @@
         type: Array,
         default: () => [],
       },
+      mmfTemplates: {
+        type: Array,
+        default: () => [],
+      },
     },
     data() {
       return {
@@ -91,6 +98,7 @@
         size: '',
         length: null,
         lengths: ['X-Short', 'Short', 'Reg', 'Long', 'X-Long'],
+        isMMF: false,
       };
     },
     computed: {
@@ -103,8 +111,15 @@
       },
       isValidCustomSize() {
         if (this.sizeMode === 'size-length') return true;
-        const garmentTypeId = this.item.garmentType.id;
-        const manufacturerId = this.item.manufacturer.id;
+        if (this.isMMF) {
+          return (
+            this.mmfTemplates.findIndex(
+              (item) => item.size === this.customSize.trim()
+            ) === -1
+          );
+        }
+        const garmentTypeId = this.item.garmentType.id || null;
+        const manufacturerId = this.item.manufacturer.id || null;
         if (!garmentTypeId || !manufacturerId) return false;
         const templates = this.templates.filter(
           (item) =>
@@ -124,20 +139,31 @@
             };
           });
         }
-        const garmentTypeId = this.item.garmentType.id;
-        const manufacturerId = this.item.manufacturer.id;
+        const garmentTypeId = this.item?.garmentType?.id;
+        const manufacturerId = this.item?.manufacturer?.id;
         return this.lengths.map((length) => {
           let disabled = false;
-          if (
-            this.templates.some(
-              (template) =>
-                template.size == this.size &&
-                template.length == length &&
-                template.garmentType.id == garmentTypeId &&
-                template.manufacturer.id === manufacturerId
-            )
-          ) {
-            disabled = true;
+          if (this.isMMF) {
+            if (
+              this.mmfTemplates.some(
+                (template) =>
+                  template.size == this.size && template.length == length
+              )
+            ) {
+              disabled = true;
+            }
+          } else {
+            if (
+              this.templates.some(
+                (template) =>
+                  template.size == this.size &&
+                  template.length == length &&
+                  template.garmentType.id == garmentTypeId &&
+                  template.manufacturer.id === manufacturerId
+              )
+            ) {
+              disabled = true;
+            }
           }
           return {
             text: length,
@@ -168,6 +194,7 @@
         this.isOpen = true;
         this.item = item;
         this.sizeMode = item.length ? 'size-length' : 'custom';
+        this.isMMF = item?.isMMF;
       },
       cancel() {
         this.isOpen = false;
@@ -188,10 +215,17 @@
           } else {
             payload.size = vm.customSize;
           }
-          await vm.$http.post(
-            `/tryon-size-template/copy/${vm.item.id}`,
-            payload
-          );
+          if (this.isMMF) {
+            await vm.$http.post(
+              `/tryon-size-template/mmf/copy/${vm.item.mmfId}`,
+              payload
+            );
+          } else {
+            await vm.$http.post(
+              `/tryon-size-template/copy/${vm.item.id}`,
+              payload
+            );
+          }
           vm.$emit('copied', payload);
         } catch (error) {
           const obj = {
