@@ -851,6 +851,10 @@
       existingforms: {
         type: Array,
       },
+      storeManufacturers: {
+        type: Array,
+        default: () => [],
+      },
     },
     data() {
       return {
@@ -944,8 +948,8 @@
           });
       },
       isDuplicateName() {
-        if (this.manufacturers.length) {
-          return this.manufacturers.some(
+        if (this.storeManufacturers && this.storeManufacturers.length) {
+          return this.storeManufacturers.some(
             (manu) => manu.showName === this.customName
           );
         }

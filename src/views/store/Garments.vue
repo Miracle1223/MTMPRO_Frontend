@@ -874,7 +874,21 @@
             </template>
             <!-- Customer Need By -->
             <template v-slot:[`item.expectedBy`]="{ item }">
-              <date-span :date="item.expectedBy" />
+              <EditTableCellDate
+                :item="item"
+                @updated="updateGarmentExpectedBy"
+                keyName="expectedBy"
+                activeKeyName="editExpectedByActive"
+              />
+              <!-- <date-span :date="item.expectedBy" /> -->
+            </template>
+            <template v-slot:[`item.retNeedByDate`]="{ item }">
+              <EditTableCellDate
+                :item="item"
+                @updated="updateRetNeedByDate"
+                keyName="retNeedByDate"
+                activeKeyName="editRetNeedByDateActive"
+              />
             </template>
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
@@ -1263,7 +1277,6 @@
             id: 18,
             text: 'Order Conf. Date',
             value: 'orderConfirmDate',
-            sortable: false,
             show: false,
             cellClass: 'col-mfr-ref-no',
           },
@@ -3314,6 +3327,52 @@
 
           const successObj = {
             message: 'Order Conf. Date updated',
+            color: 'info',
+          };
+          this.$root.openSnackbar(successObj);
+
+          this.fetchGarment(garmentId);
+        } catch (error) {
+          const errorObj = {
+            message: error.message,
+            color: 'error',
+          };
+          this.$root.openSnackbar(errorObj);
+        }
+      },
+      async updateGarmentExpectedBy(item, expectedBy) {
+        try {
+          const { garmentId } = item;
+          await this.$http.post(`garment/update-expected-by`, {
+            ids: [garmentId],
+            date: expectedBy,
+          });
+
+          const successObj = {
+            message: 'Cust. Need By Date updated',
+            color: 'info',
+          };
+          this.$root.openSnackbar(successObj);
+
+          this.fetchGarment(garmentId);
+        } catch (error) {
+          const errorObj = {
+            message: error.message,
+            color: 'error',
+          };
+          this.$root.openSnackbar(errorObj);
+        }
+      },
+      async updateRetNeedByDate(item, retNeedByDate) {
+        try {
+          const { garmentId } = item;
+          await this.$http.post(`garment/update-ret-need-by`, {
+            ids: [garmentId],
+            date: retNeedByDate,
+          });
+
+          const successObj = {
+            message: 'Ret. Need By Date updated',
             color: 'info',
           };
           this.$root.openSnackbar(successObj);

@@ -798,14 +798,10 @@
                     :class="!pinnedGarments.length ? 'pt-6' : ''"
                   >
                     <div>
-                      <v-icon
-                        style="margin-right: 6px"
-                        size="16"
-                        color="grey darken-1"
-                      >
+                      <v-icon size="14" color="grey darken-1" class="mr-2">
                         mdi-pin
                       </v-icon>
-                      Quick Add
+                      My Pinned Garments
                     </div>
                   </v-card-subtitle>
                   <template v-if="pinnedGarments.length">
@@ -2014,6 +2010,21 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchMasterMeasurementTemplates() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/measurement-template/details/mmf/${vm.storeId}`
+          );
+          vm.measurementTemplates = convertMeasurementTemplates(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       closeEMModal() {
         const vm = this;
         vm.$refs.addMeasurementsModal.close();
@@ -2952,6 +2963,7 @@
             vm.childFields = vm.mBookendTop.concat(vm.childFields);
             manuIds = [...new Set(manuIds)];
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+            await vm.fetchMasterMeasurementTemplates();
             if (!bLinked) {
               vm.$refs.addMeasurementsModal.open(true, manuIds, true);
             }

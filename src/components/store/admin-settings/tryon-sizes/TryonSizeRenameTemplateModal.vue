@@ -84,6 +84,10 @@
         type: Array,
         default: () => [],
       },
+      mmfTemplates: {
+        type: Array,
+        default: () => [],
+      },
     },
     data() {
       return {
@@ -99,6 +103,7 @@
         length: '',
         orgSize: '',
         orgLength: '',
+        isMMF: false,
       };
     },
     methods: {
@@ -106,14 +111,15 @@
         this.templateName = param.name;
         this.editingdata = param;
         this.isOpen = true;
-        this.garmentTypeId = param.garmentType.id;
-        this.manufacturerId = param.manufacturer.id;
+        this.garmentTypeId = param?.garmentType?.id;
+        this.manufacturerId = param?.manufacturer?.id;
         this.sizeMode = param.length ? 'size-length' : 'custom';
         this.customSize = param.size;
         this.size = param.size;
         this.length = param.length;
         this.orgSize = param.size;
         this.orgLength = param.length;
+        this.isMMF = param?.isMMF;
       },
       close() {
         this.isOpen = false;
@@ -121,7 +127,7 @@
       async saveTemplateName() {
         const vm = this;
         const payload = {
-          id: this.editingdata.id,
+          id: this.isMMF ? this.editingdata.mmfId : this.editingdata.id,
           size: '',
           length: '',
         };
@@ -136,7 +142,11 @@
         this.templateName = `${payload.size} ${payload.length}`;
         if (this.templateName !== this.editingdata.name) {
           try {
-            await this.$http.put('/tryon-size-template', payload);
+            if (this.isMMF) {
+              await this.$http.put('/tryon-size-template/mmf', payload);
+            } else {
+              await this.$http.put('/tryon-size-template', payload);
+            }
             const obj = {
               message: 'Try-On Size Name updated',
               color: 'success',
@@ -209,6 +219,13 @@
         if (this.customSize === this.orgSize) {
           return true;
         }
+        if (this.isMMF) {
+          return (
+            this.mmfTemplates.findIndex(
+              (item) => item.size === this.customSize.trim()
+            ) === -1
+          );
+        }
         if (!this.garmentTypeId || !this.manufacturerId) return false;
         const templates = this.templates.filter(
           (item) =>
@@ -222,13 +239,15 @@
         );
       },
       filteredLengths() {
-        if (!this.garmentTypeId && !this.manufacturerId) {
-          return this.lengths.map((item) => {
-            return {
-              text: item,
-              disabled: false,
-            };
-          });
+        if (!this.isMMF) {
+          if (!this.garmentTypeId && !this.manufacturerId) {
+            return this.lengths.map((item) => {
+              return {
+                text: item,
+                disabled: false,
+              };
+            });
+          }
         }
         const garmentTypeId = this.garmentTypeId;
         const manufacturerId = this.manufacturerId;
@@ -242,16 +261,27 @@
         }
         return this.lengths.map((length) => {
           let disabled = false;
-          if (
-            this.templates.some(
-              (template) =>
-                template.size == this.size &&
-                template.length == length &&
-                template.garmentType.id == garmentTypeId &&
-                template.manufacturer.id === manufacturerId
-            )
-          ) {
-            disabled = true;
+          if (this.isMMF) {
+            if (
+              this.mmfTemplates.some(
+                (template) =>
+                  template.size == this.size && template.length == length
+              )
+            ) {
+              disabled = true;
+            }
+          } else {
+            if (
+              this.templates.some(
+                (template) =>
+                  template.size == this.size &&
+                  template.length == length &&
+                  template.garmentType.id == garmentTypeId &&
+                  template.manufacturer.id === manufacturerId
+              )
+            ) {
+              disabled = true;
+            }
           }
           return {
             text: length,

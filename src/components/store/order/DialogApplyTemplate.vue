@@ -306,9 +306,16 @@
         try {
           if (this.isMeasurement) {
             if (vm.choosedTemplate.tid.startsWith('tryon')) {
-              const resp = await vm.$http.get(
-                `/tryon-size-template/single/${vm.choosedTemplate.id}`
-              );
+              let resp;
+              if (!vm.choosedTemplate.hasOwnProperty('garmentType')) {
+                resp = await vm.$http.get(
+                  `/tryon-size-template/mmf/${vm.choosedTemplate.id}`
+                );
+              } else {
+                resp = await vm.$http.get(
+                  `/tryon-size-template/single/${vm.choosedTemplate.id}`
+                );
+              }
               vm.templateData = resp.data;
             } else {
               const resp = await vm.$http.get(
