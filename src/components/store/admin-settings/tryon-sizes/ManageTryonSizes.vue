@@ -512,6 +512,8 @@
               const activeSection = item.sections.find((el) => el.selected);
               if (activeSection) {
                 item.activeSectionId = activeSection.id;
+              } else {
+                item.activeSectionId = item.sections[0]?.id;
               }
             }
           }
