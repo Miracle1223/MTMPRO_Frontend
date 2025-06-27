@@ -859,7 +859,7 @@
             this.updateDragSortOrder();
           });
         } catch (err) {
-          console.log(err);
+          console.error(err);
         }
       },
       async applyStyleFields(formId) {

@@ -498,7 +498,6 @@
         this.$emit('update', updatedVal);
       },
       setValue(value) {
-        console.log('===========>', value);
         this.settings = value;
       },
       async handleApply() {
@@ -819,10 +818,11 @@
       },
       getIdFromItem(item) {
         if (
-          item.selected === null ||
-          item.selected === undefined ||
-          item.selected == '' ||
-          item.selected == -1
+          item.selected !== 0 &&
+          (item.selected === null ||
+            item.selected === undefined ||
+            item.selected == '' ||
+            item.selected == -1)
         ) {
           return -1;
         }
