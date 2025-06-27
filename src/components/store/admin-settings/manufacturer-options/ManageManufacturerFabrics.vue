@@ -643,7 +643,7 @@
         this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
         this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType;
       } catch (error) {
-        console.log('Failed to parse fabric option', error);
+        console.error('Failed to parse fabric option', error);
       }
       this.fetchFabricSources();
       this.$root.$on('update-fabrics', () => {

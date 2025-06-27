@@ -103,7 +103,6 @@
     },
     methods: {
       open(customer) {
-        console.log(customer);
         this.isOpen = true;
         this.firstName = customer.firstName;
         this.lastName = customer.lastName;

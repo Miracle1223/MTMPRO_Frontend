@@ -403,7 +403,7 @@
           vm.updateManufactureShowName();
           // vm.getCountsPerStatus(statuses);
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',

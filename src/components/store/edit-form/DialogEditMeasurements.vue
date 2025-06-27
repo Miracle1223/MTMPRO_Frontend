@@ -1686,7 +1686,6 @@
         // const lengths = this.lengths.filter((length) => {
         //   return length.toLowerCase().includes(searchLength);
         // });
-
         if (
           !this.curTryonSize ||
           this.sizeIndex == null ||
@@ -2427,7 +2426,7 @@
           vm.$root.openSnackbar(obj);
           vm.close();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -2939,6 +2938,7 @@
             });
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -3324,7 +3324,7 @@
           vm.saveData();
           vm.$forceUpdate();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
