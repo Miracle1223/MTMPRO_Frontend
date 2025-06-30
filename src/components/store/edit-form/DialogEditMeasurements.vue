@@ -361,7 +361,12 @@
                       "
                     >
                       <!-- Garment Type -->
-                      <div class="d-flex flex-column" style="margin-top: -4px">
+                      <div
+                        class="d-flex flex-column"
+                        :style="{
+                          marginTop: isMasterMeasurementForm ? '10px' : '-4px',
+                        }"
+                      >
                         <!-- Manufacturer Name -->
                         <v-card-text
                           class="pa-0 manf-name caption"
@@ -917,9 +922,8 @@
                             <!-- Old Measurement (If profile overwrite) -->
                             <div
                               v-if="
-                                (isMasterMeasurementForm ||
-                                  (cf.manufacturer &&
-                                    cf.manufacturer.isUseFitProfiles)) &&
+                                cf.manufacturer &&
+                                cf.manufacturer.isUseFitProfiles &&
                                 isDifferentFromDefault(cfsubitem)
                               "
                               class="grey--text"
@@ -1008,9 +1012,8 @@
                                 v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 :class="{
                                   'profile-blue':
-                                    (isMasterMeasurementForm ||
-                                      (cf.manufacturer &&
-                                        cf.manufacturer.isUseFitProfiles)) &&
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               >
@@ -1021,9 +1024,8 @@
                                 v-html="cfsubitem.selected"
                                 :class="{
                                   'profile-blue':
-                                    (isMasterMeasurementForm ||
-                                      (cf.manufacturer &&
-                                        cf.manufacturer.isUseFitProfiles)) &&
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               ></span>
@@ -1950,36 +1952,43 @@
               });
 
               if (tryonSizeField) {
-                el.form.unshift({
-                  adminSnapshot: true,
-                  createdBy: 'managedForm',
-                  extra: 'list,md,none,none',
-                  // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-                  globalField: null,
-                  globalStatus: true,
-                  header: 'Custom form',
-                  hint: '',
-                  id: 0,
-                  inputType: 'TRY_ON_SIZE',
-                  tryonSizeField: true,
-                  isGlobal: true,
-                  isTopField: false,
-                  isVisible: true,
-                  logic: '',
-                  mfCode: null,
-                  name: 'Try-on Size',
-                  options: [],
-                  parentGarmentType: {},
-                  parentManufacturer: {},
-                  required: false,
-                  selectStatus: true,
-                  selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-                  sortOrder: 0,
-                  store: null,
-                  tid: -1,
-                  toShow: true,
-                  type: 'MEASUREMENT',
-                });
+                if (
+                  !(
+                    this.isMasterMeasurementForm &&
+                    el.name === 'Height & Weight'
+                  )
+                ) {
+                  el.form.unshift({
+                    adminSnapshot: true,
+                    createdBy: 'managedForm',
+                    extra: 'list,md,none,none',
+                    // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                    globalField: null,
+                    globalStatus: true,
+                    header: 'Custom form',
+                    hint: '',
+                    id: 0,
+                    inputType: 'TRY_ON_SIZE',
+                    tryonSizeField: true,
+                    isGlobal: true,
+                    isTopField: false,
+                    isVisible: true,
+                    logic: '',
+                    mfCode: null,
+                    name: 'Try-on Size',
+                    options: [],
+                    parentGarmentType: {},
+                    parentManufacturer: {},
+                    required: false,
+                    selectStatus: true,
+                    selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                    sortOrder: 0,
+                    store: null,
+                    tid: -1,
+                    toShow: true,
+                    type: 'MEASUREMENT',
+                  });
+                }
               }
             }
           });
@@ -2495,7 +2504,9 @@
         this.setDefault();
         this.heightWeightFieldStatus = this.hasCompletedField;
         this.isLoadedManuInfo = true;
-        this.fetchAllLinkedMeasurements();
+        if (this.ongoingCustomer) {
+          this.fetchAllLinkedMeasurements();
+        }
         this.fetchAutoLinkOption();
         if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
           await this.getDefaultProfileNamesByFilter();
