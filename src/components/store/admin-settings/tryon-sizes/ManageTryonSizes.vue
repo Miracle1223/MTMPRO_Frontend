@@ -330,6 +330,7 @@
           val?.mmfId || (typeof val.id === 'number' ? val.id : undefined);
         vm.btnloader = mmfId;
         vm.templateMode = true;
+        val.garmentName = 'Master Measurement';
 
         const obj = {
           emFor: 'master-set',
