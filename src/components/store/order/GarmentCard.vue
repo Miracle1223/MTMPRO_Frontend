@@ -2208,7 +2208,6 @@
        */
       isMasterMeasurementAvailable() {
         let status = 'None';
-
         // Check if garment and availableMM are defined and not empty
         const garmentExists = this.garment && Object.keys(this.garment).length;
         const availableMMExists =
@@ -3323,14 +3322,19 @@
           (formEl.selected || formEl.selected === 0)
         ) {
           const selectedOption = formEl.options.find(
-            (option) => option.id === formEl.selected
+            (option) =>
+              option.id === formEl.selected || option.value === formEl.selected
           );
-          obj['value'] = selectedOption.mfCode
-            ? `${formEl.selected}->${selectedOption.mfCode}`
-            : formEl.selected.toString();
-          obj['writeInContent'] = selectedOption.writeInContent || '';
-          if (selectedOption.itemType === 'WRITE_IN') {
-            obj['isWriteInContentField'] = true;
+          if (selectedOption) {
+            obj['value'] = selectedOption.mfCode
+              ? `${formEl.selected}->${selectedOption.mfCode}`
+              : formEl.selected.toString();
+            obj['writeInContent'] = selectedOption.writeInContent || '';
+            if (selectedOption.itemType === 'WRITE_IN') {
+              obj['isWriteInContentField'] = true;
+            }
+          } else {
+            console.warn('selectedOption is not exist');
           }
         } else if (
           formEl.inputType === 'MULTI_SELECT' &&
@@ -3342,7 +3346,7 @@
           let wrData = [];
           for (let i of formEl.selected) {
             const selectedOption = formEl.options.find(
-              (option) => option.id === i
+              (option) => option.id === i || option.value == i
             );
             if (selectedOption && selectedOption.mfCode) {
               value = `${selectedOption.value}->${selectedOption.mfCode}`;

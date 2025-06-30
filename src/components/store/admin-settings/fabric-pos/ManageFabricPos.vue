@@ -983,7 +983,7 @@
           vm.$refs.removeModal.cancel();
           vm.fetchSpecialShippingAddresses();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
