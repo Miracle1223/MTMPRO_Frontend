@@ -269,16 +269,16 @@
           class="toolbar-logo-container"
         ></div>
         <div
-          class="store-name"
+          class="store-name notranslate"
           v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
         >
           {{ storeName }}
         </div>
         <div
-          class="store-name"
+          class="store-name notranslate"
           v-else-if="$vuetify.breakpoint.smAndUp && portalId !== null"
         >
-          {{ portalName }}
+          {{ portalName }}LL
         </div>
 
         <v-spacer></v-spacer>
