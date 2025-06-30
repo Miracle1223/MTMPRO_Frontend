@@ -2140,7 +2140,7 @@
             }
           }
         } catch (err) {
-          console.log(err.message);
+          console.error(err.message);
         }
         // if (vm.field.inputType != "FIXED_VALUE") {
         vm.field.extra = vm.generateExtraField();

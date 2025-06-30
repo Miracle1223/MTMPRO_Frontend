@@ -328,7 +328,7 @@
           //   color: "error",
           // };
           // vm.$root.openSnackbar(obj);
-          console.log(error);
+          console.error(error);
         } finally {
           this.$forceUpdate();
           vm.loading = false;

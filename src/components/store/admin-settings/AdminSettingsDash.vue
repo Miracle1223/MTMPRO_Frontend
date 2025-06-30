@@ -280,7 +280,6 @@
       ...mapActions(['setOpenModalInSettings']),
       handleItemClick(item) {
         // Perform actions based on the clicked item
-        console.log('Clicked item:', item);
         // For example, you might toggle a "selected" state or navigate to another page
         if (item.key === 'manufacturer') {
           this.handleAddManufacturer();

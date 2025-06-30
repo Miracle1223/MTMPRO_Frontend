@@ -529,7 +529,7 @@
           vm.applied = true;
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
