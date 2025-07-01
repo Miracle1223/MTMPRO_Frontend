@@ -1,6 +1,6 @@
 <template>
   <div class="my-2">
-    <div style="max-width: 150px">
+    <div style="max-width: 100px">
       <v-select
         :value="currentLanguage"
         :items="languages"
@@ -24,8 +24,8 @@
             <img
               :src="item.flag"
               alt="flag"
-              width="20"
-              height="20"
+              width="14"
+              height="14"
               class="mr-2"
             />
             <span class="notranslate">{{ item.label }}</span>
