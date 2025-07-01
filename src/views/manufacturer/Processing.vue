@@ -316,7 +316,7 @@
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.created`]="{ item }">
-              <date-span :date="item.created" />
+              <date-span :date="item.created" class="date-span" />
             </template>
             <template v-slot:[`item.store`]="{ item }">
               {{ storeName(item) }}
@@ -2098,6 +2098,11 @@
 </script>
 
 <style scoped lang="scss">
+  .date-span {
+    display: flex;
+    max-width: fit-content;
+    white-space: nowrap;
+  }
   .v-tabs::v-deep {
     .tab-bg-color {
       border-top-left-radius: 5px;
