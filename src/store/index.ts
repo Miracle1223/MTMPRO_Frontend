@@ -3,6 +3,7 @@ import Vuex from 'vuex';
 import customer from './modules/customer.store';
 import snackbar from './modules/snackbar.store';
 import measurement from './modules/measurement.store';
+import language from './modules/language.store';
 import { http } from '@/plugins/http';
 
 Vue.use(Vuex);
@@ -542,5 +543,6 @@ export default new Vuex.Store({
     customer,
     snackbar,
     measurement,
+    language,
   },
 });
