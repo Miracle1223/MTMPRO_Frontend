@@ -8,12 +8,20 @@
       <span>{{ year }}</span>
     </template>
     <template v-else-if="storeDateFormat === DATE_FORMATS.ISO">
-      <span>{{ year }}</span>
-      <span class="date-sep">/</span>
+      <span>{{ yearFull }}</span>
+      <span class="date-sep">-</span>
       <span>{{ month }}</span>
-      <span class="date-sep">/</span>
+      <span class="date-sep">-</span>
       <span>{{ day }}</span>
     </template>
+    <!-- <template v-else-if="storeDateFormat === DATE_FORMATS.LOCALIZEDGLYPH">
+      <span>{{ yearFull }}</span>
+      <span class="date-sep">年</span>
+      <span>{{ month }}</span>
+      <span class="date-sep">月</span>
+      <span>{{ day }}</span>
+      <span class="date-sep">日</span>
+    </template> -->
     <template v-else>
       <span>{{ month }}</span>
       <span class="date-sep">/</span>
@@ -61,6 +69,10 @@
           ? date.getFullYear()
           : date.getFullYear().toString().slice(-2).padStart(2, '0');
         return dateStr;
+      },
+      yearFull() {
+        const date = new Date(this.date);
+        return date.getFullYear();
       },
       month() {
         const date = new Date(this.date);
