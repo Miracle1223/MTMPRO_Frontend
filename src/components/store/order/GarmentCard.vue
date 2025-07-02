@@ -696,7 +696,7 @@
                     >
                       <template v-slot:activator="{ on }">
                         <v-text-field
-                          v-model="retNeedBy"
+                          :value="formattedRetailerDate"
                           label="Retailer Need-By"
                           prepend-inner-icon="mdi-calendar-alert"
                           readonly
@@ -756,7 +756,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="expectedBy"
+                        :value="formattedExpectedBy"
                         label="Customer Need-By"
                         prepend-inner-icon="mdi-calendar-account"
                         readonly
@@ -823,7 +823,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="orderConfirmDate"
+                        :value="formattedorderConfirmDate"
                         label="Order Conf. Date"
                         readonly
                         v-on="on"
@@ -852,7 +852,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="estShippingDate"
+                        :value="formattedestShippingDate"
                         :disabled="isPortalLockedGarment"
                         label="Est. Shipping Date"
                         prepend-inner-icon="mdi-airplane-clock"
@@ -1886,6 +1886,8 @@
   import SubmitPromptModal from '@/components/store/status/SubmitPromptModal.vue';
   import RetailerStatusChip from '@/components/store/RetailerStatusChip';
   import StatusIcons from '@/components/store/status/StatusIcons.vue';
+  import DateSpan from '@/components/utility/DateSpan.vue';
+  import { DATE_FORMATS } from '@/utils/constant';
 
   const defaultForm = Object.freeze({
     id: null,
@@ -2094,9 +2096,24 @@
         isPOEnabled: 'isPOEnabled',
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
+        storeDateFormat: 'storeDateFormat',
       }),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
+      },
+      formattedRetailerDate() {
+        return this.formatDisplayDate(this.retNeedBy);
+      },
+      formattedExpectedBy() {
+        return this.formatDisplayDate(this.expectedBy);
+      },
+      formattedorderConfirmDate() {
+        return this.formatDisplayDate(this.orderConfirmDate);
+      },
+      formattedestShippingDate() {
+        console.log(this.estShippingDate, 'ESD');
+
+        return this.formatDisplayDate(this.estShippingDate);
       },
       tryonFittingLabel() {
         const tryonFittingType = this.garment.tryonFittingType;
@@ -2667,6 +2684,25 @@
       continueOldOrderWarning(params) {
         if (params.type === 'OPEN_DUPLICATE_MODAL') {
           this.openDuplicateModal(params.garment);
+        }
+      },
+      formatDisplayDate(date) {
+        if (!date) return '';
+        const d = new Date(date);
+        if (isNaN(d)) return '';
+
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear().toString();
+        const shortYear = year.slice(-2);
+
+        switch (this.storeDateFormat) {
+          case DATE_FORMATS.European:
+            return `${day}/${month}/${shortYear}`;
+          case DATE_FORMATS.ISO:
+            return `${year}/${month}/${day}`;
+          default: // US
+            return `${month}/${day}/${shortYear}`;
         }
       },
       handleFabricNumberInput(value, index) {
@@ -4013,6 +4049,8 @@
         this.$refs.downloadPdfSnack.close();
       },
       formatDate(date) {
+        console.log(date, 'old format');
+
         if (!date) return null;
         const [year, month, day] = date.split('-');
         return `${month}/${day}/${year}`;
