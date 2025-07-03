@@ -6,17 +6,9 @@
     :fullscreen="$vuetify.breakpoint.xsOnly"
   >
     <v-card class="pa-1">
-      <v-card-title>
-        {{ editing ? 'Edit' : 'Add' }} Customer
-        <v-btn
-          small
-          icon
-          style="position: absolute; right: 20px; top: 18px"
-          @click="editing ? (isOpen = false) : cancel()"
-        >
-          <v-icon size="20">mdi-close</v-icon>
-        </v-btn>
-        <v-spacer></v-spacer>
+      <v-card-title class="d-flex align-center">
+        <div class="mr-auto">{{ editing ? 'Edit' : 'Add' }} Customer</div>
+
         <!-- open-on-click -->
         <v-menu
           right
@@ -25,34 +17,57 @@
           v-if="$auth.isAuthenticated && storeId"
           transition="slide-y-transition"
           :close-on-content-click="false"
+          max-width="250"
         >
           <!--  open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn text small class="mr-10" v-bind="attrs" v-on="on">
-              <v-icon left>mdi-menu-down</v-icon>
-              Fields
+            <v-btn text small class="mr-4" v-bind="attrs" v-on="on">
+              <v-icon left size="16">mdi-menu-down</v-icon>
+              Settings
             </v-btn>
           </template>
-          <v-list dense class="py-1">
-            <v-list-item
-              v-for="field in fields"
-              :key="field.id"
-              selectable
-              @click="toggleField(field.id)"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon size="15">
-                  {{
-                    fields[field.id - 1].isVisible ? 'mdi-eye-off' : 'mdi-eye'
-                  }}
-                </v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>
-                {{ field.name }}
-              </v-list-item-title>
-            </v-list-item>
-          </v-list>
+          <v-card flat>
+            <v-card-text class="font-weight-bold">
+              <div>Field Preferences</div>
+
+              <div class="caption">
+                Show or hide fields. Settings saved to your user profile only.
+              </div>
+            </v-card-text>
+
+            <!-- Toggle List -->
+            <v-card-text class="pt-0 px-2">
+              <v-list dense class="py-1">
+                <v-list-item>
+                  <v-list-item-action>
+                    <v-switch
+                      inset
+                      label="Customer Name"
+                      hide-details
+                      dense
+                      :input-value="true"
+                      disabled
+                    />
+                  </v-list-item-action>
+                </v-list-item>
+                <v-list-item v-for="field in fields" :key="field.id">
+                  <v-list-item-action>
+                    <v-switch
+                      v-model="field.isVisible"
+                      inset
+                      :label="field.name"
+                      hide-details
+                      dense
+                    />
+                  </v-list-item-action>
+                </v-list-item>
+              </v-list>
+            </v-card-text>
+          </v-card>
         </v-menu>
+        <v-btn small icon @click="editing ? (isOpen = false) : cancel()">
+          <v-icon size="20">mdi-close</v-icon>
+        </v-btn>
       </v-card-title>
       <v-card-text
         class="pt-2 scrollable custom-scroll"
@@ -610,7 +625,7 @@
       defaultFormatDate: '',
       fields: [
         { id: 1, name: 'Pronouns', isVisible: true },
-        { id: 2, name: 'Title Company', isVisible: true },
+        { id: 2, name: 'Title / Company', isVisible: true },
         { id: 3, name: 'Primary Phone', isVisible: true },
         { id: 4, name: 'Secondary Phone', isVisible: true },
         { id: 5, name: 'Email', isVisible: true },

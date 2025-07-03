@@ -401,7 +401,6 @@
           offset-y
           v-if="$auth.isAuthenticated && storeId"
           transition="slide-y-transition"
-          open-on-hover
         >
           <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
