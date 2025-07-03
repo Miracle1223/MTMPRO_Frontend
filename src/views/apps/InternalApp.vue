@@ -269,16 +269,16 @@
           class="toolbar-logo-container"
         ></div>
         <div
-          class="store-name notranslate"
+          class="store-name"
           v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
         >
           {{ storeName }}
         </div>
         <div
-          class="store-name notranslate"
+          class="store-name"
           v-else-if="$vuetify.breakpoint.smAndUp && portalId !== null"
         >
-          {{ portalName }}LL
+          {{ portalName }}
         </div>
 
         <v-spacer></v-spacer>
@@ -523,16 +523,6 @@
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
-
-        <!-- Google Translater -->
-        <div
-          v-if="
-            $auth.isAuthenticated && ($auth.isManufAdmin || $auth.isManufRep)
-          "
-          class="mr-4"
-        >
-          <GoogleTranslate />
-        </div>
 
         <!-- User Menu -->
         <v-menu
@@ -823,7 +813,6 @@
   import { detectAnyAdblocker } from 'vue-adblock-detector';
   import ADDetector from 'a-detector-d';
   import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
-  import GoogleTranslate from '@/components/GoogleTranslate.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   // import FastClick from "fastclick";
@@ -852,7 +841,6 @@
       Notifications,
       PinnedOrders,
       UpdateReloadModal,
-      GoogleTranslate,
     },
     data: () => ({
       showMainMenu: true,
