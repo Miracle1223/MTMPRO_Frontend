@@ -3177,7 +3177,11 @@
               obj.value = el.selected ? el.selected.toString() : '';
             }
             obj.id = el.mid;
-            data.push(obj);
+            if (!el.mid) {
+              console.log(el);
+            } else {
+              data.push(obj);
+            }
           });
         }
         // data = data.filter((el) => el.value);
