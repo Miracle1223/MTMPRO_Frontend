@@ -149,16 +149,6 @@
                 @click:clear="handleClearRetailer"
                 ref="retailerAutocomplete"
               >
-                <template v-slot:item="data">
-                  <v-list-item v-bind="data.attrs" v-on="data.on">
-                    <v-list-item-content>
-                      <v-list-item-title class="notranslate">
-                        {{ data.item.name }}
-                      </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </template>
-
                 <template v-slot:no-data>
                   <v-list-item>
                     <v-list-item-title>No Manufacturers</v-list-item-title>
@@ -652,46 +642,32 @@
           {
             text: 'Account',
             value: 'store',
-            cellClass: 'store-name notranslate',
+            cellClass: 'store-name',
             // width: "180px",
           },
           {
             text: 'Customer',
             value: 'customer',
-            cellClass: 'customer-name notranslate',
+            cellClass: 'customer-name',
             // width: "180px",
           },
           { text: 'Type', value: 'garmentType' },
-          {
-            text: 'Manf',
-            value: 'form.manufacturer.name',
-            cellClass: 'notranslate',
-          },
-          {
-            text: 'Garment #',
-            value: 'garmentNumber',
-            sortable: false,
-            cellClass: 'notranslate',
-          },
+          { text: 'Manf', value: 'form.manufacturer.name' },
+          { text: 'Garment #', value: 'garmentNumber', sortable: false },
           {
             text: 'Mfr Ref #',
             value: 'mfrRef',
             sortable: false,
-            cellClass: 'editCell notranslate',
+            cellClass: 'editCell',
           },
           {
             text: 'Est. Ship',
             value: 'estShippingDate',
-            cellClass: 'editDateCell notranslate',
+            cellClass: 'editDateCell',
           },
-          { text: 'Need By', value: 'expectedBy', cellClass: 'notranslate' },
+          { text: 'Need By', value: 'expectedBy' },
           { text: 'Rush', value: 'priorityCol', sortable: false, width: '1%' },
-          {
-            text: 'Fabric',
-            value: 'fabric',
-            sortable: false,
-            cellClass: 'notranslate',
-          },
+          { text: 'Fabric', value: 'fabric', sortable: false },
           {
             text: 'Status',
             value: 'status',
