@@ -1674,6 +1674,15 @@ tr {
     cursor: pointer !important;
   }
 }
+// v-select dropdown font
+.v-select-list {
+  .v-list-item {
+    .v-list-item__content {
+      font-size: 0.82rem !important;
+      font-weight: 400;
+    }
+  }
+}
 
 .v-text-field--outlined.v-input--dense .v-label {
   top: 8px !important;
