@@ -1010,6 +1010,7 @@
                               ></span>
                               <span
                                 v-else-if="cfsubitem.inputType !== 'TEXT'"
+                                :key="JSON.stringify(cfsubitem)"
                                 :class="{
                                   'profile-blue':
                                     cf.manufacturer &&

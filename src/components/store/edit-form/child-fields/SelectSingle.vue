@@ -821,7 +821,7 @@
         if (
           item.selected === null ||
           item.selected === undefined ||
-          item.selected == '' ||
+          item.selected === '' ||
           item.selected == -1
         ) {
           return -1;

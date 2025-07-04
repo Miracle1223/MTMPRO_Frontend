@@ -774,7 +774,7 @@
           let wrData = [];
           for (let i of formEl.selected) {
             const selectedOption = formEl.options.find(
-              (option) => option.id === i
+              (option) => option.id === i || option.displayOrder === i
             );
             if (selectedOption && selectedOption.mfCode) {
               value = `${selectedOption.value}->${selectedOption.mfCode}`;
@@ -985,7 +985,7 @@
               let wrData = [];
               for (let i of formEl.selected) {
                 const selectedOption = formEl.options.find(
-                  (option) => option.id === i
+                  (option) => option.id === i || option.displayOrder === i
                 );
                 if (selectedOption && selectedOption.mfCode) {
                   value = `${selectedOption.value}->${selectedOption.mfCode}`;

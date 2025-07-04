@@ -518,6 +518,7 @@
       },
       updateData() {
         this.items = [];
+        this.mmfitems = [];
         this.fetchTemplates();
       },
       async removeTemplate() {
