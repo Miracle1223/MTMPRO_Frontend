@@ -1309,7 +1309,7 @@
           }
           this.$emit('updateCard');
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
         this.submittingStatus.checkingSystem = STATUS.LOADING;
         await addDelay(1000);

@@ -1689,7 +1689,6 @@
         // const lengths = this.lengths.filter((length) => {
         //   return length.toLowerCase().includes(searchLength);
         // });
-
         if (
           !this.curTryonSize ||
           this.sizeIndex == null ||
@@ -2396,12 +2395,16 @@
                 obj.value = '';
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
-              if (el.selected || el.selected === 0) {
+              if ((el.selected || el.selected === 0) && el.selected != -1) {
                 const selectedOption = el.options.find(
                   (option) =>
                     option.id === el.selected || option.value == el.selected
                 );
-                obj.value = selectedOption.value.toString();
+                if (selectedOption) {
+                  obj.value = selectedOption.value.toString();
+                } else {
+                  obj.value = '';
+                }
               } else {
                 obj.value = '';
               }
@@ -2409,7 +2412,11 @@
               obj.value = el.selected ? el.selected.toString() : '';
             }
             obj.id = el.mid;
-            data.push(obj);
+            if (!el.mid) {
+              console.log(el);
+            } else {
+              data.push(obj);
+            }
           });
         }
         // data = data.filter((el) => el.value);
@@ -2437,7 +2444,7 @@
           vm.$root.openSnackbar(obj);
           vm.close();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -2951,6 +2958,7 @@
             });
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -3336,7 +3344,7 @@
           vm.saveData();
           vm.$forceUpdate();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',

@@ -990,7 +990,7 @@
             img.onerror = () => reject();
             img.src = url;
           } catch (err) {
-            console.log(err);
+            console.error(err);
           }
         });
       },

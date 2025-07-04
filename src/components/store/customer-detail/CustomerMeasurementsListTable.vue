@@ -366,7 +366,7 @@
           );
           vm.isDisplayPostureField = resp.data.isDisplayPostureField;
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       },
       async openEMModal(item, emFor, bLinked = false, callback) {
@@ -634,7 +634,7 @@
           await vm.$http.post('measurement/master', param);
           return true;
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -1360,7 +1360,7 @@
             }
           }
         } catch (error) {
-          console.log(error);
+          console.error(error);
           // const obj = {
           //   message: `${error.response.statusText}`,
           //   color: 'error',

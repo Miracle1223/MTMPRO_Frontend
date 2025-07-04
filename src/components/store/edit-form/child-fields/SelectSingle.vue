@@ -498,7 +498,6 @@
         this.$emit('update', updatedVal);
       },
       setValue(value) {
-        console.log('===========>', value);
         this.settings = value;
       },
       async handleApply() {

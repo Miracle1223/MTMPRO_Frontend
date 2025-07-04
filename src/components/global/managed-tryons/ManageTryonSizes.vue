@@ -397,7 +397,6 @@
       },
       async getManufacturers() {
         const vm = this;
-        console.log('manu', vm.manufacturer);
         if (vm.manufacturer) {
           vm.manufacturer = {
             ...vm.manufacturer,

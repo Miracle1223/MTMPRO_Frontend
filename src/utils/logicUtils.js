@@ -149,9 +149,21 @@ const checkConditionForForm = (curField, obj) => {
       obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
     );
   } else {
-    const option =
-      curField.options[selectedOptionIndex] ||
-      curField.options.find((option) => option.id === selectedOptionIndex);
+    let option = null;
+    if (typeof selectedOptionIndex == 'number') {
+      if (
+        selectedOptionIndex < 0 ||
+        selectedOptionIndex >= curField.options.length
+      ) {
+        option = curField.options.find(
+          (option) => option.id === selectedOptionIndex
+        );
+      } else {
+        option = curField.options[selectedOptionIndex];
+      }
+    } else {
+      option = curField.options.find((o) => o.value == selectedOptionIndex);
+    }
     if (obj.isChosen == 2 && !option) {
       return true;
     }

@@ -2769,7 +2769,6 @@
               (el) => el.name === 'fabric length'
             );
             if (fabricLength?.length > 0) {
-              console.log('selected item', fabricLength[0]);
               fabricLength[0].value = fabricLength[0].value.replace(
                 'm',
                 ' meters'
@@ -4521,10 +4520,11 @@
       },
       getLockedSingleValueFromItem(item) {
         if (
-          item.selected === null ||
-          item.selected === undefined ||
-          item.selected == '' ||
-          item.selected == -1
+          item.selected != 0 &&
+          (item.selected === null ||
+            item.selected === undefined ||
+            item.selected == '' ||
+            item.selected == -1)
         ) {
           return null;
         }
@@ -4539,10 +4539,11 @@
       },
       getSingleValueFromItem(options, selectedValue) {
         if (
-          selectedValue === null ||
-          selectedValue === undefined ||
-          selectedValue == '' ||
-          selectedValue == -1
+          selectedValue != 0 &&
+          (selectedValue === null ||
+            selectedValue === undefined ||
+            selectedValue == '' ||
+            selectedValue == -1)
         ) {
           return null;
         }
@@ -4550,24 +4551,6 @@
           return options[selectedValue].value;
         } else {
           return options.find((el) => el.id === selectedValue)?.value || null;
-        }
-      },
-      getLockedMultiValueFromItem(item, selectedValue) {
-        if (
-          selectedValue === null ||
-          selectedValue === undefined ||
-          selectedValue == '' ||
-          selectedValue == -1
-        ) {
-          return null;
-        }
-        if (item.field.options.length > selectedValue) {
-          return item.field.options[selectedValue].value;
-        } else {
-          return (
-            item.field.options.find((el) => el.id === selectedValue)?.value ||
-            null
-          );
         }
       },
     },

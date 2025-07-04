@@ -3160,12 +3160,16 @@
                 obj.value = '';
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
-              if (el.selected || el.selected === 0) {
+              if ((el.selected || el.selected === 0) && el.selected != -1) {
                 const selectedOption = el.options.find(
                   (option) =>
                     option.id === el.selected || option.value == el.selected
                 );
-                obj.value = selectedOption.value.toString();
+                if (selectedOption) {
+                  obj.value = selectedOption.value.toString();
+                } else {
+                  obj.value = '';
+                }
               } else {
                 obj.value = '';
               }
@@ -3173,7 +3177,11 @@
               obj.value = el.selected ? el.selected.toString() : '';
             }
             obj.id = el.mid;
-            data.push(obj);
+            if (!el.mid) {
+              console.log(el);
+            } else {
+              data.push(obj);
+            }
           });
         }
         // data = data.filter((el) => el.value);

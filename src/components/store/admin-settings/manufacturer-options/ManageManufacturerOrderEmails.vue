@@ -14,11 +14,10 @@
                 Direct Manufacturer Integration
               </div>
               <div>
-                All garments for {{ manu.name }} will be sent directly to the
-                manufacturer when they are submitted through MTMPRO. Sending
-                orders by email is not preferred by {{ manu.name }}. Email
-                recipients within your company may still be added for receipt of
-                submission.
+                All orders for {{ manu.name }} are submitted directly through an
+                MTMPRO integrated manufacturer portal. Emails can still be sent
+                as confirmations, or to your preferred recipients for added
+                transparency.
               </div>
             </div>
           </v-card-text>

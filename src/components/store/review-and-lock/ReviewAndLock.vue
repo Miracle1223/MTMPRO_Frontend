@@ -1676,7 +1676,7 @@
         if (this.garment && Object.keys(this.garment).length && this.fields) {
           this.backBookendDesign = [];
           let childFields_MBB = [];
-          if (!this.fields.compositeGarmentType) {
+          if (this.fields.garmentType) {
             const { childFields } = this.fields.garmentType;
             if (childFields.length) {
               childFields_MBB = childFields
