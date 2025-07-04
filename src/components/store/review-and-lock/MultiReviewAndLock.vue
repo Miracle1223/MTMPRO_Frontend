@@ -217,7 +217,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        {{ garment.retNeedByDate }}
+                        <date-span :date="garment.retNeedByDate" />
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -583,6 +583,7 @@
   import mixin from '@/utils/mixin';
   import { filters } from '@/utils/filters';
   import _ from 'lodash';
+  import DateSpan from '@/components/utility/DateSpan.vue';
 
   export default {
     name: 'MultiReviewAndLock',
@@ -613,6 +614,7 @@
       UserGeneratedFormFields,
       UserGeneratedFormFieldsTwoLine,
       DownloadPdfSnack,
+      DateSpan,
     },
     data() {
       return {
