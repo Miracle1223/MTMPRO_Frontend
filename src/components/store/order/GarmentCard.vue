@@ -2111,8 +2111,6 @@
         return this.formatDisplayDate(this.orderConfirmDate);
       },
       formattedestShippingDate() {
-        console.log(this.estShippingDate, 'ESD');
-
         return this.formatDisplayDate(this.estShippingDate);
       },
       tryonFittingLabel() {

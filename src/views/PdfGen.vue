@@ -55,7 +55,7 @@
                   Created
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
-                  <date-span :date="garment.createdDate" />
+                  {{ formatDisplayDate(garment.createdDate) }}
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
@@ -140,7 +140,7 @@
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
                   <!-- {{ garment.retNeedByDate }} -->
-                  {{ formattedRetNeedByDate }}DATE
+                  {{ formatDisplayDate(garment.retNeedByDate) }}
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -3101,9 +3101,6 @@
           return [];
         }
       },
-      formattedRetNeedByDate() {
-        return this.formatDisplayDate(this.garment.retNeedByDate);
-      },
       measurementColumns() {
         if (this.lockedData && this.lockedData.length) {
           const allowed = ['Height', 'Weight'];
@@ -3923,6 +3920,7 @@
         }
       },
       formatDisplayDate(date) {
+        const storeDateFormat = this.store.dateFormat;
         if (!date) return '';
         const d = new Date(date);
         if (isNaN(d)) return '';
@@ -3930,7 +3928,7 @@
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const year = d.getFullYear().toString();
         const shortYear = year.slice(-2);
-        switch (this.storeDateFormat) {
+        switch (storeDateFormat) {
           case DATE_FORMATS.European:
             return `${day}/${month}/${shortYear}`;
           case DATE_FORMATS.ISO:
