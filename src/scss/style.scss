@@ -331,6 +331,9 @@ a.back-link {
 .v-list-item--disabled {
   opacity: 0.5;
 }
+.language-dropdown .v-list {
+  display: inline-block;
+}
 
 .v-list,
 .v-list--dense {
@@ -1664,15 +1667,6 @@ tr {
 .v-text-field.v-select {
   * {
     cursor: pointer !important;
-  }
-}
-// v-select dropdown font
-.v-select-list {
-  .v-list-item {
-    .v-list-item__content {
-      font-size: 0.82rem !important;
-      font-weight: 400;
-    }
   }
 }
 

@@ -1,55 +1,55 @@
 <template>
-  <div class="my-2">
-    <div style="max-width: 100px">
-      <v-select
-        :value="currentLanguage"
-        :items="languages"
-        item-text="label"
-        item-value="code"
-        dense
-        outlined
-        hide-details
-        :menu-props="{
-          bottom: true,
-          offsetY: true,
-          maxHeight: '200px',
-          closeOnContentClick: true,
-          nudgeBottom: 4,
-        }"
-        @change="handleLanguageChange"
-        class="notranslate"
-      >
-        <template v-slot:selection="{ item }">
-          <div class="d-flex align-center notranslate" v-if="item">
+  <div class="my-2">    <div style="max-width: 100px">
+
+    <v-select
+      :value="currentLanguage"
+      :items="languages"
+      item-text="label"
+      item-value="code"
+      dense
+      outlined
+      style="max-width: 120px"
+      hide-details
+      :menu-props="{
+        bottom: true,
+        offsetY: true,
+        maxHeight: '200px',
+        closeOnContentClick: true,
+        nudgeBottom: 4,
+        width: '100%',
+        contentClass: 'language-dropdown',
+      }"
+      @change="handleLanguageChange"
+      class="notranslate w-100"
+    >
+      <template v-slot:selection="{ item }">
+        <div class="d-flex align-center notranslate" v-if="item">
+          <img
+            :src="item.flag"
+            alt="flag"
+            width="14"
+            height="14"
+            class="mr-2"
+          />
+          <span class="notranslate">{{ item.label }}</span>
+        </div>
+      </template>
+      <template v-slot:item="{ item }">
+        <v-list-item-content>
+          <div class="d-flex align-center notranslate">
             <img
               :src="item.flag"
               alt="flag"
-              width="14"
-              height="14"
-              class="mr-2"
+              width="20"
+              height="20"
+              class="mr-3"
             />
             <span class="notranslate">{{ item.label }}</span>
           </div>
-        </template>
-        <template v-slot:item="{ item }">
-          <v-list-item-content>
-            <div
-              class="d-flex align-center notranslate"
-              style="width: 100%; padding: 8px 0"
-            >
-              <img
-                :src="item.flag"
-                alt="flag"
-                width="20"
-                height="20"
-                class="mr-3"
-              />
-              <span class="notranslate">{{ item.label }}</span>
-            </div>
-          </v-list-item-content>
-        </template>
-      </v-select>
-    </div>
+        </v-list-item-content>
+      </template>
+    </v-select>
+  </div>
   </div>
 </template>
 
