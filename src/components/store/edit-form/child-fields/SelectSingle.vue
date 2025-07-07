@@ -498,7 +498,6 @@
         this.$emit('update', updatedVal);
       },
       setValue(value) {
-        console.log('===========>', value);
         this.settings = value;
       },
       async handleApply() {
@@ -821,7 +820,7 @@
         if (
           item.selected === null ||
           item.selected === undefined ||
-          item.selected == '' ||
+          item.selected === '' ||
           item.selected == -1
         ) {
           return -1;

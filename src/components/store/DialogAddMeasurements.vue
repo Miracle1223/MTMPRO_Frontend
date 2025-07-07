@@ -361,7 +361,7 @@
             vm.measurementsData = [...vm.measurementsData];
             vm.isRememberMyPreference = true;
           } catch (error) {
-            console.log(error);
+            console.error(error);
           }
         } catch (error) {
           const obj = {

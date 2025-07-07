@@ -11,7 +11,7 @@
           <v-select
             v-if="$auth.isGlobalAdmin"
             class="text-capitalize mb-n2"
-            placeholder="Source"
+            label="Source"
             :items="sources"
             v-model="curSource"
             required

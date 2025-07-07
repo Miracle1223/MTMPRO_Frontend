@@ -366,7 +366,7 @@
           );
           vm.isDisplayPostureField = resp.data.isDisplayPostureField;
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       },
       async openEMModal(item, emFor, bLinked = false, callback) {
@@ -634,7 +634,7 @@
           await vm.$http.post('measurement/master', param);
           return true;
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -774,7 +774,7 @@
           let wrData = [];
           for (let i of formEl.selected) {
             const selectedOption = formEl.options.find(
-              (option) => option.id === i
+              (option) => option.id === i || option.displayOrder === i
             );
             if (selectedOption && selectedOption.mfCode) {
               value = `${selectedOption.value}->${selectedOption.mfCode}`;
@@ -985,7 +985,7 @@
               let wrData = [];
               for (let i of formEl.selected) {
                 const selectedOption = formEl.options.find(
-                  (option) => option.id === i
+                  (option) => option.id === i || option.displayOrder === i
                 );
                 if (selectedOption && selectedOption.mfCode) {
                   value = `${selectedOption.value}->${selectedOption.mfCode}`;
@@ -1354,17 +1354,33 @@
             vm.childFields = vm.mBookendTop.concat(vm.childFields);
             manuIds = [...new Set(manuIds)];
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+            await vm.fetchMasterMeasurementTemplates();
             if (!bLinked) {
               vm.$refs.addMeasurementsModal.open(true, manuIds, true);
             }
           }
         } catch (error) {
-          console.log(error);
+          console.error(error);
           // const obj = {
           //   message: `${error.response.statusText}`,
           //   color: 'error',
           // };
           // vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchMasterMeasurementTemplates() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/measurement-template/details/mmf/${vm.storeId}`
+          );
+          vm.measurementTemplates = convertMeasurementTemplates(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
       },
     },

@@ -172,7 +172,6 @@
         this.getData();
       },
       async editManu(manu) {
-        console.log(manu);
         const storeId = manu.store ? manu.store.id : null;
         this.editedIndex = this.manufacturers.indexOf(manu);
         const editingManu = Object.assign({}, manu);

@@ -61,7 +61,6 @@
       },
       save() {
         this.isOpen = false;
-        // console.log(this.defaultFormatDate);
         this.$emit('update', this.formatDate(this.defaultFormatDate));
       },
       formatDate(date) {

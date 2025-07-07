@@ -330,6 +330,7 @@
           val?.mmfId || (typeof val.id === 'number' ? val.id : undefined);
         vm.btnloader = mmfId;
         vm.templateMode = true;
+        val.garmentName = 'Master Measurement';
 
         const obj = {
           emFor: 'master-set',
@@ -504,14 +505,12 @@
           }
           item.sections = sections;
           if (item.sections.length) {
-            // const activeSection = item.sections.find((el) => el.selected);
-            // if (activeSection) {
-            //   item.activeSectionId = activeSection.id;
-            // }
             if (!item.activeSectionId && item.sections.length) {
               const activeSection = item.sections.find((el) => el.selected);
               if (activeSection) {
                 item.activeSectionId = activeSection.id;
+              } else {
+                item.activeSectionId = item.sections[0]?.id;
               }
             }
           }
@@ -519,6 +518,7 @@
       },
       updateData() {
         this.items = [];
+        this.mmfitems = [];
         this.fetchTemplates();
       },
       async removeTemplate() {

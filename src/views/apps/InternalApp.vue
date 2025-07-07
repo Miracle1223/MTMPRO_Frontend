@@ -401,7 +401,6 @@
           offset-y
           v-if="$auth.isAuthenticated && storeId"
           transition="slide-y-transition"
-          open-on-hover
         >
           <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
@@ -524,16 +523,6 @@
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
-
-        <!-- Google Translater -->
-        <div
-          v-if="
-            $auth.isAuthenticated && ($auth.isManufAdmin || $auth.isManufRep)
-          "
-          class="mr-4"
-        >
-          <GoogleTranslate />
-        </div>
 
         <!-- User Menu -->
         <v-menu
@@ -824,7 +813,6 @@
   import { detectAnyAdblocker } from 'vue-adblock-detector';
   import ADDetector from 'a-detector-d';
   import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
-  import GoogleTranslate from '@/components/GoogleTranslate.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   // import FastClick from "fastclick";
@@ -853,7 +841,6 @@
       Notifications,
       PinnedOrders,
       UpdateReloadModal,
-      GoogleTranslate,
     },
     data: () => ({
       showMainMenu: true,

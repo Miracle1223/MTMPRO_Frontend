@@ -361,7 +361,12 @@
                       "
                     >
                       <!-- Garment Type -->
-                      <div class="d-flex flex-column" style="margin-top: -4px">
+                      <div
+                        class="d-flex flex-column"
+                        :style="{
+                          marginTop: isMasterMeasurementForm ? '10px' : '-4px',
+                        }"
+                      >
                         <!-- Manufacturer Name -->
                         <v-card-text
                           class="pa-0 manf-name caption"
@@ -917,9 +922,8 @@
                             <!-- Old Measurement (If profile overwrite) -->
                             <div
                               v-if="
-                                (isMasterMeasurementForm ||
-                                  (cf.manufacturer &&
-                                    cf.manufacturer.isUseFitProfiles)) &&
+                                cf.manufacturer &&
+                                cf.manufacturer.isUseFitProfiles &&
                                 isDifferentFromDefault(cfsubitem)
                               "
                               class="grey--text"
@@ -1006,11 +1010,11 @@
                               ></span>
                               <span
                                 v-else-if="cfsubitem.inputType !== 'TEXT'"
+                                :key="JSON.stringify(cfsubitem)"
                                 :class="{
                                   'profile-blue':
-                                    (isMasterMeasurementForm ||
-                                      (cf.manufacturer &&
-                                        cf.manufacturer.isUseFitProfiles)) &&
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               >
@@ -1021,9 +1025,8 @@
                                 v-html="cfsubitem.selected"
                                 :class="{
                                   'profile-blue':
-                                    (isMasterMeasurementForm ||
-                                      (cf.manufacturer &&
-                                        cf.manufacturer.isUseFitProfiles)) &&
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               ></span>
@@ -1686,7 +1689,6 @@
         // const lengths = this.lengths.filter((length) => {
         //   return length.toLowerCase().includes(searchLength);
         // });
-
         if (
           !this.curTryonSize ||
           this.sizeIndex == null ||
@@ -1950,36 +1952,43 @@
               });
 
               if (tryonSizeField) {
-                el.form.unshift({
-                  adminSnapshot: true,
-                  createdBy: 'managedForm',
-                  extra: 'list,md,none,none',
-                  // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-                  globalField: null,
-                  globalStatus: true,
-                  header: 'Custom form',
-                  hint: '',
-                  id: 0,
-                  inputType: 'TRY_ON_SIZE',
-                  tryonSizeField: true,
-                  isGlobal: true,
-                  isTopField: false,
-                  isVisible: true,
-                  logic: '',
-                  mfCode: null,
-                  name: 'Try-on Size',
-                  options: [],
-                  parentGarmentType: {},
-                  parentManufacturer: {},
-                  required: false,
-                  selectStatus: true,
-                  selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-                  sortOrder: 0,
-                  store: null,
-                  tid: -1,
-                  toShow: true,
-                  type: 'MEASUREMENT',
-                });
+                if (
+                  !(
+                    this.isMasterMeasurementForm &&
+                    el.name === 'Height & Weight'
+                  )
+                ) {
+                  el.form.unshift({
+                    adminSnapshot: true,
+                    createdBy: 'managedForm',
+                    extra: 'list,md,none,none',
+                    // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                    globalField: null,
+                    globalStatus: true,
+                    header: 'Custom form',
+                    hint: '',
+                    id: 0,
+                    inputType: 'TRY_ON_SIZE',
+                    tryonSizeField: true,
+                    isGlobal: true,
+                    isTopField: false,
+                    isVisible: true,
+                    logic: '',
+                    mfCode: null,
+                    name: 'Try-on Size',
+                    options: [],
+                    parentGarmentType: {},
+                    parentManufacturer: {},
+                    required: false,
+                    selectStatus: true,
+                    selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                    sortOrder: 0,
+                    store: null,
+                    tid: -1,
+                    toShow: true,
+                    type: 'MEASUREMENT',
+                  });
+                }
               }
             }
           });
@@ -2386,12 +2395,16 @@
                 obj.value = '';
               }
             } else if (el.inputType === 'SINGLE_SELECT') {
-              if (el.selected || el.selected === 0) {
+              if ((el.selected || el.selected === 0) && el.selected != -1) {
                 const selectedOption = el.options.find(
                   (option) =>
                     option.id === el.selected || option.value == el.selected
                 );
-                obj.value = selectedOption.value.toString();
+                if (selectedOption) {
+                  obj.value = selectedOption.value.toString();
+                } else {
+                  obj.value = '';
+                }
               } else {
                 obj.value = '';
               }
@@ -2399,7 +2412,11 @@
               obj.value = el.selected ? el.selected.toString() : '';
             }
             obj.id = el.mid;
-            data.push(obj);
+            if (!el.mid) {
+              console.log(el);
+            } else {
+              data.push(obj);
+            }
           });
         }
         // data = data.filter((el) => el.value);
@@ -2427,7 +2444,7 @@
           vm.$root.openSnackbar(obj);
           vm.close();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -2495,7 +2512,9 @@
         this.setDefault();
         this.heightWeightFieldStatus = this.hasCompletedField;
         this.isLoadedManuInfo = true;
-        this.fetchAllLinkedMeasurements();
+        if (this.ongoingCustomer) {
+          this.fetchAllLinkedMeasurements();
+        }
         this.fetchAutoLinkOption();
         if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
           await this.getDefaultProfileNamesByFilter();
@@ -2939,6 +2958,7 @@
             });
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -3324,7 +3344,7 @@
           vm.saveData();
           vm.$forceUpdate();
         } catch (error) {
-          console.log(error);
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -3602,7 +3622,11 @@
           }
           item.sections = sections;
           if (item.measurementSection) {
-            item.activeSectionId = item.measurementSection.sectionId;
+            if (typeof item.measurementSection.sectionId == 'number') {
+              item.activeSectionId = item.measurementSection.sectionId;
+            } else {
+              item.activeSectionId = item.sections[0]?.id;
+            }
           } else if (sections.length) {
             const activeSection = sections[0];
             if (activeSection) {
@@ -3758,13 +3782,16 @@
     box-shadow: rgb(0, 0, 0) 0px 7px 7px 3px inset;
     background: #121212 !important;
     pointer-events: none;
+
     &:hover::before {
       opacity: 0.18 !important;
     }
   }
+
   .list-measurement-type::v-deep {
     margin: 2px 0 -2px 0;
   }
+
   .manf-name {
     width: fit-content;
     overflow: hidden;
@@ -3776,6 +3803,7 @@
   .v-text-field--solo-flat.v-input--dense::v-deep i {
     margin-top: 0;
   }
+
   .container-right {
     .v-input::v-deep {
       input {
@@ -3783,16 +3811,20 @@
       }
     }
   }
+
   .select-list::v-deep {
     .v-list-item {
       border-radius: 3px !important;
+
       &::before {
         border-radius: 3px !important;
       }
     }
+
     i {
       color: rgba(0, 0, 0, 0.5);
     }
+
     // .selected {
     //   background: $highlight-background-color !important;
     //   // border-left: 6px solid var(--v-primary-base);
@@ -3815,6 +3847,7 @@
     right: 0;
     top: 8px;
   }
+
   // .other-profile-field {
   //margin-left: -20px;
   // }
