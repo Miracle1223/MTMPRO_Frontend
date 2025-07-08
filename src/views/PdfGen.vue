@@ -55,7 +55,7 @@
                   Created
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
-                  <date-span :date="garment.createdDate" />
+                  {{ formatDisplayDate(garment.createdDate) }}
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
@@ -139,7 +139,8 @@
                   Retailer Need-By
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
-                  {{ garment.retNeedByDate }}
+                  <!-- {{ garment.retNeedByDate }} -->
+                  {{ formatDisplayDate(garment.retNeedByDate) }}
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -2480,6 +2481,7 @@
   import { SECOND_FABRIC, THIRD_FABRIC } from '@/utils/utils';
   import mixin from '@/utils/mixin';
   import _ from 'lodash';
+  import { DATE_FORMATS } from '@/utils/constant';
 
   export default {
     components: {},
@@ -3915,6 +3917,24 @@
           } else {
             return el.selected !== item.value;
           }
+        }
+      },
+      formatDisplayDate(date) {
+        const storeDateFormat = this.store.dateFormat;
+        if (!date) return '';
+        const d = new Date(date);
+        if (isNaN(d)) return '';
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear().toString();
+        const shortYear = year.slice(-2);
+        switch (storeDateFormat) {
+          case DATE_FORMATS.European:
+            return `${day}/${month}/${shortYear}`;
+          case DATE_FORMATS.ISO:
+            return `${year}/${month}/${day}`;
+          default: // US
+            return `${month}/${day}/${shortYear}`;
         }
       },
       async fetchGarmentCards() {
