@@ -12,7 +12,7 @@
           <div
             flat
             class="mb-10 pb-6"
-            style="height: fit-content; min-width: 216px"
+            style="height: fit-content; min-width: 246px"
           >
             <!-- search -->
             <div class="mx-3 mt-6">
@@ -58,9 +58,18 @@
                       :value="menuItem.path"
                       @click="selectItem(menuItem.path)"
                     >
-                      <!-- <v-list-item-icon>
-                        <v-icon color="grey">{{ menuItem.icon }}</v-icon>
-                      </v-list-item-icon> -->
+                      <v-list-item-icon>
+                        <v-icon
+                          :color="
+                            selectedItem === menuItem.path
+                              ? undefined
+                              : 'grey lighten-1'
+                          "
+                          size="16"
+                        >
+                          {{ menuItem.icon }}
+                        </v-icon>
+                      </v-list-item-icon>
                       <!-- <div class="item-tab"></div> -->
                       <v-list-item-title>
                         {{ menuItem.title }}
@@ -322,12 +331,12 @@
           {
             title: 'Purchase Orders',
             path: 'fabricPos',
-            icon: 'mdi-text-box-outline',
+            icon: 'mdi-file-document-multiple-outline',
           },
           {
             title: 'Fabric Lengths',
             path: 'fabricQuantities',
-            icon: 'mdi-tape-measure',
+            icon: 'mdi-ruler',
           },
           { separator: true, name: 'Work Flow' },
           {
