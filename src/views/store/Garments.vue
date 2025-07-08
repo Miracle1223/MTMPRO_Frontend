@@ -3577,7 +3577,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-weight: 600;
+      font-weight: 500;
     }
     .col-garment-no {
       width: fit-content;

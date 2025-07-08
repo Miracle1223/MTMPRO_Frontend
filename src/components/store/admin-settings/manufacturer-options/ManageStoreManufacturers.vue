@@ -273,8 +273,8 @@
         manufacturers: null,
         headers: [
           { text: 'Manufacturer', value: 'name' },
-          { text: 'Custome Name', value: 'showName' },
-          { text: 'Order Form', value: 'customizable', sortable: false },
+          { text: 'Custom Name', value: 'showName' },
+          { text: 'Order Forms', value: 'customizable', sortable: false },
           { value: 'action', align: 'right', sortable: false },
         ],
         activeTab: 0,
