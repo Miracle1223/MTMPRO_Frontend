@@ -2097,7 +2097,7 @@
           obj['fieldId'] = formEl.id;
           obj['value'] = formEl.selected.toString();
           obj['writeInContent'] =
-            formEl.options[formEl.selected].writeInContent || '';
+            formEl.options[formEl.selected]?.writeInContent || '';
           if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
             obj['isWriteInContentField'] = true;
           }
@@ -2363,13 +2363,16 @@
               let selectedItem = [];
               let wrData = [];
               for (let i of formEl.selected) {
-                if (formEl.options[i] && formEl.options[i].mfCode) {
-                  value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+                const option = formEl.options.find(
+                  (option) => option.id === i || option.displayOrder === i
+                );
+                if (option && option.mfCode) {
+                  value = `${option.value}->${option.mfCode}`;
                 } else {
-                  value = formEl.options[i] ? formEl.options[i].value : '';
+                  value = option ? option.value : '';
                 }
                 selectedItem.push(value);
-                if (formEl.options[i].itemType === 'WRITE_IN') {
+                if (option.itemType === 'WRITE_IN') {
                   wrData.push({
                     oId: formEl.options[i].id,
                     writeInContent: formEl.options[i].writeInContent,
