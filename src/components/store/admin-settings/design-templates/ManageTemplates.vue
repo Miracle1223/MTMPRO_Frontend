@@ -198,7 +198,7 @@
   import EditTemplateName from '@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import DialogEditDesign from '@/components/store/edit-form/DialogEditDesign.vue';
-  import { mapGetters, mapActions } from 'vuex';
+  import { mapGetters, mapActions, mapMutations } from 'vuex';
   import mixin from '@/utils/mixin';
 
   export default {
@@ -248,7 +248,7 @@
       }
     },
     computed: {
-      ...mapGetters(['storeId', 'isOpenModalInSettings']),
+      ...mapGetters(['storeId', 'isOpenModalInSettings', 'scrollPosition']),
       dataforTable() {
         this.items.forEach((el) => {
           el.garmentName = el.garmentType.name;
@@ -257,6 +257,7 @@
       },
     },
     methods: {
+      ...mapMutations(['setScrollPosition']),
       ...mapActions(['setOpenModalInSettings']),
       AddTemplate(val) {
         let newTemplate;
@@ -335,6 +336,10 @@
         }
       },
       async EditTemplate(val) {
+        this.setScrollPosition({
+          x: 0,
+          y: window.scrollY,
+        });
         const vm = this;
         vm.btnloader = val.id;
         vm.templateMode = true;
@@ -539,6 +544,9 @@
       },
       close() {
         this.templateMode = false;
+        this.$nextTick(() => {
+          window.scrollTo({ top: this.scrollPosition.y });
+        });
       },
       async copyTemplate(item) {
         const vm = this;
