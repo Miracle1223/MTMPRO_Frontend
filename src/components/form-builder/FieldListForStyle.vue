@@ -594,7 +594,7 @@
         let globalStatus = true;
         const field = _.cloneDeep(this.newFieldObject);
         field.inputType = 'WRAP_SECTION';
-        if (this.parentGarInfo) {
+        if (this.parentGarInfo && this.$route.name !== 'garment-types') {
           field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
         }
         if (this.$route.name === 'admin-settings') {
@@ -660,8 +660,11 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-        field.parentManufacturerId =
-          this.parentGarInfo?.manufacturer?.id ?? null;
+        if (this.parentGarInfo && this.$route.name !== 'garment-types') {
+          field.parentManufacturerId = this.parentGarInfo?.manufacturer?.id;
+        } else {
+          field.parentManufacturerId = null;
+        }
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
