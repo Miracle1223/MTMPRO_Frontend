@@ -1593,6 +1593,16 @@ tr {
   color: #adadad !important;
 }
 
+// autocomplete field placement
+.v-select.v-text-field:not(.v-text-field--single-line) div.v-select__slot input {
+  margin-top: 2px;
+}
+
+// same for icon in outlined
+.v-text-field--outlined:not(.v-input--dense):not(.v-textarea).v-text-field--enclosed div.v-input__prepend-inner {
+  margin-top: 9px !important;
+}
+
 // lighten checkbox
 // .v-simple-checkbox .v-icon,
 // .v-input--checkbox .v-icon {
