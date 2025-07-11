@@ -149,7 +149,7 @@
             <router-link :to="'/customers/' + item.id + '?tab=orders'">
               {{ item | name }}
             </router-link>
-            <span v-if="item.pronouns">({{ getPronoun(item.pronouns) }})</span>
+            <!-- <span v-if="item.pronouns">({{ getPronoun(item.pronouns) }})</span> -->
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate }}</span>
