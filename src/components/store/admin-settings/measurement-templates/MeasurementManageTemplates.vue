@@ -204,7 +204,7 @@
   import MeasurementEditTemplateNameModal from '@/components/store/admin-settings/measurement-templates/MeasurementEditTemplateNameModal.vue';
   import DialogEditMeasurement from '@/components/store/edit-form/DialogEditMeasurements';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
-  import { mapGetters } from 'vuex';
+  import { mapGetters, mapMutations } from 'vuex';
   import mixin from '@/utils/mixin';
 
   export default {
@@ -248,7 +248,7 @@
       this.fetchTemplates();
     },
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters(['storeId', 'scrollPosition']),
       dataforTable() {
         this.items.forEach((el) => {
           el.garmentName = el.garmentType.name;
@@ -257,6 +257,7 @@
       },
     },
     methods: {
+      ...mapMutations(['setScrollPosition']),
       AddTemplate(val) {
         let newTemplate;
         val.response.forEach((el) => {
@@ -335,6 +336,10 @@
         }
       },
       async EditTemplate(val) {
+        this.setScrollPosition({
+          x: 0,
+          y: window.scrollY,
+        });
         const vm = this;
         vm.btnloader = val.id;
         vm.templateMode = true;
@@ -569,6 +574,9 @@
       },
       close() {
         this.templateMode = false;
+        this.$nextTick(() => {
+          window.scrollTo({ top: this.scrollPosition.y });
+        });
       },
       async copyTemplate(item) {
         const vm = this;
