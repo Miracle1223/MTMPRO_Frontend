@@ -3858,7 +3858,10 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
+              const selectedValue = this.getLockedMultiValueFromItem(
+                el,
+                arr[i]
+              );
               if (
                 !item.value.some((itemVal) => itemVal.value == selectedValue)
               ) {
@@ -3895,7 +3898,10 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
+              const selectedValue = this.getLockedMultiValueFromItem(
+                el,
+                arr[i]
+              );
               if (
                 !item.value.some((itemVal) => itemVal.value == selectedValue)
               ) {
@@ -4551,6 +4557,24 @@
           return options[selectedValue].value;
         } else {
           return options.find((el) => el.id === selectedValue)?.value || null;
+        }
+      },
+      getLockedMultiValueFromItem(item, selectedValue) {
+        if (
+          selectedValue === null ||
+          selectedValue === undefined ||
+          selectedValue == '' ||
+          selectedValue == -1
+        ) {
+          return null;
+        }
+        if (item.field.options.length > selectedValue) {
+          return item.field.options[selectedValue].value;
+        } else {
+          return (
+            item.field.options.find((el) => el.id === selectedValue)?.value ||
+            null
+          );
         }
       },
     },
