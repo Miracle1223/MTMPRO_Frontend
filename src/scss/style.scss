@@ -1643,7 +1643,7 @@ tr {
   opacity: 0.5;
 }
 
-.v-text-field.v-select {
+.v-text-field.v-select:not(.v-autocomplete) {
   * {
     cursor: pointer !important;
   }
