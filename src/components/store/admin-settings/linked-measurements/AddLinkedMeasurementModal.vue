@@ -96,18 +96,49 @@
           :items="dataforTable"
           group-by="group"
           :loading="false"
-          :no-data-text="
-            option == 'options'
-              ? 'There are currently no options added to this connection. Click Add Option to get started.'
-              : 'There are currently no measurements added to this connection. Click Add Measurement to get started.'
-          "
           :items-per-page="-1"
           hide-default-footer
           style="min-height: 150px"
           multi-sort
-          :sort-by="['manuName', 'garmentTypeName']"
-          :sort-desc="[false, false]"
+          :sort-by="['isMasterMeasurement', 'manuName', 'garmentTypeName']"
+          :sort-desc="[true, false, false]"
         >
+          <!-- Custom No-Data Slot -->
+          <template v-slot:no-data>
+            <div>
+              {{
+                option == 'options'
+                  ? 'There are currently no options added to this connection. Click Add Option to get started.'
+                  : 'There are currently no measurements added to this connection. Click Add Measurement to get started.'
+              }}
+            </div>
+            <div
+              v-if="
+                option !== 'options' &&
+                linkName &&
+                !dataForMeasurement.length &&
+                !filteredSuggestions.length &&
+                !loadingSuggestions
+              "
+              class="grey--text text--darken-1 subtitle-2"
+            >
+              No suggested measurements.
+            </div>
+          </template>
+          <template v-slot:item.manuName="{ item }">
+            <div class="d-flex align-center">
+              <v-icon
+                v-if="item.isMasterMeasurement"
+                small
+                color="grey darken-3"
+                class="mr-1"
+                title="Master Measurement Field"
+              >
+                mdi-table-star
+              </v-icon>
+              <span>{{ item.manuName }}</span>
+            </div>
+          </template>
           <template v-slot:item.fieldName="{ item }">
             <div>
               {{ item.fieldName }}
@@ -125,7 +156,7 @@
                   selectedMeasurementType === 'Skin'
                 "
               >
-                Skin +
+                Skin + Allowance
               </div>
             </div>
           </template>
@@ -148,7 +179,19 @@
           <template v-slot:[`group.header`]="{ group }">
             <tr v-if="group">
               <td :colspan="headers.length" class="v-card__subtitle caps pl-1">
-                AUTO SUGGESTIONS
+                <template v-if="loadingSuggestions">
+                  <span class="caption grey--text">
+                    Searching for suggestions
+                  </span>
+                  <v-progress-circular
+                    indeterminate
+                    color="primary"
+                    size="16"
+                    width="2"
+                    class="ml-2"
+                  ></v-progress-circular>
+                </template>
+                <template v-else>AUTO SUGGESTIONS</template>
               </td>
             </tr>
           </template>
@@ -241,10 +284,16 @@
         rules: formInputRules,
         manufacturers: [],
         manufacturersIds: [],
+        loadingSuggestions: false,
+        debounceTimer: null,
       };
     },
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters([
+        'storeId',
+        'isMasterMeasurementFormEnabled',
+        'isMasterMeasurementFormEnabledForStore',
+      ]),
       headers() {
         return this.option == 'options'
           ? this.headersForOption
@@ -298,14 +347,19 @@
             }
             return nameMatches && typeMatches;
           })
-          .map((item) => ({
-            manuName: item.parentManufacturer.name,
-            garmentTypeName: item.parentGarmentType.name,
-            fieldName: item.name,
-            field: item,
-            measurementType: item.measurementType,
-            group: 'Auto Suggestions',
-          }));
+          .map((item) => {
+            const manuName =
+              item?.parentManufacturer?.name || 'Master Measurement';
+            return {
+              manuName,
+              garmentTypeName: item?.parentGarmentType?.name || '',
+              fieldName: item.name,
+              field: item,
+              measurementType: item.measurementType,
+              group: 'Auto Suggestions',
+              isMasterMeasurement: manuName === 'Master Measurement' ? 1 : 0, // used for sorting
+            };
+          });
       },
       dataforTable() {
         const manual = (
@@ -326,6 +380,18 @@
         } else {
           this.resetState();
         }
+      },
+      linkName(val) {
+        if (this.option === 'options') {
+          this.loadingSuggestions = false;
+          return;
+        }
+        this.loadingSuggestions = true;
+        clearTimeout(this.debounceTimer);
+        this.debounceTimer = setTimeout(() => {
+          // filteredSuggestions will recompute on its own
+          this.loadingSuggestions = false;
+        }, 300); // Adjust delay if needed
       },
     },
     methods: {
@@ -411,10 +477,11 @@
                 manuName,
                 garmentTypeName: field.parentGarmentType
                   ? field.parentGarmentType.name
-                  : 'NA',
+                  : '',
                 fieldName: field.name,
                 optionName: '',
                 active,
+                isMasterMeasurement: manuName === 'Master Form' ? 1 : 0,
               };
               if (this.option == 'options' && item.fieldOption) {
                 data.optionName = item.fieldOption.value;
@@ -587,6 +654,21 @@
               f.parentGarmentType
           );
 
+          if (
+            vm.isMasterMeasurementFormEnabledForStore &&
+            vm.isMasterMeasurementFormEnabled
+          ) {
+            const resp = await vm.$http.get(
+              `/stores/mm-form-fields/${vm.storeId}`
+            );
+            let fields = resp.data.filter(
+              (f) =>
+                f.type === 'MEASUREMENT' &&
+                (f.inputType == 'NUMERIC' || f.inputType == 'NUMERIC_ALLOWANCE')
+            );
+            vm.suggestionData = [...fields, ...vm.suggestionData];
+            // vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
+          }
           const usedFieldIds = new Set(this.getAllFieldIds());
 
           this.suggestionData = this.suggestionData.filter(
