@@ -237,6 +237,7 @@
   import ManageMeasurementBoundaries from '@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries';
   import ManageFitProfiles from '@/components/store/admin-settings/fit-profiles/ManageFitProfiles';
   import MasterMeasurementForm from '@/components/store/admin-settings/master-form/MasterMeasurementForm';
+  import { launchConfetti } from '@/utils/confetti';
 
   export default {
     name: 'AdminSettings',
@@ -434,6 +435,14 @@
       tab(v) {
         if (this.tab) {
           this.selectedItem = this.tab;
+        }
+      },
+      dialog(val) {
+        if (val) {
+          // When dialog opens
+          this.$nextTick(() => {
+            launchConfetti();
+          });
         }
       },
       selectedItem(v) {
