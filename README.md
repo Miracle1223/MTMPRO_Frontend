@@ -2,7 +2,7 @@
 
 ## Config
 
-contact Diegos for .env setup
+contact Phil for .env setup
 
 ## Project setup
 

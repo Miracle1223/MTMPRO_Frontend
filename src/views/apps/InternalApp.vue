@@ -524,14 +524,14 @@
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
 
-        <!-- Google Translater -->
+        <!-- InternationlUserSettings -->
         <div
           v-if="
             $auth.isAuthenticated && ($auth.isManufAdmin || $auth.isManufRep)
           "
-          class="mr-4"
+          class="mr-2"
         >
-          <GoogleTranslate />
+          <InternationlUserSettings />
         </div>
 
         <!-- User Menu -->
@@ -825,7 +825,7 @@
   import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
-  import GoogleTranslate from '@/components/GoogleTranslate.vue';
+  import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
 
   // import FastClick from "fastclick";
 
@@ -853,7 +853,7 @@
       Notifications,
       PinnedOrders,
       UpdateReloadModal,
-      GoogleTranslate,
+      InternationlUserSettings,
     },
     data: () => ({
       showMainMenu: true,
