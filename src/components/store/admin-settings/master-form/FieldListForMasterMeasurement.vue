@@ -23,6 +23,12 @@
               Preview Form
             </v-btn>
           </v-card>
+          <v-card v-if="isAnyDraft" outlined class="mt-2">
+            <v-btn height="70" class="w-100 preview-" text @click="publishAll">
+              <v-icon size="22" class="mb-1">mdi-publish</v-icon>
+              Publish All
+            </v-btn>
+          </v-card>
         </div>
       </div>
     </div>
@@ -213,6 +219,17 @@
                       <ItemListChip
                         v-if="field.status === 'draft'"
                         name="Draft"
+                        color="draft"
+                        class="ml-1"
+                      />
+                      <ItemListChip
+                        v-if="
+                          field.options &&
+                          field.options.some(
+                            (option) => option.status === 'draftItem'
+                          )
+                        "
+                        name="Draft Items"
                         color="draft"
                         class="ml-1"
                       />
@@ -479,6 +496,17 @@
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
       },
+      isAnyDraft() {
+        return this.fields.some((field) => {
+          const isFieldDraft = field.status === 'draft';
+
+          const hasDraftOptions =
+            Array.isArray(field.options) &&
+            field.options.some((option) => option.status === 'draftItem');
+
+          return isFieldDraft || hasDraftOptions;
+        });
+      },
     },
     methods: {
       setOverflowOnVWindow() {
@@ -489,6 +517,9 @@
       },
       activePreviewMode() {
         this.$emit('enable-preview');
+      },
+      publishAll() {
+        this.$emit('publish-all');
       },
       editField(field) {
         this.$refs.fieldModal.open(field, 2);
@@ -517,6 +548,10 @@
             el.isHideEmpty = field.isHideEmpty;
             el.isDividedByTwo = field.isDividedByTwo;
             el.measurementType = field.measurementType;
+            el.wrapSection = field.wrapSection;
+            el.sortOrder = field.sortOrder;
+            el.charLimit = field.charLimit;
+            el.status = field.status;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {
