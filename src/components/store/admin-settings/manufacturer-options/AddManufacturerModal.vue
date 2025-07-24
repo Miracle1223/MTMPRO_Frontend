@@ -73,6 +73,7 @@
                     :items="sortedArray"
                     @change="onManufacturerSelect"
                     :search-input.sync="searchInput"
+                    prepend-inner-icon="mdi-magnify"
                     :placeholder="
                       mfrLoading
                         ? 'Loading manufacturer list...'
@@ -80,7 +81,6 @@
                     "
                     :hide-no-data="!searchInput"
                     :filter="() => true"
-                    :menu-props="addingOwnManufacturer ? { value: false } : {}"
                     autofocus
                     item-text="name"
                     item-value="id"
@@ -88,11 +88,6 @@
                     ref="selectMfr"
                     append-icon=""
                   >
-                    <template v-slot:prepend-inner>
-                      <v-icon v-if="!addingOwnManufacturer" class="ml-2">
-                        mdi-magnify
-                      </v-icon>
-                    </template>
                     <template v-slot:append>
                       <div v-if="searchInput && !manufacturerName">
                         {{ displayedItemCount }} displayed
@@ -101,9 +96,9 @@
                     </template>
                     <template v-slot:no-data>
                       <v-card
-                        class="mx-auto d-flex flex-column align-center justify-center py-4"
+                        class="mx-auto d-flex flex-column align-center justify-center"
                         elevation="0"
-                        style="max-width: 300px"
+                        style="max-width: 300px; cursor: pointer"
                       >
                         <v-img
                           src="../../../../assets/imgs/Hand sewing-pana.png"
@@ -111,16 +106,17 @@
                           contain
                           max-height="140"
                         ></v-img>
-                        <v-card-text class="pa-0 text-center">
-                          Hmm... we can't seem to find that manufacturer.
-                        </v-card-text>
+                        <div class="body-2">
+                          That manufacturer is not on our registry
+                        </div>
                         <v-btn
-                          primary
+                          text
+                          color="primary"
+                          large
+                          style="font-size: large !important"
                           @click="onAddOwnManufacturer"
-                          class="mt-2"
                         >
-                          <v-icon left>mdi-plus-circle</v-icon>
-                          Add Your Own
+                          + Add Your Own
                         </v-btn>
                       </v-card>
                     </template>
@@ -150,20 +146,16 @@
                       </v-list>
                     </template>
                   </v-autocomplete>
-                  <v-card-text
+                  <div
                     v-if="addingOwnManufacturer"
-                    class="mt-4 notice-info d-flex align-center py-2 px-3"
-                    style="max-width: fit-content"
+                    class="mt-2"
+                    style="font-size: 13px"
                   >
-                    <v-icon class="mr-2" size="17">mdi-information</v-icon>
-                    <div class="notice-info-text">
-                      You are adding your own manufacturer. Please make sure the
-                      spelling is correct.
-                    </div>
-                    <!-- <a @click="resetToSearch" class="underline">
-                      Search instead.
-                    </a> -->
-                  </v-card-text>
+                    You are adding your own manufacturer.
+                    <span @click="resetToSearch" style="cursor: pointer">
+                      Click here to start a new search.
+                    </span>
+                  </div>
                   <div
                     v-if="addingOwnManufacturer && similarManufacturer"
                     class="mt-4 pa-4 d-flex justify-space-between"
@@ -176,7 +168,7 @@
                     <span>
                       Are you trying to add
                       <strong>{{ similarManufacturer.name }}</strong>
-                      <span>?</span>
+                      ?
                     </span>
                     <v-btn
                       small
@@ -267,8 +259,8 @@
                 <!-- </v-row> -->
                 <!-- Custom Name -->
                 <div class="mt-12 mb-3">
-                  Give {{ manufacturerName }} a custom name when adding and
-                  managing garments? This can be changed later.
+                  Would you like to give {{ manufacturerName }} a custom name in
+                  MTMPRO?
                 </div>
                 <div>
                   <v-text-field
@@ -282,10 +274,9 @@
                   <v-card-text
                     v-if="isDuplicateName"
                     style="max-width: 350px"
-                    class="explainer notice-error error--text mt-4"
+                    class="explainer notice-error error--text mt-2"
                   >
-                    TYou are already using this custom name for another
-                    manufacturer.
+                    This display name is already in use!
                   </v-card-text>
                 </div>
                 <!-- Custom Name -->
@@ -908,7 +899,6 @@
         fabricSourceId: null,
         fabricSources: [],
         manuFabrics: [],
-        selectMfr: false,
       };
     },
     mounted() {
@@ -1116,12 +1106,16 @@
           this.manuFabrics.push(fs);
         }
       },
-      onManufacturerSelect(value) {
-        if (!value) return; // <-- Skip if value is empty/cleared
+      onManufacturerSelect() {
+        // Clear garmentTypeId
         this.garmentTypeId = [];
+
+        // Unfocus the v-autocomplete field
         if (this.$refs.selectMfr) {
           this.$refs.selectMfr.blur();
         }
+
+        // Focus the next field after the DOM updates
         setTimeout(() => {
           if (this.$refs.customName) {
             this.$refs.customName.focus();
@@ -1375,63 +1369,63 @@
         }
 
         if (this.similarManufacturer) {
-          const m = this.similarManufacturer;
-          const storeId = m.store?.id || null;
-
-          await this.getManufEmails(storeId, m.id);
-          await this.getAllStores(m.id);
-
+          const storeId = this.similarManufacturer.store
+            ? this.similarManufacturer.store.id
+            : null;
+          await this.getManufEmails(storeId, this.similarManufacturer.id);
+          await this.getAllStores(this.similarManufacturer.id);
           const payload2 = {
             email: this.emailArray,
-            isRequiredFieldEnabled: m.isRequiredFieldEnabled,
-            isSearchable: m.isSearchable,
-            isUserOption: m.isUserOption,
-            manuId: m.id,
+            isRequiredFieldEnabled:
+              this.similarManufacturer.isRequiredFieldEnabled,
+            isSearchable: this.similarManufacturer.isSearchable,
+            isUserOption: this.similarManufacturer.isUserOption,
+            manuId: this.similarManufacturer.id,
             manuStoresIds: [...this.storeIds, this.storeId],
-            portalId: m.portal?.id || null,
-            shippingAddress: m.shippingAddress,
-            showMeasurementType: m.showMeasurementType,
-            storeId,
-            tryonFittingOption: m.tryonFittingOption,
-            tryonFittingType: m.tryonFittingType,
+            portalId: this.similarManufacturer.portal?.id || null,
+            shippingAddress: this.similarManufacturer.shippingAddress,
+            showMeasurementType: this.similarManufacturer.showMeasurementType,
+            storeId: this.similarManufacturer.store
+              ? this.similarManufacturer.store.id
+              : null,
+            tryonFittingOption: this.similarManufacturer.tryonFittingOption,
+            tryonFittingType: this.similarManufacturer.tryonFittingType,
           };
-
-          await this.$http.put(`/manufacturers/email`, payload2);
+          const resp = await this.$http.put(`/manufacturers/email`, payload2);
         }
-        // If manufacturer is not custom, fetch its info
-        let emails = this.manufacturer.emails.map((el) => el.email);
-        if (!this.manufacturer.isSetByGlobalAdmin) {
-          emails = [this.manufacturer.fixedMail, ...emails];
+        const vm = this;
+        const emails = [...vm.manufacturer.emails.map((el) => el.email)];
+        if (!vm.manufacturer.isSetByGlobalAdmin) {
+          emails.unshift(vm.manufacturer.fixedMail);
         }
-
         const payload = {
-          manufacturerId: this.manufacturerId,
-          customName: this.customName,
-          automaticNumbering: this.automaticNumbering,
-          prefix: this.prefix,
-          formIds: this.garmentTypeId,
-          hasManufacturerFabrics: this.hasManufacturerFabrics,
-          hasManufacturerOrderedFabrics: this.hasManufacturerOrderedFabrics,
-          hasCMTFabrics: this.hasCMTFabrics,
-          emails,
-          replyEmail: this.replyEmail,
-          shippingAddress: this.shippingAddress,
-          fabricSourceIds: this.manuFabrics.map((el) => el.id),
-          hasManagedForms: this.isVerified,
+          manufacturerId: vm.manufacturerId,
+          customName: vm.customName,
+          automaticNumbering: vm.automaticNumbering,
+          prefix: vm.prefix,
+          formIds: vm.garmentTypeId,
+          hasManufacturerFabrics: vm.hasManufacturerFabrics,
+          hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
+          hasCMTFabrics: vm.hasCMTFabrics,
+          emails: emails,
+          replyEmail: vm.replyEmail,
+          shippingAddress: vm.shippingAddress,
+          fabricSourceIds: vm.manuFabrics.map((el) => el.id),
+          hasManagedForms: vm.isVerified,
         };
-
-        this.addingManufacturer = true;
+        vm.addingManufacturer = true;
         try {
-          await this.$http.post(`/stores/add-form/${this.storeId}`, payload);
-          this.reset();
-          this.$emit('added', payload.manufacturerId);
+          await vm.$http.post(`/stores/add-form/${vm.storeId}`, payload);
+          vm.reset();
+          vm.$emit('added', payload.manufacturerId);
         } catch (error) {
-          this.$root.openSnackbar({
+          const obj = {
             message: `${error}`,
             color: 'error',
-          });
+          };
+          vm.$root.openSnackbar(obj);
         }
-        this.addingManufacturer = false;
+        vm.addingManufacturer = false;
       },
       async fetchFabricSources() {
         const vm = this;
@@ -1459,19 +1453,18 @@
       async onAddOwnManufacturer() {
         const name = this.searchInput?.trim();
         if (!name) return;
-
         this.addingOwnManufacturer = true;
         this.manufacturerId = '__custom__';
         this.manufacturerName = name;
-        this.similarManufacturer = null;
 
+        this.similarManufacturer = null;
         try {
           const resp = await this.$http.get('/manufacturers?fromGlobal=1');
           const hiddenManufacturers = resp.data.filter(
             (el) => el.isSearchable === true && el.isGlobal === false
           );
 
-          const lowerSearch = name.toLowerCase();
+          const lowerSearch = name.toLowerCase().trim();
           const splitSearch = lowerSearch.split(' ');
           const firstWord = splitSearch[0];
           const lastWord = splitSearch[splitSearch.length - 1];
@@ -1486,10 +1479,11 @@
             );
           });
         } catch (error) {
-          this.$root.openSnackbar({
+          const obj = {
             message: `${error}`,
             color: 'error',
-          });
+          };
+          this.$root.openSnackbar(obj);
         }
 
         const tempId = '__custom__';
@@ -1499,7 +1493,7 @@
         if (!alreadyInList) {
           this.manufacturers.push({
             id: tempId,
-            name,
+            name: name,
             isSearchable: true,
           });
         } else {
@@ -1508,23 +1502,15 @@
 
         this.manufacturerId = tempId;
         this.manufacturerName = name;
-
         this.$nextTick(() => {
           this.searchInput = name;
-
-          // Focus + move cursor to end
-          const input = this.$refs.selectMfr?.$refs?.input;
-          if (input instanceof HTMLInputElement) {
-            input.focus();
-            input.setSelectionRange(name.length, name.length);
-          }
+          if (this.$refs.selectMfr) this.$refs.selectMfr.blur();
         });
       },
       resetToSearch() {
         this.addingOwnManufacturer = false;
         this.manufacturerId = null;
         this.searchInput = '';
-        this.selectMfr = false;
 
         const tempIndex = this.manufacturers.findIndex(
           (m) => m.id === '__custom__'
@@ -1564,9 +1550,6 @@
     },
     watch: {
       async manufacturerId(value) {
-        if (this.addingOwnManufacturer && value && value !== '__custom__') {
-          this.resetToSearch();
-        }
         if (typeof value === 'number') {
           const manufacturer = this.manufacturers.filter(
             (el) => el.id === value
@@ -1579,6 +1562,7 @@
             this.manufacturerName
           );
         } else if (value === '__custom__') {
+          // for custom manufacturers, creating a local object
           this.manufacturerName = this.searchInput?.trim();
           this.manufacturer = {
             id: '__custom__',
@@ -1587,8 +1571,6 @@
             fixedMail: '',
             isSetByGlobalAdmin: false,
           };
-        } else if (value === '' && this.addingOwnManufacturer) {
-          this.resetToSearch();
         } else {
           this.manufacturer = null;
           this.manufacturerName = null;

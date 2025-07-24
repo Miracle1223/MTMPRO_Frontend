@@ -96,62 +96,18 @@
           :items="dataforTable"
           group-by="group"
           :loading="false"
+          :no-data-text="
+            option == 'options'
+              ? 'There are currently no options added to this connection. Click Add Option to get started.'
+              : 'There are currently no measurements added to this connection. Click Add Measurement to get started.'
+          "
           :items-per-page="-1"
           hide-default-footer
           style="min-height: 150px"
           multi-sort
-          :sort-by="['isMasterMeasurement', 'manuName', 'garmentTypeName']"
-          :sort-desc="[true, false, false]"
+          :sort-by="['manuName', 'garmentTypeName']"
+          :sort-desc="[false, false]"
         >
-          <!-- Custom No-Data Slot -->
-          <template v-slot:no-data>
-            <div v-if="loadingSuggestions">
-              <span class="button grey--text">Searching for suggestions</span>
-              <v-progress-circular
-                indeterminate
-                color="primary"
-                size="16"
-                width="2"
-                class="ml-2"
-              ></v-progress-circular>
-            </div>
-            <div v-else>
-              <div>
-                {{
-                  option == 'options'
-                    ? 'There are currently no options added to this connection. Click Add Option to get started.'
-                    : 'There are currently no measurements added to this connection. Click Add Measurement to get started.'
-                }}
-              </div>
-              <div
-                v-if="
-                  option !== 'options' &&
-                  linkName &&
-                  !dataForMeasurement.length &&
-                  !filteredSuggestions.length &&
-                  !loadingSuggestions &&
-                  suggestionData.length != 0
-                "
-                class="grey--text text--darken-1 subtitle-2"
-              >
-                No suggested measurements.
-              </div>
-            </div>
-          </template>
-          <template v-slot:item.manuName="{ item }">
-            <div class="d-flex align-center">
-              <v-icon
-                v-if="item.isMasterMeasurement"
-                small
-                color="grey darken-3"
-                class="mr-1"
-                title="Master Measurement Field"
-              >
-                mdi-table-star
-              </v-icon>
-              <span>{{ item.manuName }}</span>
-            </div>
-          </template>
           <template v-slot:item.fieldName="{ item }">
             <div>
               {{ item.fieldName }}
@@ -169,7 +125,7 @@
                   selectedMeasurementType === 'Skin'
                 "
               >
-                Skin + Allowance
+                Skin +
               </div>
             </div>
           </template>
@@ -192,7 +148,7 @@
           <template v-slot:[`group.header`]="{ group }">
             <tr v-if="group">
               <td :colspan="headers.length" class="v-card__subtitle caps pl-1">
-                <template>AUTO SUGGESTIONS</template>
+                AUTO SUGGESTIONS
               </td>
             </tr>
           </template>
@@ -285,16 +241,10 @@
         rules: formInputRules,
         manufacturers: [],
         manufacturersIds: [],
-        loadingSuggestions: false,
-        debounceTimer: null,
       };
     },
     computed: {
-      ...mapGetters([
-        'storeId',
-        'isMasterMeasurementFormEnabled',
-        'isMasterMeasurementFormEnabledForStore',
-      ]),
+      ...mapGetters(['storeId']),
       headers() {
         return this.option == 'options'
           ? this.headersForOption
@@ -348,19 +298,14 @@
             }
             return nameMatches && typeMatches;
           })
-          .map((item) => {
-            const manuName =
-              item?.parentManufacturer?.name || 'Master Measurement';
-            return {
-              manuName,
-              garmentTypeName: item?.parentGarmentType?.name || '',
-              fieldName: item.name,
-              field: item,
-              measurementType: item.measurementType,
-              group: 'Auto Suggestions',
-              isMasterMeasurement: manuName === 'Master Measurement' ? 1 : 0, // used for sorting
-            };
-          });
+          .map((item) => ({
+            manuName: item.parentManufacturer.name,
+            garmentTypeName: item.parentGarmentType.name,
+            fieldName: item.name,
+            field: item,
+            measurementType: item.measurementType,
+            group: 'Auto Suggestions',
+          }));
       },
       dataforTable() {
         const manual = (
@@ -382,25 +327,10 @@
           this.resetState();
         }
       },
-      linkName(val) {
-        if (this.option === 'options') {
-          this.loadingSuggestions = false;
-          return;
-        }
-        this.loadingSuggestions = true;
-        if (this.suggestionData.length != 0) {
-          clearTimeout(this.debounceTimer);
-          this.debounceTimer = setTimeout(() => {
-            // filteredSuggestions will recompute on its own
-            this.loadingSuggestions = false;
-          }, 300); // Adjust delay if needed
-        }
-      },
     },
     methods: {
       open(item) {
         this.dialog = false;
-        this.loadingSuggestions = false;
         this.$nextTick(() => {
           if (this.mode === 'edit') {
             this.curItem = item || this.editItem;
@@ -412,7 +342,7 @@
       },
       resetState() {
         this.option = 'measurements';
-        this.linkName = null;
+        this.linkName = '';
         this.selectedMeasurementType = 'Skin';
         this.valid = true;
         this.saving = false;
@@ -423,7 +353,6 @@
         this.curItem = null;
         this.manufacturers = [];
         this.manufacturersIds = [];
-        this.loadingSuggestions = false;
         // this.$refs.form && this.$refs.form.reset(); // Only if needed
       },
       async init(item) {
@@ -452,7 +381,6 @@
           this.dataForOption = [];
           this.saving = false;
           this.$refs.form && this.$refs.form.reset();
-          this.loadingSuggestions = false;
         }
       },
       async getDataFromFields(fields) {
@@ -483,11 +411,10 @@
                 manuName,
                 garmentTypeName: field.parentGarmentType
                   ? field.parentGarmentType.name
-                  : '',
+                  : 'NA',
                 fieldName: field.name,
                 optionName: '',
                 active,
-                isMasterMeasurement: manuName === 'Master Form' ? 1 : 0,
               };
               if (this.option == 'options' && item.fieldOption) {
                 data.optionName = item.fieldOption.value;
@@ -660,21 +587,6 @@
               f.parentGarmentType
           );
 
-          if (
-            vm.isMasterMeasurementFormEnabledForStore &&
-            vm.isMasterMeasurementFormEnabled
-          ) {
-            const resp = await vm.$http.get(
-              `/stores/mm-form-fields/${vm.storeId}`
-            );
-            let fields = resp.data.filter(
-              (f) =>
-                f.type === 'MEASUREMENT' &&
-                (f.inputType == 'NUMERIC' || f.inputType == 'NUMERIC_ALLOWANCE')
-            );
-            vm.suggestionData = [...fields, ...vm.suggestionData];
-            // vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
-          }
           const usedFieldIds = new Set(this.getAllFieldIds());
 
           this.suggestionData = this.suggestionData.filter(
@@ -701,8 +613,6 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
-        } finally {
-          vm.loadingSuggestions = false; // Set loading to false
         }
       },
     },

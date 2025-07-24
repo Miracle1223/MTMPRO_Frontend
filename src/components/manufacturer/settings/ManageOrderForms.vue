@@ -75,7 +75,13 @@
     data() {
       return {
         headers: [
-          { text: '', value: 'garmentName', sortable: false, width: '100%' },
+          {
+            text: '',
+            value: 'garmentName',
+            sortable: false,
+            width: '100%',
+            cellClass: 'notranslate',
+          },
           {
             text: '',
             value: 'action',

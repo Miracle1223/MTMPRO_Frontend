@@ -52,8 +52,17 @@ export const useAuth0 = ({
           }
         );
         if (resp.ok) {
+          const intlResponse = await this.fetchInternationalSettings(
+            authResult.idTokenPayload.sub,
+            authResult.accessToken
+          );
+          console.log('intl response ACTION', intlResponse);
           this.error = '';
-          this.user = authResult.idTokenPayload;
+          this.user = {
+            language: intlResponse?.language,
+            datePreference: intlResponse?.datePreference,
+            ...authResult.idTokenPayload,
+          };
           this.isAuthenticated = true;
           this.accessToken = authResult.accessToken;
           this.accessTokenClaims = jwtDecode(this.accessToken);
@@ -63,6 +72,37 @@ export const useAuth0 = ({
         if (resp.status === 403) {
           this.isDisabled = true;
           this.clearData('Your account is disabled');
+        }
+      },
+      /** Fetches the international settings */
+      async fetchInternationalSettings(userId, accessToken) {
+        try {
+          const response = await fetch(
+            `${process.env.VUE_APP_BASE_API_URL}/stores/user/international-settings/${userId}`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            }
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            const { language, datePreference } = data;
+            return {
+              language: language || 'en',
+              datePreference: datePreference || '',
+            };
+          }
+
+          return {
+            language: 'en',
+            datePreference: '',
+          };
+        } catch (error) {
+          console.error('fetch error:', error);
+          return {
+            language: 'en',
+            datePreference: '',
+          };
         }
       },
       clearData(err) {

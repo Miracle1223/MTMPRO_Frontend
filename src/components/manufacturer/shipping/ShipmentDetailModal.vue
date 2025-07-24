@@ -113,18 +113,28 @@
           {
             text: 'Customer',
             value: 'customer',
-            cellClass: 'customer-name',
+            cellClass: 'customer-name notranslate',
 
             // width: "180px",
           },
-          { text: 'Type', value: 'garmentType' },
+          { text: 'Type', value: 'garmentType', cellClass: 'notranslate' },
           // { text: "Manf", value: "manf" },
-          { text: 'Garment #', value: 'garmentNumber' },
+          {
+            text: 'Garment #',
+            value: 'garmentNumber',
+            cellClass: 'notranslate',
+          },
           {
             text: 'Mfr Ref #',
             value: 'mfrRef',
+            cellClass: 'notranslate',
           },
-          { text: 'Fabric #', value: 'fabric', sortable: false },
+          {
+            text: 'Fabric #',
+            value: 'fabric',
+            sortable: false,
+            cellClass: 'notranslate',
+          },
           { value: 'priorityCol', width: '1%', sortable: false },
         ],
       };

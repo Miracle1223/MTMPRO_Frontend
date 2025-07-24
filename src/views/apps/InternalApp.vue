@@ -524,6 +524,16 @@
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
 
+        <!-- InternationlUserSettings -->
+        <div
+          v-if="
+            $auth.isAuthenticated && ($auth.isManufAdmin || $auth.isManufRep)
+          "
+          class="mr-2"
+        >
+          <InternationlUserSettings />
+        </div>
+
         <!-- User Menu -->
         <v-menu
           left
@@ -815,6 +825,8 @@
   import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
+  import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+
   // import FastClick from "fastclick";
 
   if (process.env.NODE_ENV === 'production') {
@@ -841,6 +853,7 @@
       Notifications,
       PinnedOrders,
       UpdateReloadModal,
+      InternationlUserSettings,
     },
     data: () => ({
       showMainMenu: true,

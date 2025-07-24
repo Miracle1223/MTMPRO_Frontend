@@ -92,7 +92,7 @@
               <v-btn
                 depressed
                 class="mr-2"
-                @click="handleAddManufacturer()"
+                @click="$refs.createModal.open()"
                 :disabled="isFreeTier && storeInfo.numberOfManufacturers >= 2"
               >
                 <v-icon size="16" left>mdi-plus</v-icon>
@@ -196,11 +196,11 @@
       </v-col>
     </v-row>
 
-    <!-- <create-form-modal
+    <create-form-modal
       @newForm="getStoreInfo"
       ref="createModal"
       :existingforms="forms"
-    ></create-form-modal> -->
+    ></create-form-modal>
     <add-template-modal
       @continue="getStoreInfo"
       :itemsforTemplate="itemsforTemplate"
@@ -217,6 +217,7 @@
 
 <script>
   import { mapGetters, mapActions } from 'vuex';
+  import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue';
   import AddTemplateModal from '@/components/store/admin-settings/design-templates/AddTemplateModal.vue';
   import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
   import SelectFabricSourceModal from '@/components/store/admin-settings/fabric-suppliers/SelectFabricSourceModal.vue';
@@ -225,6 +226,7 @@
       SelectFabricSourceModal,
       AddLinkedMeasurementModal,
       AddTemplateModal,
+      CreateFormModal,
     },
     props: {
       missingFabricPosInfo: {

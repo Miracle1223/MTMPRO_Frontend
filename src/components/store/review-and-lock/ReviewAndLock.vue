@@ -6,7 +6,7 @@
     scrollable
     fullscreen
   >
-    <v-card>
+    <v-card translate="no">
       <!-- TOOLBAR -->
       <v-toolbar
         height="46"
@@ -201,7 +201,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        <date-span :date="garment.retNeedByDate" />
+                        {{ garment.retNeedByDate }}
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -585,7 +585,6 @@
   import mixin from '@/utils/mixin';
   import { filters } from '@/utils/filters';
   import _ from 'lodash';
-  import DateSpan from '@/components/utility/DateSpan.vue';
 
   export default {
     name: 'ReviewAndLock',
@@ -644,7 +643,6 @@
       UserGeneratedFormFields,
       UserGeneratedFormFieldsTwoLine,
       DownloadPdfSnack,
-      DateSpan,
     },
     data() {
       return {

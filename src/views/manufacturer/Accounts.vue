@@ -42,7 +42,7 @@
                 <v-avatar v-if="item.assigned" size="24" class="mr-2">
                   <img :src="item.assigned?.picture" class="img-optimize" />
                 </v-avatar>
-                {{ getAssignedName(item) }}
+                <span class="notranslate">{{ getAssignedName(item) }}</span>
               </template>
 
               <template v-slot:[`item.carrier`]="{ item }">
@@ -101,9 +101,24 @@
         prefixes: [],
         search: '',
         headers: [
-          { text: 'Account', value: 'name', sortable: true },
-          { text: 'Prefix', value: 'prefix', sortable: false },
-          { text: 'Assigned', value: 'assigned', sortable: false },
+          {
+            text: 'Account',
+            value: 'name',
+            sortable: true,
+            cellClass: 'notranslate',
+          },
+          {
+            text: 'Prefix',
+            value: 'prefix',
+            sortable: false,
+            cellClass: 'notranslate',
+          },
+          {
+            text: 'Assigned',
+            value: 'assigned',
+            sortable: false,
+            cellClass: 'notranslate',
+          },
           { text: 'Default carrier', value: 'carrier', sortable: false },
           { value: 'action', sortable: false, width: '1%' },
         ],

@@ -24,6 +24,7 @@
                   style="max-width: 120px"
                   suffix="days"
                   type="number"
+                  input-class="notranslate"
                 ></v-text-field>
                 <!-- Vlad make the button disabled unless the number is changed. Disable again when user saves. -->
                 <v-btn
