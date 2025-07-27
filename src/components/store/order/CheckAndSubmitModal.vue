@@ -924,6 +924,7 @@
   import { isNotNullish, addDelay } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import { INITIAL_ORDER_SUBMITTING_STATUS, STATUS } from '@/utils/constant';
+  import { ExcelGenerator } from '@/plugins/excel';
   import _ from 'lodash';
 
   export default {
@@ -1227,8 +1228,25 @@
                 manufacturerName = filteredGarments[0].manufacturerName;
               }
 
+              // make excel and attach excel file as base64 string
+              let excelByteStr = [];
+              if (this.companyMails && this.companyMails.fileType === 'xls') {
+                for (let i = 0; i < filteredGarments.length; i++) {
+                  const garmentId = filteredGarments[i].garmentId;
+                  let excelExport = new ExcelGenerator(
+                    this.storeId,
+                    '',
+                    garmentId,
+                    this.$auth.accessToken
+                  );
+                  excelByteStr.push(await excelExport.process(true));
+                }
+              }
               const payload = {
                 replyEmail: this.companyMails ? this.companyMails.email : '--',
+                replyFileType: this.companyMails
+                  ? this.companyMails.fileType
+                  : 'pdf',
                 location: window.location.origin,
                 to: filteredOnlyEmails,
                 carbonType: this.carbonType,
@@ -1245,6 +1263,7 @@
                   this.$auth.user['https://api.mtmpro.com/firstName'] +
                   ' ' +
                   this.$auth.user['https://api.mtmpro.com/lastName'],
+                excelFile: excelByteStr,
                 //token: "Bearer " + this.$auth.accessToken,
                 //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
               };

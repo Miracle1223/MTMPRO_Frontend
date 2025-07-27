@@ -64,6 +64,10 @@ const newR = [
     component: () => import('@/views/PdfGen.vue'),
   },
   {
+    path: '/excel-gen',
+    component: () => import('@/views/ExcelGen.vue'),
+  },
+  {
     path: '/pdf-gen-ticket',
     component: () => import('@/views/PdfGenForTicket.vue'),
   },

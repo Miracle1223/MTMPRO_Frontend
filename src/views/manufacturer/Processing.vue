@@ -421,6 +421,14 @@
               </v-tooltip>
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
+                  <v-btn icon @click="downloadExcel(item, false)" v-on="on">
+                    <v-icon size="19">mdi-file-excel-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>Download Excel</span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
                   <v-btn icon @click="viewForm(item)" v-on="on">
                     <v-icon size="19">mdi-file-eye-outline</v-icon>
                   </v-btn>
@@ -602,6 +610,7 @@
   import EditTableCellDate from '@/components/editable/EditTableCellDate.vue';
   import NextStatusButton from '@/components/manufacturer/processing/NextStatusButton.vue';
   import AddShipmentModal from '@/components/manufacturer/shipping/AddShipmentModal.vue';
+  import { ExcelGenerator } from '@/plugins/excel';
 
   export default {
     mixins: [mixin, checkApp],
@@ -1413,6 +1422,31 @@
           a.download = `${lastname}_${firstname}_${garmentType}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
           a.click();
           window.URL.revokeObjectURL(url);
+          vm.$refs.downloadPdfSnack.close();
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async downloadExcel(item, isMeasurement = false) {
+        const vm = this;
+        try {
+          vm.$refs.downloadPdfSnack.open();
+          const garment = item;
+          const garmentId = item.id;
+          const location = window.location.origin;
+          const storeId = item.order.store.id;
+          let excelExport = new ExcelGenerator(
+            storeId,
+            location,
+            garmentId,
+            this.$auth.accessToken
+          );
+          excelExport.process();
           vm.$refs.downloadPdfSnack.close();
         } catch (error) {
           console.log(error);
