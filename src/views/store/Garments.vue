@@ -1003,6 +1003,15 @@
                       </v-list-item-icon>
                       <v-list-item-title>Download PDF</v-list-item-title>
                     </v-list-item>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="downloadExcel(item)"
+                    >
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="18">mdi-file-excel-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Download Excel</v-list-item-title>
+                    </v-list-item>
                   </v-list>
                 </v-card>
               </v-menu>
@@ -2420,6 +2429,16 @@
           this.openReviewLock(param);
         });
       },
+      downloadExcel(param) {
+        this.ReviewLockParam = {
+          openModal: false,
+          action: 'downloadExcel',
+        };
+        this.garment = param;
+        this.$nextTick(() => {
+          this.openReviewLock(param);
+        });
+      },
       lockGarmentForTimeline(garmentId) {
         this.garment = this.garments.find((g) => g.id == garmentId);
         this.lockGarment();
@@ -2593,6 +2612,9 @@
             if (vm.ReviewLockParam.action === 'download') {
               vm.$refs.downloadPdfSnack.open();
               vm.$refs.reviewAndLock.print('orderCard'); //HERE
+            } else if (vm.ReviewLockParam.action === 'downloadExcel') {
+              vm.$refs.downloadPdfSnack.open();
+              vm.$refs.reviewAndLock.downloadExcel();
             } else if (vm.ReviewLockParam.action === 'lock') {
               await vm.$refs.reviewAndLock.setBackBookendDesign();
               await vm.$refs.reviewAndLock.setItemGI();

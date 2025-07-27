@@ -1755,10 +1755,13 @@
           vm.$root.openSnackbar(obj);
         } finally {
           vm.$forceUpdate();
+          vm.generateExcel();
           vm.loading = false;
           vm.$nextTick(() => {
             vm.finishedRendering = true;
+            window.close();
           });
+          window.close();
         }
       },
       //Auto-rotate Image
@@ -2210,6 +2213,11 @@
         const doc = parser.parseFromString(html, 'text/html');
         const text = doc.body.textContent.trim();
         return text;
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
       },
       async generateExcel() {
         try {
@@ -3439,9 +3447,17 @@
             });
           }
           const buffer = await workbook.xlsx.writeBuffer();
+          const manufacturer = this.garment.form
+            ? this.garment.form.manufacturer.name
+            : this.garment.lockedData.manufacturerDisplayName
+            ? this.garment.lockedData.manufacturerDisplayName
+            : this.garment.lockedData.manufacturerName;
+          console.log('aaa', this.garment);
+          let date = new Date().toISOString().substr(0, 10);
+          const mmddyyyy = this.formatDate(date);
           saveAs(
             new Blob([buffer]),
-            `${this.garment.garmentNumber}_Report.xlsx`
+            `${this.customer.lastName}_${this.customer.firstName}_${this.garmentName}_${this.garment.garmentNumber}_${manufacturer}_${mmddyyyy}.xlsx`
           );
         } catch (error) {
           console.error('Error generating Excel report:', error);
@@ -3450,49 +3466,3 @@
     },
   };
 </script>
-
-<style lang="scss" scoped src="../scss/pdfgen.scss"></style>
-<style scoped lang="scss">
-  @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
-
-  html {
-    height: 100% !important;
-  }
-
-  body {
-    height: auto !important;
-    background: white !important;
-    color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-
-  .pdfgen * {
-    font-family: 'Lato', sans-serif !important;
-  }
-
-  .v-list::v-deep {
-    background: transparent;
-  }
-
-  .container:not(.with-help-bar) {
-    padding-top: 0 !important;
-  }
-
-  .print-container {
-    display: table !important;
-    background: white !important;
-    color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-
-  .print-item {
-    display: inline-block !important;
-    vertical-align: top;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  .v-list-item {
-    break-inside: avoid;
-  }
-</style>

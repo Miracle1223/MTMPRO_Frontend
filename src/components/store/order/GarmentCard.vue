@@ -1486,6 +1486,12 @@
               </v-list-item-icon>
               <v-list-item-title>Download PDF</v-list-item-title>
             </v-list-item>
+            <v-list-item class="pl-4 pr-10" @click="downloadExcel(garment)">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="18">mdi-file-excel-outline</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Download Excel</v-list-item-title>
+            </v-list-item>
             <v-list-item
               @click="$refs.lockPromptModal.open()"
               :disabled="garment.garmentStatus === 'locked'"
@@ -3022,6 +3028,9 @@
           if (vm.ReviewLockParam.action === 'download') {
             vm.$refs.downloadPdfSnack.open();
             vm.$refs.reviewAndLock.print('orderCard'); //HERE
+          } else if (vm.ReviewLockParam.action === 'downloadExcel') {
+            vm.$refs.downloadPdfSnack.open();
+            vm.$refs.reviewAndLock.downloadExcel();
           } else if (vm.ReviewLockParam.action === 'lock') {
             const reviewAndLock = vm.$refs.reviewAndLock;
 
@@ -4027,6 +4036,13 @@
         this.ReviewLockParam = {
           openModal: false,
           action: 'download',
+        };
+        this.openReviewLock(param);
+      },
+      downloadExcel(param) {
+        this.ReviewLockParam = {
+          openModal: false,
+          action: 'downloadExcel',
         };
         this.openReviewLock(param);
       },
