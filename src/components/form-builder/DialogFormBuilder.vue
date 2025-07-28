@@ -483,9 +483,6 @@
           }
         }
         this.$refs.mfcMeasurement.resetRemovePrompt();
-        this.$nextTick(() => {
-          this.$refs.mfcMeasurement.handleUpdateSection(this.prevItem);
-        });
       },
       async dfDesign(field) {
         let res;
