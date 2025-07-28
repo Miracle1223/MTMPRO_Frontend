@@ -1239,7 +1239,10 @@
                     garmentId,
                     this.$auth.accessToken
                   );
-                  excelByteStr.push(await excelExport.process(true));
+                  let excelData = await excelExport.process(true);
+                  if (excelData) {
+                    excelByteStr.push(excelData);
+                  }
                 }
               }
               const payload = {

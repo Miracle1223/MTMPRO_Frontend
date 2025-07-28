@@ -551,13 +551,19 @@ export class ExcelGenerator {
           el.value &&
           this.garment.garmentStatus === 'locked'
         ) {
-          // el.value = getParsedJson(el.value);
-          const selectedVal = el.value.split('->');
-          let obj = {
-            value: selectedVal ? selectedVal[0] : '',
-            mfCode: selectedVal[1] ? selectedVal[1] : '',
-          };
-          el.value = obj;
+          if (el.value == '') {
+            el.value = {
+              value: '',
+              mfCode: '',
+            };
+          } else {
+            const selectedVal = el.value.split('->');
+            let obj = {
+              value: selectedVal ? selectedVal[0] : '',
+              mfCode: selectedVal[1] ? selectedVal[1] : '',
+            };
+            el.value = obj;
+          }
         }
       });
       let garmentType = [];
