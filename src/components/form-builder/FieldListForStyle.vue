@@ -603,6 +603,7 @@
             ? this.parentGarInfo.manufacturer.id
             : null;
           globalStatus = false;
+          field.parentGarmentTypeId = this.parentGarInfo?.garmentType?.id;
         }
         field.globalStatus = globalStatus;
         field.type = 'DESIGN_OPTION';
