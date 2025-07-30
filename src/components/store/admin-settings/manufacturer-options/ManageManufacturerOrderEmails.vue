@@ -131,6 +131,17 @@
               :rules="[rules.email]"
               v-on:keydown.enter.prevent
             ></v-text-field>
+            <v-select
+              v-model="companyFileType"
+              :items="[
+                { label: 'PDF', value: 'pdf' },
+                { label: 'EXCEL', value: 'xls' },
+              ]"
+              item-text="label"
+              item-value="value"
+              label="Attached File Type"
+              style="width: 250px !important"
+            ></v-select>
           </form>
           <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
         </v-card-text>
@@ -152,6 +163,7 @@
     data() {
       return {
         companyMail: '',
+        companyFileType: 'pdf',
         tempManuf: [],
         rules: formInputRules,
         manufacturers: [],
@@ -175,11 +187,12 @@
     },
     methods: {
       async saveCompanyMail() {
-        if (this.companyMail && this.storeId) {
+        if (this.companyMail && this.storeId && this.companyFileType) {
           try {
             const payload = {
               storeId: this.storeId,
               email: this.companyMail,
+              fileType: this.companyFileType,
             };
             const resp = await this.$http.post('/stores/email', payload);
             if (resp.data && resp.data.store) {
@@ -276,6 +289,7 @@
           const resp = await this.$http.get(`/stores/email/${this.storeId}`);
           if (resp.data[0] && resp.data[0].email) {
             this.companyMail = resp.data[0].email;
+            this.companyFileType = resp.data[0].fileType || 'pdf';
           }
         } catch (error) {
           const obj = {
