@@ -194,7 +194,7 @@
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
         <v-card-title class="pb-0 pt-8 justify-center">
-          {{ manufacturerName }} Oxxford
+          {{ manufacturerName }}
           <br />
         </v-card-title>
         <v-card-text class="text-center pt-1 mt-n1 caption">
@@ -267,7 +267,7 @@
       return {
         search: '',
         loading: true,
-        dialog: true,
+        dialog: false,
         curManu: null,
         curSupplier: null,
         missingFabricPosInfo: false,
