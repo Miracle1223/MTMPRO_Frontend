@@ -171,7 +171,7 @@
                                 field.inputType === 'NUMERIC_ALLOWANCE'
                               "
                             >
-                              Skin +
+                              Skin + Allowance
                             </div>
                           </div>
 
