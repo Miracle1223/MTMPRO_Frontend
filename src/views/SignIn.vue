@@ -99,6 +99,7 @@
 <script lang="ts">
   import { formInputRules } from '@/utils/utils';
   import VSnackbars from 'v-snackbars';
+  import { mapActions } from 'vuex';
 
   export default {
     components: {
@@ -122,6 +123,8 @@
       };
     },
     mounted() {
+      this.clearGoogleTranslateCookies();
+
       // Function to detect iOS devices
       const isIOS = () => {
         return (
@@ -161,6 +164,10 @@
       },
     },
     methods: {
+      ...mapActions({
+        clearGoogleTranslateCookies:
+          'internationalUserSettings/clearGoogleTranslateCookies',
+      }),
       openSnackbar(obj) {
         const vm = this;
         vm.snackbarMessage = obj.message;
