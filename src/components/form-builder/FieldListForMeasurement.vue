@@ -46,7 +46,9 @@
           </v-card>
           <v-card v-if="isAnyDraft" outlined class="mt-2">
             <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" class="mb-1">mdi-publish</v-icon>
+              <v-icon size="22" class="mb-1" color="draft">
+                mdi-file-upload-outline
+              </v-icon>
               Publish All
             </v-btn>
           </v-card>

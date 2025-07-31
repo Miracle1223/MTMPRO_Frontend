@@ -24,13 +24,13 @@ export function launchConfetti() {
   });
 
   myConfetti({
-    particleCount: 200,
+    particleCount: 175,
     spread: 360,
     origin: { x: 0.5, y: 0.5 },
-    startVelocity: 50,
+    startVelocity: 30,
     ticks: 200,
-    gravity: 0.6,
-    scalar: 1.2,
+    gravity: 0.7,
+    scalar: 1,
     colors: [
       '#f94144',
       '#f3722c',
