@@ -70,7 +70,7 @@
                       >
                         <!--  :disabled="!item.numberOfGarments" -->
                         <v-list-item-content>
-                          <v-list-item-title>
+                          <v-list-item-title class="notranslate">
                             {{ store.name }}
                           </v-list-item-title>
                           <v-list-item-subtitle v-if="store.numberOfGarments">
@@ -438,7 +438,11 @@
                     :menu-props="{ closeOnContentClick: true }"
                   >
                     <template v-slot:item="{ item }">
-                      <v-list-item @click="selectCarrier(item)" selectable>
+                      <v-list-item
+                        @click="selectCarrier(item)"
+                        selectable
+                        class="notranslate"
+                      >
                         <v-list-item-icon class="my-1">
                           <v-avatar tile size="30">
                             <img :src="getCarrierAvatar(item)" />
@@ -470,7 +474,8 @@
                     <v-icon size="20" class="mr-1" color="success lighten-1">
                       mdi-check
                     </v-icon>
-                    This is the default carrier for {{ currentStoreName }}
+                    This is the default carrier for
+                    <span class="notranslate">{{ currentStoreName }}</span>
                   </div>
                   <v-checkbox
                     v-else-if="carrier && defaultCarrier !== carrier"
@@ -558,18 +563,28 @@
           {
             text: 'Customer',
             value: 'customer',
-            cellClass: 'customer-name',
+            cellClass: 'customer-name notranslate',
 
             // width: "180px",
           },
           { text: 'Type', value: 'garmentType' },
           // { text: "Manf", value: "manf" },
-          { text: 'Garment #', value: 'garmentNumber' },
+          {
+            text: 'Garment #',
+            value: 'garmentNumber',
+            cellClass: 'notranslate',
+          },
           {
             text: 'Mfr Ref #',
             value: 'mfrRef',
+            cellClass: 'notranslate',
           },
-          { text: 'Fabric #', value: 'fabric', sortable: false },
+          {
+            text: 'Fabric #',
+            value: 'fabric',
+            sortable: false,
+            cellClass: 'notranslate',
+          },
           { value: 'priorityCol', width: '1%', sortable: false },
         ],
         carrierAvatars: {

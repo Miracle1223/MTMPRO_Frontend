@@ -6,7 +6,7 @@
     scrollable
     fullscreen
   >
-    <v-card>
+    <v-card translate="no">
       <!-- TOOLBAR -->
       <v-toolbar
         height="46"
