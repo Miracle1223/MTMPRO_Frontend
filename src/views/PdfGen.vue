@@ -573,7 +573,7 @@
                         "
                         class="mfCode"
                       >
-                        Skin +
+                        Skin + Allowance
                       </span>
                       <span class="mfCode" v-if="item.name && item.mfCode">
                         {{ item.mfCode }}
@@ -959,7 +959,7 @@
                         "
                         class="mfCode"
                       >
-                        Skin +
+                        Skin + Allowance
                       </span>
                       <span class="mfCode" v-if="item.mfCode">
                         {{ item.mfCode }}
@@ -1904,7 +1904,7 @@
                             "
                             class="mfCode"
                           >
-                            Skin +
+                            Skin + Allowance
                           </span>
                           <span
                             class="mfCode d-inline-block"

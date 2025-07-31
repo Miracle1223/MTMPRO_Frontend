@@ -25,7 +25,9 @@
           </v-card>
           <v-card v-if="isAnyDraft" outlined class="mt-2">
             <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" class="mb-1">mdi-publish</v-icon>
+              <v-icon size="22" color="draft" class="mb-1">
+                mdi-file-upload-outline
+              </v-icon>
               Publish All
             </v-btn>
           </v-card>
@@ -250,7 +252,7 @@
                       style="margin-top: -2px"
                       v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
                     >
-                      Skin +
+                      Skin + Allowance
                     </div>
                     <div
                       class="caption"

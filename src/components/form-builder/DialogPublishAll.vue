@@ -1,10 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="340">
     <v-card class="pa-1">
-      <div class="d-flex align-center pa-4">
-        <v-icon color="primary" size="24" class="mr-2">mdi-publish</v-icon>
-        <span class="text-body-1">Are you sure you want to publish all?</span>
-      </div>
+      <v-card-text>
+        This action will publish all fields and items that are in draft status.
+      </v-card-text>
       <!-- <v-card-text class="pt-0 pb-8">
         <div>
           {{ incompleteGarments.length }}
