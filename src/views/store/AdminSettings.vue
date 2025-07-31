@@ -61,9 +61,7 @@
                       <v-list-item-icon>
                         <v-icon
                           :color="
-                            selectedItem === menuItem.path
-                              ? undefined
-                              : 'grey lighten-1'
+                            selectedItem === menuItem.path ? undefined : 'grey'
                           "
                           size="16"
                         >
