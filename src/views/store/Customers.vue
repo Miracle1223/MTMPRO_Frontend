@@ -21,6 +21,7 @@
           autoCorrect="off"
           autoComplete="off"
           autofocus
+          clearable
         ></v-text-field>
         <v-autocomplete
           class="search-tags mr-3"
