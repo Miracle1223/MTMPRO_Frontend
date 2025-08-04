@@ -123,6 +123,7 @@
         <v-card-text class="pt-8 pb-10">
           <form autocomplete="v-input--selection-controls__inputoff">
             <v-text-field
+              label="Reply-To Email"
               v-model="companyMail"
               style="width: 250px !important"
               outlined
@@ -131,17 +132,21 @@
               :rules="[rules.email]"
               v-on:keydown.enter.prevent
             ></v-text-field>
-            <v-select
+            <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
+            <v-radio-group
               v-model="companyFileType"
-              :items="[
-                { label: 'PDF', value: 'pdf' },
-                { label: 'EXCEL', value: 'xls' },
-              ]"
-              item-text="label"
-              item-value="value"
+              class="field-type mt-4 pt-1 fix-radio-align"
               label="Attached File Type"
-              style="width: 250px !important"
-            ></v-select>
+              style="width: 250px"
+            >
+              <v-radio label="PDF" value="pdf"></v-radio>
+              <v-radio label="EXCEL" value="xls"></v-radio>
+            </v-radio-group>
+            <p>
+              The PDF includes all information, including customer photos. The
+              Excel file has basic order information. If you choose the Excel
+              option, you’ll get simple and streamlined order data.
+            </p>
           </form>
           <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
         </v-card-text>
@@ -396,5 +401,8 @@
     .v-input--selection-controls__input {
       margin-top: -20px;
     }
+  }
+  .fix-radio-align ::v-deep .v-input--selection-controls__input {
+    margin-top: 0 !important;
   }
 </style>
