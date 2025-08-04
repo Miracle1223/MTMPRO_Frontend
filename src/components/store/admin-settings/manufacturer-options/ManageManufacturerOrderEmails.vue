@@ -133,20 +133,45 @@
               v-on:keydown.enter.prevent
             ></v-text-field>
             <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
+          </form>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-6"></v-divider>
+
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Email Attachments</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          The PDF includes all information, including customer photos. The Excel
+          file has basic order information. If you choose the Excel option,
+          you’ll get simple and streamlined order data.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pt-3 pb-10">
+          <form autocomplete="v-input--selection-controls__inputoff">
             <v-radio-group
               v-model="companyFileType"
-              class="field-type mt-4 pt-1 fix-radio-align"
-              label="Attached File Type"
-              style="width: 250px"
+              class="field-type fix-radio-align"
             >
               <v-radio label="PDF" value="pdf"></v-radio>
-              <v-radio label="EXCEL" value="xls"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Attaches a PDF document to the email with photographs of the
+                customer and fabric.
+              </div>
+              <v-radio label="Excel Sheet" value="xls"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Attaches an simplified order Excel sheet to the email without
+                any photographs. This process may be more efficient for internal
+                email confirmations. Please note differences in document
+                formatting before selecting this option.
+              </div>
+              <v-radio label="No Email Attachments" value="xls"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Sends only a confirmation email with no files attached.
+              </div>
             </v-radio-group>
-            <p>
-              The PDF includes all information, including customer photos. The
-              Excel file has basic order information. If you choose the Excel
-              option, you’ll get simple and streamlined order data.
-            </p>
             <v-btn depressed @click="saveCompanyFileType" class="mt-4">
               Save
             </v-btn>
