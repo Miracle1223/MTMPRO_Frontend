@@ -143,9 +143,8 @@
       <v-col class="col-md-5">
         <v-card-title class="pt-6 pb-2">Email Attachments</v-card-title>
         <v-card-text class="pt-0 pb-10">
-          The PDF includes all information, including customer photos. The Excel
-          file has basic order information. If you choose the Excel option,
-          you’ll get simple and streamlined order data.
+          Select the type of file to attach to order emails sent to your email
+          recipients.
         </v-card-text>
       </v-col>
       <v-col class="col-md-7">
@@ -155,19 +154,18 @@
               v-model="companyFileType"
               class="field-type fix-radio-align"
             >
-              <v-radio label="PDF" value="pdf"></v-radio>
+              <v-radio label="PDF with Images" value="pdf"></v-radio>
               <div class="caption mt-n2 ml-6 mb-4">
-                Attaches a PDF document to the email with photographs of the
-                customer and fabric.
+                Attaches a PDF document for each garment to the email. Includes
+                photographs of fabrics, styles, and the customer.
               </div>
-              <v-radio label="Excel Sheet" value="xls"></v-radio>
+              <v-radio label="Excel Sheet without Images" value="xls"></v-radio>
               <div class="caption mt-n2 ml-6 mb-4">
-                Attaches an simplified order Excel sheet to the email without
-                any photographs. This process may be more efficient for internal
-                email confirmations. Please note differences in document
-                formatting before selecting this option.
+                Attaches a streamlined Excel sheet for each garment to the
+                email. Does not include any photographs. This process may be
+                more efficient for internal email confirmations.
               </div>
-              <v-radio label="No Email Attachments" value="xls"></v-radio>
+              <v-radio label="No Email Attachments" value="none"></v-radio>
               <div class="caption mt-n2 ml-6 mb-4">
                 Sends only a confirmation email with no files attached.
               </div>
