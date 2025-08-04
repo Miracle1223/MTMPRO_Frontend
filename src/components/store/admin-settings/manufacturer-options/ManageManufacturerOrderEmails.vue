@@ -135,7 +135,7 @@
             <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
             <v-radio-group
               v-model="companyFileType"
-              class="field-type mt-4"
+              class="field-type mt-4 pt-1 fix-radio-align"
               label="Attached File Type"
               style="width: 250px"
             >
@@ -401,5 +401,8 @@
     .v-input--selection-controls__input {
       margin-top: -20px;
     }
+  }
+  .fix-radio-align ::v-deep .v-input--selection-controls__input {
+    margin-top: 0 !important;
   }
 </style>
