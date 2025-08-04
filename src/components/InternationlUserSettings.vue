@@ -11,22 +11,16 @@
       <v-icon size="28">mdi-web</v-icon>
     </v-btn>
 
-    <v-dialog v-model="isOpen" max-width="450">
+    <v-dialog v-model="isOpen" max-width="350">
       <v-card>
-        <v-card-title class="justify-center headline">
-          International User Settings
-        </v-card-title>
-
-        <v-card-text>
-          <div class="font-weight-bold mb-2">Language</div>
-
+        <v-card-title>International User Settings</v-card-title>
+        <v-card-text class="pt-0">
           <v-select
             v-if="googleTranslateLoaded"
             v-model="selectedLanguage"
             :items="languages"
             item-text="native"
             item-value="code"
-            dense
             outlined
             hide-details
             class="notranslate"
@@ -37,6 +31,7 @@
               closeOnContentClick: true,
               contentClass: 'language-dropdown',
             }"
+            label="Language"
           >
             <template v-slot:selection="{ item }">
               <div class="d-flex align-center notranslate" v-if="item">
@@ -51,17 +46,21 @@
               </div>
             </template>
             <template v-slot:item="{ item }">
+              <v-list-item-icon>
+                <img
+                  :src="item.flag"
+                  alt="flag"
+                  width="20"
+                  height="20"
+                  class="mr-3"
+                />
+              </v-list-item-icon>
               <v-list-item-content>
-                <div class="d-flex align-center notranslate">
-                  <img
-                    :src="item.flag"
-                    alt="flag"
-                    width="20"
-                    height="20"
-                    class="mr-3"
-                  />
-                  <span class="notranslate">{{ item.native }}</span>
-                </div>
+                <v-list-item-title>
+                  <div class="d-flex align-center notranslate">
+                    <span class="notranslate">{{ item.native }}</span>
+                  </div>
+                </v-list-item-title>
               </v-list-item-content>
             </template>
           </v-select>
