@@ -147,8 +147,10 @@
               Excel file has basic order information. If you choose the Excel
               option, you’ll get simple and streamlined order data.
             </p>
+            <v-btn depressed @click="saveCompanyFileType" class="mt-4">
+              Save
+            </v-btn>
           </form>
-          <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
         </v-card-text>
       </v-col>
     </v-row>
@@ -224,6 +226,31 @@
               color: 'success',
             };
             this.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
+      },
+      async saveCompanyFileType() {
+        if (this.companyMail && this.storeId && this.companyFileType) {
+          try {
+            const payload = {
+              storeId: this.storeId,
+              email: this.companyMail,
+              fileType: this.companyFileType,
+            };
+            const resp = await this.$http.post('/stores/email', payload);
+            if (resp.data && resp.data.store) {
+              const obj = {
+                message: `Response email for ${resp.data.store.name} updated`,
+                color: 'success',
+              };
+              this.$root.openSnackbar(obj);
+            }
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,

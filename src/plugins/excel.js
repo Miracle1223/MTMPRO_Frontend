@@ -2406,6 +2406,18 @@ export class ExcelGenerator {
           value = 'RUSH';
         }
         addMeasurementKeyValue(title, value, orderRow, 5);
+        if (value == 'RUSH') {
+          //make the cell as read
+          const cell = sheet.getCell(orderRow, 5);
+          this.applyStyle(cell, {
+            font: { color: { argb: 'FF000000' } },
+            fill: {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFFF0000' },
+            },
+          });
+        }
         orderRow++;
       }
       addMeasurementKeyValue(
@@ -2581,21 +2593,23 @@ export class ExcelGenerator {
                 //multi select
                 else if (item.inputType == 'MULTI_SELECT') {
                   if (this.garment.garmentStatus == 'locked') {
-                    item.value.forEach((it, index1) => {
-                      if (it.isWriteInContentField) {
-                        value += it.value;
-                        if (it.mfCode) {
-                          value += ` (${it.mfCode})`;
+                    if (item.value && item.value.length) {
+                      item.value.forEach((it, index1) => {
+                        if (it.isWriteInContentField) {
+                          value += it.value;
+                          if (it.mfCode) {
+                            value += ` (${it.mfCode})`;
+                          }
+                          value += it.writeInContent + '\n';
+                        } else {
+                          value += it.value;
+                          if (it.mfCode) {
+                            value += ` (${it.mfCode})`;
+                          }
+                          value += '\n';
                         }
-                        value += it.writeInContent + '\n';
-                      } else {
-                        value += it.value;
-                        if (it.mfCode) {
-                          value += ` (${it.mfCode})`;
-                        }
-                        value += '\n';
-                      }
-                    });
+                      });
+                    }
                   } else {
                     if (item.selectedItem && item.selectedItem.length) {
                       item.selectedItem.forEach((it, index1) => {
@@ -2955,6 +2969,9 @@ export class ExcelGenerator {
                 title += '🧥';
                 title += this.capitalizeWords(item.name);
                 value = item.value || '';
+              }
+              if (typeof value == 'undefined') {
+                value = '';
               }
               let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
               if (checkFunctionResult && checkFunctionResult.length == 5) {
