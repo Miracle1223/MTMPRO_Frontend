@@ -18,6 +18,7 @@
     "apexcharts": "^3.44.1",
     "auth0-js": "^9.20.2",
     "axios": "^0.21.4",
+    "canvas-confetti": "^1.9.3",
     "chunk": "0.0.3",
     "core-js": "^3.4.3",
     "eslint-config-prettier": "^8.3.0",
