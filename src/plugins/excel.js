@@ -2296,9 +2296,9 @@ export class ExcelGenerator {
       };
       const addKeyValueParts = (
         key,
-        valueParts, // array like ['15.5', '+', '0.25', '=', '15.75']
+        valueParts,
         startRow = currentRow,
-        startColumn = 1 // key goes here
+        startColumn = 1
       ) => {
         const row = sheet.getRow(startRow);
 
@@ -2307,29 +2307,51 @@ export class ExcelGenerator {
         keyCell.value = key;
         this.applyStyle(keyCell, this.getKeyCellStyle());
 
-        // Fit column width to key length
+        // Adjust key column width
         const keyLength = key?.toString().length || 10;
         sheet.getColumn(startColumn).width = Math.max(
           sheet.getColumn(startColumn).width || 10,
           keyLength + 2
         );
 
-        // === Write Value Parts ===
-        valueParts.forEach((part, index) => {
-          const colIndex = startColumn + 1 + index; // start after key column
+        const normalizedParts = [...valueParts.slice(0, 5)];
+        while (normalizedParts.length < 5) normalizedParts.push('');
+
+        normalizedParts.forEach((part, index) => {
+          const colIndex = startColumn + 1 + index;
           const cell = row.getCell(colIndex);
-          cell.value = part;
-          this.applyStyle(cell, this.getValueCellStyle());
+
+          // Detect and apply formatting
+          if (!isNaN(part) && part !== '') {
+            cell.value = Number(part);
+          } else {
+            cell.value = part;
+            if (part === '+' || part === '=' || part === '-') {
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FFEEEEEE' },
+              };
+            }
+          }
+          if (!['+', '=', '-'].includes(part)) {
+            this.applyStyle(cell, this.getValueCellStyle());
+          }
           cell.alignment = { ...cell.alignment, wrapText: true };
 
-          // Auto-fit column width to content
+          // Adjust column width
           const partLength = part?.toString().length || 10;
           sheet.getColumn(colIndex).width = Math.max(
             sheet.getColumn(colIndex).width || 10,
             partLength + 2
           );
+          if (part === '+' || part === '=' || part === '-') {
+            sheet.getColumn(colIndex).width = 2;
+          }
         });
       };
+
       const addPhoto = async (photoUrl, row, col, width = 200) => {
         try {
           // Load the image to get its natural dimensions
@@ -2633,7 +2655,7 @@ export class ExcelGenerator {
                 //allowance
                 else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                   value = this.removeHTMLContext(
-                    filters.allowance([
+                    filters.allowanceForExcel([
                       getNumericAllowanceConv(
                         item.value,
                         this.manufacturerData
@@ -2645,7 +2667,7 @@ export class ExcelGenerator {
                 //try-on adjustment
                 else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                   value = this.removeHTMLContext(
-                    filters.tryon([
+                    filters.tryonExcel([
                       getTryonSizeConv(item.value, this.manufacturerData),
                       item.isDividedByTwo,
                     ])
@@ -2834,7 +2856,7 @@ export class ExcelGenerator {
                 } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                   if (this.hasLastLockedField(item)) {
                     value = this.removeHTMLContext(
-                      filters.allowance([
+                      filters.allowanceForExcel([
                         getNumericAllowanceConv(
                           this.getLastLockedField(item),
                           this.manufacturerData
@@ -2845,14 +2867,14 @@ export class ExcelGenerator {
                     value +=
                       '\n' +
                       this.removeHTMLContext(
-                        filters.allowance([
+                        filters.allowanceForExcel([
                           getLastLockedField(item),
                           item.isDividedByTwo,
                         ])
                       );
                   } else {
                     value = this.removeHTMLContext(
-                      filters.allowance([
+                      filters.allowanceForExcel([
                         getNumericAllowanceConv(
                           item.value,
                           this.manufacturerData
@@ -2864,7 +2886,7 @@ export class ExcelGenerator {
                 } else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                   if (this.hasLastLockedField(item)) {
                     value = this.removeHTMLContext(
-                      filters.tryon([
+                      filters.tryonExcel([
                         getTryonSizeConv(item.value, this.manufacturerData),
                         item.isDividedByTwo,
                       ])
@@ -2872,14 +2894,14 @@ export class ExcelGenerator {
                     value +=
                       '\n' +
                       this.removeHTMLContext(
-                        filters.tryon([
+                        filters.tryonExcel([
                           getLastLockedField(item),
                           item.isDividedByTwo,
                         ])
                       );
                   } else {
                     value = this.removeHTMLContext(
-                      filters.tryon([
+                      filters.tryonExcel([
                         getTryonSizeConv(item.value, this.manufacturerData),
                         item.isDividedByTwo,
                       ])
@@ -3101,7 +3123,7 @@ export class ExcelGenerator {
                     //allowance
                     else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                       value = this.removeHTMLContext(
-                        filters.allowance([
+                        filters.allowanceForExcel([
                           getNumericAllowanceConv(
                             item.value,
                             this.manufacturerData
@@ -3113,7 +3135,7 @@ export class ExcelGenerator {
                     //try-on adjustment
                     else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                       value = this.removeHTMLContext(
-                        filters.tryon([
+                        filters.tryonExcel([
                           getTryonSizeConv(item.value, this.manufacturerData),
                           item.isDividedByTwo,
                         ])
@@ -3302,7 +3324,7 @@ export class ExcelGenerator {
                     } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                       if (this.hasLastLockedField(item)) {
                         value = this.removeHTMLContext(
-                          filters.allowance([
+                          filters.allowanceForExcel([
                             getNumericAllowanceConv(
                               this.getLastLockedField(item),
                               this.manufacturerData
@@ -3313,14 +3335,14 @@ export class ExcelGenerator {
                         value +=
                           '\n' +
                           this.removeHTMLContext(
-                            filters.allowance([
+                            filters.allowanceForExcel([
                               getLastLockedField(item),
                               item.isDividedByTwo,
                             ])
                           );
                       } else {
                         value = this.removeHTMLContext(
-                          filters.allowance([
+                          filters.allowanceForExcel([
                             getNumericAllowanceConv(
                               item.value,
                               this.manufacturerData
@@ -3332,7 +3354,7 @@ export class ExcelGenerator {
                     } else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                       if (this.hasLastLockedField(item)) {
                         value = this.removeHTMLContext(
-                          filters.tryon([
+                          filters.tryonExcel([
                             getTryonSizeConv(item.value, this.manufacturerData),
                             item.isDividedByTwo,
                           ])
@@ -3340,14 +3362,14 @@ export class ExcelGenerator {
                         value +=
                           '\n' +
                           this.removeHTMLContext(
-                            filters.tryon([
+                            filters.tryonExcel([
                               getLastLockedField(item),
                               item.isDividedByTwo,
                             ])
                           );
                       } else {
                         value = this.removeHTMLContext(
-                          filters.tryon([
+                          filters.tryonExcel([
                             getTryonSizeConv(item.value, this.manufacturerData),
                             item.isDividedByTwo,
                           ])
@@ -3446,7 +3468,12 @@ export class ExcelGenerator {
                   }
                   let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
                   if (checkFunctionResult && checkFunctionResult.length == 5) {
-                    addKeyValueParts(title, value, orderRow, columnIndex);
+                    addKeyValueParts(
+                      title,
+                      checkFunctionResult,
+                      orderRow,
+                      columnIndex
+                    );
                   } else {
                     addMeasurementKeyValue(title, value, orderRow, columnIndex);
                   }
