@@ -240,11 +240,11 @@ const filters = {
     result.push('+');
     result.push(a[1]);
     result.push('=');
-    if (isDividedByTwo) {
-      result.push(sum + ' half ' + dividedByTwo);
-    } else {
-      result.push(sum);
-    }
+    // if (isDividedByTwo) {
+    //   result.push(sum + ' half ' + dividedByTwo);
+    // } else {
+    result.push(sum);
+    // }
     return result;
   },
   allowance(arr) {
@@ -320,6 +320,35 @@ const filters = {
           </div>`
       );
     }
+    return content;
+  },
+  tryonExcel(arr) {
+    const v = arr[0];
+    const isDividedByTwo = arr[1];
+    const value = typeof v === 'object' && v ? v.value : v;
+    if (!value || value === '#' || value.value) {
+      return '';
+    }
+    let digit = 3;
+    if (typeof v === 'object') {
+      digit = v.digit;
+    }
+    const a = getValues(value);
+    // if (a[1] === "") {
+    //   return a[0];
+    // }
+    if (!a[0]) {
+      a[0] = 0;
+    }
+    if (!a[1]) {
+      a[1] = 0;
+    }
+    const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
+    const str = a[1] >= 0 ? `+${a[1]}` : `${a[1]}`;
+    const dividedByTwo = isDividedByTwo
+      ? ` ${trimZero((sum / 2).toFixed(Math.min(3, digit + 1)))}`
+      : '';
+    const content = a[1] != 0 ? `${a[0]}${str}=${sum}` : `${a[0]}`;
     return content;
   },
   isSelected(value) {

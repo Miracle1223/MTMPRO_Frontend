@@ -1,17 +1,13 @@
 <template>
   <div class="my-2">
     <div id="google_translate_element" class="d-none"></div>
-    <v-btn
-      @click="isOpen = true"
-      class="ml-2"
-      elevation="0"
-      color="transparent"
-    >
-      <v-icon size="28">mdi-web</v-icon>
+
+    <v-btn @click="isOpen = true" class="ml-2" icon>
+      <v-icon size="20">mdi-web</v-icon>
     </v-btn>
 
-    <v-dialog v-model="isOpen" max-width="500">
-      <v-card>
+    <v-dialog v-model="isOpen" max-width="350">
+      <v-card class="pa-1">
         <v-card-title>International User Settings</v-card-title>
 
         <v-card-text class="pt-1">
@@ -89,13 +85,9 @@
           </v-select>
         </v-card-text>
 
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <ModalButtons
-            @cancel="close"
-            @save="save"
-            :saveText="'Save'"
-            :disabled="isSaveDisabled"
+        <v-card-actions class="justify-end mt-4">
+          <v-btn
+            color="primary"
             :loading="isSaving"
           />
         </v-card-actions>
