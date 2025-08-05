@@ -2430,9 +2430,9 @@ export class ExcelGenerator {
         addMeasurementKeyValue(title, value, orderRow, 5);
         if (value == 'RUSH') {
           //make the cell as read
-          const cell = sheet.getCell(orderRow, 5);
+          const cell = sheet.getCell(orderRow, 6);
           this.applyStyle(cell, {
-            font: { color: { argb: 'FF000000' } },
+            font: { color: { argb: 'FFFFFFFF' } },
             fill: {
               type: 'pattern',
               pattern: 'solid',
