@@ -143,7 +143,7 @@
       <v-col class="col-md-5">
         <v-card-title class="pt-6 pb-2">Email Attachments</v-card-title>
         <v-card-text class="pt-0 pb-10">
-          Select the type of file to attach to order emails sent to your email
+          Select the file type to attach to order emails sent to your email
           recipients.
         </v-card-text>
       </v-col>
