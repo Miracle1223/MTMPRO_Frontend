@@ -123,6 +123,7 @@
         <v-card-text class="pt-8 pb-10">
           <form autocomplete="v-input--selection-controls__inputoff">
             <v-text-field
+              label="Reply-To Email"
               v-model="companyMail"
               style="width: 250px !important"
               outlined
@@ -131,8 +132,48 @@
               :rules="[rules.email]"
               v-on:keydown.enter.prevent
             ></v-text-field>
+            <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
           </form>
-          <v-btn depressed @click="saveCompanyMail" class="mt-4">Save</v-btn>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-6"></v-divider>
+
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Email Attachments</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          Select the type of file to attach to order emails sent to your email
+          recipients.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pt-3 pb-10">
+          <form autocomplete="v-input--selection-controls__inputoff">
+            <v-radio-group
+              v-model="companyFileType"
+              class="field-type fix-radio-align"
+            >
+              <v-radio label="PDF with Images" value="pdf"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Attaches a PDF document for each garment to the email. Includes
+                photographs of fabrics, styles, and the customer.
+              </div>
+              <v-radio label="Excel Sheet without Images" value="xls"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Attaches a streamlined Excel sheet for each garment to the
+                email. Does not include any photographs. This process may be
+                more efficient for internal email confirmations.
+              </div>
+              <v-radio label="No Email Attachments" value="none"></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Sends only a confirmation email with no files attached.
+              </div>
+            </v-radio-group>
+            <v-btn depressed @click="saveCompanyFileType" class="mt-4">
+              Save
+            </v-btn>
+          </form>
         </v-card-text>
       </v-col>
     </v-row>
@@ -152,6 +193,7 @@
     data() {
       return {
         companyMail: '',
+        companyFileType: 'pdf',
         tempManuf: [],
         rules: formInputRules,
         manufacturers: [],
@@ -175,11 +217,12 @@
     },
     methods: {
       async saveCompanyMail() {
-        if (this.companyMail && this.storeId) {
+        if (this.companyMail && this.storeId && this.companyFileType) {
           try {
             const payload = {
               storeId: this.storeId,
               email: this.companyMail,
+              fileType: this.companyFileType,
             };
             const resp = await this.$http.post('/stores/email', payload);
             if (resp.data && resp.data.store) {
@@ -206,6 +249,31 @@
               color: 'success',
             };
             this.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
+      },
+      async saveCompanyFileType() {
+        if (this.companyMail && this.storeId && this.companyFileType) {
+          try {
+            const payload = {
+              storeId: this.storeId,
+              email: this.companyMail,
+              fileType: this.companyFileType,
+            };
+            const resp = await this.$http.post('/stores/email', payload);
+            if (resp.data && resp.data.store) {
+              const obj = {
+                message: `Response email for ${resp.data.store.name} updated`,
+                color: 'success',
+              };
+              this.$root.openSnackbar(obj);
+            }
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
@@ -276,6 +344,7 @@
           const resp = await this.$http.get(`/stores/email/${this.storeId}`);
           if (resp.data[0] && resp.data[0].email) {
             this.companyMail = resp.data[0].email;
+            this.companyFileType = resp.data[0].fileType || 'pdf';
           }
         } catch (error) {
           const obj = {
@@ -382,5 +451,8 @@
     .v-input--selection-controls__input {
       margin-top: -20px;
     }
+  }
+  .fix-radio-align ::v-deep .v-input--selection-controls__input {
+    margin-top: 0 !important;
   }
 </style>

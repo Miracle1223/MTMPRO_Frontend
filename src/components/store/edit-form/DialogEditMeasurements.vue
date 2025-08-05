@@ -901,7 +901,7 @@
                                 "
                                 class="caption grey--text list-measurement-type"
                               >
-                                Skin +
+                                Skin + Allowance
                               </div>
                             </div>
                           </v-list-item-content>
@@ -1196,7 +1196,7 @@
                       "
                       class="manf-code"
                     >
-                      <div style="margin-left: 3px">Skin +</div>
+                      <div style="margin-left: 3px">Skin + Allowance</div>
                     </v-card-subtitle>
                     <!-- manf code -->
 

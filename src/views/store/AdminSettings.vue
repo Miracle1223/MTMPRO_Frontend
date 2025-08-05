@@ -39,7 +39,14 @@
                       @click="selectItem(menuItem.path)"
                     >
                       <v-list-item-icon>
-                        <v-icon>{{ menuItem.icon }}</v-icon>
+                        <v-icon
+                          :color="
+                            selectedItem === menuItem.path ? undefined : 'grey'
+                          "
+                          size="16"
+                        >
+                          {{ menuItem.icon }}
+                        </v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>
                         {{ menuItem.title }}
@@ -157,23 +164,23 @@
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
-        <v-card-title class="pb-0 pt-5 justify-center">
+        <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
           <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 mt-n1">
+        <v-card-text class="text-center pt-1 mt-n1 caption">
           has been added to your account!
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
-          Review the settings carefully to see
+          Please review this manufacturer's settings carefully
           <br />
-          additional options and ensure accuracy
+          to ensure accuracy and apply detailed preferences.
         </v-card-text>
-        <v-card-actions class="justify-center pb-6">
+        <v-card-actions class="justify-center pt-0 pb-7">
           <!-- <v-spacer></v-spacer> -->
           <v-btn @click="dialog = false">
-            <v-icon class="mr-2">mdi-cogs</v-icon>
-            Go to Settings
+            Review Settings
+            <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
           </v-btn>
         </v-card-actions>
       </v-card>

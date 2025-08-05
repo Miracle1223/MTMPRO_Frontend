@@ -27,6 +27,14 @@
           Select Multiple
         </v-btn>
       </v-card>
+      <v-card v-if="isAnyDraft" outlined class="mt-2">
+        <v-btn height="70" width="100" text @click="$emit('publish-all')">
+          <v-icon size="20" color="draft" class="mb-1">
+            mdi-file-upload-outline
+          </v-icon>
+          Publish All
+        </v-btn>
+      </v-card>
     </div>
   </v-fade-transition>
 </template>
@@ -35,6 +43,10 @@
   export default {
     props: {
       isSelectMultipleActive: {
+        type: Boolean,
+        default: () => false,
+      },
+      isAnyDraft: {
         type: Boolean,
         default: () => false,
       },

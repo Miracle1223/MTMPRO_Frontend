@@ -72,6 +72,7 @@
                     @updateSortOrder="updateDesignOrder"
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
+                    @publish-all="publishAll"
                     @fetch-fields="fetchFields"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -109,6 +110,7 @@
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
+                    @publish-all="publishAll"
                     @fetch-fields="fetchFields"
                     @updateMainFields="
                       (updatedMainField) => (mainFields = updatedMainField)
@@ -160,11 +162,13 @@
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
+      <publish-all @publish-all="publishAllFieldsandOptions" ref="publishAll" />
     </v-card>
   </v-dialog>
 </template>
 
 <script>
+  import PublishAll from '@/components/form-builder/DialogPublishAll.vue';
   import FieldListForStyle from '@/components/form-builder/FieldListForStyle.vue';
   import FieldListForMeasurement from '@/components/form-builder/FieldListForMeasurement.vue';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
@@ -181,6 +185,7 @@
       FieldListForMeasurement,
       EditMeasurementModal,
       EditDesignModal,
+      PublishAll,
     },
     props: {
       manufacturer: {
@@ -478,9 +483,6 @@
           }
         }
         this.$refs.mfcMeasurement.resetRemovePrompt();
-        this.$nextTick(() => {
-          this.$refs.mfcMeasurement.handleUpdateSection(this.prevItem);
-        });
       },
       async dfDesign(field) {
         let res;
@@ -593,6 +595,86 @@
           }
         });
         this.save();
+      },
+      async publishAllFieldsandOptions() {
+        const vm = this;
+        if (vm.tab === 'design') {
+          const fieldIds = [];
+          const optionIds = [];
+          vm.designOptionFields.forEach((field) => {
+            if (field.status === 'draft') {
+              fieldIds.push(field.id);
+            }
+          });
+          vm.designOptionFields.forEach((field) => {
+            if (Array.isArray(field.options)) {
+              field.options.forEach((option) => {
+                if (option.status === 'draftItem') {
+                  optionIds.push(option.id);
+                }
+              });
+            }
+          });
+          try {
+            const resp = await vm.$http.post('/field/publish-all', {
+              fieldIds,
+              optionIds,
+            });
+            const obj = {
+              message: 'All fields and items are now published',
+              color: 'success',
+            };
+            this.fetchFields();
+            vm.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        } else if (vm.tab === 'measurements') {
+          const fieldIds = [];
+          const optionIds = [];
+          const allFields = [...vm.measurementFields, ...vm.topFields];
+
+          allFields.forEach((field) => {
+            if (field.status === 'draft') {
+              fieldIds.push(field.id);
+            }
+
+            if (Array.isArray(field.options)) {
+              field.options.forEach((option) => {
+                if (option.status === 'draftItem') {
+                  optionIds.push(option.id);
+                }
+              });
+            }
+          });
+
+          try {
+            const resp = await vm.$http.post('/field/publish-all', {
+              fieldIds,
+              optionIds,
+            });
+
+            const obj = {
+              message: 'All fields and items are now published',
+              color: 'success',
+            };
+            this.fetchFields();
+            vm.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
+      },
+      publishAll() {
+        this.$refs.publishAll.open();
       },
       activePreviewMode() {
         const vm = this;

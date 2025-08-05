@@ -55,8 +55,10 @@
       <div class="relative">
         <sticky-buttons
           :isSelectMultipleActive="isSelectMultipleFieldsActive"
+          :isAnyDraft="isAnyDraft"
           @preview-form="activePreviewMode"
           @select-multiple="activeSelectMultipleMode"
+          @publish-all="publishAll"
         />
       </div>
     </div>
@@ -537,6 +539,17 @@
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
       },
+      isAnyDraft() {
+        return this.fields.some((field) => {
+          const isFieldDraft = field.status === 'draft';
+
+          const hasDraftOptions =
+            Array.isArray(field.options) &&
+            field.options.some((option) => option.status === 'draftItem');
+
+          return isFieldDraft || hasDraftOptions;
+        });
+      },
     },
     watch: {
       fields: {
@@ -583,6 +596,9 @@
       activePreviewMode() {
         this.$emit('enable-preview');
       },
+      publishAll() {
+        this.$emit('publish-all');
+      },
       activeSelectMultipleMode() {
         this.isSelectMultipleFieldsActive = true;
       },
@@ -603,6 +619,7 @@
             ? this.parentGarInfo.manufacturer.id
             : null;
           globalStatus = false;
+          field.parentGarmentTypeId = this.parentGarInfo?.garmentType?.id;
         }
         field.globalStatus = globalStatus;
         field.type = 'DESIGN_OPTION';

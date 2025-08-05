@@ -51,7 +51,7 @@
           { value: '', label: 'Select' },
           { value: 'US', label: 'US (MM/DD/YY)' },
           { value: 'European', label: 'European (DD/MM/YY)' },
-          { value: 'ISO', label: 'ISO (YY/MM/DD)' },
+          { value: 'ISO', label: 'ISO (YYYY-MM-DD)' },
         ],
       };
     },

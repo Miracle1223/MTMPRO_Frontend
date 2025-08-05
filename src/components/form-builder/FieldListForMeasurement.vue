@@ -44,6 +44,14 @@
               Preview Form
             </v-btn>
           </v-card>
+          <v-card v-if="isAnyDraft" outlined class="mt-2">
+            <v-btn height="70" class="w-100 preview-" text @click="publishAll">
+              <v-icon size="22" class="mb-1" color="draft">
+                mdi-file-upload-outline
+              </v-icon>
+              Publish All
+            </v-btn>
+          </v-card>
         </div>
       </div>
     </div>
@@ -755,6 +763,23 @@
       sectionName() {
         return this.curSection ? this.curSection.name : '';
       },
+      isAnyDraft() {
+        const checkDraftInFields = (fieldsArray) => {
+          return fieldsArray.some((field) => {
+            const isFieldDraft = field.status === 'draft';
+
+            const hasDraftOptions =
+              Array.isArray(field.options) &&
+              field.options.some((option) => option.status === 'draftItem');
+
+            return isFieldDraft || hasDraftOptions;
+          });
+        };
+
+        return (
+          checkDraftInFields(this.fields) || checkDraftInFields(this.topFields)
+        );
+      },
     },
     methods: {
       setOverflowOnVWindow() {
@@ -771,6 +796,9 @@
       },
       activePreviewMode() {
         this.$emit('enable-preview');
+      },
+      publishAll() {
+        this.$emit('publish-all');
       },
       editField(field) {
         this.$refs.fieldModal.open(field, true);

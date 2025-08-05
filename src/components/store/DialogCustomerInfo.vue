@@ -19,7 +19,6 @@
           :close-on-content-click="false"
           max-width="250"
         >
-          <!--  open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
             <v-btn text small class="mr-4" v-bind="attrs" v-on="on">
               <v-icon left size="16">mdi-menu-down</v-icon>
@@ -437,15 +436,23 @@
         <v-btn
           v-if="!$auth.isStoreUser && editing"
           color="error"
-          outlined
+          text
           @click="
             loading = false;
             $refs.deletecustomer.open(form);
           "
           :class="{ 'mt-6': fields[5].isVisible }"
         >
-          <v-icon left size="17">mdi-trash-can-outline</v-icon>
-          Delete Customer (Admin)
+          <v-icon left size="16" color="error">mdi-trash-can-outline</v-icon>
+          Delete Customer
+          <v-chip
+            x-small
+            label
+            class="ml-2 grey--text text--darken-1"
+            color="grey lighten-3"
+          >
+            Admin
+          </v-chip>
         </v-btn>
       </v-card-text>
       <v-card-actions>
@@ -478,11 +485,9 @@
           <v-menu
             right
             top
-            offset-y
             v-if="$auth.isAuthenticated && storeId"
             transition="slide-y-reverse-transition"
             :close-on-content-click="false"
-            open-on-hover
           >
             <!--  Save Button Menu -->
             <template v-slot:activator="{ on, attrs }">
@@ -516,7 +521,7 @@
                     <v-list-item-action-text>
                       <v-chip
                         v-if="$vuetify.breakpoint.mdAndUp"
-                        class="keyboard-hint hint-light"
+                        class="keyboard-hint hint-light ml-2"
                         x-small
                         label
                       >
