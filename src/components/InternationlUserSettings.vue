@@ -1,10 +1,10 @@
 <template>
   <div class="my-2">
     <div id="google_translate_element" class="d-none"></div>
-
     <v-btn @click="isOpen = true" class="ml-2" icon>
       <v-icon size="20">mdi-web</v-icon>
     </v-btn>
+    {{ storeDateFormat }}
 
     <v-dialog v-model="isOpen" max-width="350">
       <v-card class="pa-1">
@@ -12,18 +12,15 @@
 
         <v-card-text class="pt-1">
           <!-- LANGUAGE -->
-          <div class="font-weight-bold mb-2">Language</div>
           <v-select
             v-if="googleTranslateLoaded"
             v-model="selectedLanguage"
-            @change="handleLanguageChange"
             :items="languages"
             item-text="native"
             item-value="code"
-            dense
             outlined
             hide-details
-            class="notranslate mb-4"
+            class="notranslate mb-5"
             :menu-props="{
               bottom: true,
               offsetY: true,
@@ -31,63 +28,59 @@
               closeOnContentClick: true,
               contentClass: 'language-dropdown',
             }"
+            label="Language"
           >
-            <template v-slot:selection="{ item }">
-              <div class="d-flex align-center notranslate" v-if="item">
+            <template v-slot:item="{ item }">
+              <v-list-content>
                 <img
                   :src="item.flag"
                   alt="flag"
                   width="20"
                   height="20"
-                  class="mr-2"
+                  class="mr-3"
                 />
-                <span class="notranslate">{{ item.native }}</span>
-              </div>
-            </template>
-            <template v-slot:item="{ item }">
+              </v-list-content>
               <v-list-item-content>
-                <div class="d-flex align-center notranslate">
-                  <img
-                    :src="item.flag"
-                    alt="flag"
-                    width="20"
-                    height="20"
-                    class="mr-3"
-                  />
-                  <span class="notranslate">{{ item.native }}</span>
-                </div>
+                <v-list-item-title>
+                  <div class="d-flex align-center" translate="no">
+                    <span class="notranslate">{{ item.native }}</span>
+                  </div>
+                </v-list-item-title>
               </v-list-item-content>
             </template>
           </v-select>
 
           <!-- DATE FORMAT DROPDOWN -->
-          <div class="font-weight-bold mb-2">Date Preference</div>
           <v-select
             v-model="selectedDateFormat"
-            :items="availableDateFormats"
+            :items="baseDateFormatOptions"
             item-disabled="disabled"
-            dense
+            item-text="label"
+            item-value="value"
             outlined
             hide-details
-            class="mb-2"
-            translate="no"
+            class="my-2 notranslate"
+            label="Date Preference"
           >
             <template v-slot:item="{ item }">
-              <span translate="no" :class="{ 'text--disabled': item.disabled }">
-                {{ item.label }}
-              </span>
-            </template>
-            <template v-slot:selection="{ item }">
               <v-list-item-content>
-                <span translate="no">{{ item.label }}</span>
+                <v-list-item-title>
+                  <div class="d-flex align-center notranslate">
+                    <span class="notranslate">{{ item.label }}</span>
+                  </div>
+                </v-list-item-title>
               </v-list-item-content>
             </template>
           </v-select>
         </v-card-text>
 
-        <v-card-actions class="justify-end mt-4">
-          <v-btn
-            color="primary"
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <ModalButtons
+            @cancel="close"
+            @save="save"
+            :saveText="'Save'"
+            :disabled="isSaveDisabled"
             :loading="isSaving"
           />
         </v-card-actions>
@@ -144,7 +137,6 @@
         ],
 
         baseDateFormatOptions: [
-          { label: 'Select', value: '' },
           { label: 'European (DD/MM/YY)', value: 'EU' },
           { label: 'ISO (YYYY-MM-DD)', value: 'ISO' },
           { label: 'Glyph (YYYY年MM月DD日)', value: 'GLYPH' },
@@ -175,22 +167,6 @@
             this.selectedLanguage === this.currentLanguage) &&
           this.selectedDateFormat === this.datePreference
         );
-      },
-      isGlyphCompatibleLanguage() {
-        return (
-          this.selectedLanguage === 'zh-CN' || this.selectedLanguage === 'ja'
-        );
-      },
-      availableDateFormats() {
-        return this.baseDateFormatOptions.map((option) => {
-          if (option.value === 'GLYPH') {
-            return {
-              ...option,
-              disabled: !this.isGlyphCompatibleLanguage,
-            };
-          }
-          return option;
-        });
       },
     },
     watch: {
@@ -279,17 +255,6 @@
             }
           }, 100);
           setTimeout(() => clearInterval(checkInterval), 5000);
-        }
-      },
-
-      handleLanguageChange(newLanguage) {
-        // Reset date format when switching to a language that doesn't support glyph
-        if (
-          this.selectedDateFormat === 'GLYPH' &&
-          newLanguage !== 'zh-CN' &&
-          newLanguage !== 'ja'
-        ) {
-          this.selectedDateFormat = '';
         }
       },
 

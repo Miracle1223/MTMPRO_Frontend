@@ -1,35 +1,35 @@
 <template>
   <span v-if="date" translate="no">
     <template v-if="($auth.isManufAdmin || $auth.isManufRep) && datePreference">
-      <span v-if="datePreference === 'EU'">
-        {{ day }}
+      <template v-if="datePreference === 'EU'">
+        <span>{{ day }}</span>
         <span class="date-sep">/</span>
-        {{ month }}
+        <span>{{ month }}</span>
         <span class="date-sep">/</span>
-        {{ year }}
-      </span>
-      <span v-else-if="datePreference === 'ISO'">
-        {{ yearFull }}
+        <span>{{ year }}</span>
+      </template>
+      <template v-else-if="datePreference === 'ISO'">
+        <span>{{ yearFull }}</span>
         <span class="date-sep">-</span>
-        {{ month }}
+        <span>{{ month }}</span>
         <span class="date-sep">-</span>
-        {{ day }}
-      </span>
-      <span v-else-if="datePreference === 'GLYPH'">
-        {{ yearFull }}
+        <span>{{ day }}</span>
+      </template>
+      <template v-else-if="datePreference === 'GLYPH'">
+        <span>{{ yearFull }}</span>
         <span class="date-sep">年</span>
-        {{ month }}
+        <span>{{ month }}</span>
         <span class="date-sep">月</span>
-        {{ day }}
+        <span>{{ day }}</span>
         <span class="date-sep">日</span>
-      </span>
-      <span v-else>
-        {{ month }}
+      </template>
+      <template v-else>
+        <span>{{ month }}</span>
         <span class="date-sep">/</span>
-        {{ day }}
+        <span>{{ day }}</span>
         <span class="date-sep">/</span>
-        {{ year }}
-      </span>
+        <span>{{ year }}</span>
+      </template>
     </template>
 
     <template v-else>

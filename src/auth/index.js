@@ -77,6 +77,21 @@ export const useAuth0 = ({
       /** Fetches the international settings */
       async fetchInternationalSettings(userId, accessToken) {
         try {
+          // Decode token to check role before making the call
+          const tokenClaims = jwtDecode(accessToken);
+          const roles = tokenClaims[`${process.env.VUE_APP_AUDIENCE}/roles`];
+
+          // Only fetch settings for manufacturer roles
+          if (
+            !roles.includes('mtmproManufAdmin') &&
+            !roles.includes('mtmproManufRep')
+          ) {
+            return {
+              language: 'en',
+              datePreference: 'US',
+            };
+          }
+
           const response = await fetch(
             `${process.env.VUE_APP_BASE_API_URL}/stores/user/international-settings/${userId}`,
             {
@@ -87,21 +102,39 @@ export const useAuth0 = ({
           if (response.ok) {
             const data = await response.json();
             const { language, datePreference } = data;
+
+            if (!datePreference) {
+              await fetch(
+                `${process.env.VUE_APP_BASE_API_URL}/stores/user/update-international-settings`,
+                {
+                  method: 'PUT',
+                  headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    userId: userId,
+                    datePreference: 'US',
+                  }),
+                }
+              );
+            }
+
             return {
               language: language || 'en',
-              datePreference: datePreference || '',
+              datePreference: datePreference || 'US',
             };
           }
 
           return {
             language: 'en',
-            datePreference: '',
+            datePreference: 'US',
           };
         } catch (error) {
           console.error('fetch error:', error);
           return {
             language: 'en',
-            datePreference: '',
+            datePreference: 'US',
           };
         }
       },
