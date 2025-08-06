@@ -6,7 +6,7 @@
     scrollable
     fullscreen
   >
-    <v-card>
+    <v-card translate="no">
       <!-- TOOLBAR -->
       <v-toolbar
         height="46"
@@ -68,6 +68,18 @@
         >
           <v-icon left size="18">mdi-tray-arrow-down</v-icon>
           Download PDF
+        </v-btn>
+        <!-- Download PDF Button -->
+        <v-btn
+          dark
+          depressed
+          @click="downloadExcel"
+          class="mr-3"
+          color="grey--text text--lighten-3"
+          v-if="!hideDownloadButton"
+        >
+          <v-icon left size="18">mdi-file-excel-outline</v-icon>
+          Download Excel
         </v-btn>
         <!-- Close Button -->
         <v-btn color="primary" @click="close(), $emit('modalhide')">
@@ -201,7 +213,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        <date-span :date="garment.retNeedByDate" />
+                        {{ garment.retNeedByDate }}
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -586,6 +598,7 @@
   import { filters } from '@/utils/filters';
   import _ from 'lodash';
   import DateSpan from '@/components/utility/DateSpan.vue';
+  import { ExcelGenerator } from '@/plugins/excel';
 
   export default {
     name: 'ReviewAndLock',
@@ -644,7 +657,6 @@
       UserGeneratedFormFields,
       UserGeneratedFormFieldsTwoLine,
       DownloadPdfSnack,
-      DateSpan,
     },
     data() {
       return {
@@ -2151,6 +2163,27 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      async downloadExcel() {
+        let garmentId = null;
+        if (
+          this.viewReport &&
+          this.viewReport.length &&
+          this.viewReport[0].garment
+        ) {
+          garmentId = this.viewReport[0].garment.id;
+        } else {
+          garmentId = this.garment.id;
+        }
+        const storeId = this.storeId;
+        const location = window.location.origin;
+        let excelExport = new ExcelGenerator(
+          storeId,
+          location,
+          garmentId,
+          this.$auth.accessToken
+        );
+        excelExport.process();
       },
       async print(param = null) {
         // this.pdfloader = true; //button loader

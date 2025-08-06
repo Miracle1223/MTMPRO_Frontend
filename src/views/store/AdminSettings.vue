@@ -8,33 +8,13 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <!-- menu container -->
-          <div
-            flat
-            class="mb-10 pb-6"
-            style="height: fit-content; min-width: 246px"
-          >
-            <!-- search -->
-            <div class="mx-3 mt-6">
-              <v-text-field
-                v-model="search"
-                placeholder="Search"
-                dense
-                outlined
-                hide-details
-                clearable
-                prepend-inner-icon="mdi-magnify"
-              ></v-text-field>
-            </div>
-            <!-- list -->
+          <v-card flat class="mb-10 pb-6" style="height: fit-content">
             <v-list dense class="padded py-0 menu-type">
-              <v-list-item-group :value="selectedItem" :mandatory="!search">
-                <div
-                  v-for="(menuItem, i) in filteredMenuItems"
-                  :key="menuItem.name || menuItem.title"
-                >
+              <v-list-item-group :value="selectedItem" mandatory>
+                <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
-                    <v-card-title class="pb-2 pt-7" style="padding-left: 14px">
+                    <v-divider v-if="i !== 0" class="mt-4"></v-divider>
+                    <v-card-title class="pb-2 pt-5 px-4">
                       {{ menuItem.name }}
                     </v-card-title>
                   </template>
@@ -61,16 +41,13 @@
                       <v-list-item-icon>
                         <v-icon
                           :color="
-                            selectedItem === menuItem.path
-                              ? undefined
-                              : 'grey lighten-1'
+                            selectedItem === menuItem.path ? undefined : 'grey'
                           "
                           size="16"
                         >
                           {{ menuItem.icon }}
                         </v-icon>
                       </v-list-item-icon>
-                      <!-- <div class="item-tab"></div> -->
                       <v-list-item-title>
                         {{ menuItem.title }}
                       </v-list-item-title>
@@ -79,13 +56,7 @@
                 </div>
               </v-list-item-group>
             </v-list>
-            <v-card-text
-              v-if="filteredMenuItems.length === 0"
-              class="grey--text"
-            >
-              No matches found.
-            </v-card-text>
-          </div>
+          </v-card>
         </template>
         <!-- pages -->
         <div class="w-100">
@@ -193,23 +164,23 @@
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
-        <v-card-title class="pb-0 pt-5 justify-center">
+        <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
           <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 mt-n1">
+        <v-card-text class="text-center pt-1 mt-n1 caption">
           has been added to your account!
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
-          Review the settings carefully to see
+          Please review this manufacturer's settings carefully
           <br />
-          additional options and ensure accuracy
+          to ensure accuracy and apply detailed preferences.
         </v-card-text>
-        <v-card-actions class="justify-center pb-6">
+        <v-card-actions class="justify-center pt-0 pb-7">
           <!-- <v-spacer></v-spacer> -->
           <v-btn @click="dialog = false">
-            <v-icon class="mr-2">mdi-cogs</v-icon>
-            Go to Settings
+            Review Settings
+            <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -264,7 +235,6 @@
     },
     data() {
       return {
-        search: '',
         loading: true,
         dialog: false,
         curManu: null,
@@ -322,7 +292,7 @@
             path: 'tryOn',
             icon: 'mdi-hanger',
           },
-          { separator: true, name: 'Fabric' },
+          { separator: true, name: 'CMT Fabric' },
           {
             title: 'CMT Fabric Suppliers',
             path: 'fabrics',
@@ -331,12 +301,12 @@
           {
             title: 'Purchase Orders',
             path: 'fabricPos',
-            icon: 'mdi-file-document-multiple-outline',
+            icon: 'mdi-text-box-outline',
           },
           {
             title: 'Fabric Lengths',
             path: 'fabricQuantities',
-            icon: 'mdi-ruler',
+            icon: 'mdi-tape-measure',
           },
           { separator: true, name: 'Work Flow' },
           {
@@ -390,44 +360,6 @@
       ]),
       tab() {
         return this.$route.query.tab;
-      },
-      filteredMenuItems() {
-        if (!this.search) return this.menuItems;
-
-        const lowerSearch = this.search.toLowerCase();
-        const filtered = [];
-        let currentSection = null;
-        let sectionBuffer = [];
-
-        for (const item of this.menuItems) {
-          if (item.separator) {
-            // Save section marker, don't push yet
-            currentSection = item;
-            sectionBuffer = [];
-            continue;
-          }
-
-          // Apply visibility rules
-          const isVisible = !(
-            (item.title === 'Boundaries' && !this.isMeasurementBoundary) ||
-            (item.title === 'Review Process' && !this.isReviewProcess) ||
-            (item.title === 'Master Form' &&
-              !this.isMasterMeasurementFormEnabled)
-          );
-
-          const matchesSearch =
-            item.title && item.title.toLowerCase().includes(lowerSearch);
-
-          if (matchesSearch && isVisible) {
-            if (currentSection) {
-              filtered.push(currentSection); // Add header before items
-              currentSection = null; // Prevent re-adding
-            }
-            filtered.push(item);
-          }
-        }
-
-        return filtered;
       },
     },
     watch: {
@@ -554,18 +486,6 @@
 <style scoped lang="scss">
   ::v-deep .v-list-item {
     padding-left: 14px;
-    position: relative;
-    &.v-list-item--active .item-tab {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      top: 0;
-      width: 3px;
-      height: 100%;
-      background-color: var(--v-primary-base);
-      z-index: 1;
-    }
   }
 
   .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {

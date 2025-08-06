@@ -1,33 +1,67 @@
 <template>
-  <span v-if="date">
-    <template v-if="storeDateFormat === DATE_FORMATS.European">
-      <span>{{ day }}</span>
-      <span class="date-sep">/</span>
-      <span>{{ month }}</span>
-      <span class="date-sep">/</span>
-      <span>{{ year }}</span>
+  <span v-if="date" translate="no">
+    <template v-if="($auth.isManufAdmin || $auth.isManufRep) && datePreference">
+      <template v-if="datePreference === 'EU'">
+        <span>{{ day }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ year }}</span>
+      </template>
+      <template v-else-if="datePreference === 'ISO'">
+        <span>{{ yearFull }}</span>
+        <span class="date-sep">-</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">-</span>
+        <span>{{ day }}</span>
+      </template>
+      <template v-else-if="datePreference === 'GLYPH'">
+        <span>{{ yearFull }}</span>
+        <span class="date-sep">年</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">月</span>
+        <span>{{ day }}</span>
+        <span class="date-sep">日</span>
+      </template>
+      <template v-else>
+        <span>{{ month }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ day }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ year }}</span>
+      </template>
     </template>
-    <template v-else-if="storeDateFormat === DATE_FORMATS.ISO">
-      <span>{{ yearFull }}</span>
-      <span class="date-sep">-</span>
-      <span>{{ month }}</span>
-      <span class="date-sep">-</span>
-      <span>{{ day }}</span>
-    </template>
-    <!-- <template v-else-if="storeDateFormat === DATE_FORMATS.LOCALIZEDGLYPH">
-      <span>{{ yearFull }}</span>
-      <span class="date-sep">年</span>
-      <span>{{ month }}</span>
-      <span class="date-sep">月</span>
-      <span>{{ day }}</span>
-      <span class="date-sep">日</span>
-    </template> -->
+
     <template v-else>
-      <span>{{ month }}</span>
-      <span class="date-sep">/</span>
-      <span>{{ day }}</span>
-      <span class="date-sep">/</span>
-      <span>{{ year }}</span>
+      <template v-if="storeDateFormat === DATE_FORMATS.European">
+        <span>{{ day }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ year }}</span>
+      </template>
+      <template v-else-if="storeDateFormat === DATE_FORMATS.ISO">
+        <span>{{ yearFull }}</span>
+        <span class="date-sep">-</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">-</span>
+        <span>{{ day }}</span>
+      </template>
+      <template v-else-if="storeDateFormat === DATE_FORMATS.LOCALIZEDGLYPH">
+        <span>{{ yearFull }}</span>
+        <span class="date-sep">年</span>
+        <span>{{ month }}</span>
+        <span class="date-sep">月</span>
+        <span>{{ day }}</span>
+        <span class="date-sep">日</span>
+      </template>
+      <template v-else>
+        <span>{{ month }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ day }}</span>
+        <span class="date-sep">/</span>
+        <span>{{ year }}</span>
+      </template>
     </template>
     <span class="ml-1" v-if="showTime">
       <span>{{ hour }}</span>
@@ -60,6 +94,9 @@
     },
     computed: {
       ...mapGetters(['storeDateFormat']),
+      ...mapGetters({
+        datePreference: 'internationalUserSettings/datePreference',
+      }),
       DATE_FORMATS() {
         return DATE_FORMATS;
       },

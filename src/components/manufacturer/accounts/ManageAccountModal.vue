@@ -22,6 +22,7 @@
             label="Garment # Prefix"
             hide-details
             tabindex="1"
+            input-class="notranslate"
           ></v-text-field>
         </div>
         <div class="mb-3">
@@ -33,7 +34,14 @@
             item-value="user_id"
             hide-details
             tabindex="2"
+            input-class="notranslate"
           >
+            <template v-slot:item="data">
+              <v-list-item-content class="notranslate">
+                <v-list-item-title>{{ data.item.name }}</v-list-item-title>
+              </v-list-item-content>
+            </template>
+
             <template v-slot:no-data>
               <v-list-item>
                 <v-list-item-title>Supplier not found</v-list-item-title>
@@ -48,7 +56,14 @@
             :items="carriers"
             hide-details
             tabindex="3"
+            input-class="notranslate"
           >
+            <template v-slot:item="data">
+              <v-list-item-content class="notranslate">
+                <v-list-item-title>{{ data.item }}</v-list-item-title>
+              </v-list-item-content>
+            </template>
+
             <template v-slot:no-data>
               <v-list-item>
                 <v-list-item-title>Supplier not found</v-list-item-title>

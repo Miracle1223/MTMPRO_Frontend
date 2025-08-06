@@ -151,7 +151,7 @@
                   "
                   class="mfCode"
                 >
-                  Skin +
+                  Skin + Allowance
                 </span>
                 <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
