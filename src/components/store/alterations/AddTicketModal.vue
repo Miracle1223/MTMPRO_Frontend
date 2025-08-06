@@ -230,7 +230,10 @@
                 <v-row no-gutters>
                   <!-- action -->
                   <v-col class="cols-md-4">
-                    <div class="pr-3">
+                    <div
+                      class="pr-3 scrollable custom-scroll"
+                      style="max-height: calc(100vh - 170px)"
+                    >
                       <v-list style="width: 100%" class="select-list">
                         <v-list-item-group v-model="curActionIndex">
                           <div v-for="(action, i) in actions" :key="i">
@@ -274,7 +277,7 @@
                     <div class="pl-0 pb-7 custom-scroll pr-3">
                       <v-list
                         color="w-100"
-                        style="height: fit-content; margin-left: 1px"
+                        style="height: fit-content"
                         class="select-list"
                       >
                         <div

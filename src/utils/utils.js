@@ -27,6 +27,9 @@ const isGarmentShowBasted = (garment) => {
   const gId = form.garmentType ? form.garmentType.id : null;
   const cId = form.compositeGarmentType ? form.compositeGarmentType.id : null;
 
+  if (options.length === 0) {
+    return form.isShowBasted;
+  }
   for (const option of options) {
     if (option.gId && option.gId === gId) {
       if (option.op === 3) {

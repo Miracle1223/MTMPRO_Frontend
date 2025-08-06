@@ -104,11 +104,26 @@
       return {
         search: '',
         headers: [
-          { text: 'Created', value: 'created', sortable: true },
-          { text: 'Created By', value: 'createdBy', sortable: true },
-          { text: 'Account', value: 'store.name', sortable: true },
-          { text: 'Carrier', value: 'tracking' },
-          { text: 'Items', value: 'count' },
+          {
+            text: 'Created',
+            value: 'created',
+            sortable: true,
+            cellClass: 'notranslate',
+          },
+          {
+            text: 'Created By',
+            value: 'createdBy',
+            sortable: true,
+            cellClass: 'notranslate',
+          },
+          {
+            text: 'Account',
+            value: 'store.name',
+            sortable: true,
+            cellClass: 'notranslate',
+          },
+          { text: 'Carrier', value: 'tracking', cellClass: 'notranslate' },
+          { text: 'Items', value: 'count', cellClass: 'notranslate' },
           // { text: "Status", value: "trackStatus", sortable: false },
           { value: 'action', sortable: false, width: '1%' },
         ],

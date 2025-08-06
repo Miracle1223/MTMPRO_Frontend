@@ -55,8 +55,10 @@
       <div class="relative">
         <sticky-buttons
           :isSelectMultipleActive="isSelectMultipleFieldsActive"
+          :isAnyDraft="isAnyDraft"
           @preview-form="activePreviewMode"
           @select-multiple="activeSelectMultipleMode"
+          @publish-all="publishAll"
         />
       </div>
     </div>
@@ -537,6 +539,17 @@
       isGarmentTypePage() {
         return this.$route.name == 'garment-types';
       },
+      isAnyDraft() {
+        return this.fields.some((field) => {
+          const isFieldDraft = field.status === 'draft';
+
+          const hasDraftOptions =
+            Array.isArray(field.options) &&
+            field.options.some((option) => option.status === 'draftItem');
+
+          return isFieldDraft || hasDraftOptions;
+        });
+      },
     },
     watch: {
       fields: {
@@ -583,6 +596,9 @@
       activePreviewMode() {
         this.$emit('enable-preview');
       },
+      publishAll() {
+        this.$emit('publish-all');
+      },
       activeSelectMultipleMode() {
         this.isSelectMultipleFieldsActive = true;
       },
@@ -594,7 +610,7 @@
         let globalStatus = true;
         const field = _.cloneDeep(this.newFieldObject);
         field.inputType = 'WRAP_SECTION';
-        if (this.parentGarInfo && this.$route.name !== 'garment-types') {
+        if (this.parentGarInfo) {
           field.parentManufacturerId = this.parentGarInfo.manufacturer.id;
         }
         if (this.$route.name === 'admin-settings') {
@@ -603,6 +619,7 @@
             ? this.parentGarInfo.manufacturer.id
             : null;
           globalStatus = false;
+          field.parentGarmentTypeId = this.parentGarInfo?.garmentType?.id;
         }
         field.globalStatus = globalStatus;
         field.type = 'DESIGN_OPTION';
@@ -660,11 +677,8 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-        if (this.parentGarInfo && this.$route.name !== 'garment-types') {
-          field.parentManufacturerId = this.parentGarInfo?.manufacturer?.id;
-        } else {
-          field.parentManufacturerId = null;
-        }
+        field.parentManufacturerId =
+          this.parentGarInfo?.manufacturer?.id ?? null;
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {

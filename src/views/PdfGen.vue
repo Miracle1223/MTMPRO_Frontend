@@ -55,7 +55,7 @@
                   Created
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
-                  {{ formatDisplayDate(garment.createdDate) }}
+                  <date-span :date="garment.createdDate" />
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
@@ -139,8 +139,7 @@
                   Retailer Need-By
                 </v-list-item-content>
                 <v-list-item-content class="field-value">
-                  <!-- {{ garment.retNeedByDate }} -->
-                  {{ formatDisplayDate(garment.retNeedByDate) }}
+                  {{ garment.retNeedByDate }}
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -573,7 +572,7 @@
                         "
                         class="mfCode"
                       >
-                        Skin +
+                        Skin + Allowance
                       </span>
                       <span class="mfCode" v-if="item.name && item.mfCode">
                         {{ item.mfCode }}
@@ -959,7 +958,7 @@
                         "
                         class="mfCode"
                       >
-                        Skin +
+                        Skin + Allowance
                       </span>
                       <span class="mfCode" v-if="item.mfCode">
                         {{ item.mfCode }}
@@ -1904,7 +1903,7 @@
                             "
                             class="mfCode"
                           >
-                            Skin +
+                            Skin + Allowance
                           </span>
                           <span
                             class="mfCode d-inline-block"
@@ -2481,7 +2480,6 @@
   import { SECOND_FABRIC, THIRD_FABRIC } from '@/utils/utils';
   import mixin from '@/utils/mixin';
   import _ from 'lodash';
-  import { DATE_FORMATS } from '@/utils/constant';
 
   export default {
     components: {},
@@ -2794,8 +2792,7 @@
             this.garment.garmentType === 'single')
         ) {
           const UDT = this.lockedData.filter(
-            (el) =>
-              el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
+            (el) => el.type === 'DESIGN_OPTION'
           );
           UDT.forEach((el) => {
             if (el.inputType === 'MULTI_SELECT' && el.value) {
@@ -3861,10 +3858,7 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              const selectedValue = this.getLockedMultiValueFromItem(
-                el,
-                arr[i]
-              );
+              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
               if (
                 !item.value.some((itemVal) => itemVal.value == selectedValue)
               ) {
@@ -3901,10 +3895,7 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              const selectedValue = this.getLockedMultiValueFromItem(
-                el,
-                arr[i]
-              );
+              const selectedValue = this.getMultiValueFromItem(el, arr[i]);
               if (
                 !item.value.some((itemVal) => itemVal.value == selectedValue)
               ) {
@@ -3924,24 +3915,6 @@
           } else {
             return el.selected !== item.value;
           }
-        }
-      },
-      formatDisplayDate(date) {
-        const storeDateFormat = this.store.dateFormat;
-        if (!date) return '';
-        const d = new Date(date);
-        if (isNaN(d)) return '';
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear().toString();
-        const shortYear = year.slice(-2);
-        switch (storeDateFormat) {
-          case DATE_FORMATS.European:
-            return `${day}/${month}/${shortYear}`;
-          case DATE_FORMATS.ISO:
-            return `${year}/${month}/${day}`;
-          default: // US
-            return `${month}/${day}/${shortYear}`;
         }
       },
       async fetchGarmentCards() {
@@ -4578,24 +4551,6 @@
           return options[selectedValue].value;
         } else {
           return options.find((el) => el.id === selectedValue)?.value || null;
-        }
-      },
-      getLockedMultiValueFromItem(item, selectedValue) {
-        if (
-          selectedValue === null ||
-          selectedValue === undefined ||
-          selectedValue == '' ||
-          selectedValue == -1
-        ) {
-          return null;
-        }
-        if (item.field.options.length > selectedValue) {
-          return item.field.options[selectedValue].value;
-        } else {
-          return (
-            item.field.options.find((el) => el.id === selectedValue)?.value ||
-            null
-          );
         }
       },
     },
