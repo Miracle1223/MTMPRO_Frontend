@@ -748,7 +748,6 @@
     mounted() {
       document.addEventListener('keydown', this.saveKey);
       this.originalForm = { ...this.form };
-      this.fetchCustomers();
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.saveKey);
@@ -897,6 +896,7 @@
         }
       },
       open(cust = null) {
+        this.fetchCustomers();
         this.form.notes = '';
         if (cust) {
           this.editing = true;
@@ -907,6 +907,7 @@
         this.originalForm = { ...this.form };
       },
       cancel() {
+        this.saveCustomerFieldOption();
         this.originalForm = { ...this.form };
         this.$refs.form.reset();
         this.isOpen = false;
@@ -924,6 +925,7 @@
       async saveCustomer() {
         if (this.$refs.form.validate() && !this.saving) {
           this.saving = true;
+          await this.saveCustomerFieldOption();
           const options = {
             headers: {
               'Content-Type': 'application/json',

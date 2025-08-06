@@ -8,13 +8,33 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <v-card flat class="mb-10 pb-6" style="height: fit-content">
+          <!-- menu container -->
+          <div
+            flat
+            class="mb-10 pb-6"
+            style="height: fit-content; min-width: 246px"
+          >
+            <!-- search -->
+            <div class="mx-3 mt-6">
+              <v-text-field
+                v-model="search"
+                placeholder="Search"
+                dense
+                outlined
+                hide-details
+                clearable
+                prepend-inner-icon="mdi-magnify"
+              ></v-text-field>
+            </div>
+            <!-- list -->
             <v-list dense class="padded py-0 menu-type">
-              <v-list-item-group :value="selectedItem" mandatory>
-                <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
+              <v-list-item-group :value="selectedItem" :mandatory="!search">
+                <div
+                  v-for="(menuItem, i) in filteredMenuItems"
+                  :key="menuItem.name || menuItem.title"
+                >
                   <template v-if="menuItem.separator">
-                    <v-divider v-if="i !== 0" class="mt-4"></v-divider>
-                    <v-card-title class="pb-2 pt-5 px-4">
+                    <v-card-title class="pb-2 pt-7" style="padding-left: 14px">
                       {{ menuItem.name }}
                     </v-card-title>
                   </template>
@@ -56,7 +76,13 @@
                 </div>
               </v-list-item-group>
             </v-list>
-          </v-card>
+            <v-card-text
+              v-if="filteredMenuItems.length === 0"
+              class="grey--text"
+            >
+              No matches found.
+            </v-card-text>
+          </div>
         </template>
         <!-- pages -->
         <div class="w-100">
@@ -164,11 +190,11 @@
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
-        <v-card-title class="pb-0 pt-8 justify-center">
+        <v-card-title class="pb-0 pt-5 justify-center">
           {{ manufacturerName }}
           <br />
         </v-card-title>
-        <v-card-text class="text-center pt-1 mt-n1 caption">
+        <v-card-text class="text-center pt-0 mt-n1">
           has been added to your account!
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
@@ -208,6 +234,7 @@
   import ManageMeasurementBoundaries from '@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries';
   import ManageFitProfiles from '@/components/store/admin-settings/fit-profiles/ManageFitProfiles';
   import MasterMeasurementForm from '@/components/store/admin-settings/master-form/MasterMeasurementForm';
+  import { launchConfetti } from '@/utils/confetti';
 
   export default {
     name: 'AdminSettings',
@@ -235,6 +262,7 @@
     },
     data() {
       return {
+        search: '',
         loading: true,
         dialog: false,
         curManu: null,
@@ -361,11 +389,57 @@
       tab() {
         return this.$route.query.tab;
       },
+      filteredMenuItems() {
+        if (!this.search) return this.menuItems;
+
+        const lowerSearch = this.search.toLowerCase();
+        const filtered = [];
+        let currentSection = null;
+        let sectionBuffer = [];
+
+        for (const item of this.menuItems) {
+          if (item.separator) {
+            // Save section marker, don't push yet
+            currentSection = item;
+            sectionBuffer = [];
+            continue;
+          }
+
+          // Apply visibility rules
+          const isVisible = !(
+            (item.title === 'Boundaries' && !this.isMeasurementBoundary) ||
+            (item.title === 'Review Process' && !this.isReviewProcess) ||
+            (item.title === 'Master Form' &&
+              !this.isMasterMeasurementFormEnabled)
+          );
+
+          const matchesSearch =
+            item.title && item.title.toLowerCase().includes(lowerSearch);
+
+          if (matchesSearch && isVisible) {
+            if (currentSection) {
+              filtered.push(currentSection); // Add header before items
+              currentSection = null; // Prevent re-adding
+            }
+            filtered.push(item);
+          }
+        }
+
+        return filtered;
+      },
     },
     watch: {
       tab(v) {
         if (this.tab) {
           this.selectedItem = this.tab;
+        }
+      },
+      dialog(val) {
+        if (val) {
+          // When dialog opens
+          this.$nextTick(() => {
+            launchConfetti();
+          });
         }
       },
       selectedItem(v) {
@@ -486,6 +560,18 @@
 <style scoped lang="scss">
   ::v-deep .v-list-item {
     padding-left: 14px;
+    position: relative;
+    &.v-list-item--active .item-tab {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      top: 0;
+      width: 3px;
+      height: 100%;
+      background-color: var(--v-primary-base);
+      z-index: 1;
+    }
   }
 
   .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
