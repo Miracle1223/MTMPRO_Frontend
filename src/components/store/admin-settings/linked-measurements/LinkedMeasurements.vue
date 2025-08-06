@@ -64,7 +64,7 @@
             color="primary"
             class="mb-6"
           >
-            <v-icon left size="16" dark>mdi-plus</v-icon>
+            <v-icon left size="16" dark>mdi-link-variant</v-icon>
             Create Connection
           </v-btn>
           <!-- <v-text-field
