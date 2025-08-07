@@ -7,7 +7,7 @@
       max-width: none !important;
       padding: 0 6px !important;
     "
-    class="pdfgen"
+    class="pdfgen notranslate"
     v-if="!loading && !$route.query.isMeasurement"
     :id="finishedRendering ? 'pdf-gen-container' : null"
   >
