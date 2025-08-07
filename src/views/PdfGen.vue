@@ -2918,7 +2918,8 @@
             this.garment.garmentType === 'composite')
         ) {
           const UDT = this.lockedData.filter(
-            (el) => el.type === 'DESIGN_OPTION'
+            (el) =>
+              el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
           );
           UDT.forEach((el) => {
             if (
