@@ -52,8 +52,17 @@ export const useAuth0 = ({
           }
         );
         if (resp.ok) {
+          const intlResponse = await this.fetchInternationalSettings(
+            authResult.idTokenPayload.sub,
+            authResult.accessToken
+          );
+          console.log('intl response ACTION', intlResponse);
           this.error = '';
-          this.user = authResult.idTokenPayload;
+          this.user = {
+            language: intlResponse?.language,
+            datePreference: intlResponse?.datePreference,
+            ...authResult.idTokenPayload,
+          };
           this.isAuthenticated = true;
           this.accessToken = authResult.accessToken;
           this.accessTokenClaims = jwtDecode(this.accessToken);
@@ -63,6 +72,70 @@ export const useAuth0 = ({
         if (resp.status === 403) {
           this.isDisabled = true;
           this.clearData('Your account is disabled');
+        }
+      },
+      /** Fetches the international settings */
+      async fetchInternationalSettings(userId, accessToken) {
+        try {
+          // Decode token to check role before making the call
+          const tokenClaims = jwtDecode(accessToken);
+          const roles = tokenClaims[`${process.env.VUE_APP_AUDIENCE}/roles`];
+
+          // Only fetch settings for manufacturer roles
+          if (
+            !roles.includes('mtmproManufAdmin') &&
+            !roles.includes('mtmproManufRep')
+          ) {
+            return {
+              language: 'en',
+              datePreference: 'US',
+            };
+          }
+
+          const response = await fetch(
+            `${process.env.VUE_APP_BASE_API_URL}/stores/user/international-settings/${userId}`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            }
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            const { language, datePreference } = data;
+
+            if (!datePreference) {
+              await fetch(
+                `${process.env.VUE_APP_BASE_API_URL}/stores/user/update-international-settings`,
+                {
+                  method: 'PUT',
+                  headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    userId: userId,
+                    datePreference: 'US',
+                  }),
+                }
+              );
+            }
+
+            return {
+              language: language || 'en',
+              datePreference: datePreference || 'US',
+            };
+          }
+
+          return {
+            language: 'en',
+            datePreference: 'US',
+          };
+        } catch (error) {
+          console.error('fetch error:', error);
+          return {
+            language: 'en',
+            datePreference: 'US',
+          };
         }
       },
       clearData(err) {

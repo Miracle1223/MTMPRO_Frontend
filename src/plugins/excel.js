@@ -472,11 +472,17 @@ export class ExcelGenerator {
         if (
           el.inputType === 'MULTI_SELECT' &&
           el.value &&
-          this.garment.garmentStatus !== 'locked'
+          this.garment.garmentStatus !== 'locked' &&
+          typeof el.value != 'object'
         ) {
           el.options = el.options || (el.field && el.field.options);
           parseWriteInContentForMultiSelect(el, el);
-          const arrayValue = el.value.split(',');
+          let arrayValue = [];
+          try {
+            arrayValue = el.value.split(',');
+          } catch (e) {
+            console.error(el.value, typeof el.value, e);
+          }
           const selectedArray = [];
           if (arrayValue && arrayValue.length) {
             for (const element of arrayValue) {
@@ -539,9 +545,10 @@ export class ExcelGenerator {
         }
         if (
           el.inputType === 'SINGLE_SELECT' &&
-          this.garment.garmentStatus !== 'locked'
+          this.garment.garmentStatus !== 'locked' &&
+          typeof el.value != 'object'
         ) {
-          const selectedVal = el.value.split('->');
+          const selectedVal = el.value ? el.value.split('->') : '';
           el.value = {
             value: selectedVal[0],
             mfCode: selectedVal[1] ? selectedVal[1] : '',
@@ -557,12 +564,18 @@ export class ExcelGenerator {
               mfCode: '',
             };
           } else {
-            const selectedVal = el.value.split('->');
-            let obj = {
-              value: selectedVal ? selectedVal[0] : '',
-              mfCode: selectedVal[1] ? selectedVal[1] : '',
-            };
-            el.value = obj;
+            try {
+              if (typeof el.value != 'object') {
+                const selectedVal = el.value.split('->');
+                let obj = {
+                  value: selectedVal ? selectedVal[0] : '',
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+                el.value = obj;
+              }
+            } catch (e) {
+              console.error(el.value);
+            }
           }
         }
       });
@@ -905,9 +918,10 @@ export class ExcelGenerator {
         const typeOF = typeof el.value;
         if (
           el.inputType === 'SINGLE_SELECT' &&
-          this.garment.garmentStatus !== 'locked'
+          this.garment.garmentStatus !== 'locked' &&
+          typeOF !== 'object'
         ) {
-          const selectedVal = el.value.split('->');
+          const selectedVal = el.value ? el.value.split('->') : '';
           const letterNumber = /^[0-9]+$/;
           const hasOptionValue = el.options.find(
             (el) => el.value === selectedVal[0]
@@ -2074,7 +2088,7 @@ export class ExcelGenerator {
         pattern: 'solid',
         fgColor: { argb: 'FF333F4F' },
       },
-      alignment: { vertical: 'middle', horizontal: 'center' },
+      alignment: { vertical: 'middle', horizontal: 'left' },
       border: {
         top: { style: 'thin' },
         left: { style: 'thin' },
@@ -2086,13 +2100,13 @@ export class ExcelGenerator {
 
   getSectionTitleStyle() {
     return {
-      font: { size: 13 },
+      font: { size: 13, bold: true },
       fill: {
         type: 'pattern',
         pattern: 'solid',
         fgColor: { argb: 'FFEEEEEE' },
       },
-      alignment: { vertical: 'middle', horizontal: 'center' },
+      alignment: { vertical: 'middle', horizontal: 'left' },
     };
   }
 
@@ -2146,7 +2160,7 @@ export class ExcelGenerator {
       const addCardTitle = (
         title,
         startRow = currentRow,
-        startColumn = 1,
+        startColumn = 2,
         mergeCellCount = 3
       ) => {
         sheet.mergeCells(
@@ -2163,9 +2177,15 @@ export class ExcelGenerator {
       const addSectionTitle = (
         title,
         startRow = currentRow,
-        startColumn = 1
+        startColumn = 2,
+        mergeCellCount = 1
       ) => {
-        sheet.mergeCells(startRow, startColumn, startRow, startColumn + 1);
+        sheet.mergeCells(
+          startRow,
+          startColumn,
+          startRow,
+          startColumn + mergeCellCount
+        );
         const cell = sheet.getCell(startRow, startColumn);
         cell.value = title;
         this.applyStyle(cell, this.getSectionTitleStyle());
@@ -2175,7 +2195,7 @@ export class ExcelGenerator {
         key,
         value,
         startRow = currentRow,
-        startColumn = 1
+        startColumn = 2
       ) => {
         const row = sheet.getRow(startRow);
 
@@ -2213,6 +2233,123 @@ export class ExcelGenerator {
           sheet.getColumn(startColumn + 1).width || 10,
           valueLength + 2
         );
+      };
+      const addMeasurementKeyValue = (
+        key,
+        value,
+        startRow = currentRow,
+        startColumn = 2,
+        mergeCellCount = 5 // number of columns to merge for the value
+      ) => {
+        const row = sheet.getRow(startRow);
+
+        // Key cell
+        const keyCell = row.getCell(startColumn);
+        keyCell.value = key;
+        this.applyStyle(keyCell, this.getKeyCellStyle());
+
+        // Value merged cell
+        const valueStartCol = startColumn + 1;
+        const valueEndCol = valueStartCol + mergeCellCount - 1;
+
+        // Merge value cells
+        sheet.mergeCells(startRow, valueStartCol, startRow, valueEndCol);
+
+        const valueCell = row.getCell(valueStartCol);
+        valueCell.value = Array.isArray(value) ? value.join('\n') : value;
+        this.applyStyle(valueCell, this.getValueCellStyle());
+
+        // Enable text wrapping
+        valueCell.alignment = { ...valueCell.alignment, wrapText: true };
+
+        // Auto-adjust widths
+        const getMaxLineLength = (text) =>
+          Math.max(
+            ...text
+              .toString()
+              .split('\n')
+              .map((line) => line.length)
+          );
+
+        const keyLength = key ? key.toString().length : 10;
+        const valueLength = value ? getMaxLineLength(value) : 10;
+
+        // Set key column width
+        sheet.getColumn(startColumn).width = Math.max(
+          sheet.getColumn(startColumn).width || 10,
+          keyLength + 2
+        );
+
+        // Distribute width across merged value columns
+        const perColWidth = Math.ceil((valueLength + 4) / mergeCellCount);
+        for (let i = valueStartCol; i <= valueEndCol; i++) {
+          sheet.getColumn(i).width = Math.max(
+            sheet.getColumn(i).width || 10,
+            perColWidth
+          );
+        }
+      };
+      const setDefaultColumnWidths = (sheet, columnCount = 20, width = 15) => {
+        for (let i = 1; i <= columnCount; i++) {
+          sheet.getColumn(i).width = width;
+        }
+      };
+      const addKeyValueParts = (
+        key,
+        valueParts,
+        startRow = currentRow,
+        startColumn = 1
+      ) => {
+        const row = sheet.getRow(startRow);
+
+        // === Write Key ===
+        const keyCell = row.getCell(startColumn);
+        keyCell.value = key;
+        this.applyStyle(keyCell, this.getKeyCellStyle());
+
+        // Adjust key column width
+        const keyLength = key?.toString().length || 10;
+        sheet.getColumn(startColumn).width = Math.max(
+          sheet.getColumn(startColumn).width || 10,
+          keyLength + 2
+        );
+
+        const normalizedParts = [...valueParts.slice(0, 5)];
+        while (normalizedParts.length < 5) normalizedParts.push('');
+
+        normalizedParts.forEach((part, index) => {
+          const colIndex = startColumn + 1 + index;
+          const cell = row.getCell(colIndex);
+
+          // Detect and apply formatting
+          if (!isNaN(part) && part !== '') {
+            cell.value = Number(part);
+          } else {
+            cell.value = part;
+            if (part === '+' || part === '=' || part === '-') {
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FFEEEEEE' },
+              };
+            }
+          }
+          if (!['+', '=', '-'].includes(part)) {
+            this.applyStyle(cell, this.getValueCellStyle());
+          }
+          cell.alignment = { ...cell.alignment, wrapText: true };
+
+          // Adjust column width
+          const partLength = part?.toString().length || 10;
+          sheet.getColumn(colIndex).width = Math.max(
+            sheet.getColumn(colIndex).width || 10,
+            partLength + 2
+          );
+          if (part === '+' || part === '=' || part === '-') {
+            sheet.getColumn(colIndex).width = 2;
+          }
+        });
       };
 
       const addPhoto = async (photoUrl, row, col, width = 200) => {
@@ -2260,11 +2397,11 @@ export class ExcelGenerator {
           console.warn('Failed to load image:', photoUrl, e);
         }
       };
-
-      let currentRow = 1;
+      setDefaultColumnWidths(sheet, 20, 5);
+      let currentRow = 2;
 
       //Order Info Card
-      addCardTitle(this.garmentName);
+      addCardTitle(this.garmentName, currentRow, 2, 8);
       currentRow++;
       addKeyValue('Account', this.store.name);
       currentRow++;
@@ -2282,7 +2419,7 @@ export class ExcelGenerator {
       addKeyValue('Sales Rep', this.garment.order.storeUserFirstName);
       currentRow++;
 
-      let orderRow = 2;
+      let orderRow = 3;
       for (let i = 0; i < this.filteredDesignTopItems.length; i++) {
         let bdt = this.filteredDesignTopItems[i];
         let title = this.capitalizeFirst(filters.updateName(bdt.name));
@@ -2290,24 +2427,37 @@ export class ExcelGenerator {
         if (bdt.name == 'priority' && bdt.value == 'Rush') {
           value = 'RUSH';
         }
-        addKeyValue(title, value, orderRow, 3);
+        addMeasurementKeyValue(title, value, orderRow, 5);
+        if (value == 'RUSH') {
+          //make the cell as read
+          const cell = sheet.getCell(orderRow, 6);
+          this.applyStyle(cell, {
+            font: { color: { argb: 'FFFFFFFF' } },
+            fill: {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFFF0000' },
+            },
+          });
+        }
         orderRow++;
       }
-      addKeyValue(
+      addMeasurementKeyValue(
         'Retailer Need-By',
         this.formatDisplayDate(this.garment.retNeedByDate),
         orderRow,
-        3
+        5
       );
       orderRow++;
       currentRow = currentRow > orderRow ? currentRow : orderRow;
-
-      orderRow = 1;
+      currentRow++;
+      orderRow = 2;
       //Fabric card
+      let fabricCardRow = 2;
       if (this.garment.isAllowFabric) {
         if (!this.garment.fabric_source2 && !this.garment.fabric_source3) {
-          addCardTitle('Fabric', orderRow, 5, 1);
-          orderRow++;
+          addCardTitle('Fabric', fabricCardRow, 12, 1);
+          fabricCardRow++;
           for (
             let i = 0;
             i < this.bookend_design_top_garment_details.length;
@@ -2326,16 +2476,12 @@ export class ExcelGenerator {
             ) {
               value += ' (Please Order Fabric)';
             }
-            addKeyValue(title, value, orderRow, 5);
-            orderRow++;
+            addKeyValue(title, value, fabricCardRow, 12);
+            fabricCardRow++;
           }
-          currentRow = currentRow > orderRow ? currentRow : orderRow;
-          // if (this.fabricImage) {
-          //   await addPhoto(this.fabricImage, 2, 7)
-          // }
         } else {
-          addCardTitle('Fabric 1', orderRow, 5, 1);
-          orderRow++;
+          addCardTitle('Fabric 1', fabricCardRow, 12, 1);
+          fabricCardRow++;
           for (
             let i = 0;
             i < this.bookend_design_top_garment_details.length;
@@ -2354,15 +2500,13 @@ export class ExcelGenerator {
             ) {
               value += ' (Please Order Fabric)';
             }
-            addKeyValue(title, value, orderRow, 5);
-            // if (this.fabricImage) {
-            //   await addPhoto(this.fabricImage, 2, 7)
-            // }
-            orderRow++;
+            addKeyValue(title, value, fabricCardRow, 12);
+            fabricCardRow++;
           }
           if (this.garment.fabric_source2) {
-            orderRow = 1;
-            addCardTitle('Fabric 2', orderRow, 9, 1);
+            fabricCardRow++;
+            addCardTitle('Fabric 2', fabricCardRow, 12, 1);
+            fabricCardRow++;
             for (let i = 0; i < this.secondFabricFields.length; i++) {
               let f = this.secondFabricFields[i];
               let title = this.capitalizeFirst(
@@ -2379,16 +2523,14 @@ export class ExcelGenerator {
               ) {
                 value += ' (Please Order Fabric)';
               }
-              addKeyValue(title, value, orderRow, 9);
-              // if (this.garment.fabric_image2) {
-              //   await addPhoto(this.garment.fabric_image2, 2, 12)
-              // }
-              orderRow++;
+              addKeyValue(title, value, fabricCardRow, 12);
+              fabricCardRow++;
             }
           }
           if (this.garment.fabric_source3) {
-            orderRow = 1;
-            addCardTitle('Fabric 3', orderRow, 13, 1);
+            fabricCardRow++;
+            addCardTitle('Fabric 3', fabricCardRow, 12, 1);
+            fabricCardRow++;
             for (let i = 0; i < this.thirdFabricFields.length; i++) {
               let f = this.thirdFabricFields[i];
               let title = this.capitalizeFirst(
@@ -2405,16 +2547,13 @@ export class ExcelGenerator {
               ) {
                 value += ' (Please Order Fabric)';
               }
-              addKeyValue(title, value, orderRow, 13);
-              // if (this.garment.fabric_image3) {
-              //   await addPhoto(this.garment.fabric_image3, 2, 15)
-              // }
-              orderRow++;
+              addKeyValue(title, value, fabricCardRow, 12);
+              fabricCardRow++;
             }
           }
-          currentRow = currentRow > orderRow ? currentRow : orderRow;
         }
       }
+
       // Single Garment
       orderRow = currentRow;
       let tempRow = orderRow;
@@ -2422,7 +2561,7 @@ export class ExcelGenerator {
         (this.garment.form && this.garment.form.garmentType) ||
         this.garment.garmentType == 'single'
       ) {
-        addCardTitle(this.garmentName + ' Style', orderRow, 1, 1);
+        addCardTitle(this.garmentName + ' Style', orderRow, 2, 1);
         orderRow++;
         this.designColumns.forEach((cf, key) => {
           cf.forEach((item, index) => {
@@ -2433,7 +2572,7 @@ export class ExcelGenerator {
               if (item.mfCode) {
                 title += ` (${item.mfCode})`;
               }
-              addSectionTitle(title, orderRow, 1);
+              addSectionTitle(title, orderRow, 2);
               orderRow++;
             } else {
               if (item.inputType !== 'TEXT' && item.inputType !== 'SECTION') {
@@ -2476,21 +2615,23 @@ export class ExcelGenerator {
                 //multi select
                 else if (item.inputType == 'MULTI_SELECT') {
                   if (this.garment.garmentStatus == 'locked') {
-                    item.value.forEach((it, index1) => {
-                      if (it.isWriteInContentField) {
-                        value += it.value;
-                        if (it.mfCode) {
-                          value += ` (${it.mfCode})`;
+                    if (item.value && item.value.length) {
+                      item.value.forEach((it, index1) => {
+                        if (it.isWriteInContentField) {
+                          value += it.value;
+                          if (it.mfCode) {
+                            value += ` (${it.mfCode})`;
+                          }
+                          value += it.writeInContent + '\n';
+                        } else {
+                          value += it.value;
+                          if (it.mfCode) {
+                            value += ` (${it.mfCode})`;
+                          }
+                          value += '\n';
                         }
-                        value += it.writeInContent + '\n';
-                      } else {
-                        value += it.value;
-                        if (it.mfCode) {
-                          value += ` (${it.mfCode})`;
-                        }
-                        value += '\n';
-                      }
-                    });
+                      });
+                    }
                   } else {
                     if (item.selectedItem && item.selectedItem.length) {
                       item.selectedItem.forEach((it, index1) => {
@@ -2514,7 +2655,7 @@ export class ExcelGenerator {
                 //allowance
                 else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                   value = this.removeHTMLContext(
-                    filters.allowance([
+                    filters.allowanceForExcel([
                       getNumericAllowanceConv(
                         item.value,
                         this.manufacturerData
@@ -2526,7 +2667,7 @@ export class ExcelGenerator {
                 //try-on adjustment
                 else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                   value = this.removeHTMLContext(
-                    filters.tryon([
+                    filters.tryonExcel([
                       getTryonSizeConv(item.value, this.manufacturerData),
                       item.isDividedByTwo,
                     ])
@@ -2574,16 +2715,27 @@ export class ExcelGenerator {
                 }
                 value = this.removeHTMLContext(item.value || '');
               }
-              addKeyValue(title, value, orderRow, 1);
+              addKeyValue(title, value, orderRow, 2);
               orderRow++;
             }
           });
         });
+
         tempRow = orderRow;
-        //Single measurement
+
+        /**
+         * Single garment measurements
+         */
+
         orderRow = currentRow;
         currentRow = tempRow;
-        addCardTitle(this.garmentName + ' Measurements', orderRow, 3, 1);
+        let columnIndex = 5;
+        addCardTitle(
+          this.garmentName + ' Measurements',
+          orderRow,
+          columnIndex,
+          5
+        );
         orderRow++;
         if (this.showHeightWeightField) {
           this.bookend_measurement_top.forEach((i, index) => {
@@ -2597,7 +2749,7 @@ export class ExcelGenerator {
               } else {
                 value = i.value || '';
               }
-              addKeyValue(title, value, orderRow, 3);
+              addMeasurementKeyValue(title, value, orderRow, columnIndex);
               orderRow++;
             }
           });
@@ -2611,7 +2763,7 @@ export class ExcelGenerator {
               if (item.mfCode) {
                 title += ` (${item.mfCode})`;
               }
-              addSectionTitle(title, orderRow, 3);
+              addSectionTitle(title, orderRow, columnIndex, 5);
               orderRow++;
             } else {
               if (
@@ -2704,7 +2856,7 @@ export class ExcelGenerator {
                 } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                   if (this.hasLastLockedField(item)) {
                     value = this.removeHTMLContext(
-                      filters.allowance([
+                      filters.allowanceForExcel([
                         getNumericAllowanceConv(
                           this.getLastLockedField(item),
                           this.manufacturerData
@@ -2715,14 +2867,14 @@ export class ExcelGenerator {
                     value +=
                       '\n' +
                       this.removeHTMLContext(
-                        filters.allowance([
+                        filters.allowanceForExcel([
                           getLastLockedField(item),
                           item.isDividedByTwo,
                         ])
                       );
                   } else {
                     value = this.removeHTMLContext(
-                      filters.allowance([
+                      filters.allowanceForExcel([
                         getNumericAllowanceConv(
                           item.value,
                           this.manufacturerData
@@ -2734,7 +2886,7 @@ export class ExcelGenerator {
                 } else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                   if (this.hasLastLockedField(item)) {
                     value = this.removeHTMLContext(
-                      filters.tryon([
+                      filters.tryonExcel([
                         getTryonSizeConv(item.value, this.manufacturerData),
                         item.isDividedByTwo,
                       ])
@@ -2742,14 +2894,14 @@ export class ExcelGenerator {
                     value +=
                       '\n' +
                       this.removeHTMLContext(
-                        filters.tryon([
+                        filters.tryonExcel([
                           getLastLockedField(item),
                           item.isDividedByTwo,
                         ])
                       );
                   } else {
                     value = this.removeHTMLContext(
-                      filters.tryon([
+                      filters.tryonExcel([
                         getTryonSizeConv(item.value, this.manufacturerData),
                         item.isDividedByTwo,
                       ])
@@ -2836,11 +2988,24 @@ export class ExcelGenerator {
                 if (this.isDifferentFromDefault(item)) {
                   title += '⚠️';
                 }
-                title += '🛒';
+                title += '🧥';
                 title += this.capitalizeWords(item.name);
                 value = item.value || '';
               }
-              addKeyValue(title, value, orderRow, 3);
+              if (typeof value == 'undefined') {
+                value = '';
+              }
+              let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
+              if (checkFunctionResult && checkFunctionResult.length == 5) {
+                addKeyValueParts(
+                  title,
+                  checkFunctionResult,
+                  orderRow,
+                  columnIndex
+                );
+              } else {
+                addMeasurementKeyValue(title, value, orderRow, columnIndex);
+              }
               orderRow++;
             }
           });
@@ -2855,7 +3020,7 @@ export class ExcelGenerator {
             addCardTitle(
               `${this.capitalizeWords(garmentType.gType)} Style`,
               orderRow,
-              1,
+              2,
               1
             );
             orderRow++;
@@ -2868,7 +3033,7 @@ export class ExcelGenerator {
                   if (item.mfCode) {
                     title += ` (${item.mfCode})`;
                   }
-                  addSectionTitle(title, orderRow, 1);
+                  addSectionTitle(title, orderRow, 2);
                   orderRow++;
                 } else {
                   if (
@@ -2914,43 +3079,51 @@ export class ExcelGenerator {
                     //multi select
                     else if (item.inputType == 'MULTI_SELECT') {
                       if (this.garment.garmentStatus == 'locked') {
-                        item.value.forEach((it, index1) => {
-                          if (it.isWriteInContentField) {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
-                            }
-                            value += it.writeInContent + '\n';
-                          } else {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
-                            }
-                            value += '\n';
+                        try {
+                          if (item.value) {
+                            item.value.forEach((it, index1) => {
+                              if (it.isWriteInContentField) {
+                                value += it.value;
+                                if (it.mfCode) {
+                                  value += ` (${it.mfCode})`;
+                                }
+                                value += it.writeInContent + '\n';
+                              } else {
+                                value += it.value;
+                                if (it.mfCode) {
+                                  value += ` (${it.mfCode})`;
+                                }
+                                value += '\n';
+                              }
+                            });
                           }
-                        });
+                        } catch (ex) {
+                          console.error(item.value);
+                        }
                       } else {
-                        item.selectedItem.forEach((it, index1) => {
-                          if (it.isWriteInContentField) {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
+                        if (item.selectedItem) {
+                          item.selectedItem.forEach((it, index1) => {
+                            if (it.isWriteInContentField) {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += it.writeInContent + '\n';
+                            } else {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += '\n';
                             }
-                            value += it.writeInContent + '\n';
-                          } else {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
-                            }
-                            value += '\n';
-                          }
-                        });
+                          });
+                        }
                       }
                     }
                     //allowance
                     else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                       value = this.removeHTMLContext(
-                        filters.allowance([
+                        filters.allowanceForExcel([
                           getNumericAllowanceConv(
                             item.value,
                             this.manufacturerData
@@ -2962,7 +3135,7 @@ export class ExcelGenerator {
                     //try-on adjustment
                     else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                       value = this.removeHTMLContext(
-                        filters.tryon([
+                        filters.tryonExcel([
                           getTryonSizeConv(item.value, this.manufacturerData),
                           item.isDividedByTwo,
                         ])
@@ -3010,7 +3183,7 @@ export class ExcelGenerator {
                     }
                     value = this.removeHTMLContext(item.value || '');
                   }
-                  addKeyValue(title, value, orderRow, 1);
+                  addKeyValue(title, value, orderRow, 2);
                   orderRow++;
                 }
               });
@@ -3020,12 +3193,13 @@ export class ExcelGenerator {
           //Multiple measurement
           orderRow = currentRow;
           currentRow = tempRow;
+          let columnIndex = 5;
           parentArray.measurement.forEach((garmentType, i) => {
             addCardTitle(
               `${this.capitalizeWords(garmentType.gType)} Measurements`,
               orderRow,
-              3,
-              1
+              columnIndex,
+              5
             );
             orderRow++;
             if (indx < 1 && this.showHeightWeightField) {
@@ -3040,7 +3214,7 @@ export class ExcelGenerator {
                   } else {
                     value = i.value || '';
                   }
-                  addKeyValue(title, value, orderRow, 3);
+                  addMeasurementKeyValue(title, value, orderRow, columnIndex);
                   orderRow++;
                 }
               });
@@ -3054,7 +3228,7 @@ export class ExcelGenerator {
                   if (item.mfCode) {
                     title += ` (${item.mfCode})`;
                   }
-                  addSectionTitle(title, orderRow, 3);
+                  addSectionTitle(title, orderRow, columnIndex, 5);
                   orderRow++;
                 } else {
                   if (
@@ -3150,7 +3324,7 @@ export class ExcelGenerator {
                     } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
                       if (this.hasLastLockedField(item)) {
                         value = this.removeHTMLContext(
-                          filters.allowance([
+                          filters.allowanceForExcel([
                             getNumericAllowanceConv(
                               this.getLastLockedField(item),
                               this.manufacturerData
@@ -3161,14 +3335,14 @@ export class ExcelGenerator {
                         value +=
                           '\n' +
                           this.removeHTMLContext(
-                            filters.allowance([
+                            filters.allowanceForExcel([
                               getLastLockedField(item),
                               item.isDividedByTwo,
                             ])
                           );
                       } else {
                         value = this.removeHTMLContext(
-                          filters.allowance([
+                          filters.allowanceForExcel([
                             getNumericAllowanceConv(
                               item.value,
                               this.manufacturerData
@@ -3180,7 +3354,7 @@ export class ExcelGenerator {
                     } else if (item.inputType == 'TRY_ON_ADJUSTMENT') {
                       if (this.hasLastLockedField(item)) {
                         value = this.removeHTMLContext(
-                          filters.tryon([
+                          filters.tryonExcel([
                             getTryonSizeConv(item.value, this.manufacturerData),
                             item.isDividedByTwo,
                           ])
@@ -3188,14 +3362,14 @@ export class ExcelGenerator {
                         value +=
                           '\n' +
                           this.removeHTMLContext(
-                            filters.tryon([
+                            filters.tryonExcel([
                               getLastLockedField(item),
                               item.isDividedByTwo,
                             ])
                           );
                       } else {
                         value = this.removeHTMLContext(
-                          filters.tryon([
+                          filters.tryonExcel([
                             getTryonSizeConv(item.value, this.manufacturerData),
                             item.isDividedByTwo,
                           ])
@@ -3288,11 +3462,21 @@ export class ExcelGenerator {
                     if (this.isDifferentFromDefault(item)) {
                       title += '⚠️';
                     }
-                    title += '🛒';
+                    title += '🧥';
                     title += this.capitalizeWords(item.name);
                     value = item.value || '';
                   }
-                  addKeyValue(title, value, orderRow, 3);
+                  let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
+                  if (checkFunctionResult && checkFunctionResult.length == 5) {
+                    addKeyValueParts(
+                      title,
+                      checkFunctionResult,
+                      orderRow,
+                      columnIndex
+                    );
+                  } else {
+                    addMeasurementKeyValue(title, value, orderRow, columnIndex);
+                  }
                   orderRow++;
                 }
               });

@@ -61,16 +61,13 @@
                       <v-list-item-icon>
                         <v-icon
                           :color="
-                            selectedItem === menuItem.path
-                              ? undefined
-                              : 'grey lighten-1'
+                            selectedItem === menuItem.path ? undefined : 'grey'
                           "
                           size="16"
                         >
                           {{ menuItem.icon }}
                         </v-icon>
                       </v-list-item-icon>
-                      <!-- <div class="item-tab"></div> -->
                       <v-list-item-title>
                         {{ menuItem.title }}
                       </v-list-item-title>
@@ -201,15 +198,15 @@
           has been added to your account!
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
-          Review the settings carefully to see
+          Please review this manufacturer's settings carefully
           <br />
-          additional options and ensure accuracy
+          to ensure accuracy and apply detailed preferences.
         </v-card-text>
-        <v-card-actions class="justify-center pb-6">
+        <v-card-actions class="justify-center pt-0 pb-7">
           <!-- <v-spacer></v-spacer> -->
           <v-btn @click="dialog = false">
-            <v-icon class="mr-2">mdi-cogs</v-icon>
-            Go to Settings
+            Review Settings
+            <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -323,7 +320,7 @@
             path: 'tryOn',
             icon: 'mdi-hanger',
           },
-          { separator: true, name: 'Fabric' },
+          { separator: true, name: 'CMT Fabric' },
           {
             title: 'CMT Fabric Suppliers',
             path: 'fabrics',
@@ -332,12 +329,12 @@
           {
             title: 'Purchase Orders',
             path: 'fabricPos',
-            icon: 'mdi-file-document-multiple-outline',
+            icon: 'mdi-text-box-outline',
           },
           {
             title: 'Fabric Lengths',
             path: 'fabricQuantities',
-            icon: 'mdi-ruler',
+            icon: 'mdi-tape-measure',
           },
           { separator: true, name: 'Work Flow' },
           {

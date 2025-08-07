@@ -6,7 +6,7 @@
     scrollable
     fullscreen
   >
-    <v-card>
+    <v-card translate="no">
       <!-- TOOLBAR -->
       <v-toolbar
         height="46"
@@ -213,7 +213,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        <date-span :date="garment.retNeedByDate" />
+                        {{ garment.retNeedByDate }}
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -657,7 +657,6 @@
       UserGeneratedFormFields,
       UserGeneratedFormFieldsTwoLine,
       DownloadPdfSnack,
-      DateSpan,
     },
     data() {
       return {

@@ -25,7 +25,9 @@
           </v-card>
           <v-card v-if="isAnyDraft" outlined class="mt-2">
             <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" class="mb-1">mdi-publish</v-icon>
+              <v-icon size="22" color="draft" class="mb-1">
+                mdi-file-upload-outline
+              </v-icon>
               Publish All
             </v-btn>
           </v-card>
@@ -317,6 +319,7 @@
                       @mouseenter="highlightHint = false"
                       :class="{ 'drag-cursor': drag || dragItem }"
                     >
+
                       <!-- Add Field Icon - Top of Main List -->
                       <div
                         v-if="curSectionFields.length !== 0"
@@ -335,6 +338,7 @@
                       v-if="topFields.length !== 0"
                       class="add-field-show"
                       :class="{ hide: dragItem || drag }"
+
                     >
                       <v-icon
                         :color="

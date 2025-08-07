@@ -42,7 +42,6 @@
 .fit-content {
   max-width: fit-content;
 }
-
 //GOOGLE TRANSLATION
 
 //* Target the Google Translate hover box */
@@ -116,7 +115,6 @@ html {
 }
 
 .date-sep {
-  // margin: 0 1px;
   color: rgba(0, 0, 0, 0.68);
 }
 
@@ -340,6 +338,10 @@ a.back-link {
 .v-list-item--disabled {
   opacity: 0.5;
 }
+.language-dropdown .v-list {
+  display: inline-block;
+}
+
 
 .v-list,
 .v-list--dense {
@@ -613,7 +615,6 @@ $notice-background-red: #f8f2f2;
     #050b2b
   ) !important;
 }
-
 .free-tier-chip {
   background: linear-gradient(
     195deg,
@@ -1631,12 +1632,17 @@ tr {
 }
 
 // autocomplete field placement
-.v-select.v-text-field:not(.v-text-field--single-line) div.v-select__slot input {
+.v-select.v-text-field:not(.v-text-field--single-line)
+  div.v-select__slot
+  input {
   margin-top: 2px;
 }
 
 // same for icon in outlined
-.v-text-field--outlined:not(.v-input--dense):not(.v-textarea).v-text-field--enclosed div.v-input__prepend-inner {
+.v-text-field--outlined:not(.v-input--dense):not(
+    .v-textarea
+  ).v-text-field--enclosed
+  div.v-input__prepend-inner {
   margin-top: 9px !important;
 }
 
@@ -1681,22 +1687,19 @@ tr {
   opacity: 0.5;
 }
 
-.v-text-field.v-select:not(.v-autocomplete) {
+.v-text-field.v-select {
   * {
     cursor: pointer !important;
   }
 }
 
 .v-text-field--outlined.v-input--dense .v-label {
-  top: 9px !important;
+  top: 8px !important;
 }
-
-.v-text-field--enclosed.v-input--dense:not(
-    .v-text-field--solo
-  ).v-text-field--outlined
-  .v-input__prepend-inner {
-  margin-top: 6px;
-}
+// margin top for icon on dense field
+// .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner {
+//   margin-top: 6px;
+// }
 
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {

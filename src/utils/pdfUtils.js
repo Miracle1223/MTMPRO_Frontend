@@ -2,7 +2,9 @@ import { getValues, isNullish } from '@/utils/utils';
 
 const checkEmpty = function (field) {
   const value =
-    field.selectedItem || (field.inputType != 'MULTI_SELECT' && field.value);
+    field.selectedItem ||
+    (field.inputType != 'MULTI_SELECT' && field.value) ||
+    (field.inputType == 'MULTI_SELECT' && field.value.length > 0);
   if (
     (!value && value !== '0' && value !== 0) ||
     (value && value.length === 0) ||

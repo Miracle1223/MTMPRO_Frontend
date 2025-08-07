@@ -29,7 +29,9 @@
       </v-card>
       <v-card v-if="isAnyDraft" outlined class="mt-2">
         <v-btn height="70" width="100" text @click="$emit('publish-all')">
-          <v-icon size="20" class="mb-1">mdi-publish</v-icon>
+          <v-icon size="20" color="draft" class="mb-1">
+            mdi-file-upload-outline
+          </v-icon>
           Publish All
         </v-btn>
       </v-card>
