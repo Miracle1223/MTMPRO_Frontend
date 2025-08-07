@@ -11,7 +11,10 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     loading: false,
-
+    scrollPosition: {
+      x: 0,
+      y: 0,
+    },
     storeId: parseInt(localStorage.getItem('storeIdLocal')) || null,
     store: null,
 
@@ -52,6 +55,9 @@ export default new Vuex.Store({
     },
     setGarmentsCount(state, count) {
       state.garmentsCount = count;
+    },
+    setScrollPosition(state, position) {
+      state.scrollPosition = position;
     },
     setLoading(state, isLoading) {
       state.loading = isLoading;
@@ -197,6 +203,9 @@ export default new Vuex.Store({
   actions: {
     setLoading(context, isLoading) {
       context.commit('setLoading', isLoading);
+    },
+    setScrollPosition(context, position) {
+      context.commit('setScrollPosition', position);
     },
     setStoreId(context, storeId) {
       context.commit('setStoreId', storeId);
@@ -470,6 +479,7 @@ export default new Vuex.Store({
     },
   },
   getters: {
+    scrollPosition: (state) => state.scrollPosition,
     isLoading: (state) => state.loading,
     garmentsCount: (state) => state.garmentsCount,
 

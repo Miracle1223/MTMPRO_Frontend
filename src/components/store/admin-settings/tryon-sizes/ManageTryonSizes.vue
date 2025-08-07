@@ -197,7 +197,7 @@
   import TryonSizeRenameTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeRenameTemplateModal.vue';
   import DialogEditMeasurement from '@/components/store/edit-form/DialogEditMeasurements';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
-  import { mapGetters } from 'vuex';
+  import { mapGetters, mapMutations } from 'vuex';
   import mixin from '@/utils/mixin';
 
   export default {
@@ -244,6 +244,7 @@
         'storeId',
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
+        'scrollPosition',
       ]),
       dataforTable() {
         this.items.forEach((el) => {
@@ -253,6 +254,7 @@
       },
     },
     methods: {
+      ...mapMutations(['setScrollPosition']),
       async AddTemplate(val) {
         let newTemplate;
         if (!val.response[0].manufacturer) {
@@ -325,6 +327,10 @@
         }
       },
       async EditMMTemplate(val) {
+        this.setScrollPosition({
+          x: 0,
+          y: window.scrollY,
+        });
         const vm = this;
         const mmfId =
           val?.mmfId || (typeof val.id === 'number' ? val.id : undefined);
@@ -402,6 +408,10 @@
         }, 0);
       },
       async EditTemplate(val) {
+        this.setScrollPosition({
+          x: 0,
+          y: window.scrollY,
+        });
         const vm = this;
         vm.btnloader = val.id;
         vm.templateMode = true;
@@ -712,6 +722,9 @@
       },
       close() {
         this.templateMode = false;
+        this.$nextTick(() => {
+          window.scrollTo({ top: this.scrollPosition.y });
+        });
       },
       async copyTemplate(item) {
         if (item.hasOwnProperty('isMMF')) {
