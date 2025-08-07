@@ -4,8 +4,6 @@
     <v-btn @click="isOpen = true" class="ml-2" icon>
       <v-icon size="20">mdi-web</v-icon>
     </v-btn>
-    {{ storeDateFormat }}
-
     <v-dialog v-model="isOpen" max-width="350">
       <v-card class="pa-1">
         <v-card-title>International User Settings</v-card-title>
