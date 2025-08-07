@@ -51,7 +51,18 @@
               @enable-preview="activePreviewMode"
               @publish-all="publishAll"
               @fetch-fields="fetchFields"
+              :sectionFields="sectionFields"
+              @updateSectionFields="
+                (updatedSectionField) => (sectionFields = updatedSectionField)
+              "
+              @updateMainFields="
+                (updatedMainField) => {
+                  mainFields = updatedMainField;
+                  measurementFields = updatedMainField;
+                }
+              "
               :fields="measurementFields"
+              :mainFields="mainFields"
               :showManuCode="showManuCode"
               :formId="formId"
               :isDisplayPostureFieldValue="isDisplayPostureField"
@@ -120,6 +131,8 @@
         garmentTypeTemplateId: 0,
         newMsmntFieldObject: null,
         measurementFields: null,
+        mainFields: null,
+        sectionFields: null,
         isLoading: false,
         dialog: false,
         savingData: false,
@@ -252,6 +265,8 @@
             `/stores/mm-form-fields/${vm.storeId}`
           );
           vm.measurementFields = resp.data;
+          vm.mainFields = vm.measurementFields.filter((el) => !el.sectionId);
+          vm.sectionFields = vm.measurementFields.filter((el) => el.sectionId);
           vm.isLoading = false;
         } catch (error) {
           const obj = {
@@ -269,12 +284,20 @@
             'Content-Type': 'application/json',
           },
         };
-        const gttToFields = vm.measurementFields.map((f, i) => {
+        const msmntGttToFields = vm.measurementFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
           obj.displayOrder = i + 1;
           return obj;
         });
+        const sectionGttToFields = vm.sectionFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          obj.sectionId = f.sectionId;
+          return obj;
+        });
+        const gttToFields = msmntGttToFields.concat(sectionGttToFields);
         let payload = {
           fields: gttToFields,
         };
