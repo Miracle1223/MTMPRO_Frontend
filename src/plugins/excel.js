@@ -3000,7 +3000,7 @@ export class ExcelGenerator {
                 title += this.capitalizeWords(item.name);
                 value = item.value || '';
               }
-              if (typeof value == 'undefined') {
+              if (typeof value == 'undefined' || value == null) {
                 value = '';
               }
               let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
@@ -3474,7 +3474,7 @@ export class ExcelGenerator {
                     title += this.capitalizeWords(item.name);
                     value = item.value || '';
                   }
-                  if (typeof value == 'undefined') {
+                  if (typeof value == 'undefined' || value == null) {
                     value = '';
                   }
                   let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
