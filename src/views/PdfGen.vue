@@ -4599,7 +4599,8 @@
   }
 
   .pdfgen * {
-    font-family: 'Lato', sans-serif !important;
+    font-family: 'Lato', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC',
+      'Noto Sans TC' !important;
   }
 
   .v-list::v-deep {
