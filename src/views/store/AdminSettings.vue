@@ -190,11 +190,11 @@
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
-        <v-card-title class="pb-0 pt-5 justify-center">
+        <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
           <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 mt-n1">
+        <v-card-text class="text-center pt-0 caption">
           has been added to your account!
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>

@@ -2918,7 +2918,8 @@
             this.garment.garmentType === 'composite')
         ) {
           const UDT = this.lockedData.filter(
-            (el) => el.type === 'DESIGN_OPTION'
+            (el) =>
+              el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
           );
           UDT.forEach((el) => {
             if (
@@ -4598,7 +4599,8 @@
   }
 
   .pdfgen * {
-    font-family: 'Lato', sans-serif !important;
+    font-family: 'Lato', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC',
+      'Noto Sans TC' !important;
   }
 
   .v-list::v-deep {

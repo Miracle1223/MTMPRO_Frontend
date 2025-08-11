@@ -259,17 +259,18 @@
         }
       },
       async saveCompanyFileType() {
-        if (this.companyMail && this.storeId && this.companyFileType) {
+        if (this.companyFileType) {
           try {
             const payload = {
-              storeId: this.storeId,
-              email: this.companyMail,
-              fileType: this.companyFileType,
+              attachFileType: this.companyFileType,
             };
-            const resp = await this.$http.post('/stores/email', payload);
-            if (resp.data && resp.data.store) {
+            const resp = await this.$http.put(
+              `/manufacturers/attach-file-type/${this.manufacturer.id}`,
+              payload
+            );
+            if (resp.data) {
               const obj = {
-                message: `Response email for ${resp.data.store.name} updated`,
+                message: `Email attachments type updated`,
                 color: 'success',
               };
               this.$root.openSnackbar(obj);
@@ -289,6 +290,7 @@
         try {
           const resp = await vm.$http.get(`/manufacturers/${vm.manu.id}`);
           const el = resp.data;
+          this.companyFileType = resp.data.attachFileType || 'pdf';
           const emails = await vm.getAllEmails(el.id);
           el.emails = [];
           el.carbonType = `cc`;
@@ -344,7 +346,6 @@
           const resp = await this.$http.get(`/stores/email/${this.storeId}`);
           if (resp.data[0] && resp.data[0].email) {
             this.companyMail = resp.data[0].email;
-            this.companyFileType = resp.data[0].fileType || 'pdf';
           }
         } catch (error) {
           const obj = {

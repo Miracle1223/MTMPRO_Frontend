@@ -467,7 +467,9 @@ export class ExcelGenerator {
       ((this.garment.form && this.garment.form.compositeGarmentType) ||
         this.garment.garmentType === 'composite')
     ) {
-      const UDT = this.lockedData.filter((el) => el.type === 'DESIGN_OPTION');
+      const UDT = this.lockedData.filter(
+        (el) => el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
+      );
       UDT.forEach((el) => {
         if (
           el.inputType === 'MULTI_SELECT' &&
@@ -504,15 +506,21 @@ export class ExcelGenerator {
         } else if (
           el.inputType === 'MULTI_SELECT' &&
           el.value &&
-          this.garment.garmentStatus === 'locked'
+          this.garment.garmentStatus === 'locked' &&
+          typeof el.value != 'object'
         ) {
           el.options = el.options || (el.field && el.field.options);
           parseWriteInContentForMultiSelect(el, el);
           let gtfselArray;
-          if (el.value.charAt(0) === '[') {
-            gtfselArray = getParsedJson(el.value);
-          } else {
-            gtfselArray = el.value.split(',');
+          try {
+            if (el.value.charAt(0) === '[') {
+              gtfselArray = getParsedJson(el.value);
+            } else {
+              gtfselArray = el.value.split(',');
+            }
+          } catch (ex) {
+            console.error(ex);
+            console.log('a', el.value);
           }
           const selectedArray = [];
           gtfselArray.forEach((element) => {
@@ -2992,7 +3000,7 @@ export class ExcelGenerator {
                 title += this.capitalizeWords(item.name);
                 value = item.value || '';
               }
-              if (typeof value == 'undefined') {
+              if (typeof value == 'undefined' || value == null) {
                 value = '';
               }
               let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
@@ -3310,15 +3318,18 @@ export class ExcelGenerator {
                             }
                           });
                         } else {
-                          item.selectedItem.forEach((it, index1) => {
-                            if (it.isWriteInContentField) {
-                              value +=
-                                it.value + ' ' + it.mfCode ||
-                                '' + ' ' + it.writeInContent + '\n';
-                            } else {
-                              value += it.value + ' ' + it.mfCode || '' + '\n';
-                            }
-                          });
+                          if (item.selectedItem) {
+                            item.selectedItem.forEach((it, index1) => {
+                              if (it.isWriteInContentField) {
+                                value +=
+                                  it.value + ' ' + it.mfCode ||
+                                  '' + ' ' + it.writeInContent + '\n';
+                              } else {
+                                value +=
+                                  it.value + ' ' + it.mfCode || '' + '\n';
+                              }
+                            });
+                          }
                         }
                       }
                     } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
@@ -3466,6 +3477,9 @@ export class ExcelGenerator {
                     title += this.capitalizeWords(item.name);
                     value = item.value || '';
                   }
+                  if (typeof value == 'undefined' || value == null) {
+                    value = '';
+                  }
                   let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
                   if (checkFunctionResult && checkFunctionResult.length == 5) {
                     addKeyValueParts(
@@ -3506,6 +3520,7 @@ export class ExcelGenerator {
       return true;
     } catch (error) {
       console.error('Error generating Excel report:', error);
+      return false;
     }
   }
 
