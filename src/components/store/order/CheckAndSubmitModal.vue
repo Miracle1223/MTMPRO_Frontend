@@ -1242,6 +1242,8 @@
                   let excelData = await excelExport.process(true);
                   if (excelData) {
                     excelByteStr.push(excelData);
+                  } else {
+                    this.submittingStatus.compilingAndEmailingFailureCount++;
                   }
                 }
               }
