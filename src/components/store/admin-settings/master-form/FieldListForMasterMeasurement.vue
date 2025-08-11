@@ -16,22 +16,12 @@
       "
     >
       <div class="relative">
-        <div class="preview-btn-position">
-          <v-card outlined>
-            <v-btn height="70" class="preview-" text @click="activePreviewMode">
-              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-              Preview Form
-            </v-btn>
-          </v-card>
-          <v-card v-if="isAnyDraft" outlined class="mt-2">
-            <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" color="draft" class="mb-1">
-                mdi-file-upload-outline
-              </v-icon>
-              Publish All
-            </v-btn>
-          </v-card>
-        </div>
+        <sticky-buttons
+          forMeasurement
+          :isAnyDraft="isAnyDraft"
+          @preview-form="activePreviewMode"
+          @publish-all="publishAll"
+        />
       </div>
     </div>
 
@@ -429,6 +419,7 @@
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
+  import StickyButtons from '@/components/form-builder/StickyButtons.vue';
 
   export default {
     mixins: [checkApp],
@@ -439,6 +430,7 @@
       DialogDeleteItem,
       AddMeasurementFieldModal,
       ItemListChip,
+      StickyButtons,
     },
     props: {
       fields: {
@@ -477,6 +469,7 @@
         hoverTopField: false,
         hoverTopField1: false,
         clonedField: null,
+        forMeasurement: true,
       };
     },
     mounted() {
