@@ -407,6 +407,7 @@
                               getCustomerProfilesByFilter();
                             "
                             @update-profile="
+                              console.log('update-profile');
                               profileChanged = true;
                               getCustomerProfilesByFilter();
                               getDefaultCustomerProfilesByFilter();
@@ -3428,6 +3429,7 @@
         return false;
       },
       handleLinkApplied(data) {
+        console.log('handleLinkApplied');
         this.getDefaultCustomerProfilesByFilter();
         this.$emit('linked-applied', data);
       },
