@@ -50,6 +50,10 @@
     props: {
       activator: String,
       formId: Number,
+      isMMSection: {
+        type: Boolean,
+        default: false,
+      },
     },
     data() {
       return {
@@ -89,10 +93,18 @@
         };
         try {
           vm.savingName = true;
-          const resp = await vm.$http.post(
-            `/${this.type}/measurement-section/${vm.formId}`,
-            payload
-          );
+          let resp;
+          if (this.isMMSection) {
+            resp = await vm.$http.post('/measurement/master/create-section', {
+              name: vm.name,
+              storeId: vm.storeId,
+            });
+          } else {
+            resp = await vm.$http.post(
+              `/${this.type}/measurement-section/${vm.formId}`,
+              payload
+            );
+          }
           const obj = {
             message: 'Section added',
             color: 'success',
@@ -119,10 +131,21 @@
         };
         try {
           vm.savingName = true;
-          const resp = await vm.$http.put(
-            `/${this.type}/measurement-section/${vm.formId}`,
-            payload
-          );
+          let resp;
+          if (this.isMMSection) {
+            resp = await vm.$http.put(
+              `/measurement/master/MMsection/${vm.storeId}`,
+              {
+                sectionId: vm.sectionId,
+                name: vm.name,
+              }
+            );
+          } else {
+            resp = await vm.$http.put(
+              `/${this.type}/measurement-section/${vm.formId}`,
+              payload
+            );
+          }
           const obj = {
             message: 'Section updated',
             color: 'success',
