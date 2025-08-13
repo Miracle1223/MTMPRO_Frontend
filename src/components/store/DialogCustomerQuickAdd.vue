@@ -241,7 +241,6 @@
             let defaultForm = {
               id: null,
               firstName: element.firstName,
-              middleName: null,
               lastName: element.lastName,
               title: null,
               company: null,
