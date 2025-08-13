@@ -3318,15 +3318,18 @@ export class ExcelGenerator {
                             }
                           });
                         } else {
-                          item.selectedItem.forEach((it, index1) => {
-                            if (it.isWriteInContentField) {
-                              value +=
-                                it.value + ' ' + it.mfCode ||
-                                '' + ' ' + it.writeInContent + '\n';
-                            } else {
-                              value += it.value + ' ' + it.mfCode || '' + '\n';
-                            }
-                          });
+                          if (item.selectedItem) {
+                            item.selectedItem.forEach((it, index1) => {
+                              if (it.isWriteInContentField) {
+                                value +=
+                                  it.value + ' ' + it.mfCode ||
+                                  '' + ' ' + it.writeInContent + '\n';
+                              } else {
+                                value +=
+                                  it.value + ' ' + it.mfCode || '' + '\n';
+                              }
+                            });
+                          }
                         }
                       }
                     } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
@@ -3517,6 +3520,7 @@ export class ExcelGenerator {
       return true;
     } catch (error) {
       console.error('Error generating Excel report:', error);
+      return false;
     }
   }
 

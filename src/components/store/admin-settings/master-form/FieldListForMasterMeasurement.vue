@@ -51,7 +51,65 @@
       </div></v-card-text
     > -->
     <!-- Add field from another form btn -->
-    <div class="text-right mt-2 mb-n2">
+    <div class="d-flex justify-space-between align-center mt-4 mb-n2">
+      <div class="d-flex align-center">
+        <v-btn
+          class=""
+          @click="
+            $refs.addSectionModal.open(
+              isGarmentTypePage ? 'garment-types' : 'forms',
+              'create_section',
+              null
+            )
+          "
+          :block="$vuetify.breakpoint.xs"
+        >
+          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+            mdi-format-list-group
+          </v-icon>
+          Add Tab Section
+        </v-btn>
+        <!-- Section Chips -->
+        <v-chip-group
+          v-if="sections.length"
+          v-model="sectionId"
+          @change="handleChangeSection"
+          row
+          class="ml-3 section-chips"
+          mandatory
+        >
+          <draggable
+            :list="sections"
+            animation="200"
+            v-bind="{ animation: 200, scroll: true }"
+            handle=".handle"
+            force-fallback="true"
+            @change="handleUpdateSectionOrder"
+          >
+            <v-chip
+              v-for="(section, index) in sections"
+              :disabled="isDeleting"
+              :key="section.id"
+              :value="section.id"
+              :outlined="sectionId !== section.id"
+              :class="{ 'white--text': sectionId === section.id }"
+              color="section"
+              :ripple="false"
+            >
+              <v-icon
+                class="handle move"
+                size="18"
+                left
+                :color="sectionId === section.id ? '#b1cadf' : 'grey lighten-1'"
+              >
+                mdi-drag-vertical
+              </v-icon>
+              {{ section.name }}
+              <span v-if="index == 0">&nbsp;(default)</span>
+            </v-chip>
+          </draggable>
+        </v-chip-group>
+      </div>
       <v-btn
         depressed
         @click="$refs.addMeasurementFieldModal.open(false)"
@@ -70,7 +128,7 @@
       :style="hideFieldHint ? 'overflow: hidden' : ''"
     >
       <!-- Empty State -->
-      <v-card flat v-if="fields.length === 0">
+      <v-card flat v-if="fields.length === 0 && allFields.length === 0">
         <v-card-text>
           <div class="mb-4">
             This measurement form is empty. Add a field to get started.
@@ -84,7 +142,7 @@
       <v-list
         class="py-0 field-list"
         @mouseenter="highlightHint = false"
-        v-if="fields.length !== 0"
+        v-if="allFields.length !== 0"
         :class="{ 'hide-last-border': drag }"
       >
         <!-- Add Field Between (top) -->
@@ -123,9 +181,10 @@
           </v-fade-transition>
         </div>
         <draggable
-          :list="fields"
+          :list="allFields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
+          group="fields"
           @start="
             drag = true;
             hideFieldHint = true;
@@ -138,249 +197,281 @@
           force-fallback="true"
           @change="updateDragSortOrder"
         >
-          <!-- <transition-group name="field" tag="div"> -->
-          <!-- Form Fields -->
-          <div v-for="field in fields" :key="field.id" class="field">
-            <!-- Field Item -->
-            <v-list-item class="form-item">
-              <v-list-item-icon
-                :class="{ 'hover-toggle': !isIos && !isMobile }"
-                @mousedown="dragItem = true"
-                @mouseup="dragItem = false"
-                @mouseleave="dragItem = false"
-              >
-                <v-icon class="handle move" size="22" color="grey">
-                  mdi-drag-vertical
-                </v-icon>
-              </v-list-item-icon>
-              <v-list-item-content
-                :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
-              >
-                <div class="d-flex flex-row">
-                  <v-menu
-                    bottom
-                    offset-y
-                    open-delay="300"
-                    transition="slide-y-transition"
-                    max-width="728"
-                    open-on-hover
-                  >
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-chip
-                        small
-                        label
-                        color="grey lighten-4"
-                        v-on="on"
-                        v-bind="attrs"
-                        v-show="field.logic && isLogicField"
-                        class=""
-                        :class="['align-self-center logic-chip']"
+          <transition-group name="field" tag="div">
+            <div v-for="(field, index) in allFields" :key="field.id">
+              <div v-if="field.isSection">
+                <!-- To add Item at top -->
+                <div v-if="index == 0">
+                  <AddItemBetween
+                    :fieldId="topFieldHighlightId"
+                    :dragItem="dragItem"
+                    :drag="drag"
+                    :highlightHint.sync="highlightHint"
+                    :hoverAddField.sync="hoverAddField"
+                    @add-field="createNewField()"
+                  />
+                </div>
+                <v-card tile flat v-if="curSection" class="sub-field">
+                  <!-- Section toolbar and fields -->
+                  <v-toolbar dense color="formBuilderSection">
+                    <div class="d-flex align-center">
+                      <v-icon
+                        @mousedown="dragItem = true"
+                        @mouseup="dragItem = false"
+                        @mouseleave="dragItem = false"
+                        class="sub-field-drag"
+                        size="22"
+                        color="white"
+                        :class="[
+                          {
+                            'hover-toggle': !isIos && !isMobile,
+                            hide: drag,
+                          },
+                          'handle move',
+                          'sub-field-drag',
+                        ]"
                       >
-                        <v-icon size="17" v-on="on" color="grey lighten-1">
-                          mdi-tournament
-                        </v-icon>
-                      </v-chip>
-                    </template>
-                    <v-card>
+                        mdi-drag-vertical
+                      </v-icon>
+                      <v-card-text class="sub-field-title pa-0">
+                        {{ sectionName }}
+                      </v-card-text>
+                    </div>
+                    <div
+                      :class="[
+                        { 'hover-toggle': !isIos && !isMobile, hide: drag },
+                        'ml-auto d-flex',
+                      ]"
+                    >
+                      <v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                            v-bind="attrs"
+                            v-on="on"
+                            icon
+                            small
+                            dark
+                            @click="handleEditSection"
+                            class="mr-2"
+                          >
+                            <v-icon size="14">mdi-form-textbox</v-icon>
+                          </v-btn>
+                        </template>
+                        <span>Rename</span>
+                      </v-tooltip>
+                      <v-tooltip
+                        bottom
+                        :disabled="!curSectionFields.length"
+                        max-width="200"
+                      >
+                        <template v-slot:activator="{ on, attrs }">
+                          <div v-bind="attrs" v-on="on">
+                            <v-btn
+                              :dark="!!curSectionFields.length"
+                              :class="{
+                                white: !curSectionFields.length,
+                              }"
+                              icon
+                              small
+                              class="error--text"
+                              @click="deleteSection"
+                              :disabled="!!curSectionFields.length"
+                            >
+                              <v-icon size="14" color="error">
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </v-btn>
+                          </div>
+                        </template>
+                        <span>
+                          This section cannot be deleted until all fields are
+                          removed
+                        </span>
+                      </v-tooltip>
+                    </div>
+                  </v-toolbar>
+                  <!-- Empty State -->
+                  <v-card-text class="sub-field-text">
+                    <v-card flat v-if="curSectionFields.length === 0">
                       <v-card-text>
-                        <LogicDescription :logicObj="logicObj(field)" />
+                        <v-btn
+                          color="primary"
+                          outlined
+                          @click="createNewSectionField()"
+                        >
+                          <v-icon left size="16">mdi-plus</v-icon>
+                          Add Field to Tab Section
+                        </v-btn>
                       </v-card-text>
                     </v-card>
-                  </v-menu>
-                  <v-list-item-title class="grey--text text--darken-3">
-                    <div :class="field.mfCode ? 'mt-1' : ''">
-                      <span
-                        :class="{
-                          'font-weight-bold': field.inputType == 'SECTION',
-                        }"
-                      >
-                        {{ field.name }}
-                      </span>
-                      <span
-                        v-if="field.required"
-                        style="margin-left: -1px"
-                        class="error--text"
-                      >
-                        *
-                      </span>
-                      <span
-                        v-if="clonedField && field.name === clonedField.name"
-                      >
-                        (cloned)
-                      </span>
-                      <ItemListChip
-                        v-if="field.status === 'draft'"
-                        name="Draft"
-                        color="draft"
-                        class="ml-1"
-                      />
-                      <ItemListChip
-                        v-if="
-                          field.options &&
-                          field.options.some(
-                            (option) => option.status === 'draftItem'
-                          )
+                    <v-list
+                      class="py-0 field-list"
+                      @mouseenter="highlightHint = false"
+                      :class="{ 'drag-cursor': drag || dragItem }"
+                    >
+
+                      <!-- Add Field Icon - Top of Main List -->
+                      <div
+                        v-if="curSectionFields.length !== 0"
+                        class="add-field-target"
+                        @mouseenter="
+                          hoverSectionField = true;
+                          highlightHint = true;
                         "
-                        name="Draft Items"
-                        color="draft"
-                        class="ml-1"
-                      />
-                    </div>
-                    <div
-                      class="caption text-capitalize"
-                      style="margin-top: -2px"
-                      v-if="
-                        field.inputType === 'NUMERIC' &&
-                        field.measurementType &&
-                        field.measurementType !== 'Other'
-                      "
+                        @mouseleave="
+                          hoverSectionField = false;
+                          highlightHint = false;
+                        "
+                        @click="createNewSectionField()"
+                      ></div>
+                      <!-- <div
+                      v-if="topFields.length !== 0"
+                      class="add-field-show"
+                      :class="{ hide: dragItem || drag }"
+
                     >
-                      {{ field.measurementType }}
-                    </div>
-                    <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
-                    >
-                      Skin + Allowance
-                    </div>
-                    <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-if="field.mfCode"
-                    >
-                      {{ field.mfCode }}
-                    </div>
-                  </v-list-item-title>
-                </div>
-              </v-list-item-content>
-              <!-- field type -->
-              <v-list-item-content
-                v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
-              >
-                <v-list-item-title class="grey--text">
-                  <div v-if="field.inputType == 'ALPHA_NUM'">Text</div>
-                  <div v-else-if="field.inputType == 'TEXT'">
-                    Formatted Notes
-                  </div>
-                  <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                    Select One
-                  </div>
-                  <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                    Select Many
-                  </div>
-                  <div v-else-if="field.inputType == 'NUMERIC'">
-                    Measurement
-                  </div>
-                  <div v-else-if="field.inputType == 'BOOLEAN'">Checkbox</div>
-                  <div v-else-if="field.inputType == 'SECTION'">
-                    Section Header
-                  </div>
-                  <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                    Measurement + Allowance
-                  </div>
-                  <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
-                    Try-on ± Adjustment
-                  </div>
-                  <div v-else-if="field.inputType == 'FIXED_VALUE'">
-                    Fixed Value
-                  </div>
-                  <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
-                    Alteration
-                  </div>
-                </v-list-item-title>
-              </v-list-item-content>
-              <v-list-item-icon
-                class="field-buttons"
-                :class="{ 'hover-toggle': !isIos && !isMobile }"
-                v-if="$vuetify.breakpoint.smAndUp"
-              >
-                <div v-if="!drag && !dragItem">
-                  <v-btn class="mr-2" @click="editField(field)" small>
-                    <v-icon left size="14">mdi-pencil</v-icon>
-                    Edit
-                  </v-btn>
-                  <v-btn class="mr-2" @click="copyField(field)" small>
-                    <v-icon left size="14">mdi-content-copy</v-icon>
-                    Clone
-                  </v-btn>
-                  <v-btn
-                    icon
-                    small
-                    @click="
-                      $refs.removeModal.open(), (fieldToBeRemoved = field)
-                    "
-                    color="error"
-                  >
-                    <v-icon size="15" color="error">
-                      mdi-trash-can-outline
-                    </v-icon>
-                  </v-btn>
-                </div>
-              </v-list-item-icon>
-              <!-- mobile buttons -->
-              <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
-                <v-btn
-                  icon
-                  small
-                  id="copy-option-button"
-                  class="mr-4"
-                  @click="copyField(field)"
+                      <v-icon
+                        :color="
+                          !highlightHint
+                            ? 'grey lighten-3'
+                            : highlightHint && hoverSectionField
+                            ? 'primary darken-1'
+                            : 'grey lighten-1'
+                        "
+                        size="21"
+                        :class="{ 'hover-icon': !dragItem && !drag }"
+                        class=""
+                      >
+                        mdi-plus-box
+                      </v-icon>
+                      <v-fade-transition>
+                        <div class="divider" v-show="hoverSectionField"></div>
+                      </v-fade-transition>
+                    </div> -->
+                      <draggable
+                        :list="curSectionFields"
+                        animation="200"
+                        v-bind="{ animation: 200, scroll: true }"
+                        group="fields"
+                        @start="drag = true"
+                        @end="drag = false"
+                        handle=".handle"
+                        force-fallback="true"
+                        @change="updateDragSortOrderToggleFields"
+                      >
+                        <transition-group name="field" tag="div">
+                          <!-- Section Fields -->
+                          <div
+                            v-for="secFields in curSectionFields"
+                            :key="secFields.id"
+                            class="field"
+                          >
+                            <!-- Field Item - Tab list Item -->
+                            <FieldListItem
+                              :field="secFields"
+                              :drag="drag"
+                              :dragItem="dragItem"
+                              :clonedField="clonedField"
+                              :isLogicField="isLogicField"
+                              :logicObj="logicObj(secFields)"
+                              @edit-field="editField"
+                              @copy-field="copyField"
+                              @update-drag-item="dragItem = $event"
+                              @open-delete-dialog="openDeleteDialog"
+                            />
+
+                            <!-- Add Item in Tab Section -->
+                            <div class="nudge-section-icon">
+                              <AddItemBetween
+                                :fieldId="secFields.id"
+                                :dragItem="dragItem"
+                                :drag="drag"
+                                :highlightHint.sync="highlightHint"
+                                :hoverAddField.sync="hoverAddField"
+                                @add-field="addSectionFieldInbetween(secFields)"
+                              />
+                            </div>
+                          </div>
+                        </transition-group>
+                      </draggable>
+                    </v-list>
+                  </v-card-text>
+                </v-card>
+              </div>
+              <div v-else>
+                <!-- Main Fields Empty State -->
+                <v-list
+                  class="py-0 field-list"
+                  @mouseenter="highlightHint = false"
+                  v-if="allFields.length !== 0"
+                  :class="{ 'drag-cursor': drag || dragItem }"
                 >
-                  <v-icon size="18">mdi-content-copy</v-icon>
-                </v-btn>
-                <v-btn
-                  icon
-                  small
-                  id="edit-option-button"
-                  class="mr-4"
-                  @click="editField(field)"
-                >
-                  <v-icon size="18">mdi-pencil</v-icon>
-                </v-btn>
-                <v-btn
-                  icon
-                  small
-                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
-                  color="error"
-                >
-                  <v-icon size="18" color="error">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </v-list-item-icon>
-            </v-list-item>
-            <!-- Add Field Icon Between -->
-            <div
-              class="add-field-target"
-              @click="addFieldInBetween(field)"
-              @mouseover="
-                hoverAddField = field.id;
-                highlightHint = true;
-              "
-              @mouseleave="
-                hoverAddField = false;
-                highlightHint = false;
-              "
-            ></div>
-            <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
-              <v-icon
-                :color="
-                  !highlightHint
-                    ? 'grey lighten-3'
-                    : highlightHint && hoverAddField === field.id
-                    ? 'primary darken-1'
-                    : 'grey lighten-1'
-                "
-                size="21"
-                class="hover-icon"
-              >
-                mdi-plus-box
-              </v-icon>
-              <v-fade-transition>
-                <div class="divider" v-show="hoverAddField === field.id"></div>
-              </v-fade-transition>
+                  <!-- Add Field Between (top) -->
+                  <div v-if="index && allFields[index - 1].isSection">
+                    <AddItemBetween
+                      :fieldId="allFields[index - 1].id"
+                      :dragItem="dragItem"
+                      :drag="drag"
+                      :highlightHint.sync="highlightHint"
+                      :hoverAddField.sync="hoverAddField"
+                      @add-field="addFieldInBetween(allFields[index - 1])"
+                    />
+                  </div>
+
+                  <div v-if="index == 0">
+                    <!-- Add Item at Top -->
+                    <AddItemBetween
+                      :fieldId="topFieldHighlightId"
+                      :dragItem="dragItem"
+                      :drag="drag"
+                      :highlightHint.sync="highlightHint"
+                      :hoverAddField.sync="hoverAddField"
+                      @add-field="createNewField()"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <!-- Field Item - Main Fields-->
+                    <FieldListItem
+                      :field="field"
+                      :drag="drag"
+                      :dragItem="dragItem"
+                      :clonedField="clonedField"
+                      :isLogicField="isLogicField"
+                      :logicObj="logicObj(field)"
+                      @edit-field="editField"
+                      @copy-field="copyField"
+                      @update-drag-item="dragItem = $event"
+                      @open-delete-dialog="openDeleteDialog"
+                    />
+                    <AddItemBetween
+                      :fieldId="field.id"
+                      :dragItem="dragItem"
+                      :drag="drag"
+                      :highlightHint.sync="highlightHint"
+                      :hoverAddField.sync="hoverAddField"
+                      @add-field="addFieldInBetween(field)"
+                    />
+                  </div>
+                  <!-- Form Fields -->
+                </v-list>
+              </div>
             </div>
-          </div>
-          <!-- </transition-group> -->
+            <!-- Empty Main Fields -->
+            <div v-if="!mainFields.length" key="empty-mainfield">
+              <v-card flat>
+                <v-card-text>
+                  <div class="mb-4">
+                    This measurement form is empty. Add a field to get started.
+                  </div>
+                  <v-btn outlined color="primary" @click="createNewField()">
+                    <v-icon left size="16">mdi-plus</v-icon>
+                    Add Field
+                  </v-btn>
+                </v-card-text>
+              </v-card>
+            </div>
+          </transition-group>
         </draggable>
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
@@ -397,6 +488,13 @@
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       ></field-modal>
+      <!-- Add Tab Section Modal -->
+      <add-section-modal
+        ref="addSectionModal"
+        :formId="formId"
+        isMMSection
+        @update-section="handleUpdateSection"
+      />
       <dialog-delete-item
         :isLoading="loadingRemove"
         :item="'field'"
@@ -409,7 +507,6 @@
 
 <script>
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
-  import LogicDescription from '@/components/form-builder/LogicDescription.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
   import { parseLogicString } from '@/utils/logicUtils';
   import AddMeasurementFieldModal from '@/components/form-builder/AddMeasurementFieldModal';
@@ -420,17 +517,22 @@
   import checkApp from '@/utils/checkApp';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
   import StickyButtons from '@/components/form-builder/StickyButtons.vue';
+  import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
+  import FieldListItem from '@/components/form-builder/FieldListItem.vue';
+  import AddItemBetween from '@/components/form-builder/AddItemBetween.vue';
 
   export default {
     mixins: [checkApp],
     components: {
       FieldModal,
       draggable,
-      LogicDescription,
       DialogDeleteItem,
       AddMeasurementFieldModal,
       ItemListChip,
       StickyButtons,
+      AddSectionModal,
+      FieldListItem,
+      AddItemBetween,
     },
     props: {
       fields: {
@@ -444,6 +546,14 @@
       newFieldObject: {
         type: Object,
         default: () => {},
+      },
+      sectionFields: {
+        type: Array,
+        default: () => [],
+      },
+      mainFields: {
+        type: Array,
+        default: () => [],
       },
       formId: Number,
       isDisplayPostureFieldValue: {
@@ -470,10 +580,18 @@
         hoverTopField1: false,
         clonedField: null,
         forMeasurement: true,
+        allFields: [],
+        sections: [],
+        sectionId: null,
+        isDeleting: false,
+        curSectionFields: [],
+        toggleSection: '',
+        topFieldHighlightId: _.uniqueId('topField'),
       };
     },
-    mounted() {
+    async mounted() {
       const vm = this;
+      await this.fetchAllSections();
       this.isDisplayPostureField = this.isDisplayPostureFieldValue;
       // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
       this.$watch(
@@ -485,6 +603,8 @@
         }
       );
       this.setOverflowOnVWindow();
+      // Initialize fields properly
+      this.updateFields();
     },
     computed: {
       ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
@@ -501,6 +621,12 @@
 
           return isFieldDraft || hasDraftOptions;
         });
+      },
+      curSection() {
+        return this.sections.find((el) => el.id === this.sectionId);
+      },
+      sectionName() {
+        return this.curSection ? this.curSection.name : '';
       },
     },
     methods: {
@@ -564,20 +690,71 @@
         } else {
           this.$set(field, 'createdBy', 'mtmproStoreUser');
         }
-        if (this.addFieldAfter) {
-          this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
+        if (!field.sectionId) {
+          if (this.addFieldAfter) {
+            this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
+            this.allFields.splice(this.addFieldAfter.sortOrder, 0, field);
+          } else {
+            this.fields.unshift(field);
+            this.allFields.splice(field.sortOrder - 1, 0, field);
+          }
         } else {
-          this.fields.unshift(field);
+          if (this.addFieldAfter) {
+            this.curSectionFields.splice(
+              this.addFieldAfter.sortOrder,
+              0,
+              field
+            );
+            const index = this.sectionFields.indexOf(this.addFieldAfter);
+            if (index !== -1) {
+              this.sectionFields.splice(index + 1, 0, field);
+            } else {
+              this.sectionFields.unshift(field);
+            }
+          } else {
+            this.curSectionFields.unshift(field);
+            this.sectionFields.unshift(field);
+          }
         }
-        this.$emit('updateSortOrder', field);
+
+        this.updateDragSortOrder();
+        // this.$emit('updateSortOrder', field);
         this.addFieldAfter = null;
       },
-      removeField() {
-        // when clicked remove --removeModal
-        this.loadingRemove = true;
+      openDeleteDialog(field) {
+        // Set the field to be removed
+        this.fieldToBeRemoved = field;
+        // Open the delete modal and pass the field name to show in the dialog
+        this.$refs.removeModal.open(field.name);
+      },
+      async removeField() {
         const field = this.fieldToBeRemoved;
-        this.$emit('deletefield', field);
-        this.fieldToBeRemoved = null;
+        this.loadingRemove = true;
+        const success = await this.$emit('deletefield', field);
+        if (success) {
+          // Remove from allFields
+          this.allFields = this.allFields.filter((f) => f.id !== field.id);
+          // Remove from curSectionFields if field belongs to a section
+          if (field.sectionId) {
+            this.curSectionFields = this.curSectionFields.filter(
+              (f) => f.id !== field.id
+            );
+            const updatedSectionFields = this.sectionFields.filter(
+              (f) => f.id !== field.id
+            );
+            this.$emit('updateSectionFields', updatedSectionFields);
+          }
+          this.loadingRemove = false;
+          this.fieldToBeRemoved = null;
+          this.$refs.removeModal.cancel();
+          this.updateDragSortOrder();
+        } else {
+          this.loadingRemove = false;
+          this.$root.openSnackbar({
+            message: 'Failed to delete field',
+            color: 'error',
+          });
+        }
       },
       resetRemovePrompt() {
         // being called via parent ( ManageTemplate.vue )
@@ -587,6 +764,7 @@
       createNewField() {
         const field = { ...this.newFieldObject };
         field.options = [...field.options];
+        field.sectionId = null; // Explicitly set sectionId to null for non-section fields
         this.$refs.fieldModal.open(field, 2);
       },
       addFieldInBetween(val) {
@@ -594,12 +772,22 @@
         const field = { ...this.newFieldObject };
         field.options = [...field.options];
         field['sortOrder'] = val.sortOrder + 1;
+        field.sectionId = val.sectionId; // Inherit sectionId from the field we're adding after
         this.$refs.fieldModal.open(field, 2);
       },
       updateDragSortOrder() {
-        this.fields.forEach((el, index) => {
+        this.allFields.forEach((el, index) => {
+          if (el.isSection) {
+            this.handleSectionSortOrderChange(index + 1);
+          }
+          {
+            el.sectionId = null;
+          }
           el.sortOrder = index + 1;
         });
+        const updatedMainFields = this.allFields.filter((el) => !el.isSection);
+
+        this.$emit('updateMainFields', updatedMainFields);
         this.$emit('updatedSortOrder');
       },
       async applyMeasurementField(fieldId) {
@@ -670,6 +858,229 @@
         });
         return obj;
       },
+      handleEditSection() {
+        const type = this.isGarmentTypePage ? 'garment-types' : 'forms';
+        this.$refs.addSectionModal.open(type, 'update_section', {
+          id: this.curSection.id,
+          name: this.sectionName,
+        });
+      },
+      createNewSectionField() {
+        if (!this.sectionId) {
+          return;
+        }
+
+        const field = {
+          ...this.newFieldObject,
+          isTopField: false,
+          sectionId: this.sectionId,
+        };
+        field.options = [...field.options];
+        this.$refs.fieldModal.open(field);
+      },
+      handleUpdateSection(formData) {
+        // Normalize to single object
+        const data = Array.isArray(formData) ? formData[0] : formData;
+        this.toggleSection = data?.toggleSection;
+        // this.isDisplayPostureField = formData?.isDisplayPostureField;
+        // this.form.toggleSection = formData?.toggleSection;
+        this.updateSection(data?.toggleSection);
+        this.updateFields();
+      },
+      updateSection(toggleSection) {
+        let sections = [];
+        try {
+          if (toggleSection) {
+            sections = JSON.parse(toggleSection);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+        this.sections = sections;
+        this.sections = this.sections.map((sec) => {
+          sec.sortOrder || (sec.sortOrder = 1);
+          sec.isSection = true;
+          return sec;
+        });
+        // const selectedSection = sections.find((el) => el.selected);
+        // this.sectionId = selectedSection ? selectedSection.id : null;
+
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
+        );
+
+        this.isDeleting = false;
+      },
+      updateFields() {
+        // includes fields & section fields
+        const updatedMainFields = this.fields
+          .map((field) => {
+            field.isSection = false;
+            return field;
+          })
+          .filter((field) => !field.sectionId);
+
+        if (this.curSection) {
+          updatedMainFields.splice(
+            this.curSection.sortOrder - 1,
+            0,
+            this.curSection
+          );
+        }
+        this.allFields = updatedMainFields;
+      },
+      async fetchAllSections() {
+        try {
+          const resp = await this.$http.post('/measurement/master/sections', {
+            storeId: this.storeId,
+          });
+          this.handleUpdateSection(resp.data);
+          return;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async handleChangeSection() {
+        if (!this.sectionId) {
+          // If sectionId is null or undefined, revert to the previous selection
+          this.$nextTick(() => {
+            this.sectionId = vm.previousSectionId;
+          });
+          return;
+        }
+
+        // Store the current sectionId as the previousSectionId before proceeding
+        this.previousSectionId = this.sectionId;
+
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
+        );
+        try {
+          const resp = await this.$http.put(
+            `/measurement/master/MMsection/${this.storeId}/${this.sectionId}`
+          );
+          this.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async handleUpdateSectionOrder() {
+        const vm = this;
+        try {
+          vm.isDeleting = true;
+          const resp = await vm.$http.put(
+            `/measurement/master/MMsection/order/${vm.storeId}`,
+            {
+              toggleSection: this.reorderSelectedSections(vm.sections),
+            }
+          );
+          const obj = {
+            message: 'Sections updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isDeleting = false;
+          vm.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      reorderSelectedSections(sections) {
+        let obj = JSON.parse(JSON.stringify(sections));
+        obj.forEach((section, index) => {
+          if (index == 0) {
+            section.selected = 1;
+          } else {
+            section.selected = 0;
+          }
+        });
+        return JSON.stringify(obj);
+      },
+      updateDragSortOrderToggleFields() {
+        if (!this.sectionId) {
+          return;
+        }
+        this.curSectionFields.forEach((el, index) => {
+          el.sortOrder = index + 1;
+          el.sectionId = this.sectionId;
+        });
+        const filteredSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId !== this.sectionId && el.sectionId
+        );
+        this.sectionFields.splice(0, this.sectionFields.length);
+        this.sectionFields.push(
+          ...filteredSectionFields,
+          ...this.curSectionFields
+        );
+
+        this.$emit('updatedSortOrder');
+      },
+      addSectionFieldInbetween(val) {
+        if (!this.sectionId) {
+          return;
+        }
+
+        this.addFieldAfter = val;
+        const field = {
+          ...this.newFieldObject,
+          isTopField: false,
+          sectionId: this.sectionId,
+        };
+        field.options = [...field.options];
+        field['sortOrder'] = val.sortOrder + 1;
+        this.$refs.fieldModal.open(field);
+      },
+      async deleteSection() {
+        try {
+          this.isDeleting = true;
+          const resp = await this.$http.post(
+            `/measurement/master/MMsection/delete/${this.storeId}/${this.curSection.id}`,
+            {
+              fieldIds: this.curSectionFields.map((el) => el.id),
+            }
+          );
+          const obj = {
+            message: 'Section deleted!',
+            color: 'success',
+          };
+          this.$root.openSnackbar(obj);
+          this.isDeleting = false;
+          this.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async handleSectionSortOrderChange(sortOrder) {
+        try {
+          const resp = await this.$http.put(
+            `/measurement/master/MMsection/sort/${this.storeId}/${this.sectionId}/${sortOrder}`
+          );
+          this.handleUpdateSection(resp.data);
+          //this.setInitialSection();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
     },
     filters: {
       inputType(v) {
@@ -681,6 +1092,37 @@
 
 <style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+  .section-chips::v-deep {
+    .v-chip {
+      box-shadow: none;
+    }
+
+    .v-slide-item--active,
+    .sortable-drag,
+    .sortable-chosen,
+    .sortable-ghost {
+      box-shadow: none !important;
+      border: 1px solid var(--v-section-base) !important;
+      border-radius: 20px !important;
+
+      &:before {
+        background: none;
+      }
+
+      &.v-chip--active {
+        background-color: var(--v-section-base) !important;
+        color: white !important;
+      }
+    }
+
+    .move.handle {
+      cursor: ew-resize;
+      margin-right: 4px;
+    }
+  }
+  .nudge-section-icon {
+    margin-left: -2px !important; // adjusts hover icon on left for border in tab section
+  }
   .slide-element {
     //for posture section animation
     // overflow: hidden;

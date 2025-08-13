@@ -967,7 +967,6 @@
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
         :activeProfileIds="activeProfileIds"
-        @linked-applied="openEMModal(curSel, 'master-set', true)"
         @replace-fields="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
@@ -1944,30 +1943,7 @@
                   return mapel;
                 });
               });
-              // vm.mBookendBottom.forEach((el) => {
-              //   el.form.map((mapel) => {
-              //     const { type, inputType, name } = mapel;
-              //     const item = mastermeasurement.find(
-              //       (elem) =>
-              //         elem.field.type === type &&
-              //         elem.field.inputType === inputType &&
-              //         elem.field.name === name
-              //     );
-              //     if (item) {
-              //       mapel.selected = item.gtfs.value;
-              //       mapel["gtfsId"] = item.gtfs.id;
-              //       mapel["fieldId"] = item.field.id;
-              //       mapel["garmentType"] = item.garmentType;
-              //     } else {
-              //       mapel.selected = "";
-              //     }
-              //     return mapel;
-              //   });
-              // });
-              vm.childFields = vm.mBookendTop.concat(
-                vm.childFields
-                // vm.mBookendBottom
-              );
+              vm.childFields = vm.mBookendTop.concat(vm.childFields);
               manuIds = [...new Set(manuIds)];
               await vm.fetchMeasurementTemplatesByManuIds(manuIds);
               if (!bLinked) {
@@ -2052,163 +2028,204 @@
         this.setGarForMeasurements();
       },
       async saveIndividual(item) {
-        const vm = this;
-        const formEl = item.val;
-        const itemEl = item.res;
-        vm.linearLoading++;
-        let payload = [];
-        const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
-        const manufactureId = itemEl.manufacturer
-          ? itemEl.manufacturer.id
-          : null;
-        const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
-        const customerId = this.ongoingCustomer.id;
-        const typeOF = typeof formEl.selected;
-        let obj = {
-          isReadonlyField: formEl.isReadonlyField,
-          writeInContent: '',
-          isWriteInContentField: false,
-        };
-        if (typeOF !== 'number' && formEl.selected && !formEl.bookendType) {
-          obj['fieldId'] = formEl.id;
-          obj['value'] = formEl.selected.toString();
-        } else if (typeOF !== 'number' && !formEl.bookendType) {
-          obj['fieldId'] = formEl.id;
-          obj['value'] = '';
-        }
-        if (
-          typeOF == 'object' &&
-          formEl.selected &&
-          formEl.inputType === 'IMAGE' &&
-          !formEl.bookendType
-        ) {
-          obj['fieldId'] = formEl.id;
-          let uploadedImage = await vm.handleImgUpload(formEl.selected);
-          obj['value'] = uploadedImage ? uploadedImage.imgUrl : '';
-        } else if (
-          typeOF == 'object' &&
-          formEl.inputType === 'IMAGE' &&
-          !formEl.bookendType
-        ) {
-          obj['fieldId'] = formEl.id;
-          obj['value'] = '';
-        }
-        if (typeOF == 'number' && formEl.selected >= 0 && !formEl.bookendType) {
-          obj['fieldId'] = formEl.id;
-          obj['value'] = formEl.selected.toString();
-          obj['writeInContent'] =
-            formEl.options[formEl.selected]?.writeInContent || '';
-          if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
-            obj['isWriteInContentField'] = true;
-          }
-        } else if (typeOF == 'number' && !formEl.bookendType) {
-          obj['fieldId'] = formEl.id;
-          obj['value'] = '';
-        }
-        if (typeOF !== 'number' && formEl.selected && formEl.bookendType) {
-          obj['fieldId'] = formEl.fieldId;
-          obj['value'] = formEl.selected.toString();
-        } else if (typeOF !== 'number' && formEl.bookendType) {
-          obj['fieldId'] = formEl.fieldId;
-          obj['value'] = '';
-        }
-        if (
-          typeOF == 'object' &&
-          formEl.selected &&
-          formEl.inputType === 'IMAGE' &&
-          formEl.bookendType
-        ) {
-          obj['fieldId'] = formEl.fieldId;
-          let uploadedImage = await vm.handleImgUpload(formEl.selected);
-          obj['value'] = uploadedImage ? uploadedImage.imgUrl : '';
-        } else if (
-          typeOF == 'object' &&
-          formEl.inputType === 'IMAGE' &&
-          formEl.bookendType
-        ) {
-          obj['fieldId'] = formEl.fieldId;
-          obj['value'] = '';
-        }
-        if (typeOF == 'number' && formEl.selected >= 0 && formEl.bookendType) {
-          obj['fieldId'] = formEl.fieldId;
-          obj['value'] = formEl.selected.toString();
-          obj['writeInContent'] =
-            formEl.options[formEl.selected].writeInContent || '';
-          if (formEl.options[formEl.selected].itemType === 'WRITE_IN') {
-            obj['isWriteInContentField'] = true;
-          }
-        } else if (typeOF == 'number' && formEl.bookendType) {
-          obj['fieldId'] = formEl.fieldId;
-          obj['value'] = '';
-        } else if (
-          formEl.inputType === 'MULTI_SELECT' &&
-          formEl.selected &&
-          formEl.selected.length
-        ) {
-          let value;
-          let selectedItem = [];
-          let wrData = [];
-          for (let i of formEl.selected) {
-            if (formEl.options[i] && formEl.options[i].mfCode) {
-              value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
-            } else if (formEl.options[i] && formEl.options[i].value) {
-              value = formEl.options[i].value;
-            }
-            selectedItem.push(value);
-            if (formEl.options[i].itemType === 'WRITE_IN') {
-              wrData.push({
-                oId: formEl.options[i].id,
-                writeInContent: formEl.options[i].writeInContent,
-              });
-            }
-          }
-          obj['value'] = selectedItem.toString();
-          obj['writeInContent'] = JSON.stringify(wrData);
-        }
-        if (Object.keys(obj).length) {
-          const pair = {
-            customerId: customerId,
-            manufactureId: manufactureId ? manufactureId : null,
-            garmentTypeId: garmentTypeId ? garmentTypeId : null,
-            gtfsId: gtfsId ? gtfsId : null,
+        try {
+          const vm = this;
+          const formEl = item.val;
+          const itemEl = item.res;
+          vm.linearLoading++;
+          let payload = [];
+          const garmentTypeId = itemEl.garmentType
+            ? itemEl.garmentType.id
+            : null;
+          const manufactureId = itemEl.manufacturer
+            ? itemEl.manufacturer.id
+            : null;
+          const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
+          const customerId = this.ongoingCustomer.id;
+          const typeOF = typeof formEl.selected;
+          let obj = {
+            isReadonlyField: formEl.isReadonlyField,
+            writeInContent: '',
+            isWriteInContentField: false,
           };
-          payload.push({ ...pair, ...obj });
-        }
-        if (payload && payload.length) {
-          const param = {
-            customerId: payload[0].customerId,
-            update: [],
-            create: [],
-          };
-          if (payload[0].gtfsId) {
-            param.update[0] = {
-              gtfsId: payload[0].gtfsId,
-              value: payload[0].value,
-              writeInContent: payload[0].writeInContent,
-              isWriteInContentField: payload[0].isWriteInContentField,
-            };
-          } else {
-            param.create[0] = {
-              manufactureId: payload[0].manufactureId,
-              garmentTypeId: payload[0].garmentTypeId,
-              fieldId: payload[0].fieldId,
-              value: payload[0].value,
-              writeInContent: payload[0].writeInContent,
-              isWriteInContentField: payload[0].isWriteInContentField,
-            };
+          if (typeOF !== 'number' && formEl.selected && !formEl.bookendType) {
+            obj['fieldId'] = formEl.id;
+            obj['value'] = formEl.selected.toString();
+          } else if (typeOF !== 'number' && !formEl.bookendType) {
+            obj['fieldId'] = formEl.id;
+            obj['value'] = '';
           }
-          try {
-            const resp = await vm.$http.post('measurement/master/solo', param);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+          if (
+            typeOF == 'object' &&
+            formEl.selected &&
+            formEl.inputType === 'IMAGE' &&
+            !formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj['value'] = uploadedImage ? uploadedImage.imgUrl : '';
+          } else if (
+            typeOF == 'object' &&
+            formEl.inputType === 'IMAGE' &&
+            !formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.id;
+            obj['value'] = '';
           }
-        }
-        if (vm.linearLoading > 0) {
-          vm.linearLoading--;
+          if (
+            typeOF == 'number' &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.id;
+            let selectedOption = this.getSelectedItemFromSingleSelect(
+              formEl.options,
+              formEl.selected
+            );
+            if (selectedOption) {
+              obj['value'] = selectedOption.value;
+              obj['writeInContent'] = selectedOption.writeInContent || '';
+              if (selectedOption.itemType === 'WRITE_IN') {
+                obj['isWriteInContentField'] = true;
+              }
+            } else {
+              obj['value'] = '';
+              obj['writeInContent'] = '';
+            }
+          } else if (typeOF == 'number' && !formEl.bookendType) {
+            obj['fieldId'] = formEl.id;
+            obj['value'] = '';
+          }
+          if (typeOF !== 'number' && formEl.selected && formEl.bookendType) {
+            obj['fieldId'] = formEl.fieldId;
+            obj['value'] = formEl.selected.toString();
+          } else if (typeOF !== 'number' && formEl.bookendType) {
+            obj['fieldId'] = formEl.fieldId;
+            obj['value'] = '';
+          }
+          if (
+            typeOF == 'object' &&
+            formEl.selected &&
+            formEl.inputType === 'IMAGE' &&
+            formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.fieldId;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj['value'] = uploadedImage ? uploadedImage.imgUrl : '';
+          } else if (
+            typeOF == 'object' &&
+            formEl.inputType === 'IMAGE' &&
+            formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.fieldId;
+            obj['value'] = '';
+          }
+          if (
+            typeOF == 'number' &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj['fieldId'] = formEl.fieldId;
+            let selectedOption = this.getSelectedItemFromSingleSelect(
+              formEl.options,
+              formEl.selected
+            );
+            if (selectedOption) {
+              obj['value'] = selectedOption.value;
+              obj['writeInContent'] = selectedOption.writeInContent || '';
+              if (selectedOption.itemType === 'WRITE_IN') {
+                obj['isWriteInContentField'] = true;
+              } else {
+                obj['writeInContent'] = '';
+              }
+            } else {
+              obj['value'] = '';
+              obj['writeInContent'] = '';
+            }
+          } else if (typeOF == 'number' && formEl.bookendType) {
+            obj['fieldId'] = formEl.fieldId;
+            obj['value'] = '';
+          } else if (
+            formEl.inputType === 'MULTI_SELECT' &&
+            formEl.selected &&
+            formEl.selected.length
+          ) {
+            let value;
+            let selectedItems = [];
+            let wrData = [];
+            for (let i of formEl.selected) {
+              var selectedItem = this.getSelectedItemFromSingleSelect(
+                formEl.options,
+                i
+              );
+
+              if (selectedItem && selectedItem.mfCode) {
+                value = `${selectedItem.value}->${selectedItem.mfCode}`;
+              } else if (selectedItem && selectedItem.value) {
+                value = selectedItem.value;
+              }
+              selectedItems.push(value);
+              if (selectedItem.itemType === 'WRITE_IN') {
+                wrData.push({
+                  oId: selectedItem.id,
+                  writeInContent: selectedItem.writeInContent,
+                });
+              }
+            }
+            obj['value'] = selectedItems.toString();
+            obj['writeInContent'] = JSON.stringify(wrData);
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId ? manufactureId : null,
+              garmentTypeId: garmentTypeId ? garmentTypeId : null,
+              gtfsId: gtfsId ? gtfsId : null,
+            };
+            payload.push({ ...pair, ...obj });
+          }
+          if (payload && payload.length) {
+            const param = {
+              customerId: payload[0].customerId,
+              update: [],
+              create: [],
+            };
+            if (payload[0].gtfsId) {
+              param.update[0] = {
+                gtfsId: payload[0].gtfsId,
+                value: payload[0].value,
+                writeInContent: payload[0].writeInContent,
+                isWriteInContentField: payload[0].isWriteInContentField,
+              };
+            } else {
+              param.create[0] = {
+                manufactureId: payload[0].manufactureId,
+                garmentTypeId: payload[0].garmentTypeId,
+                fieldId: payload[0].fieldId,
+                value: payload[0].value,
+                writeInContent: payload[0].writeInContent,
+                isWriteInContentField: payload[0].isWriteInContentField,
+              };
+            }
+            try {
+              const resp = await vm.$http.post(
+                'measurement/master/solo',
+                param
+              );
+            } catch (error) {
+              console.error('error', error);
+              const obj = {
+                message: `${error.response.statusText}`,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          }
+          if (vm.linearLoading > 0) {
+            vm.linearLoading--;
+          }
+        } catch (ex) {
+          console.error(ex);
         }
       },
       async editMasterMeasurements(item, bSave = false) {
@@ -2869,6 +2886,15 @@
         const vm = this;
         vm.mmMeasureLoading = true;
         try {
+          const respActiveSection = await this.$http.get(
+            `/customers/mmf/activeMMFSectionId/${vm.ongoingCustomer.id}/${vm.storeId}`
+          );
+          const resp = await this.$http.post('/measurement/master/sections', {
+            storeId: this.storeId,
+          });
+          const activeMMFSectionId = respActiveSection.data;
+
+          const formObj = resp.data[0];
           await vm.fetchMasterMeasurementFormFields();
           const payload = {
             id: 99999,
@@ -2877,6 +2903,12 @@
             manufacturer: null,
             garmentType: null,
             name: 'Master Form',
+            sections: [],
+            activeSectionId: null,
+            formObj,
+            measurementSection: {
+              sectionId: activeMMFSectionId ? activeMMFSectionId : null,
+            },
           };
           vm.openEMModalForMasterMeasurementForm([payload]);
         } catch (error) {
@@ -2965,6 +2997,7 @@
             });
             vm.childFields = vm.mBookendTop.concat(vm.childFields);
             manuIds = [...new Set(manuIds)];
+            console.log('1');
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
             await vm.fetchMasterMeasurementTemplates();
             if (!bLinked) {
@@ -2981,6 +3014,22 @@
       },
       previewGarment(garment) {
         this.$refs.multiReviewAndLock.open(garment);
+      },
+      getSelectedItemFromSingleSelect(options, selectedValue) {
+        if (
+          selectedValue != 0 &&
+          (selectedValue === null ||
+            selectedValue === undefined ||
+            selectedValue == '' ||
+            selectedValue == -1)
+        ) {
+          return null;
+        }
+        if (options.length > selectedValue) {
+          return options[selectedValue];
+        } else {
+          return options.find((el) => el.id === selectedValue);
+        }
       },
     },
     filters,

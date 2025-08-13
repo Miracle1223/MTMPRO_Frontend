@@ -407,6 +407,7 @@
                               getCustomerProfilesByFilter();
                             "
                             @update-profile="
+                              console.log('update-profile');
                               profileChanged = true;
                               getCustomerProfilesByFilter();
                               getDefaultCustomerProfilesByFilter();
@@ -2034,10 +2035,15 @@
               const templateActiveTab = getSection(
                 vm.curTemplate.activeSectionId
               );
-              vm.handleUpdateSelectedMeasurementSection(
-                vm.curSelectedGarmentGroup,
-                templateActiveTab
-              );
+              vm.isMasterMeasurementForm
+                ? vm.handleUpdateSelectedMeasurementSectionForMasterForm(
+                    vm.curSelectedGarmentGroup,
+                    templateActiveTab
+                  )
+                : vm.handleUpdateSelectedMeasurementSection(
+                    vm.curSelectedGarmentGroup,
+                    templateActiveTab
+                  );
             }
             measurementData.forEach((el) => {
               if (!this.isMasterMeasurementForm) {
@@ -3428,6 +3434,7 @@
         return false;
       },
       handleLinkApplied(data) {
+        console.log('handleLinkApplied');
         this.getDefaultCustomerProfilesByFilter();
         this.$emit('linked-applied', data);
       },
@@ -3666,6 +3673,9 @@
         } else if (this.templateMode) {
           this.handleUpdateSelectedMeasurementForTemplate(cf, section);
           return;
+        } else if (this.isMasterMeasurementForm) {
+          this.handleUpdateSelectedMeasurementSectionForMasterForm(cf, section);
+          return;
         }
         this.handleUpdateSelectedMeasurementSection(cf, section);
       },
@@ -3710,6 +3720,40 @@
         }
         vm.switchingSection = false;
       },
+      async handleUpdateSelectedMeasurementSectionForMasterForm(cf, section) {
+        const vm = this;
+        if (vm.switchingSection) {
+          return false;
+        }
+        vm.switchingSection = true;
+        try {
+          const resp = await vm.$http.put(
+            `/customers/mmf/${vm.ongoingCustomer.id}/update`,
+            {
+              sectionId: section.id,
+            }
+          );
+          const curCf = vm.garment.find((el) => el.name === 'Master Form');
+          if (curCf) {
+            curCf.measurementSection.sectionId = section.id;
+            curCf.activeSectionId = section.id;
+            const obj = {
+              message: `Master Form updated to '${section.name}'`,
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.refreshRequired = !vm.refreshRequired;
+            vm.$forceUpdate();
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.switchingSection = false;
+      },
       async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
         const vm = this;
         if (vm.switchingSection) {
@@ -3717,10 +3761,24 @@
         }
         vm.switchingSection = true;
         try {
-          const templateId = vm.templateDetail.id;
-          await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
-            activeSectionId: section.id,
-          });
+          if (vm.garment[0].manufacturer) {
+            const templateId = vm.templateDetail.id;
+            await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+              activeSectionId: section.id,
+            });
+          } else {
+            const templateId =
+              vm.templateDetail?.mmfId ||
+              (typeof vm.templateDetail.id === 'number'
+                ? vm.templateDetail.id
+                : undefined);
+            await vm.$http.put(
+              `/tryon-size-template/mmf/section/${templateId}`,
+              {
+                activeSectionId: section.id,
+              }
+            );
+          }
 
           vm.garment[0].activeSectionId = section.id;
           vm.templateDetail.activeSectionId = section.id;
