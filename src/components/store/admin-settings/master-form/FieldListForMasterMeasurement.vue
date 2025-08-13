@@ -309,7 +309,6 @@
                       @mouseenter="highlightHint = false"
                       :class="{ 'drag-cursor': drag || dragItem }"
                     >
-
                       <!-- Add Field Icon - Top of Main List -->
                       <div
                         v-if="curSectionFields.length !== 0"
@@ -515,7 +514,6 @@
   import { mapGetters } from 'vuex';
   import _ from 'lodash';
   import checkApp from '@/utils/checkApp';
-  import ItemListChip from '@/components/form-builder/ItemListChip.vue';
   import StickyButtons from '@/components/form-builder/StickyButtons.vue';
   import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
   import FieldListItem from '@/components/form-builder/FieldListItem.vue';
@@ -528,7 +526,6 @@
       draggable,
       DialogDeleteItem,
       AddMeasurementFieldModal,
-      ItemListChip,
       StickyButtons,
       AddSectionModal,
       FieldListItem,
