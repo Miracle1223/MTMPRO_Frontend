@@ -37,22 +37,12 @@
       "
     >
       <div class="relative">
-        <div class="preview-btn-position">
-          <v-card outlined>
-            <v-btn height="70" class="preview-" text @click="activePreviewMode">
-              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-              Preview Form
-            </v-btn>
-          </v-card>
-          <v-card v-if="isAnyDraft" outlined class="mt-2">
-            <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" class="mb-1" color="draft">
-                mdi-file-upload-outline
-              </v-icon>
-              Publish All
-            </v-btn>
-          </v-card>
-        </div>
+        <sticky-buttons
+          forMeasurement
+          :isAnyDraft="isAnyDraft"
+          @preview-form="activePreviewMode"
+          @publish-all="publishAll"
+        />
       </div>
     </div>
 
@@ -652,6 +642,7 @@
   import checkApp from '@/utils/checkApp';
   import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
   import { parseLogicString } from '@/utils/logicUtils';
+  import StickyButtons from './StickyButtons.vue';
 
   export default {
     mixins: [checkApp],
@@ -664,6 +655,7 @@
       CopyMeasurementFieldModal,
       FieldListItem,
       AddItemBetween,
+      StickyButtons,
     },
     props: {
       fields: {
@@ -725,6 +717,7 @@
         curSectionFields: [],
         isDeleting: false,
         toggleSection: '',
+        forMeasurement: true,
       };
     },
     async mounted() {
