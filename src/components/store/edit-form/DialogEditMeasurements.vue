@@ -3654,13 +3654,24 @@
           this.dataChanged = true;
         }
         if (this.previewMode) {
-          const curCf = this.garment.find(
-            (el) =>
-              el.garmentType &&
-              el.manufacturer &&
-              el.garmentType.id === cf.garmentType.id &&
-              el.manufacturer.id === cf.manufacturer.id
-          );
+          let curCf;
+
+          if (this.isMasterMeasurementForm) {
+            curCf = this.garment.find(
+              (el) =>
+                el.garmentType === null &&
+                el.manufacturer === null &&
+                el.name === 'Master Measurements'
+            );
+          } else {
+            curCf = this.garment.find(
+              (el) =>
+                el.garmentType &&
+                el.manufacturer &&
+                el.garmentType.id === cf.garmentType.id &&
+                el.manufacturer.id === cf.manufacturer.id
+            );
+          }
           if (curCf) {
             curCf.activeSectionId = section.id;
           }
