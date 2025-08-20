@@ -71,6 +71,7 @@
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
                     @updatedSortOrder="save"
+                    @preview-form="selectFieldInPreviewMode"
                     @enable-preview="activePreviewMode"
                     @publish-all="publishAll"
                     @fetch-fields="fetchFields"
@@ -109,6 +110,7 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
+                    @preview-form="selectFieldInPreviewMode"
                     @enable-preview="activePreviewMode"
                     @publish-all="publishAll"
                     @fetch-fields="fetchFields"
@@ -151,6 +153,7 @@
         v-if="tab === 'design'"
         :fields="fields"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editDesign"
       />
@@ -159,6 +162,7 @@
         v-if="tab === 'measurements'"
         :garment="garment"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -217,6 +221,7 @@
         dialog: false,
         savingData: false,
         previewMode: false,
+        activeField: null,
         fields: null,
         garment: null,
         hideFieldHint: false,
@@ -293,6 +298,10 @@
       resetDocScroll() {
         // Add logic here to allow document scroll again
         document.body.style.overflow = '';
+      },
+      selectFieldInPreviewMode(field = null) {
+        console.log('selectFieldInPreviewMode', field);
+        this.activePreviewMode(field);
       },
       close() {
         this.dialog = false;
@@ -676,8 +685,9 @@
       publishAll() {
         this.$refs.publishAll.open();
       },
-      activePreviewMode() {
+      activePreviewMode(field = null) {
         const vm = this;
+        vm.activeField = field;
         vm.previewMode = true;
         vm.fields = {};
         vm.garment = [];
@@ -762,6 +772,7 @@
       },
       closePreviewMode() {
         this.previewMode = false;
+        this.activeField = null;
         this.fetchFields();
       },
       fetchFields() {

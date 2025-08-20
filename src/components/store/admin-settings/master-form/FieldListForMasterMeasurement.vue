@@ -377,6 +377,7 @@
                               @copy-field="copyField"
                               @update-drag-item="dragItem = $event"
                               @open-delete-dialog="openDeleteDialog"
+                              @preview-field="previewField"
                             />
 
                             <!-- Add Item in Tab Section -->
@@ -442,6 +443,7 @@
                       @copy-field="copyField"
                       @update-drag-item="dragItem = $event"
                       @open-delete-dialog="openDeleteDialog"
+                      @preview-field="previewField"
                     />
                     <AddItemBetween
                       :fieldId="field.id"
@@ -632,6 +634,9 @@
         if (vWindowElement) {
           vWindowElement.style.overflow = 'auto';
         }
+      },
+      previewField(field) {
+        this.$emit('preview-form', field);
       },
       activePreviewMode() {
         this.$emit('enable-preview');

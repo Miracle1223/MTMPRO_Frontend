@@ -1479,6 +1479,10 @@
         type: Boolean,
         default: false,
       },
+      activeField: {
+        type: Object,
+        default: null,
+      },
       templates: {
         type: Array,
         default: () => [],
@@ -1595,6 +1599,37 @@
       };
     },
     watch: {
+      // activeField: {
+      //   handler(val) {
+      //     if (val) {
+      //       console.log(val,"activeField");
+      //       let cf = null;
+      //       let toIterate = null;
+      //       if (val.sectionId) {
+      //         toIterate = this.garment;
+      //       }else{
+      //         toIterate = this.filteredChildFields;
+      //       }
+
+      //     for (const group of this.childFields) {
+      //       cf = group.form.find(f => f.id === val.id);
+      //       if (cf){
+      //         console.log("cf found");
+      //         break;
+      //       }
+      //     }
+      //     if (cf) {
+      //       // this.item = cf.tid;
+      //       this.selectedItem(cf)
+      //       console.log("from if found 1627");
+      //     }else if(val.sectionId){
+      //       this.selectedItem(val)
+      //       console.log("sectionId else found 1629");
+      //     }
+      //     }
+      //   },
+      //   immediate: true,
+      // },
       item(index) {
         if (this.initialLoad) {
           setTimeout(() => {
@@ -2116,7 +2151,12 @@
                   field.isReadonlyField
                 ) {
                   field.toShow = true;
-                  field.tid = -1;
+                  if (this.activeField) {
+                    field.tid = tcounter;
+                    tcounter += 1;
+                  } else {
+                    field.tid = -1;
+                  }
                 } else if (field.toShow) {
                   sectionContainsRequiredFields = true;
                   field.tid = tcounter;
@@ -2151,7 +2191,12 @@
                   field.isReadonlyField
                 ) {
                   field.toShow = true;
-                  field.tid = -1;
+                  if (this.activeField) {
+                    field.tid = tcounter;
+                    tcounter += 1;
+                  } else {
+                    field.tid = -1;
+                  }
                 } else if (field.toShow) {
                   sectionContainsRequiredFields = true;
                   field.tid = tcounter;
@@ -2353,15 +2398,28 @@
           });
           this.setComponent();
           if (index < this.tcounter - 1) {
-            if (
-              this.$refs[`scroll-to-${index}`] &&
-              this.$refs[`scroll-to-${index}`].length
-            ) {
-              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                container: this.$refs.scrollbox,
-                easing: 'easeOutQuad',
-              });
-            }
+            setTimeout(() => {
+              if (
+                this.$refs[`scroll-to-${index}`] &&
+                this.$refs[`scroll-to-${index}`].length
+              ) {
+                if (this.activeField) {
+                  // Case: activeField is present
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    duration: 0,
+                    offset: -35,
+                    appOffset: 0,
+                  });
+                } else {
+                  // Case: no activeField
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    easing: 'easeOutQuad',
+                  });
+                }
+              }
+            }, 0);
           }
         } else {
           if (index < this.tcounter - 1) {
@@ -2653,7 +2711,10 @@
           return;
         }
         if (this.childFields && this.childFields.length) {
-          if (this.hasCompletedField) {
+          if (this.activeField) {
+            this.selectedChildElement = this.activeField;
+            this.item = this.activeField.tid;
+          } else if (this.hasCompletedField) {
             if (
               this.childFields.length > 1 &&
               this.childFields[1].form.length
@@ -3635,9 +3696,13 @@
               item.activeSectionId = item.sections[0]?.id;
             }
           } else if (sections.length) {
-            const activeSection = sections[0];
-            if (activeSection) {
-              this.$set(item, 'activeSectionId', activeSection.id);
+            if (this.activeField) {
+              item.activeSectionId = this.activeField.sectionId;
+            } else {
+              const activeSection = sections[0];
+              if (activeSection) {
+                this.$set(item, 'activeSectionId', activeSection.id);
+              }
             }
           }
         }

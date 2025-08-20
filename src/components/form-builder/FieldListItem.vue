@@ -141,6 +141,23 @@
       }"
       class="field-buttons"
     >
+      <template v-if="field.logic">
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
+            <div v-bind="attrs" v-on="on">
+              <v-btn class="mr-2" small :disabled="true">
+                <v-icon size="14">mdi-eye</v-icon>
+              </v-btn>
+            </div>
+          </template>
+          Preview is disabled for fields with logic enabled.
+        </v-tooltip>
+      </template>
+      <template v-else>
+        <v-btn class="mr-2" @click="previewField(field)" small>
+          <v-icon size="14">mdi-eye</v-icon>
+        </v-btn>
+      </template>
       <v-btn class="mr-2" @click="editField(field)" small>
         <v-icon left size="14">mdi-pencil</v-icon>
         Edit
@@ -269,6 +286,9 @@
       },
       editField(field) {
         this.$emit('edit-field', field);
+      },
+      previewField(field) {
+        this.$emit('preview-field', field);
       },
       copyField(field) {
         this.$emit('copy-field', field);
