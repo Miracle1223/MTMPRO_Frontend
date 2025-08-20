@@ -656,7 +656,9 @@
         this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
-        let fields = field.isTopField ? [...this.topFields] : [...this.fields];
+        let fields = field.isTopField
+          ? [...this.topFields]
+          : [...this.fields, ...this.sectionFields];
         fields.forEach((el) => {
           if (el.id === field.id) {
             el.name = field.name;
