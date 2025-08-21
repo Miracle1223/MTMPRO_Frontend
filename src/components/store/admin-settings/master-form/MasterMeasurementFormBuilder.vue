@@ -366,16 +366,26 @@
         });
         this.save();
       },
-      activePreviewMode() {
+      async activePreviewMode() {
         const vm = this;
         vm.previewMode = true;
         vm.fields = {};
         vm.garment = [];
         vm.garment = bookendMeasurement;
         if (vm.garment[1].emFor === 'master-set') {
+          const resp = await this.$http.post('/measurement/master/sections', {
+            storeId: vm.storeId,
+          });
+          const formObj = resp.data[0];
           vm.garment[1].form = [...vm.measurementFields];
           vm.garment[1].name = 'Master Measurements';
+          vm.garment[1].sections = [];
+          vm.garment[1].formObj = formObj;
+          vm.garment[1].measurementSection = null;
+          vm.garment[1].garmentType = null;
+          vm.garment[1].manufacturer = null;
         }
+        this.checkMeasurementSections();
         setTimeout(() => {
           vm.$refs.editMeasurements.open(
             false,
@@ -386,6 +396,7 @@
       },
       closePreviewMode() {
         this.previewMode = false;
+        this.fetchFields();
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);
@@ -431,6 +442,32 @@
       },
       publishAll() {
         this.$refs.publishAll.open();
+      },
+      checkMeasurementSections() {
+        for (const item of this.garment) {
+          const form = item.formObj;
+
+          if (!form || !form.toggleSection) {
+            continue;
+          }
+
+          let sections = [];
+
+          try {
+            sections = JSON.parse(form.toggleSection);
+          } catch (error) {
+            console.error('checkMeasurementSections =>', form.toggleSection);
+          }
+          item.sections = sections;
+          if (item.measurementSection) {
+            item.activeSectionId = item.measurementSection.sectionId;
+          } else if (item.sections.length) {
+            const activeSection = item.sections.find((el) => el.selected);
+            if (activeSection) {
+              item.activeSectionId = activeSection.id;
+            }
+          }
+        }
       },
     },
   };

@@ -85,8 +85,8 @@
         />
         <DialogEditManageForm
           ref="manageForm"
-          activator="publish-all"
-          @publish-all="manageForm"
+          activator="edit-form"
+          @edit-form="manageForm"
         />
         <manage-template
           :manufacturer="manufacturer"

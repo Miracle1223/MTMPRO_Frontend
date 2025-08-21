@@ -89,7 +89,7 @@
         this.isOpen = false;
       },
       continueToModal() {
-        this.$emit('publish-all');
+        this.$emit('edit-form');
         this.cancel();
       },
     },
