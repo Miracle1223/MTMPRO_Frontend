@@ -995,7 +995,6 @@
   import _ from 'lodash';
   import { mapGetters } from 'vuex';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
-  import { duration } from 'moment';
 
   export default {
     name: 'EditDesignModal',

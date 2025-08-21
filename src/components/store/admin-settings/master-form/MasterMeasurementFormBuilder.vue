@@ -381,7 +381,7 @@
             storeId: vm.storeId,
           });
           const formObj = resp.data[0];
-          vm.garment[1].form = [...vm.measurementFields];
+          vm.garment[1].form = _.cloneDeep(vm.measurementFields);
           vm.garment[1].name = 'Master Measurements';
           vm.garment[1].sections = [];
           vm.garment[1].formObj = formObj;
@@ -400,7 +400,6 @@
       },
       closePreviewMode() {
         this.previewMode = false;
-        this.fetchFields();
         this.activeField = null;
       },
       fetchFields() {
@@ -475,7 +474,6 @@
         }
       },
       selectFieldInPreviewMode(field = null) {
-        console.log('selectFieldInPreviewMode', field);
         this.activePreviewMode(field);
       },
     },

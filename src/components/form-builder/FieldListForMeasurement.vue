@@ -177,6 +177,7 @@
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
                 @open-delete-dialog="openDeleteDialog"
+                @preview-field="previewField"
               />
               <!-- Add Item Between Fields -->
               <AddItemBetween

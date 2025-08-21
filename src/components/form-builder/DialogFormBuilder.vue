@@ -300,7 +300,6 @@
         document.body.style.overflow = '';
       },
       selectFieldInPreviewMode(field = null) {
-        console.log('selectFieldInPreviewMode', field);
         this.activePreviewMode(field);
       },
       close() {
@@ -694,11 +693,11 @@
         if (vm.tab === 'measurements') {
           vm.garment = bookendMeasurement;
           if (vm.garment[1].emFor === 'master-set') {
-            vm.garment[1].form = [
+            vm.garment[1].form = _.cloneDeep([
               ...vm.topFields,
               ...vm.sectionFields,
               ...vm.mainFields,
-            ];
+            ]);
             vm.garment[1].name = vm.garmentType || vm.prevGt.name;
             vm.garment[1].sections = [];
             vm.garment[1].formObj = vm.prevItem || vm.prevGt;
@@ -734,7 +733,10 @@
               (el) => el.name === userfield.name && el.id === userfield.id
             );
             if (found && !found.length) {
-              insertInSortedOrder(vm.fields.garmentType.childFields, userfield);
+              insertInSortedOrder(
+                vm.fields.garmentType.childFields,
+                JSON.parse(JSON.stringify(userfield))
+              );
             }
           });
           setTimeout(() => {
@@ -773,7 +775,7 @@
       closePreviewMode() {
         this.previewMode = false;
         this.activeField = null;
-        this.fetchFields();
+        // this.fetchFields();
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);

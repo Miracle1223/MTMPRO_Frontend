@@ -1599,37 +1599,6 @@
       };
     },
     watch: {
-      // activeField: {
-      //   handler(val) {
-      //     if (val) {
-      //       console.log(val,"activeField");
-      //       let cf = null;
-      //       let toIterate = null;
-      //       if (val.sectionId) {
-      //         toIterate = this.garment;
-      //       }else{
-      //         toIterate = this.filteredChildFields;
-      //       }
-
-      //     for (const group of this.childFields) {
-      //       cf = group.form.find(f => f.id === val.id);
-      //       if (cf){
-      //         console.log("cf found");
-      //         break;
-      //       }
-      //     }
-      //     if (cf) {
-      //       // this.item = cf.tid;
-      //       this.selectedItem(cf)
-      //       console.log("from if found 1627");
-      //     }else if(val.sectionId){
-      //       this.selectedItem(val)
-      //       console.log("sectionId else found 1629");
-      //     }
-      //     }
-      //   },
-      //   immediate: true,
-      // },
       item(index) {
         if (this.initialLoad) {
           setTimeout(() => {
@@ -2151,12 +2120,7 @@
                   field.isReadonlyField
                 ) {
                   field.toShow = true;
-                  if (this.activeField) {
-                    field.tid = tcounter;
-                    tcounter += 1;
-                  } else {
-                    field.tid = -1;
-                  }
+                  field.tid = -1;
                 } else if (field.toShow) {
                   sectionContainsRequiredFields = true;
                   field.tid = tcounter;
@@ -2191,12 +2155,7 @@
                   field.isReadonlyField
                 ) {
                   field.toShow = true;
-                  if (this.activeField) {
-                    field.tid = tcounter;
-                    tcounter += 1;
-                  } else {
-                    field.tid = -1;
-                  }
+                  field.tid = -1;
                 } else if (field.toShow) {
                   sectionContainsRequiredFields = true;
                   field.tid = tcounter;
@@ -2408,7 +2367,7 @@
                   this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
                     container: this.$refs.scrollbox,
                     duration: 0,
-                    offset: -35,
+                    offset: -40,
                     appOffset: 0,
                   });
                 } else {
@@ -2712,8 +2671,15 @@
         }
         if (this.childFields && this.childFields.length) {
           if (this.activeField) {
+            let cf = null;
+            for (const group of this.childFields) {
+              cf = group.form.find((f) => f.id === this.activeField.id);
+              if (cf) {
+                break;
+              }
+            }
             this.selectedChildElement = this.activeField;
-            this.item = this.activeField.tid;
+            this.item = cf.tid;
           } else if (this.hasCompletedField) {
             if (
               this.childFields.length > 1 &&
@@ -2866,10 +2832,10 @@
         }
       },
       closeModalPreview() {
+        if (this.$refs.scrollbox) {
+          this.$refs.scrollbox.scrollTop = 0;
+        }
         this.isOpen = false;
-        setTimeout(() => {
-          this.item = 0;
-        }, 100);
         this.isComponent = null;
         this.$emit('closePreviewMode');
       },
