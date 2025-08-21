@@ -3,45 +3,55 @@
     <v-card class="pa-2">
       <v-card-title>Edit Order Forms</v-card-title>
       <v-card-text class="pt-0">
-        <v-card-text class="notice-error error--text text--darken-2">
-          <div class="mb-4">
-            MTMPRO does not assume any responsibility for changes you make to
-            this order form.
-          </div>
-          <div class="mb-4">
-            <strong>All changes are instant and cannot be undone.</strong>
-            Please use extreme caution when editing this form.
-          </div>
+        <v-card-text
+          class="notice-error error--text text--darken-1 d-flex flex-row align-start"
+        >
+          <v-icon color="error" size="18" class="mr-2 mt-1">mdi-alert</v-icon>
+
           <div>
-            Contact MTMPRO support if you are unsure about any changes you are
-            making.
+            <div>
+              Changes made to this order form take effect immediately and cannot
+              be undone. Updates to this form will apply to all in‑progress
+              orders that use it.
+            </div>
+            <div class="font-weight-bold mt-4">
+              <!-- v-if="impactCount > 0" -->
+
+              In‑progress garments potentially affected:
+              {{ impactCount }}
+            </div>
           </div>
         </v-card-text>
         <div class="mt-6">
-          <ul>
-            <li class="mb-4">
-              All changes made to this form
-              <strong>will instantly impact all orders</strong>
-              for retailers who use this form, on garments which have not yet
-              been submitted.
-            </li>
-            <li class="mb-4">
-              Deleting a field or option
-              <strong>
-                will instantly delete all associated values which have
-                previously been previously saved by retailers
-              </strong>
-              for garments that have not yet been submitted.
-            </li>
-            <li class="mb-4">
-              <strong>
-                Do not repurpose existing fields by renaming them.
-              </strong>
-              For example, changing a measurement field name from 'Chest' to
-              'Waist' will incorrectly label any existing data in the system,
-              which may lead to incorrect values being submitted for processing.
-            </li>
-          </ul>
+          <div>
+            <strong>Deleting Fields and Options:</strong>
+            Deleting a field or option will instantly delete all associated
+            values which have previously been previously saved by retailers for
+            in-progress orders.
+          </div>
+          <div class="mt-4">
+            <strong>Renaming Fields and Options:</strong>
+            Do not repurpose existing fields by renaming them. For example,
+            changing a measurement field name from 'Chest' to 'Waist' will
+            incorrectly label any existing data in the system, which may lead to
+            incorrect values being submitted for processing.
+          </div>
+        </div>
+        <div class="mt-4 caption">
+          <strong>Legal notice.</strong>
+          MTMPRO provides this tool on an “as‑is” basis and
+          <em>does not assume responsibility</em>
+          for the results of changes you make, including data loss, mislabeling,
+          or order delays. By continuing, you represent that you are authorized
+          to make these changes and accept the associated risks. For guidance,
+          contact
+          <span>
+            <a href="mailto:info@mtmpro.com" class="underline">
+              <span>MTMPRO Support</span>
+            </a>
+            .
+          </span>
+          For audit purposes, your activity (time, user ID, IP) may be recorded.
         </div>
       </v-card-text>
 
