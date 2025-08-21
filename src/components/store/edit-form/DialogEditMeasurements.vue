@@ -407,7 +407,6 @@
                               getCustomerProfilesByFilter();
                             "
                             @update-profile="
-                              console.log('update-profile');
                               profileChanged = true;
                               getCustomerProfilesByFilter();
                               getDefaultCustomerProfilesByFilter();
@@ -1640,7 +1639,6 @@
       setTimeout(() => {
         this.initialLoad = false;
       }, 3000);
-      // this.setDefault();
       window.addEventListener('keydown', this.focusSearch);
       document.addEventListener('keydown', this.keyNav);
     },
@@ -2039,15 +2037,10 @@
               const templateActiveTab = getSection(
                 vm.curTemplate.activeSectionId
               );
-              vm.isMasterMeasurementForm
-                ? vm.handleUpdateSelectedMeasurementSectionForMasterForm(
-                    vm.curSelectedGarmentGroup,
-                    templateActiveTab
-                  )
-                : vm.handleUpdateSelectedMeasurementSection(
-                    vm.curSelectedGarmentGroup,
-                    templateActiveTab
-                  );
+              vm.handleUpdateSelectedMeasurementSection(
+                vm.curSelectedGarmentGroup,
+                templateActiveTab
+              );
             }
             measurementData.forEach((el) => {
               if (!this.isMasterMeasurementForm) {
@@ -2248,8 +2241,8 @@
     // },
     beforeDestroy() {
       this.resetDocScroll();
-      window.removeEventListener('keyup', null);
       window.removeEventListener('keydown', this.focusSearch);
+      document.removeEventListener('keydown', this.keyNav);
     },
     methods: {
       ...mapActions(['setIsApplying']),
@@ -2780,39 +2773,53 @@
         this.$emit('done', this.garment, true);
       },
       updateItem(val, fromGallery = false) {
-        if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
-          if (val.name === 'Photo 1 (Front)') {
-            val.url = val.selected ? val.url : '';
+        if (!val) return;
+
+        // Special handling for the photo bookend
+        if (
+          val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM' &&
+          val.name === 'Photo 1 (Front)'
+        ) {
+          val.url = val.selected ? val.url : '';
+        }
+
+        // 1) Prefer matching by stable id (works for Numeric)
+        let updated = false;
+        for (const ele of this.garment) {
+          const target = ele.form.find((f) => f.id === val.id);
+          if (target) {
+            target.selected = val.selected; // property already exists → reactive
+            updated = true;
+            break;
           }
         }
-        this.garment.forEach((ele) => {
-          if (
-            ele.bookendType &&
-            val.bookendType &&
-            ele.bookendType === val.bookendType
-          ) {
-            ele.form.forEach((el) => {
-              if (el.name === val.name) {
-                el.selected = val.selected;
+
+        // 2) Fallback for bookend items that may not share ids
+        if (!updated && val.bookendType) {
+          for (const ele of this.garment) {
+            if (ele.bookendType === val.bookendType) {
+              const target = ele.form.find((f) => f.name === val.name);
+              if (target) {
+                target.selected = val.selected;
+                updated = true;
+                break;
               }
-            });
-          } else {
-            ele.form.forEach((el) => {
-              if (el.name == val.name && el.id == val.id) {
-                el.selected = val.selected;
-              }
-            });
+            }
           }
-        });
+        }
+
         if (
           fromGallery &&
-          (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement.inputType === 'MULTI_SELECT')
+          (this.selectedChildElement?.inputType === 'SINGLE_SELECT' ||
+            this.selectedChildElement?.inputType === 'MULTI_SELECT')
         ) {
-          this.$refs.curComponent.setValue(this.selectedChildElement.selected);
+          this.$refs.curComponent?.setValue(this.selectedChildElement.selected);
         }
-        this.refreshRequired = !this.refreshRequired;
-        this.$forceUpdate();
+
+        if (updated) {
+          this.refreshRequired = !this.refreshRequired;
+          this.$forceUpdate();
+        }
       },
       saveIndividual(val) {
         if (!this.previewMode && !this.templateMode) {
@@ -3248,11 +3255,10 @@
           }
           await vm.fetchTryonFields();
         } catch (e) {
-          const obj = {
-            message: `${error.response.statusText}`,
+          this.$root.openSnackbar({
+            message: `${e.response?.statusText || e.message}`,
             color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          });
         }
       },
       selectCustomSize(template, index, cf) {
@@ -3461,7 +3467,6 @@
         return false;
       },
       handleLinkApplied(data) {
-        console.log('handleLinkApplied');
         this.getDefaultCustomerProfilesByFilter();
         this.$emit('linked-applied', data);
       },
@@ -3715,9 +3720,6 @@
         } else if (this.templateMode) {
           this.handleUpdateSelectedMeasurementForTemplate(cf, section);
           return;
-        } else if (this.isMasterMeasurementForm) {
-          this.handleUpdateSelectedMeasurementSectionForMasterForm(cf, section);
-          return;
         }
         this.handleUpdateSelectedMeasurementSection(cf, section);
       },
@@ -3762,40 +3764,6 @@
         }
         vm.switchingSection = false;
       },
-      async handleUpdateSelectedMeasurementSectionForMasterForm(cf, section) {
-        const vm = this;
-        if (vm.switchingSection) {
-          return false;
-        }
-        vm.switchingSection = true;
-        try {
-          const resp = await vm.$http.put(
-            `/customers/mmf/${vm.ongoingCustomer.id}/update`,
-            {
-              sectionId: section.id,
-            }
-          );
-          const curCf = vm.garment.find((el) => el.name === 'Master Form');
-          if (curCf) {
-            curCf.measurementSection.sectionId = section.id;
-            curCf.activeSectionId = section.id;
-            const obj = {
-              message: `Master Form updated to '${section.name}'`,
-              color: 'success',
-            };
-            vm.$root.openSnackbar(obj);
-            vm.refreshRequired = !vm.refreshRequired;
-            vm.$forceUpdate();
-          }
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-        }
-        vm.switchingSection = false;
-      },
       async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
         const vm = this;
         if (vm.switchingSection) {
@@ -3803,24 +3771,10 @@
         }
         vm.switchingSection = true;
         try {
-          if (vm.garment[0].manufacturer) {
-            const templateId = vm.templateDetail.id;
-            await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
-              activeSectionId: section.id,
-            });
-          } else {
-            const templateId =
-              vm.templateDetail?.mmfId ||
-              (typeof vm.templateDetail.id === 'number'
-                ? vm.templateDetail.id
-                : undefined);
-            await vm.$http.put(
-              `/tryon-size-template/mmf/section/${templateId}`,
-              {
-                activeSectionId: section.id,
-              }
-            );
-          }
+          const templateId = vm.templateDetail.id;
+          await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+            activeSectionId: section.id,
+          });
 
           vm.garment[0].activeSectionId = section.id;
           vm.templateDetail.activeSectionId = section.id;
