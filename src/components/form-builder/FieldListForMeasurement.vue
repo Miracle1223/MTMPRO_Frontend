@@ -177,6 +177,7 @@
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
                 @open-delete-dialog="openDeleteDialog"
+                @preview-field="previewField"
               />
               <!-- Add Item Between Fields -->
               <AddItemBetween
@@ -493,6 +494,7 @@
                             @copy-field="copyField"
                             @update-drag-item="dragItem = $event"
                             @open-delete-dialog="openDeleteDialog"
+                            @preview-field="previewField"
                           />
 
                           <!-- Add Item in Tab Section -->
@@ -558,6 +560,7 @@
                     @copy-field="copyField"
                     @update-drag-item="dragItem = $event"
                     @open-delete-dialog="openDeleteDialog"
+                    @preview-field="previewField"
                   />
                   <AddItemBetween
                     :fieldId="field.id"
@@ -775,6 +778,9 @@
       },
     },
     methods: {
+      previewField(field) {
+        this.$emit('preview-form', field);
+      },
       setOverflowOnVWindow() {
         const vWindowElement = document.querySelector('.v-window');
         if (vWindowElement) {

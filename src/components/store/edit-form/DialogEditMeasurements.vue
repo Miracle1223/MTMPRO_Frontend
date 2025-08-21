@@ -1479,6 +1479,10 @@
         type: Boolean,
         default: false,
       },
+      activeField: {
+        type: Object,
+        default: null,
+      },
       templates: {
         type: Array,
         default: () => [],
@@ -2353,15 +2357,28 @@
           });
           this.setComponent();
           if (index < this.tcounter - 1) {
-            if (
-              this.$refs[`scroll-to-${index}`] &&
-              this.$refs[`scroll-to-${index}`].length
-            ) {
-              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                container: this.$refs.scrollbox,
-                easing: 'easeOutQuad',
-              });
-            }
+            setTimeout(() => {
+              if (
+                this.$refs[`scroll-to-${index}`] &&
+                this.$refs[`scroll-to-${index}`].length
+              ) {
+                if (this.activeField) {
+                  // Case: activeField is present
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    duration: 0,
+                    offset: -40,
+                    appOffset: 0,
+                  });
+                } else {
+                  // Case: no activeField
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    easing: 'easeOutQuad',
+                  });
+                }
+              }
+            }, 0);
           }
         } else {
           if (index < this.tcounter - 1) {
@@ -2653,7 +2670,17 @@
           return;
         }
         if (this.childFields && this.childFields.length) {
-          if (this.hasCompletedField) {
+          if (this.activeField) {
+            let cf = null;
+            for (const group of this.childFields) {
+              cf = group.form.find((f) => f.id === this.activeField.id);
+              if (cf) {
+                break;
+              }
+            }
+            this.selectedChildElement = this.activeField;
+            this.item = cf.tid;
+          } else if (this.hasCompletedField) {
             if (
               this.childFields.length > 1 &&
               this.childFields[1].form.length
@@ -2805,10 +2832,10 @@
         }
       },
       closeModalPreview() {
+        if (this.$refs.scrollbox) {
+          this.$refs.scrollbox.scrollTop = 0;
+        }
         this.isOpen = false;
-        setTimeout(() => {
-          this.item = 0;
-        }, 100);
         this.isComponent = null;
         this.$emit('closePreviewMode');
       },
@@ -3635,9 +3662,13 @@
               item.activeSectionId = item.sections[0]?.id;
             }
           } else if (sections.length) {
-            const activeSection = sections[0];
-            if (activeSection) {
-              this.$set(item, 'activeSectionId', activeSection.id);
+            if (this.activeField) {
+              item.activeSectionId = this.activeField.sectionId;
+            } else {
+              const activeSection = sections[0];
+              if (activeSection) {
+                this.$set(item, 'activeSectionId', activeSection.id);
+              }
             }
           }
         }

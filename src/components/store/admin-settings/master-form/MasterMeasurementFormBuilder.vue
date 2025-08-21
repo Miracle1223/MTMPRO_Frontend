@@ -48,6 +48,7 @@
               @deletefield="dfMeasurement"
               @updateSortOrder="updateMeasurementOrder"
               @updatedSortOrder="save"
+              @preview-form="selectFieldInPreviewMode"
               @enable-preview="activePreviewMode"
               @publish-all="publishAll"
               @fetch-fields="fetchFields"
@@ -90,6 +91,7 @@
       <edit-measurement-modal
         :garment="garment"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -138,6 +140,7 @@
         savingData: false,
         previewMode: false,
         fields: null,
+        activeField: null,
         garment: null,
         hideFieldHint: false,
         prevGt: null,
@@ -366,9 +369,10 @@
         });
         this.save();
       },
-      async activePreviewMode() {
+      async activePreviewMode(field = null) {
         const vm = this;
         vm.previewMode = true;
+        vm.activeField = field;
         vm.fields = {};
         vm.garment = [];
         vm.garment = bookendMeasurement;
@@ -377,7 +381,7 @@
             storeId: vm.storeId,
           });
           const formObj = resp.data[0];
-          vm.garment[1].form = [...vm.measurementFields];
+          vm.garment[1].form = _.cloneDeep(vm.measurementFields);
           vm.garment[1].name = 'Master Measurements';
           vm.garment[1].sections = [];
           vm.garment[1].formObj = formObj;
@@ -396,7 +400,7 @@
       },
       closePreviewMode() {
         this.previewMode = false;
-        this.fetchFields();
+        this.activeField = null;
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);
@@ -468,6 +472,9 @@
             }
           }
         }
+      },
+      selectFieldInPreviewMode(field = null) {
+        this.activePreviewMode(field);
       },
     },
   };

@@ -1014,6 +1014,10 @@
         type: Boolean,
         default: false,
       },
+      activeField: {
+        type: Object,
+        default: null,
+      },
       templateMode: {
         type: Boolean,
         default: false,
@@ -1131,6 +1135,22 @@
       };
     },
     watch: {
+      activeField: {
+        handler(field) {
+          if (field) {
+            let foundField = null;
+            for (const group of this.filteredChildFields) {
+              foundField = group.form.find((f) => f.id === field.id);
+              if (foundField) break;
+            }
+
+            if (foundField && foundField.tid) {
+              this.item = foundField.tid;
+            }
+          }
+        },
+        immediate: true,
+      },
       item(index) {
         this.setCurrentComponent(index);
       },
@@ -2026,16 +2046,32 @@
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          if (
-            this.$refs[`scroll-to-${index}`] &&
-            this.$refs[`scroll-to-${index}`][0]
-          ) {
-            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              // container: ".scrollbox",
-              container: this.$refs.scrollbox,
-              easing: 'easeOutQuad',
+          if (this.activeField) {
+            setTimeout(() => {
+              if (
+                this.$refs[`scroll-to-${index}`] &&
+                this.$refs[`scroll-to-${index}`][0]
+              ) {
+                this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                  container: this.$refs.scrollbox,
+                  duration: 0,
+                  offset: -35,
+                  appOffset: 0,
+                });
+              }
             });
-            // this.$refs.scrollbox.scrollTop = 57.5 * index;
+          } else {
+            if (
+              this.$refs[`scroll-to-${index}`] &&
+              this.$refs[`scroll-to-${index}`][0]
+            ) {
+              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                // container: ".scrollbox",
+                container: this.$refs.scrollbox,
+                easing: 'easeOutQuad',
+              });
+              // this.$refs.scrollbox.scrollTop = 57.5 * index;
+            }
           }
         }
       },
@@ -2083,7 +2119,9 @@
         this.fabricDataChanged = false;
         this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
         this.thirdFabricObj = _.cloneDeep(THIRD_FABRIC);
-        this.setDefault();
+        if (!this.activeField) {
+          this.setDefault();
+        }
         this.templateData = [];
         this.templateGarmentName = null;
         this.showManuCode = true;

@@ -71,6 +71,7 @@
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
                     @updatedSortOrder="save"
+                    @preview-form="selectFieldInPreviewMode"
                     @enable-preview="activePreviewMode"
                     @publish-all="publishAll"
                     @fetch-fields="fetchFields"
@@ -109,6 +110,7 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
+                    @preview-form="selectFieldInPreviewMode"
                     @enable-preview="activePreviewMode"
                     @publish-all="publishAll"
                     @fetch-fields="fetchFields"
@@ -151,6 +153,7 @@
         v-if="tab === 'design'"
         :fields="fields"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editDesign"
       />
@@ -159,6 +162,7 @@
         v-if="tab === 'measurements'"
         :garment="garment"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -217,6 +221,7 @@
         dialog: false,
         savingData: false,
         previewMode: false,
+        activeField: null,
         fields: null,
         garment: null,
         hideFieldHint: false,
@@ -293,6 +298,9 @@
       resetDocScroll() {
         // Add logic here to allow document scroll again
         document.body.style.overflow = '';
+      },
+      selectFieldInPreviewMode(field = null) {
+        this.activePreviewMode(field);
       },
       close() {
         this.dialog = false;
@@ -676,19 +684,20 @@
       publishAll() {
         this.$refs.publishAll.open();
       },
-      activePreviewMode() {
+      activePreviewMode(field = null) {
         const vm = this;
+        vm.activeField = field;
         vm.previewMode = true;
         vm.fields = {};
         vm.garment = [];
         if (vm.tab === 'measurements') {
           vm.garment = bookendMeasurement;
           if (vm.garment[1].emFor === 'master-set') {
-            vm.garment[1].form = [
+            vm.garment[1].form = _.cloneDeep([
               ...vm.topFields,
               ...vm.sectionFields,
               ...vm.mainFields,
-            ];
+            ]);
             vm.garment[1].name = vm.garmentType || vm.prevGt.name;
             vm.garment[1].sections = [];
             vm.garment[1].formObj = vm.prevItem || vm.prevGt;
@@ -724,7 +733,10 @@
               (el) => el.name === userfield.name && el.id === userfield.id
             );
             if (found && !found.length) {
-              insertInSortedOrder(vm.fields.garmentType.childFields, userfield);
+              insertInSortedOrder(
+                vm.fields.garmentType.childFields,
+                JSON.parse(JSON.stringify(userfield))
+              );
             }
           });
           setTimeout(() => {
@@ -762,7 +774,8 @@
       },
       closePreviewMode() {
         this.previewMode = false;
-        this.fetchFields();
+        this.activeField = null;
+        // this.fetchFields();
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);
