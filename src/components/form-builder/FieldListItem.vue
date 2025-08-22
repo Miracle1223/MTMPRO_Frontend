@@ -68,7 +68,7 @@
             </template>
             <v-card>
               <v-card-text>
-                <LogicDescription :logicObj="logicObj" />
+                <LogicDescription :logicObj="logicObj" :fields="fields" />
               </v-card-text>
             </v-card>
           </v-menu>
@@ -231,6 +231,10 @@
         default: () => false,
       },
       allSelectedCheckedFields: {
+        type: Array,
+        default: () => [],
+      },
+      fields: {
         type: Array,
         default: () => [],
       },

@@ -20,9 +20,12 @@ const checkCondition = (curField, obj) => {
     if (obj.isChosen == 2 && !options.length) {
       return true;
     }
-    return options.some((opt) =>
-      obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
-    );
+    return options.some((opt) => {
+      const curOption = curField.options.find((o) => o.value === opt.value);
+      return obj.fieldOptions.some(
+        (fieldOpt) => fieldOpt == opt.value || fieldOpt == curOption.id
+      );
+    });
   } else {
     const option = selectedOptionIndex;
     if (obj.isChosen == 2 && !option) {
@@ -31,7 +34,10 @@ const checkCondition = (curField, obj) => {
     if (!option) {
       return false;
     }
-    return obj.fieldOptions.some((fieldOpt) => fieldOpt == option.value);
+    const curOption = curField.options.find((o) => o.value == option.value);
+    return obj.fieldOptions.some(
+      (fieldOpt) => fieldOpt == option.value || fieldOpt == curOption.id
+    );
   }
 };
 
@@ -146,7 +152,9 @@ const checkConditionForForm = (curField, obj) => {
       return true;
     }
     return options.some((opt) =>
-      obj.fieldOptions.some((fieldOpt) => fieldOpt == opt.value)
+      obj.fieldOptions.some(
+        (fieldOpt) => fieldOpt == opt.value || fieldOpt == opt.id
+      )
     );
   } else {
     let option = null;
@@ -170,7 +178,9 @@ const checkConditionForForm = (curField, obj) => {
     if (!option) {
       return false;
     }
-    return obj.fieldOptions.some((fieldOpt) => fieldOpt == option.value);
+    return obj.fieldOptions.some(
+      (fieldOpt) => fieldOpt == option.value || fieldOpt == option.id
+    );
   }
 };
 

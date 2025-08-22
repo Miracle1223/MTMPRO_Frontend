@@ -31,8 +31,8 @@
           <!-- transition-group handles animating each chip independently -->
           <transition-group name="slide-x-transition" tag="div">
             <div
-              v-for="(opt, index) in item.fieldOptions"
-              :key="opt"
+              v-for="(opt, index) in getSelectedOptions(item.fieldId)"
+              :key="`${index}-${opt}`"
               class="d-inline-block ml-1"
             >
               <item-list-chip :name="opt" />
@@ -128,13 +128,19 @@
                     active-class="selected"
                     v-for="(option, index) in getFieldOptions(item.fieldId)"
                     :key="index"
-                    :value="option.value"
+                    :value="
+                      item.fieldOptions.includes(option.value)
+                        ? option.value
+                        : option.id
+                    "
                   >
                     <v-list-item-content>
                       <v-list-item-title class="d-flex align-center">
                         <v-checkbox
+                          v-if="option.itemType !== 'HEADER'"
                           :input-value="
-                            item.fieldOptions.includes(option.value)
+                            item.fieldOptions.includes(option.value) ||
+                            item.fieldOptions.includes(option.id)
                           "
                           class="value-checkbox"
                           hide-details
@@ -142,7 +148,13 @@
                           readonly
                           :ripple="false"
                         ></v-checkbox>
-                        <div>{{ option.value }}</div>
+                        <div
+                          :class="{
+                            'font-weight-bold': option.itemType === 'HEADER',
+                          }"
+                        >
+                          {{ option.value }}
+                        </div>
                       </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
@@ -219,6 +231,22 @@
             : curField.options
           : [];
       },
+      getSelectedOptions(id) {
+        const curField = this.curFields.find((i) => i.id == id);
+        if (!curField) return [];
+
+        return this.item.fieldOptions
+          .map((fieldOpt) => {
+            // support both old (string value) and new (id)
+            // find the matching option whether fieldOpt is value or id
+            const opt = curField.options.find(
+              (o) => o.id === fieldOpt || o.value === fieldOpt
+            );
+            return opt ? opt.value : null; // always return value for display
+          })
+          .filter(Boolean); // remove nulls
+      },
+
       deleteLogic(index) {
         this.$emit('deleteLogic', index);
       },
