@@ -14,35 +14,51 @@ export const floatEq = (a, b) => Math.abs(a - b) < 1e-6;
 
 // Keep row fields consistent for UI/sorting if server returns varying shapes
 // Only change needed: ensure each row exposes a `.value` used by the banner/mixin
-export const normalizeLinkedRow = (row = {}) => ({
-  ...row,
-  value:
-    row?.value ??
-    row?.selected ??
-    row?.measurementValue ??
-    row?.fieldValue ??
-    row?.currentValue ??
-    '',
-  showName:
-    row?.showName ??
-    row?.manufacturerName ??
-    row?.manufacturer?.showName ??
-    row?.manufacturer?.name ??
-    row?.brand?.name ??
-    '',
-  garmentType:
-    row?.garmentType ??
-    row?.garmentTypeName ??
-    row?.garment?.name ??
-    row?.garmentType?.name ??
-    '',
-  fieldName:
-    row?.fieldName ?? row?.field?.name ?? row?.measurementFieldName ?? '',
-  profileName: row?.profileName ?? '',
-  defaultName: row?.defaultName ?? '',
-  isMeasurementProfileEnabled:
-    row?.isMeasurementProfileEnabled ??
-    row?.profileEnabled ??
-    row?.isProfileEnabled ??
-    false,
-});
+export const normalizeLinkedRow = (row = {}, storeId) => {
+  // --- showName logic ---
+  let showName = 'Master Form';
+  const manu = row?.field?.parentManufacturer;
+  if (manu) {
+    if (Array.isArray(manu.displayName) && manu.displayName.length) {
+      const match = manu.displayName.find((ele) => ele.storeId === storeId);
+      if (match?.displayName) {
+        showName = match.displayName;
+      }
+    }
+    if (!showName || showName === 'Master Form') {
+      showName = manu.name || 'Master Form';
+    }
+  }
+
+  // --- garmentType logic ---
+  const garmentType = row?.field?.parentGarmentType?.name ?? 'NA';
+
+  // --- profileName logic ---
+  const profileName =
+    row?.mastermeasurement?.length &&
+    row.mastermeasurement[0]?.customerProfile?.name
+      ? row.mastermeasurement[0].customerProfile.name
+      : '';
+
+  return {
+    ...row,
+    value:
+      row?.value ??
+      row?.selected ??
+      row?.measurementValue ??
+      row?.fieldValue ??
+      row?.currentValue ??
+      '',
+    showName,
+    garmentType,
+    fieldName: row?.field?.name ?? '',
+    profileName,
+    selected: false, // always reset as in original
+    defaultName: row?.defaultName ?? '',
+    isMeasurementProfileEnabled:
+      row?.isMeasurementProfileEnabled ??
+      row?.profileEnabled ??
+      row?.isProfileEnabled ??
+      false,
+  };
+};
