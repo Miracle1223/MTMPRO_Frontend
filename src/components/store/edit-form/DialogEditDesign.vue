@@ -2046,21 +2046,7 @@
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          if (this.activeField) {
-            setTimeout(() => {
-              if (
-                this.$refs[`scroll-to-${index}`] &&
-                this.$refs[`scroll-to-${index}`][0]
-              ) {
-                this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                  container: this.$refs.scrollbox,
-                  duration: 0,
-                  offset: -35,
-                  appOffset: 0,
-                });
-              }
-            });
-          } else {
+          setTimeout(() => {
             if (
               this.$refs[`scroll-to-${index}`] &&
               this.$refs[`scroll-to-${index}`][0]
@@ -2072,7 +2058,7 @@
               });
               // this.$refs.scrollbox.scrollTop = 57.5 * index;
             }
-          }
+          }, 0);
         }
       },
       keyNav(event) {
@@ -3143,6 +3129,9 @@
         setTimeout(() => {
           this.item = 0;
         }, 100);
+        if (this.$refs.scrollbox) {
+          this.$refs.scrollbox.scrollTop = 0;
+        }
         this.isOpen = false;
         this.isComponent = null;
         this.$emit('closePreviewMode');

@@ -2360,21 +2360,10 @@
                 this.$refs[`scroll-to-${index}`] &&
                 this.$refs[`scroll-to-${index}`].length
               ) {
-                if (this.activeField) {
-                  // Case: activeField is present
-                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                    container: this.$refs.scrollbox,
-                    duration: 0,
-                    offset: -40,
-                    appOffset: 0,
-                  });
-                } else {
-                  // Case: no activeField
-                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                    container: this.$refs.scrollbox,
-                    easing: 'easeOutQuad',
-                  });
-                }
+                this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                  container: this.$refs.scrollbox,
+                  easing: 'easeOutQuad',
+                });
               }
             }, 0);
           }
@@ -3672,7 +3661,7 @@
               item.activeSectionId = item.sections[0]?.id;
             }
           } else if (sections.length) {
-            if (this.activeField) {
+            if (this.activeField && this.activeField?.sectionId) {
               item.activeSectionId = this.activeField.sectionId;
             } else {
               const activeSection = sections[0];
