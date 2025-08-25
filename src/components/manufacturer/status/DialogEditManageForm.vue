@@ -14,9 +14,7 @@
               be undone. Updates to this form will apply to all in‑progress
               orders that use it.
             </div>
-            <div class="font-weight-bold mt-4">
-              <!-- v-if="impactCount > 0" -->
-
+            <div class="font-weight-bold mt-4" v-if="impactCount > 0">
               In‑progress garments potentially affected:
               {{ impactCount }}
             </div>
@@ -89,11 +87,13 @@
     data() {
       return {
         isOpen: false,
+        impactCount: 0,
       };
     },
     methods: {
-      open() {
+      open(formId: number) {
         this.isOpen = true;
+        this.getProgressCount(formId);
       },
       cancel() {
         this.isOpen = false;
@@ -101,6 +101,17 @@
       continueToModal() {
         this.$emit('edit-form');
         this.cancel();
+      },
+      async getProgressCount(formId) {
+        try {
+          const resp = await this.$http.get(
+            `/forms/get-progress-garment-count/${formId}`
+          );
+          this.impactCount = resp.data || 0;
+        } catch (err) {
+          console.error('Error fetching progress count', err);
+          this.impactCount = 0;
+        }
       },
     },
   };
