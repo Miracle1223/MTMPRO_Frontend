@@ -1082,7 +1082,7 @@
                                 cfsubitem.isReadonlyField =
                                   !cfsubitem.isReadonlyField;
                                 cfsubitem.isReadonlyField &&
-                                  setCurrentComponent(cfsubitem.tid, true);
+                                  setCurrentComponent(cfsubitem.tid);
                               "
                             >
                               <v-icon
@@ -1437,6 +1437,7 @@
 
   import mixin from '@/utils/mixin';
   import checkApp from '@/utils/checkApp';
+  import dialogNavigationMixin from './dialogNavigationMixin';
   import {
     getValues,
     isHideFixed,
@@ -1458,7 +1459,7 @@
 
   export default {
     name: 'EditMeasurementModal',
-    mixins: [mixin, checkApp],
+    mixins: [mixin, checkApp, dialogNavigationMixin],
     props: {
       activator: String,
       customerName: String,
@@ -1594,27 +1595,12 @@
         switchingSection: false,
         curTemplate: null,
         curSelectedGarmentGroup: null,
-        initialLoad: true,
       };
     },
     watch: {
-      item(index) {
-        if (this.initialLoad) {
-          setTimeout(() => {
-            this.initialLoad = false;
-          }, 3000);
-          return;
-        }
-        this.setCurrentComponent(index);
-      },
       isOpen(value) {
         if (value) {
           this.setDefault();
-          document.body.style.overflow = 'hidden';
-          this.preventDocScroll();
-        } else {
-          document.body.style.overflow = '';
-          this.resetDocScroll();
         }
       },
       // searchSize(v) {
@@ -1634,13 +1620,6 @@
           this.lengthIndex = null;
         }
       },
-    },
-    mounted() {
-      setTimeout(() => {
-        this.initialLoad = false;
-      }, 3000);
-      window.addEventListener('keydown', this.focusSearch);
-      document.addEventListener('keydown', this.keyNav);
     },
     computed: {
       ...mapGetters([
@@ -2244,11 +2223,6 @@
     // created() {
     // window.addEventListener("keydown", this.keyNav);
     // },
-    beforeDestroy() {
-      this.resetDocScroll();
-      window.removeEventListener('keydown', this.focusSearch);
-      document.removeEventListener('keydown', this.keyNav);
-    },
     methods: {
       ...mapActions(['setIsApplying']),
       isValidField(field) {
@@ -2296,30 +2270,6 @@
           );
         });
       },
-      keyNav(event) {
-        const vm = this;
-        // if (!this.$refs.dialogapplytemplate.isOpen) {
-        if (event.keyCode === 40 && !vm.istaf) {
-          vm.nextItem();
-        } else if (event.keyCode === 38 && !vm.istaf) {
-          vm.previousItem();
-        } else if (event.key === 'Enter' && !vm.istaf) {
-          vm.nextItem();
-          return;
-        } else if (event.key === 'Tab' && !vm.istaf) {
-          if (vm.isOpen === true) {
-            event.preventDefault();
-          } else if (event.key === 'Tab') {
-            return true;
-          }
-          if (event.shiftKey) {
-            vm.previousItem();
-          } else {
-            vm.nextItem();
-          }
-        }
-        // }
-      },
       selectedTemplate(param, index, cf) {
         this.curTemplate = param;
         this.curSelectedGarmentGroup = cf;
@@ -2327,13 +2277,8 @@
           this.$refs.dialogapplytemplate.open(param);
         }, 0);
       },
-      setCurrentComponent(index, fromReadonly = false) {
-        if (fromReadonly) {
-          if (this.item != index) {
-            this.item = index;
-            return;
-          }
-        }
+      setCurrentComponent(index) {
+        this.item = index;
         let dataArray = this.childFields;
 
         if (!this.clickedSelected) {
@@ -2355,7 +2300,7 @@
           });
           this.setComponent();
           if (index < this.tcounter - 1) {
-            setTimeout(() => {
+            requestAnimationFrame(() => {
               if (
                 this.$refs[`scroll-to-${index}`] &&
                 this.$refs[`scroll-to-${index}`].length
@@ -2365,7 +2310,7 @@
                   easing: 'easeOutQuad',
                 });
               }
-            }, 0);
+            });
           }
         } else {
           if (index < this.tcounter - 1) {
@@ -2553,10 +2498,8 @@
         this.isComponent = null;
       },
       selectedItem(val) {
-        this.item = val.tid;
-        this.selectedChildElement = val;
-        this.setComponent();
         this.clickedSelected = true;
+        this.setCurrentComponent(val.tid);
       },
       nextItem() {
         if (this.isCompleting) {
@@ -2591,7 +2534,7 @@
               while (index < this.tcounter - 1) {
                 index++;
                 if (this.hasItem(index) && this.findItemIndex(index) > 0) {
-                  this.item = index;
+                  this.setCurrentComponent(index);
                   break;
                 }
               }
@@ -2604,7 +2547,7 @@
           while (index < this.tcounter - 1) {
             index++;
             if (this.hasItem(index)) {
-              this.item = index;
+              this.setCurrentComponent(index);
               break;
             }
           }
@@ -2646,7 +2589,7 @@
             if (selForm.name === 'Height & Weight' && this.hasCompletedField) {
               break;
             }
-            this.item = index;
+            this.setCurrentComponent(index);
             break;
           }
         }

@@ -647,7 +647,7 @@
                             cfsubitem.isReadonlyField =
                               !cfsubitem.isReadonlyField;
                             cfsubitem.isReadonlyField &&
-                              setCurrentComponent(cfsubitem.tid, true);
+                              setCurrentComponent(cfsubitem.tid);
                           "
                         >
                           <v-icon
@@ -978,6 +978,7 @@
   import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
   import mixin from '@/utils/mixin';
   import checkApp from '@/utils/checkApp';
+  import dialogNavigationMixin from './dialogNavigationMixin';
   import {
     isNullish,
     getAllowance,
@@ -998,7 +999,7 @@
 
   export default {
     name: 'EditDesignModal',
-    mixins: [mixin, checkApp],
+    mixins: [mixin, checkApp, dialogNavigationMixin],
     props: {
       activator: String,
       customerName: String,
@@ -1145,35 +1146,12 @@
             }
 
             if (foundField && foundField.tid) {
-              this.item = foundField.tid;
+              this.setCurrentComponent(foundField.tid);
             }
           }
         },
         immediate: true,
       },
-      item(index) {
-        this.setCurrentComponent(index);
-      },
-      isOpen(value) {
-        if (value) {
-          document.body.style.overflow = 'hidden';
-          this.preventDocScroll();
-        } else {
-          document.body.style.overflow = '';
-          this.resetDocScroll();
-        }
-      },
-    },
-    mounted() {
-      // this.setDefault();
-      document.addEventListener('keydown', this.focusSearch);
-      document.addEventListener('keydown', this.keyNav);
-    },
-    beforeDestroy() {
-      this.resetDocScroll();
-      document.removeEventListener('keyup', null);
-      document.removeEventListener('keydown', this.focusSearch);
-      document.removeEventListener('keydown', this.keyNav);
     },
     computed: {
       ...mapGetters({
@@ -2031,13 +2009,8 @@
         }
         return true;
       },
-      setCurrentComponent(index, fromReadonly = false) {
-        if (fromReadonly) {
-          if (this.item != index) {
-            this.item = index;
-            return;
-          }
-        }
+      setCurrentComponent(index) {
+        this.item = index;
         this.childFields.forEach((element) => {
           let founditem = element.form.find((el) => el.tid === index);
           if (founditem) {
@@ -2046,46 +2019,17 @@
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          setTimeout(() => {
+          requestAnimationFrame(() => {
             if (
               this.$refs[`scroll-to-${index}`] &&
               this.$refs[`scroll-to-${index}`][0]
             ) {
               this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                // container: ".scrollbox",
                 container: this.$refs.scrollbox,
                 easing: 'easeOutQuad',
               });
-              // this.$refs.scrollbox.scrollTop = 57.5 * index;
             }
-          }, 0);
-        }
-      },
-      keyNav(event) {
-        const vm = this;
-        if (
-          this.$refs.dialogapplytemplate &&
-          !this.$refs.dialogapplytemplate.isOpen
-        ) {
-          if (event.keyCode == 40 && !vm.istaf) {
-            vm.nextItem();
-          } else if (event.keyCode == 38 && !vm.istaf) {
-            vm.previousItem();
-          } else if (event.key === 'Enter' && !vm.istaf) {
-            vm.nextItem();
-            return;
-          } else if (event.key === 'Tab' && !vm.istaf) {
-            if (this.isOpen == true) {
-              event.preventDefault();
-            } else if (event.key === 'Tab') {
-              return true;
-            }
-            if (event.shiftKey) {
-              vm.previousItem();
-            } else {
-              vm.nextItem();
-            }
-          }
+          });
         }
       },
       focusSearch(e) {
@@ -2139,9 +2083,7 @@
         this.isComponent = null;
       },
       selectedItem(val) {
-        this.item = val.tid;
-        this.selectedChildElement = val;
-        this.setComponent();
+        this.setCurrentComponent(val.tid);
       },
       nextItem() {
         if (
@@ -2156,7 +2098,7 @@
         while (index < this.tcounter - 1) {
           index++;
           if (this.hasItem(index)) {
-            this.item = index;
+            this.setCurrentComponent(index);
             break;
           }
         }
@@ -2180,14 +2122,13 @@
         while (index > 0) {
           index--;
           if (this.hasItem(index)) {
-            this.item = index;
+            this.setCurrentComponent(index);
             break;
           }
         }
       },
       setDefault() {
         let index = this.initCurrentComponentIndex();
-        this.item = index;
         this.setCurrentComponent(index);
       },
       initCurrentComponentIndex() {
