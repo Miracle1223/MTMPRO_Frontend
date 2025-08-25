@@ -223,38 +223,11 @@ export default {
 
         if (this.checkSeq !== myToken) return this.fields;
 
-        // Normalize rows so the banner always sees `.value`
-        const normalizeRow = (row = {}) => ({
-          ...row,
-          value:
-            row?.value ??
-            row?.selected ??
-            row?.measurementValue ??
-            row?.fieldValue ??
-            row?.currentValue ??
-            '',
-          showName:
-            row?.showName ??
-            row?.manufacturerName ??
-            row?.manufacturer?.showName ??
-            row?.manufacturer?.name ??
-            row?.brand?.name ??
-            '',
-          garmentType:
-            row?.garmentType ??
-            row?.garmentTypeName ??
-            row?.garment?.name ??
-            row?.garmentType?.name ??
-            '',
-          fieldName:
-            row?.fieldName ??
-            row?.field?.name ??
-            row?.measurementFieldName ??
-            '',
-          profileName: row?.profileName ?? '',
-        });
-
-        this.fields = Array.isArray(data) ? data.map(normalizeLinkedRow) : [];
+        this.fields = Array.isArray(data)
+          ? data.map((item) => {
+              return normalizeLinkedRow(item, this.storeId);
+            })
+          : [];
         return this.fields;
       } catch (error) {
         if (this.checkSeq !== myToken) return this.fields;
