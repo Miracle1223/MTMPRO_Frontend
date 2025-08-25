@@ -214,7 +214,7 @@
       },
       publishForm(item) {
         this.curEditForm = item;
-        this.$refs.manageForm.open();
+        this.$refs.manageForm.open(item.id);
       },
       async toggleEditManagedForm(item) {
         const vm = this;
