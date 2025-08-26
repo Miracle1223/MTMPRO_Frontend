@@ -64,6 +64,7 @@
 
 <script>
   import cmMixin from '@/utils/connectedMeasurementsMixin';
+  import mixin from '@/utils/mixin';
   import { fractions } from '@/utils/utils';
   import Keypad from '@/components/store/Keypad.vue';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
@@ -81,7 +82,7 @@
       Keypad,
     },
 
-    mixins: [cmMixin],
+    mixins: [cmMixin, mixin],
 
     props: {
       item: { type: Object, default: () => ({}) },
