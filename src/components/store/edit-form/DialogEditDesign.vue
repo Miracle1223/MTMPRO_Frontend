@@ -2072,33 +2072,52 @@
           }, 0);
         }
       },
-      keyNav(event) {
-        const vm = this;
+      keyNav(e) {
+        // ignore when the template dialog is open
         if (
           this.$refs.dialogapplytemplate &&
-          !this.$refs.dialogapplytemplate.isOpen
-        ) {
-          if (event.keyCode == 40 && !vm.istaf) {
-            vm.nextItem();
-          } else if (event.keyCode == 38 && !vm.istaf) {
-            vm.previousItem();
-          } else if (event.key === 'Enter' && !vm.istaf) {
-            vm.nextItem();
-            return;
-          } else if (event.key === 'Tab' && !vm.istaf) {
-            if (this.isOpen == true) {
-              event.preventDefault();
-            } else if (event.key === 'Tab') {
-              return true;
+          this.$refs.dialogapplytemplate.isOpen
+        )
+          return;
+
+        // ignore when we're in a text/alpha/numeric field or similar focus trap
+        if (this.istaf) return;
+        if (!this.isOpen) return;
+
+        let handled = false;
+
+        switch (e.key) {
+          case 'ArrowDown':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'ArrowUp':
+            this.previousItem();
+            handled = true;
+            break;
+          case 'Enter':
+          case 'NumpadEnter':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'Tab':
+            if (this.isOpen) {
+              e.preventDefault(); // trap tab inside modal
+              if (e.shiftKey) this.previousItem();
+              else this.nextItem();
+              handled = true;
             }
-            if (event.shiftKey) {
-              vm.previousItem();
-            } else {
-              vm.nextItem();
-            }
-          }
+            break;
+          default:
+            break;
+        }
+
+        if (handled) {
+          e.preventDefault(); // stop browser/Vuetify list nav
+          e.stopPropagation(); // stop other handlers from firing
         }
       },
+
       focusSearch(e) {
         if (!this.$refs.searchFields) return;
         const inputText = this.$refs.searchFields.$el.querySelector('input');
