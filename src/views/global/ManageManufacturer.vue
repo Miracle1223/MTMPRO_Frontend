@@ -66,6 +66,7 @@
           </v-col>
         </v-row>
         <v-tabs>
+          <v-tab href="#retailers">Retailers</v-tab>
           <v-tab href="#orders">Orders</v-tab>
           <v-tab href="#shipping">Shipping Address</v-tab>
           <v-tab href="#portal">Portal</v-tab>
@@ -77,6 +78,16 @@
             </v-chip>
           </v-tab>
           <v-tab href="#managed-tryons">Managed Try-Ons</v-tab>
+          <v-tab-item value="retailers" :transition="false">
+            <v-data-table
+              :headers="retailerListHeaders"
+              :items="retailerList"
+              :items-per-page="5"
+              :sort-by="['status', 'name']"
+              :sort-desc="[false, false]"
+              class="elevation-1"
+            ></v-data-table>
+          </v-tab-item>
           <v-tab-item value="orders" :transition="false">
             <v-card-subtitle class="caps px-0">
               Required Email Recipient
@@ -467,6 +478,11 @@
         tryonFittingOptions: [],
         loadingDisconnect: false,
 
+        retailerListHeaders: [
+          { text: 'Retailer', value: 'name' },
+          { text: 'Status', value: 'status', align: 'left' },
+        ],
+        retailerList: [],
         headers: [
           { text: 'Garment Form', value: 'garmentName' },
           { text: '', value: 'action', sortable: false, align: 'right' },
@@ -492,6 +508,10 @@
 
           const manuResp = await vm.$http.get(`/manufacturers/${vm.id}`);
           const manu = manuResp.data;
+          const usedStoresResp = await vm.$http.get(
+            `/forms/getUsedStoresByManu/${vm.id}`
+          );
+          vm.retailerList = usedStoresResp.data;
 
           const storeId = manu.store ? manu.store.id : null;
           await this.getEmails(storeId, manu.id);
