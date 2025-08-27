@@ -1154,24 +1154,35 @@
       item(index) {
         this.setCurrentComponent(index);
       },
-      isOpen(value) {
-        if (value) {
+      isOpen(val) {
+        if (val) {
+          // open: lock scroll + attach listeners
           document.body.style.overflow = 'hidden';
-          this.preventDocScroll();
+          this.preventDocScroll?.();
+
+          document.addEventListener('keydown', this.focusSearch);
+          document.addEventListener('keydown', this.keyNav);
         } else {
+          // closed: unlock scroll + detach listeners
           document.body.style.overflow = '';
-          this.resetDocScroll();
+          this.resetDocScroll?.();
+
+          document.removeEventListener('keydown', this.focusSearch);
+          document.removeEventListener('keydown', this.keyNav);
         }
       },
     },
     mounted() {
-      // this.setDefault();
-      document.addEventListener('keydown', this.focusSearch);
-      document.addEventListener('keydown', this.keyNav);
+      if (this.isOpen) {
+        document.body.style.overflow = 'hidden';
+        this.preventDocScroll?.();
+        document.addEventListener('keydown', this.focusSearch);
+        document.addEventListener('keydown', this.keyNav);
+      }
     },
     beforeDestroy() {
+      document.body.style.overflow = '';
       this.resetDocScroll();
-      document.removeEventListener('keyup', null);
       document.removeEventListener('keydown', this.focusSearch);
       document.removeEventListener('keydown', this.keyNav);
     },
