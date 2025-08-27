@@ -59,7 +59,6 @@
               @updateMainFields="
                 (updatedMainField) => {
                   mainFields = updatedMainField;
-                  measurementFields = updatedMainField;
                 }
               "
               :fields="measurementFields"
@@ -381,7 +380,10 @@
             storeId: vm.storeId,
           });
           const formObj = resp.data[0];
-          vm.garment[1].form = _.cloneDeep(vm.measurementFields);
+          vm.garment[1].form = _.cloneDeep([
+            ...vm.sectionFields,
+            ...vm.mainFields,
+          ]);
           vm.garment[1].name = 'Master Measurements';
           vm.garment[1].sections = [];
           vm.garment[1].formObj = formObj;
@@ -409,8 +411,9 @@
         const vm = this;
         const fieldIds = [];
         const optionIds = [];
+        const allFields = [...vm.measurementFields, ...vm.sectionFields];
 
-        vm.measurementFields.forEach((field) => {
+        allFields.forEach((field) => {
           if (field.status === 'draft') {
             fieldIds.push(field.id);
           }

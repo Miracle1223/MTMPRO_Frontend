@@ -613,7 +613,13 @@
         return this.$route.name == 'garment-types';
       },
       isAnyDraft() {
-        return this.fields.some((field) => {
+        const allFields = [
+          ...(this.fields || []),
+          ...(this.mainFields || []),
+          ...(this.sectionFields || []),
+        ];
+
+        return allFields.some((field) => {
           const isFieldDraft = field.status === 'draft';
 
           const hasDraftOptions =
@@ -686,6 +692,15 @@
           }
         });
       },
+      // Inserts a field after the specified ID or at the top if not found
+      insertFieldAfterOrTop(list, targetFieldId, newField) {
+        const index = list.findIndex((f) => f.id === targetFieldId);
+        if (index !== -1) {
+          list.splice(index + 1, 0, newField);
+        } else {
+          list.unshift(newField);
+        }
+      },
       addField(field) {
         if (this.$auth.isGlobalAdmin) {
           this.$set(field, 'createdBy', 'mtmproGlobalAdmin');
@@ -696,27 +711,35 @@
         } else {
           this.$set(field, 'createdBy', 'mtmproStoreUser');
         }
+        // Main logic
         if (!field.sectionId) {
           if (this.addFieldAfter) {
-            this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
-            this.allFields.splice(this.addFieldAfter.sortOrder, 0, field);
+            this.insertFieldAfterOrTop(
+              this.fields,
+              this.addFieldAfter.id,
+              field
+            );
+            this.insertFieldAfterOrTop(
+              this.allFields,
+              this.addFieldAfter.id,
+              field
+            );
           } else {
             this.fields.unshift(field);
-            this.allFields.splice(field.sortOrder - 1, 0, field);
+            this.allFields.unshift(field);
           }
         } else {
           if (this.addFieldAfter) {
-            this.curSectionFields.splice(
-              this.addFieldAfter.sortOrder,
-              0,
+            this.insertFieldAfterOrTop(
+              this.curSectionFields,
+              this.addFieldAfter.id,
               field
             );
-            const index = this.sectionFields.indexOf(this.addFieldAfter);
-            if (index !== -1) {
-              this.sectionFields.splice(index + 1, 0, field);
-            } else {
-              this.sectionFields.unshift(field);
-            }
+            this.insertFieldAfterOrTop(
+              this.sectionFields,
+              this.addFieldAfter.id,
+              field
+            );
           } else {
             this.curSectionFields.unshift(field);
             this.sectionFields.unshift(field);
@@ -891,7 +914,7 @@
         // this.isDisplayPostureField = formData?.isDisplayPostureField;
         // this.form.toggleSection = formData?.toggleSection;
         this.updateSection(data?.toggleSection);
-        this.updateFields();
+        // this.updateFields();
       },
       updateSection(toggleSection) {
         let sections = [];
