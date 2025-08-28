@@ -2049,28 +2049,31 @@
             return;
           }
         }
-        this.childFields.forEach((element) => {
-          let founditem = element.form.find((el) => el.tid === index);
-          if (founditem) {
-            this.selectedChildElement = founditem;
-          }
+
+        // find & select the field for this tid
+        this.childFields.forEach((group) => {
+          const found = group.form.find((el) => el.tid === index);
+          if (found) this.selectedChildElement = found;
         });
-        this.setComponent();
+
+        // SCROLL FIRST to avoid the pre-scroll "bounce" caused by input autofocus
         if (index < this.tcounter - 1) {
-          setTimeout(() => {
-            if (
-              this.$refs[`scroll-to-${index}`] &&
-              this.$refs[`scroll-to-${index}`][0]
-            ) {
-              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                // container: ".scrollbox",
-                container: this.$refs.scrollbox,
+          const refArr = this.$refs[`scroll-to-${index}`];
+          const target = refArr && refArr[0];
+          const container = this.$refs.scrollbox;
+          if (target && container) {
+            // next frame keeps timing similar to your setTimeout(0) but tighter
+            requestAnimationFrame(() => {
+              this.$vuetify.goTo(target, {
+                container,
                 easing: 'easeOutQuad',
               });
-              // this.$refs.scrollbox.scrollTop = 57.5 * index;
-            }
-          }, 0);
+            });
+          }
         }
+
+        // then mount the component (which may autofocus)
+        this.setComponent();
       },
       keyNav(e) {
         // ignore when the template dialog is open
