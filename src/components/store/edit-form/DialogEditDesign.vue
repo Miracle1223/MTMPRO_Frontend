@@ -265,8 +265,8 @@
             <v-list
               class="py-0 pb-7"
               flat
-              v-for="(cf, index) in filteredChildFields"
-              :key="index"
+              v-for="(cf, cfIndex) in filteredChildFields"
+              :key="cf.header"
             >
               <!--sticky header-->
               <v-card-title
@@ -551,7 +551,7 @@
                           <span
                             :class="{ 'mr-1': cfsubitem.status === 'draft' }"
                           >
-                            <template v-if="isFabricFields(index)">
+                            <template v-if="isFabricHeader(cf.header)">
                               {{ cfsubitem.name | updateFabricName }}
                             </template>
                             <template v-else>{{ cfsubitem.name }}</template>
@@ -2016,6 +2016,12 @@
     },
 
     methods: {
+      isFabricHeader(header) {
+        return (
+          header === 'fabric' || header === 'fabric 2' || header === 'fabric 3'
+        );
+      },
+
       isValidField(field) {
         // Check if the field is required
         if (field.required) {
