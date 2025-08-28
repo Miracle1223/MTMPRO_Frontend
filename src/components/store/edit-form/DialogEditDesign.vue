@@ -513,12 +513,8 @@
                       cfsubitem.isReadonlyField
                     "
                     :ripple="false"
+                    :ref="'scroll-to-' + cfsubitem.tid"
                   >
-                    <div
-                      class="scroll-target"
-                      :ref="'scroll-to-' + cfsubitem.tid"
-                    ></div>
-
                     <!-- field content -->
                     <div class="d-flex">
                       <v-slide-x-transition>
@@ -2050,36 +2046,44 @@
       },
       setCurrentComponent(index, fromReadonly = false) {
         if (fromReadonly) {
-          if (this.item != index) {
+          if (this.item !== index) {
             this.item = index;
             return;
           }
         }
 
-        // find & select the field for this tid
-        this.childFields.forEach((group) => {
-          const found = group.form.find((el) => el.tid === index);
-          if (found) this.selectedChildElement = found;
-        });
-
-        // SCROLL FIRST to avoid the pre-scroll "bounce" caused by input autofocus
-        if (index < this.tcounter - 1) {
-          const refArr = this.$refs[`scroll-to-${index}`];
-          const target = refArr && refArr[0];
-          const container = this.$refs.scrollbox;
-          if (target && container) {
-            // next frame keeps timing similar to your setTimeout(0) but tighter
-            requestAnimationFrame(() => {
-              this.$vuetify.goTo(target, {
-                container,
-                easing: 'easeOutQuad',
-              });
-            });
+        // pick the field by tid
+        for (const group of this.childFields) {
+          const f = group.form.find((el) => el.tid === index);
+          if (f) {
+            this.selectedChildElement = f;
+            break;
           }
         }
 
-        // then mount the component (which may autofocus)
         this.setComponent();
+
+        if (index < this.tcounter - 1) {
+          const refArr = this.$refs[`scroll-to-${index}`];
+          const target = Array.isArray(refArr) ? refArr[0] : refArr;
+          const container = this.$refs.scrollbox;
+          if (!target || !container) return;
+
+          const offset = this.getLeftPanelScrollOffset();
+
+          this.$vuetify.goTo(target, {
+            container,
+            easing: 'easeInOutQuad',
+            offset,
+            duration: 400,
+          });
+        }
+      },
+      getLeftPanelScrollOffset() {
+        if (window.innerWidth <= 600) {
+          return 86; //  mobile offset
+        }
+        return 91; //  desktop offset
       },
       keyNav(e) {
         // ignore when the template dialog is open
@@ -2088,13 +2092,10 @@
           this.$refs.dialogapplytemplate.isOpen
         )
           return;
-
         // ignore when we're in a text/alpha/numeric field or similar focus trap
         if (this.istaf) return;
         if (!this.isOpen) return;
-
         let handled = false;
-
         switch (e.key) {
           case 'ArrowDown':
             this.nextItem();
@@ -2120,13 +2121,11 @@
           default:
             break;
         }
-
         if (handled) {
           e.preventDefault(); // stop browser/Vuetify list nav
           e.stopPropagation(); // stop other handlers from firing
         }
       },
-
       focusSearch(e) {
         if (!this.$refs.searchFields) return;
         const inputText = this.$refs.searchFields.$el.querySelector('input');
@@ -2178,9 +2177,8 @@
         this.isComponent = null;
       },
       selectedItem(val) {
-        this.item = val.tid;
-        this.selectedChildElement = val;
-        this.setComponent();
+        if (this.item === val.tid) return; // no-op if already selected
+        this.item = val.tid; // watcher will handle the rest
       },
       nextItem() {
         if (

@@ -129,26 +129,10 @@ $divider: #f1f1f1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    will-change: scroll-position;
-
-    /* DO NOT promote the scroll container to its own GPU layer.
-       This can actually increase input latency on desktops. */
-    transform: none;
-    backface-visibility: visible;
-
-    // backface-visibility: hidden;
-    // transform: translateZ(0);
-
-    /* Safer containment: avoids cross-page invalidation without clipping size */
-    contain: layout paint;
-
-    .v-list {
-      // or whatever your heavy child wrapper is
-      content-visibility: auto;
-      contain-intrinsic-size: 420px 800px; // reasonable placeholder height
-    }
+    will-change: transform; /* hint to browser */
+    transform: translateZ(0); /* forces GPU layer promotion */
+    backface-visibility: hidden;
   }
 
   // sticky header
@@ -235,8 +219,7 @@ $divider: #f1f1f1;
       background: #fff; //faf5f5
 
       &.active-form-item //&:hover
-
-        {
+      {
         background: #eeeeea; //f7eeee
       }
 
@@ -377,7 +360,9 @@ $divider: #f1f1f1;
 
 // CONTAINER RIGHT
 .container-right {
-  overflow: auto;
+  overflow-y: scroll; /* keep scrollbar present */
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
 
   .search-options {
     font-weight: 400;
@@ -453,7 +438,7 @@ $divider: #f1f1f1;
       white-space: normal; //word wrap for options
       padding: 12px 0;
 
-      >div {
+      > div {
         //fixes default of 2px
         margin-bottom: -1px;
       }
@@ -493,8 +478,8 @@ $divider: #f1f1f1;
   }
 
   .item-description::v-deep {
-    padding: 0 8px;
-    margin-top: 8px;
+    margin: 8px 0 0 1px;
+    padding: 0;
     font-size: 0.825rem !important;
     color: rgba(0, 0, 0, 0.5) !important;
     line-height: 1.3rem;
@@ -640,7 +625,6 @@ $divider: #f1f1f1;
   }
 
   .v-input--checkbox::v-deep {
-
     .mdi-checkbox-marked::before,
     .mdi-checkbox-blank-outline::before {
       font-size: 25px;
@@ -703,7 +687,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -740,7 +724,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -782,12 +766,16 @@ $divider: #f1f1f1;
     display: block !important;
   }
 }
-
-@media only screen and (max-width: 1264px) {
-
+@media only screen and (max-width: 960px) {
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
+  }
+}
+@media only screen and (max-width: 1264px) {
+  .container-left,
+  .container-right {
+    height: calc(100vh - 135px);
   }
 
   // .v-dialog__content::v-deep .v-dialog {
@@ -814,10 +802,13 @@ $divider: #f1f1f1;
       top: -14px;
     }
   }
+  .container-left,
+  .container-right {
+    height: calc(100vh - 46px);
+  }
 }
 
 @media only screen and (max-width: 600px) {
-
   // TOOLBAR
   .v-toolbar {
     position: sticky;
