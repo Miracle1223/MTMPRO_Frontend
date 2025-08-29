@@ -173,9 +173,7 @@ const filters = {
   },
   name(cust) {
     if (isNullish(cust)) return '--';
-    return `${cust.firstName} ${cust.middleName ? cust.middleName + ' ' : ''} ${
-      cust.lastName
-    }`;
+    return `${cust.firstName} ${cust.lastName}`;
   },
   boolean(v) {
     return v == 'true' ? 'Yes' : 'No';

@@ -342,7 +342,6 @@ a.back-link {
   display: inline-block;
 }
 
-
 .v-list,
 .v-list--dense {
   &.theme--light {
@@ -757,9 +756,9 @@ $notice-background-red: #f8f2f2;
 
 // custom scrollbar
 // universal variables for scrollbar also in forms for selector menus
-$custom-scrollbar-color: rgba(0, 0, 0, 0.3);
-$custom-scrollbar-hover-color: rgba(0, 0, 0, 0.5);
-$custom-scrollbar-width: 17px;
+$custom-scrollbar-color: rgba(0, 0, 0, 0.2);
+$custom-scrollbar-hover-color: rgba(0, 0, 0, 0.3);
+$custom-scrollbar-width: 19px;
 
 .custom-scroll::-webkit-scrollbar,
 .custom-scroll > .v-navigation-drawer__content::-webkit-scrollbar,
@@ -781,7 +780,7 @@ $custom-scrollbar-width: 17px;
 
   &::-webkit-scrollbar-thumb {
     background-color: $custom-scrollbar-color;
-    border-radius: 22px;
+    border-radius: 12px;
     border: 5px solid transparent;
     background-clip: content-box;
   }

@@ -2886,6 +2886,15 @@
         const vm = this;
         vm.mmMeasureLoading = true;
         try {
+          const respActiveSection = await this.$http.get(
+            `/customers/mmf/activeMMFSectionId/${vm.ongoingCustomer.id}/${vm.storeId}`
+          );
+          const resp = await this.$http.post('/measurement/master/sections', {
+            storeId: this.storeId,
+          });
+          const activeMMFSectionId = respActiveSection.data;
+
+          const formObj = resp.data[0];
           await vm.fetchMasterMeasurementFormFields();
           const payload = {
             id: 99999,
@@ -2894,6 +2903,12 @@
             manufacturer: null,
             garmentType: null,
             name: 'Master Form',
+            sections: [],
+            activeSectionId: null,
+            formObj,
+            measurementSection: {
+              sectionId: activeMMFSectionId ? activeMMFSectionId : null,
+            },
           };
           vm.openEMModalForMasterMeasurementForm([payload]);
         } catch (error) {

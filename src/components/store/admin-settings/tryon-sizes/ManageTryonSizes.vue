@@ -221,6 +221,7 @@
         ],
         loadingModal: false,
         forms: [],
+        mmForm: [],
         manufacturers: [],
         items: [],
         mmfitems: [],
@@ -343,6 +344,7 @@
           name: val.garmentName,
           form: [],
           sections: [],
+          formObj: vm.mmForm[0],
           measurementSection: null,
           activeSectionId: val.activeSectionId,
         };
@@ -628,6 +630,14 @@
             const mmfresp = await this.$http.get(
               `/tryon-size-template/mmf/details/${vm.storeId}`
             );
+            const mmFormResp = await this.$http.post(
+              '/measurement/master/sections',
+              {
+                storeId: vm.storeId,
+              }
+            );
+            vm.mmForm = mmFormResp.data;
+
             this.mmfitems = (mmfresp.data || []).map((el) => ({
               ...el,
               id: `mmf-${el.id}`,

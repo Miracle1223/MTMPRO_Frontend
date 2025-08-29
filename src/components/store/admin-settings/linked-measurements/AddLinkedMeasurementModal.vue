@@ -470,7 +470,7 @@
 
               const manu = field.parentManufacturer;
               let active = true;
-              let manuName = manu ? manu.name : 'Master Form';
+              let manuName = manu ? manu.name : 'Master Measurements';
               const manuShow =
                 manu && respShows.data.find((show) => show.manu.id == manu.id);
               if (manuShow) {
@@ -487,7 +487,7 @@
                 fieldName: field.name,
                 optionName: '',
                 active,
-                isMasterMeasurement: manuName === 'Master Form' ? 1 : 0,
+                isMasterMeasurement: manuName === 'Master Measurements' ? 1 : 0,
               };
               if (this.option == 'options' && item.fieldOption) {
                 data.optionName = item.fieldOption.value;

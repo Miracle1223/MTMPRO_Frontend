@@ -155,7 +155,7 @@
             </v-card-text>
           </v-card>
         </v-menu>
-
+        <!-- Done Button -->
         <v-btn
           v-if="!previewMode && !templateMode"
           color="primary"
@@ -229,6 +229,7 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
+                  id="search-fields"
                   autoComplete="off"
                   autoCorrect="off"
                 ></v-text-field>
@@ -407,7 +408,6 @@
                               getCustomerProfilesByFilter();
                             "
                             @update-profile="
-                              console.log('update-profile');
                               profileChanged = true;
                               getCustomerProfilesByFilter();
                               getDefaultCustomerProfilesByFilter();
@@ -806,12 +806,8 @@
                           !!cfsubitem.isReadonlyField
                         "
                         :ripple="false"
+                        :ref="'scroll-to-' + cfsubitem.tid"
                       >
-                        <div
-                          class="scroll-target-measurements"
-                          :ref="'scroll-to-' + cfsubitem.tid"
-                        ></div>
-
                         <!-- field content -->
                         <div class="d-flex align-center">
                           <!-- Required field error color div -->
@@ -1422,6 +1418,7 @@
 <script>
   import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
   import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
+  import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
   import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
@@ -1432,10 +1429,8 @@
   import EditDesignSelectNumericAllowance from '@/components/store/edit-form/child-fields/NumericAllowance.vue';
   import EditDesignSelectNumericTryOn from '@/components/store/edit-form/child-fields/NumericTryOn.vue';
   import EditDesignAlterationField from '@/components/store/edit-form/child-fields/AlterationType.vue';
-  import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
   import DialogGallery from '@/components/store/edit-form/child-fields/DialogGallery.vue';
-  import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
-
+  import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
   import mixin from '@/utils/mixin';
   import checkApp from '@/utils/checkApp';
   import {
@@ -1454,7 +1449,6 @@
     isVisibleFieldForForm,
   } from '@/utils/logicUtils';
   import { mapActions, mapGetters } from 'vuex';
-  import { init } from 'logrocket';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
 
   export default {
@@ -1478,6 +1472,10 @@
       previewMode: {
         type: Boolean,
         default: false,
+      },
+      activeField: {
+        type: Object,
+        default: null,
       },
       templates: {
         type: Array,
@@ -1604,14 +1602,21 @@
         }
         this.setCurrentComponent(index);
       },
-      isOpen(value) {
-        if (value) {
-          this.setDefault();
+      isOpen(val) {
+        if (val) {
+          // open: lock scroll + attach listeners
           document.body.style.overflow = 'hidden';
-          this.preventDocScroll();
+          this.preventDocScroll?.();
+
+          document.addEventListener('keydown', this.focusSearch);
+          document.addEventListener('keydown', this.keyNav);
         } else {
+          // closed: unlock scroll + detach listeners
           document.body.style.overflow = '';
-          this.resetDocScroll();
+          this.resetDocScroll?.();
+
+          document.removeEventListener('keydown', this.focusSearch);
+          document.removeEventListener('keydown', this.keyNav);
         }
       },
       // searchSize(v) {
@@ -1636,9 +1641,18 @@
       setTimeout(() => {
         this.initialLoad = false;
       }, 3000);
-      // this.setDefault();
-      window.addEventListener('keydown', this.focusSearch);
-      document.addEventListener('keydown', this.keyNav);
+      if (this.isOpen) {
+        document.body.style.overflow = 'hidden';
+        this.preventDocScroll?.();
+        document.addEventListener('keydown', this.focusSearch);
+        document.addEventListener('keydown', this.keyNav);
+      }
+    },
+    beforeDestroy() {
+      document.body.style.overflow = '';
+      this.resetDocScroll();
+      document.removeEventListener('keydown', this.focusSearch);
+      document.removeEventListener('keydown', this.keyNav);
     },
     computed: {
       ...mapGetters([
@@ -2035,10 +2049,15 @@
               const templateActiveTab = getSection(
                 vm.curTemplate.activeSectionId
               );
-              vm.handleUpdateSelectedMeasurementSection(
-                vm.curSelectedGarmentGroup,
-                templateActiveTab
-              );
+              vm.isMasterMeasurementForm
+                ? vm.handleUpdateSelectedMeasurementSectionForMasterForm(
+                    vm.curSelectedGarmentGroup,
+                    templateActiveTab
+                  )
+                : vm.handleUpdateSelectedMeasurementSection(
+                    vm.curSelectedGarmentGroup,
+                    templateActiveTab
+                  );
             }
             measurementData.forEach((el) => {
               if (!this.isMasterMeasurementForm) {
@@ -2237,11 +2256,7 @@
     // created() {
     // window.addEventListener("keydown", this.keyNav);
     // },
-    beforeDestroy() {
-      this.resetDocScroll();
-      window.removeEventListener('keyup', null);
-      window.removeEventListener('keydown', this.focusSearch);
-    },
+
     methods: {
       ...mapActions(['setIsApplying']),
       isValidField(field) {
@@ -2289,30 +2304,6 @@
           );
         });
       },
-      keyNav(event) {
-        const vm = this;
-        // if (!this.$refs.dialogapplytemplate.isOpen) {
-        if (event.keyCode === 40 && !vm.istaf) {
-          vm.nextItem();
-        } else if (event.keyCode === 38 && !vm.istaf) {
-          vm.previousItem();
-        } else if (event.key === 'Enter' && !vm.istaf) {
-          vm.nextItem();
-          return;
-        } else if (event.key === 'Tab' && !vm.istaf) {
-          if (vm.isOpen === true) {
-            event.preventDefault();
-          } else if (event.key === 'Tab') {
-            return true;
-          }
-          if (event.shiftKey) {
-            vm.previousItem();
-          } else {
-            vm.nextItem();
-          }
-        }
-        // }
-      },
       selectedTemplate(param, index, cf) {
         this.curTemplate = param;
         this.curSelectedGarmentGroup = cf;
@@ -2322,50 +2313,84 @@
       },
       setCurrentComponent(index, fromReadonly = false) {
         if (fromReadonly) {
-          if (this.item != index) {
+          if (this.item !== index) {
             this.item = index;
             return;
           }
         }
-        let dataArray = this.childFields;
 
-        if (!this.clickedSelected) {
-          dataArray.forEach((element) => {
-            let founditem = element.form.find(
-              (el) => el.toShow && el.tid === index && !el.isReadonlyField
-            );
-            if (founditem) {
-              if (
-                founditem.inputType === ('MULTI_SELECT' || 'SINGLE_SELECT') &&
-                founditem.selected
-              ) {
-                founditem.selected = founditem.selected.filter(
-                  (value) => !Number.isNaN(value)
-                );
-              }
-              this.selectedChildElement = founditem;
-            }
+        // pick the field by tid
+        for (const group of this.childFields) {
+          const f = group.form.find((el) => el.tid === index);
+          if (f) {
+            this.selectedChildElement = f;
+            break;
+          }
+        }
+
+        this.setComponent();
+
+        if (index < this.tcounter - 1) {
+          const refArr = this.$refs[`scroll-to-${index}`];
+          const target = Array.isArray(refArr) ? refArr[0] : refArr;
+          const container = this.$refs.scrollbox;
+          if (!target || !container) return;
+
+          const offset = this.getLeftPanelScrollOffset();
+
+          this.$vuetify.goTo(target, {
+            container,
+            easing: 'easeInOutQuad',
+            offset,
+            duration: 400,
           });
-          this.setComponent();
-          if (index < this.tcounter - 1) {
-            if (
-              this.$refs[`scroll-to-${index}`] &&
-              this.$refs[`scroll-to-${index}`].length
-            ) {
-              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                container: this.$refs.scrollbox,
-                easing: 'easeOutQuad',
-              });
+        }
+      },
+      getLeftPanelScrollOffset() {
+        if (window.innerWidth <= 600) {
+          return 86; //  mobile offset
+        }
+        return 91; //  desktop offset
+      },
+      keyNav(e) {
+        // ignore when the template dialog is open
+        if (
+          this.$refs.dialogapplytemplate &&
+          this.$refs.dialogapplytemplate.isOpen
+        )
+          return;
+        // ignore when we're in a text/alpha/numeric field or similar focus trap
+        if (this.istaf) return;
+        if (!this.isOpen) return;
+        let handled = false;
+        switch (e.key) {
+          case 'ArrowDown':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'ArrowUp':
+            this.previousItem();
+            handled = true;
+            break;
+          case 'Enter':
+          case 'NumpadEnter':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'Tab':
+            if (this.isOpen) {
+              e.preventDefault(); // trap tab inside modal
+              if (e.shiftKey) this.previousItem();
+              else this.nextItem();
+              handled = true;
             }
-          }
-        } else {
-          if (index < this.tcounter - 1) {
-            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              container: this.$refs.scrollbox,
-              easing: 'easeOutQuad',
-            });
-          }
-          this.clickedSelected = false;
+            break;
+          default:
+            break;
+        }
+        if (handled) {
+          e.preventDefault(); // stop browser/Vuetify list nav
+          e.stopPropagation(); // stop other handlers from firing
         }
       },
       async closeModalTemplate(status) {
@@ -2648,7 +2673,17 @@
           return;
         }
         if (this.childFields && this.childFields.length) {
-          if (this.hasCompletedField) {
+          if (this.activeField) {
+            let cf = null;
+            for (const group of this.childFields) {
+              cf = group.form.find((f) => f.id === this.activeField.id);
+              if (cf) {
+                break;
+              }
+            }
+            this.selectedChildElement = this.activeField;
+            this.item = cf.tid;
+          } else if (this.hasCompletedField) {
             if (
               this.childFields.length > 1 &&
               this.childFields[1].form.length
@@ -2748,39 +2783,53 @@
         this.$emit('done', this.garment, true);
       },
       updateItem(val, fromGallery = false) {
-        if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
-          if (val.name === 'Photo 1 (Front)') {
-            val.url = val.selected ? val.url : '';
+        if (!val) return;
+
+        // Special handling for the photo bookend
+        if (
+          val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM' &&
+          val.name === 'Photo 1 (Front)'
+        ) {
+          val.url = val.selected ? val.url : '';
+        }
+
+        // 1) Prefer matching by stable id (works for Numeric)
+        let updated = false;
+        for (const ele of this.garment) {
+          const target = ele.form.find((f) => f.id === val.id);
+          if (target) {
+            target.selected = val.selected; // property already exists → reactive
+            updated = true;
+            break;
           }
         }
-        this.garment.forEach((ele) => {
-          if (
-            ele.bookendType &&
-            val.bookendType &&
-            ele.bookendType === val.bookendType
-          ) {
-            ele.form.forEach((el) => {
-              if (el.name === val.name) {
-                el.selected = val.selected;
+
+        // 2) Fallback for bookend items that may not share ids
+        if (!updated && val.bookendType) {
+          for (const ele of this.garment) {
+            if (ele.bookendType === val.bookendType) {
+              const target = ele.form.find((f) => f.name === val.name);
+              if (target) {
+                target.selected = val.selected;
+                updated = true;
+                break;
               }
-            });
-          } else {
-            ele.form.forEach((el) => {
-              if (el.name == val.name && el.id == val.id) {
-                el.selected = val.selected;
-              }
-            });
+            }
           }
-        });
+        }
+
         if (
           fromGallery &&
-          (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement.inputType === 'MULTI_SELECT')
+          (this.selectedChildElement?.inputType === 'SINGLE_SELECT' ||
+            this.selectedChildElement?.inputType === 'MULTI_SELECT')
         ) {
-          this.$refs.curComponent.setValue(this.selectedChildElement.selected);
+          this.$refs.curComponent?.setValue(this.selectedChildElement.selected);
         }
-        this.refreshRequired = !this.refreshRequired;
-        this.$forceUpdate();
+
+        if (updated) {
+          this.refreshRequired = !this.refreshRequired;
+          this.$forceUpdate();
+        }
       },
       saveIndividual(val) {
         if (!this.previewMode && !this.templateMode) {
@@ -2800,10 +2849,10 @@
         }
       },
       closeModalPreview() {
+        if (this.$refs.scrollbox) {
+          this.$refs.scrollbox.scrollTop = 0;
+        }
         this.isOpen = false;
-        setTimeout(() => {
-          this.item = 0;
-        }, 100);
         this.isComponent = null;
         this.$emit('closePreviewMode');
       },
@@ -3216,11 +3265,10 @@
           }
           await vm.fetchTryonFields();
         } catch (e) {
-          const obj = {
-            message: `${error.response.statusText}`,
+          this.$root.openSnackbar({
+            message: `${e.response?.statusText || e.message}`,
             color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          });
         }
       },
       selectCustomSize(template, index, cf) {
@@ -3429,7 +3477,6 @@
         return false;
       },
       handleLinkApplied(data) {
-        console.log('handleLinkApplied');
         this.getDefaultCustomerProfilesByFilter();
         this.$emit('linked-applied', data);
       },
@@ -3630,9 +3677,13 @@
               item.activeSectionId = item.sections[0]?.id;
             }
           } else if (sections.length) {
-            const activeSection = sections[0];
-            if (activeSection) {
-              this.$set(item, 'activeSectionId', activeSection.id);
+            if (this.activeField && this.activeField?.sectionId) {
+              item.activeSectionId = this.activeField.sectionId;
+            } else {
+              const activeSection = sections[0];
+              if (activeSection) {
+                this.$set(item, 'activeSectionId', activeSection.id);
+              }
             }
           }
         }
@@ -3649,13 +3700,24 @@
           this.dataChanged = true;
         }
         if (this.previewMode) {
-          const curCf = this.garment.find(
-            (el) =>
-              el.garmentType &&
-              el.manufacturer &&
-              el.garmentType.id === cf.garmentType.id &&
-              el.manufacturer.id === cf.manufacturer.id
-          );
+          let curCf;
+
+          if (this.isMasterMeasurementForm) {
+            curCf = this.garment.find(
+              (el) =>
+                el.garmentType === null &&
+                el.manufacturer === null &&
+                el.name === 'Master Measurements'
+            );
+          } else {
+            curCf = this.garment.find(
+              (el) =>
+                el.garmentType &&
+                el.manufacturer &&
+                el.garmentType.id === cf.garmentType.id &&
+                el.manufacturer.id === cf.manufacturer.id
+            );
+          }
           if (curCf) {
             curCf.activeSectionId = section.id;
           }
@@ -3667,6 +3729,9 @@
           return;
         } else if (this.templateMode) {
           this.handleUpdateSelectedMeasurementForTemplate(cf, section);
+          return;
+        } else if (this.isMasterMeasurementForm) {
+          this.handleUpdateSelectedMeasurementSectionForMasterForm(cf, section);
           return;
         }
         this.handleUpdateSelectedMeasurementSection(cf, section);
@@ -3712,6 +3777,40 @@
         }
         vm.switchingSection = false;
       },
+      async handleUpdateSelectedMeasurementSectionForMasterForm(cf, section) {
+        const vm = this;
+        if (vm.switchingSection) {
+          return false;
+        }
+        vm.switchingSection = true;
+        try {
+          const resp = await vm.$http.put(
+            `/customers/mmf/${vm.ongoingCustomer.id}/update`,
+            {
+              sectionId: section.id,
+            }
+          );
+          const curCf = vm.garment.find((el) => el.name === 'Master Form');
+          if (curCf) {
+            curCf.measurementSection.sectionId = section.id;
+            curCf.activeSectionId = section.id;
+            const obj = {
+              message: `Master Form updated to '${section.name}'`,
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.refreshRequired = !vm.refreshRequired;
+            vm.$forceUpdate();
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.switchingSection = false;
+      },
       async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
         const vm = this;
         if (vm.switchingSection) {
@@ -3719,10 +3818,24 @@
         }
         vm.switchingSection = true;
         try {
-          const templateId = vm.templateDetail.id;
-          await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
-            activeSectionId: section.id,
-          });
+          if (vm.garment[0].manufacturer) {
+            const templateId = vm.templateDetail.id;
+            await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+              activeSectionId: section.id,
+            });
+          } else {
+            const templateId =
+              vm.templateDetail?.mmfId ||
+              (typeof vm.templateDetail.id === 'number'
+                ? vm.templateDetail.id
+                : undefined);
+            await vm.$http.put(
+              `/tryon-size-template/mmf/section/${templateId}`,
+              {
+                activeSectionId: section.id,
+              }
+            );
+          }
 
           vm.garment[0].activeSectionId = section.id;
           vm.templateDetail.activeSectionId = section.id;

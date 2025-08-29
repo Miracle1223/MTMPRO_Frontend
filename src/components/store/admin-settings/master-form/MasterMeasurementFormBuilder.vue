@@ -48,10 +48,21 @@
               @deletefield="dfMeasurement"
               @updateSortOrder="updateMeasurementOrder"
               @updatedSortOrder="save"
+              @preview-form="selectFieldInPreviewMode"
               @enable-preview="activePreviewMode"
               @publish-all="publishAll"
               @fetch-fields="fetchFields"
+              :sectionFields="sectionFields"
+              @updateSectionFields="
+                (updatedSectionField) => (sectionFields = updatedSectionField)
+              "
+              @updateMainFields="
+                (updatedMainField) => {
+                  mainFields = updatedMainField;
+                }
+              "
               :fields="measurementFields"
+              :mainFields="mainFields"
               :showManuCode="showManuCode"
               :formId="formId"
               :isDisplayPostureFieldValue="isDisplayPostureField"
@@ -79,6 +90,7 @@
       <edit-measurement-modal
         :garment="garment"
         :previewMode="previewMode"
+        :active-field="activeField"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -120,11 +132,14 @@
         garmentTypeTemplateId: 0,
         newMsmntFieldObject: null,
         measurementFields: null,
+        mainFields: null,
+        sectionFields: null,
         isLoading: false,
         dialog: false,
         savingData: false,
         previewMode: false,
         fields: null,
+        activeField: null,
         garment: null,
         hideFieldHint: false,
         prevGt: null,
@@ -252,6 +267,8 @@
             `/stores/mm-form-fields/${vm.storeId}`
           );
           vm.measurementFields = resp.data;
+          vm.mainFields = vm.measurementFields.filter((el) => !el.sectionId);
+          vm.sectionFields = vm.measurementFields.filter((el) => el.sectionId);
           vm.isLoading = false;
         } catch (error) {
           const obj = {
@@ -269,12 +286,20 @@
             'Content-Type': 'application/json',
           },
         };
-        const gttToFields = vm.measurementFields.map((f, i) => {
+        const msmntGttToFields = vm.measurementFields.map((f, i) => {
           const obj = {};
           obj.fieldId = f.id;
           obj.displayOrder = i + 1;
           return obj;
         });
+        const sectionGttToFields = vm.sectionFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          obj.sectionId = f.sectionId;
+          return obj;
+        });
+        const gttToFields = msmntGttToFields.concat(sectionGttToFields);
         let payload = {
           fields: gttToFields,
         };
@@ -343,16 +368,30 @@
         });
         this.save();
       },
-      activePreviewMode() {
+      async activePreviewMode(field = null) {
         const vm = this;
         vm.previewMode = true;
+        vm.activeField = field;
         vm.fields = {};
         vm.garment = [];
         vm.garment = bookendMeasurement;
         if (vm.garment[1].emFor === 'master-set') {
-          vm.garment[1].form = [...vm.measurementFields];
+          const resp = await this.$http.post('/measurement/master/sections', {
+            storeId: vm.storeId,
+          });
+          const formObj = resp.data[0];
+          vm.garment[1].form = _.cloneDeep([
+            ...vm.sectionFields,
+            ...vm.mainFields,
+          ]);
           vm.garment[1].name = 'Master Measurements';
+          vm.garment[1].sections = [];
+          vm.garment[1].formObj = formObj;
+          vm.garment[1].measurementSection = null;
+          vm.garment[1].garmentType = null;
+          vm.garment[1].manufacturer = null;
         }
+        this.checkMeasurementSections();
         setTimeout(() => {
           vm.$refs.editMeasurements.open(
             false,
@@ -363,6 +402,7 @@
       },
       closePreviewMode() {
         this.previewMode = false;
+        this.activeField = null;
       },
       fetchFields() {
         this.open(this.prevGt, this.prevItem);
@@ -371,8 +411,9 @@
         const vm = this;
         const fieldIds = [];
         const optionIds = [];
+        const allFields = [...vm.measurementFields, ...vm.sectionFields];
 
-        vm.measurementFields.forEach((field) => {
+        allFields.forEach((field) => {
           if (field.status === 'draft') {
             fieldIds.push(field.id);
           }
@@ -408,6 +449,35 @@
       },
       publishAll() {
         this.$refs.publishAll.open();
+      },
+      checkMeasurementSections() {
+        for (const item of this.garment) {
+          const form = item.formObj;
+
+          if (!form || !form.toggleSection) {
+            continue;
+          }
+
+          let sections = [];
+
+          try {
+            sections = JSON.parse(form.toggleSection);
+          } catch (error) {
+            console.error('checkMeasurementSections =>', form.toggleSection);
+          }
+          item.sections = sections;
+          if (item.measurementSection) {
+            item.activeSectionId = item.measurementSection.sectionId;
+          } else if (item.sections.length) {
+            const activeSection = item.sections.find((el) => el.selected);
+            if (activeSection) {
+              item.activeSectionId = activeSection.id;
+            }
+          }
+        }
+      },
+      selectFieldInPreviewMode(field = null) {
+        this.activePreviewMode(field);
       },
     },
   };

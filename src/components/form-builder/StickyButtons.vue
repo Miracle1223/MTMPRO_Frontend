@@ -13,7 +13,7 @@
           Preview Form
         </v-btn>
       </v-card>
-      <v-card outlined class="mt-2">
+      <v-card outlined class="mt-2" v-if="!forMeasurement">
         <v-btn
           height="70"
           width="100"
@@ -47,6 +47,10 @@
         default: () => false,
       },
       isAnyDraft: {
+        type: Boolean,
+        default: () => false,
+      },
+      forMeasurement: {
         type: Boolean,
         default: () => false,
       },
