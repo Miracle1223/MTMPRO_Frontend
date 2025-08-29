@@ -1241,165 +1241,303 @@
         return filteredArray.slice().sort(compare);
       },
       childFields() {
+        // touch reactive toggle
         this.refreshRequired;
+
         const vm = this;
-        const secondFabricForm = [...vm.secondFabricObj.form];
-        const thirdFabricForm = [...vm.thirdFabricObj.form];
-        secondFabricForm.sort((a, b) => a.sortOrder - b.sortOrder);
-        thirdFabricForm.sort((a, b) => a.sortOrder - b.sortOrder);
-        if (
+
+        // ---------- local helpers (scoped; no external behavior change) ----------
+        const bySortOrder = (a, b) => a.sortOrder - b.sortOrder;
+
+        const hideWrapAndDraft = (field) => {
+          if (field.inputType === 'WRAP_SECTION') return false; // always hide
+          if (field.status === 'draft') return vm.previewMode; // drafts only in preview
+          return true;
+        };
+
+        const hideDraftItemsInOptions = (field) => {
+          if (!Array.isArray(field.options)) return;
+          field.options = field.options.filter((opt) =>
+            opt?.status === 'draftItem' ? vm.previewMode : true
+          );
+        };
+
+        const includeExtraFabricsIfAllowed = (arr) => {
+          if (vm.garment?.isAllowFabric) {
+            if (vm.secondFabric) arr.push(...secondFabricForm);
+            if (vm.thirdFabric) arr.push(...thirdFabricForm);
+          } else {
+            arr = arr.filter((el) => el.header !== 'fabric');
+          }
+          return arr;
+        };
+
+        const maybeHideFabricLength = (arr, header) => {
+          const fs = arr.find(
+            (el) => el.header === header && el.name === 'source'
+          );
+          if (fs && !vm.checkLengthField(fs)) {
+            return arr.filter(
+              (el) => !(el.header === header && el.name === 'fabric length')
+            );
+          }
+          return arr;
+        };
+
+        const stripByStoreFlags = (arr) => {
+          // manufacturer supplier only (hide fabric source if neither CMT nor manufacturer-ordered fabrics)
+          if (
+            vm.garment &&
+            !vm.garment.hasCMTFabrics &&
+            !vm.garment.hasManufacturerOrderedFabrics
+          ) {
+            arr = arr.filter(
+              (el) =>
+                !(
+                  el.type === 'BOOKEND_DESIGN_TOP' &&
+                  el.name === 'source' &&
+                  el.header.includes('fabric')
+                )
+            );
+          }
+          // hide collection/description/composition/length by store flags
+          if (!vm.hasCollectionField) {
+            arr = arr.filter(
+              (el) =>
+                !(
+                  el.type === 'BOOKEND_DESIGN_TOP' &&
+                  el.name === 'collection' &&
+                  el.header.includes('fabric')
+                )
+            );
+          }
+          if (!vm.hasDescriptionField) {
+            arr = arr.filter(
+              (el) =>
+                !(
+                  el.type === 'BOOKEND_DESIGN_TOP' &&
+                  el.name === 'description' &&
+                  el.header.includes('fabric')
+                )
+            );
+          }
+          if (!vm.hasCompositionField) {
+            arr = arr.filter(
+              (el) =>
+                !(
+                  el.type === 'BOOKEND_DESIGN_TOP' &&
+                  el.name === 'composition' &&
+                  el.header.includes('fabric')
+                )
+            );
+          }
+          if (!vm.hasLengthField) {
+            arr = arr.filter(
+              (el) =>
+                !(
+                  el.type === 'BOOKEND_DESIGN_TOP' &&
+                  el.name === 'fabric length' &&
+                  el.header.includes('fabric')
+                )
+            );
+          }
+          return arr;
+        };
+
+        const applySearchAndCheckForm = (arr) => {
+          if (vm.searchFields) {
+            const q = vm.searchFields.toLowerCase();
+            arr.forEach((f) => {
+              f.toShow =
+                f.name.toLowerCase().includes(q) || f.inputType === 'SECTION';
+            });
+          } else {
+            arr.forEach((f) => {
+              if (!vm.checkFormChanged && vm.checkForm) return;
+              f.toShow = true;
+            });
+          }
+
+          // hide fixed unless explicitly allowed
+          arr.forEach((f) => {
+            if (!f.toShow) return;
+            f.toShow = f.inputType !== 'FIXED_VALUE' || !isHideFixed(f);
+          });
+
+          // checkForm mode: only show invalid required fields unless checkFormChanged is false
+          if (vm.checkForm) {
+            arr.forEach((f) => {
+              if (!f.toShow) return;
+              if (!vm.isValidField(f)) {
+                f.toShow = true;
+              } else if (vm.checkFormChanged) {
+                f.toShow = false;
+              }
+            });
+          }
+        };
+
+        const groupByHeader = (arr) => {
+          return arr.reduce((acc, curr) => {
+            const i = acc.findIndex((t) => t.header === curr.header);
+            if (i < 0) acc.push({ header: curr.header, form: [curr] });
+            else acc[i].form.push(curr);
+            return acc;
+          }, []);
+        };
+
+        const applyTemplateToFlatDesignOptions = (flat) => {
+          if (!(vm.templateData && vm.templateData.length && vm.useTemplate))
+            return;
+          flat.forEach((mapel) => {
+            vm.templateData.forEach((tempsel) => {
+              if (tempsel.field.id !== mapel.id) return;
+              mapel.isReadonlyField = tempsel.isReadonlyField;
+
+              if (!vm.isClearAll && (!tempsel.value || tempsel.value === '#'))
+                return;
+
+              if (mapel.inputType === 'MULTI_SELECT') {
+                const values = tempsel.value.split(',');
+                const selected = [];
+                mapel.options.forEach((opt) => {
+                  if (values.includes(opt.value)) selected.push(opt.id);
+                });
+                mapel.selected = selected;
+              } else if (mapel.inputType === 'SINGLE_SELECT') {
+                const values = tempsel.value.split();
+                const selected = [];
+                mapel.options.forEach((opt) => {
+                  if (values.includes(opt.value)) selected.push(opt.id);
+                });
+                mapel.selected = selected[0];
+              } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
+                const arr = getAllowance(tempsel.value);
+                const org = getAllowance(mapel.selected);
+                if (arr[0] || vm.isClearAll) org[0] = arr[0];
+                if (arr[1] || vm.isClearAll) org[1] = arr[1];
+                mapel.selected = `${org[0]}#${org[1]}`;
+              } else {
+                mapel.selected = tempsel.value;
+              }
+            });
+          });
+          vm.useTemplate = false;
+        };
+
+        const applyTemplateToGroupedOptions = (groups) => {
+          if (!(vm.templateData && vm.templateData.length && vm.useTemplate))
+            return;
+          groups.forEach((g) => {
+            if (g.header !== vm.templateGarmentName) return;
+            g.form.forEach((mapel) => {
+              vm.templateData.forEach((tempsel) => {
+                if (tempsel.field.id !== mapel.id) return;
+                mapel.isReadonlyField = tempsel.isReadonlyField;
+
+                if (!vm.isClearAll && (!tempsel.value || tempsel.value === '#'))
+                  return;
+
+                if (mapel.inputType === 'MULTI_SELECT') {
+                  const values = tempsel.value.split(',');
+                  const selected = [];
+                  mapel.options.forEach((opt) => {
+                    if (values.includes(opt.value)) selected.push(opt.id);
+                  });
+                  mapel.selected = selected;
+                } else if (mapel.inputType === 'SINGLE_SELECT') {
+                  const values = tempsel.value.split();
+                  const selected = [];
+                  mapel.options.forEach((opt) => {
+                    if (values.includes(opt.value)) selected.push(opt.id);
+                  });
+                  mapel.selected = selected[0];
+                } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
+                  const arr = getAllowance(tempsel.value);
+                  const org = getAllowance(mapel.selected);
+                  if (arr[0] || vm.isClearAll) org[0] = arr[0];
+                  if (arr[1] || vm.isClearAll) org[1] = arr[1];
+                  mapel.selected = `${org[0]}#${org[1]}`;
+                } else {
+                  mapel.selected = tempsel.value;
+                }
+              });
+            });
+          });
+          vm.useTemplate = false;
+        };
+
+        const applyLogicVisibilityAndFilterSections = (group) => {
+          if (!vm.isLogicField) return;
+          const fields = [...group.form];
+          fields.forEach((f) => (f.isVisible = true));
+          group.form.forEach((f) => {
+            f.isVisible = isVisibleFieldForForm(vm.isLogicField, f, group.form);
+          });
+          checkVisibleFields(fields);
+          group.form = group.form.filter((f) => f.isVisible);
+          if (vm.searchFields || vm.checkForm) {
+            group.form = filterSectionFields(group.form);
+          }
+        };
+
+        const assignTids = (groups) => {
+          let tcounter = 0;
+          groups.forEach((g) => {
+            g.form.forEach((f) => {
+              f.tid =
+                f.inputType === 'SECTION' ||
+                f.inputType === 'FIXED_VALUE' ||
+                f.isReadonlyField
+                  ? -1
+                  : tcounter++;
+            });
+          });
+          vm.tcounter = tcounter;
+          vm.checkFormChanged = false;
+        };
+
+        // ---------- prep fabric forms ----------
+        const secondFabricForm = [...vm.secondFabricObj.form].sort(bySortOrder);
+        const thirdFabricForm = [...vm.thirdFabricObj.form].sort(bySortOrder);
+
+        // ---------- SINGLE GARMENT ----------
+        const isSingle =
           (vm.garment &&
             Object.keys(vm.garment).length &&
             vm.fields.garmentType &&
             vm.fields.garmentType.childFields.length) ||
           ((vm.templateMode || vm.previewMode || vm.templateData) &&
             vm.fields &&
-            vm.fields.garmentType)
-        ) {
-          let singleGarmentFields = [...vm.fields.garmentType.childFields];
-          singleGarmentFields = singleGarmentFields.filter((el) => {
-            const isDraft = el.status === 'draft';
-            const isWrapSection = el.inputType === 'WRAP_SECTION';
-            if (isWrapSection) return false; // Always hide WRAP_SECTION
-            if (isDraft) return vm.previewMode; // Show draft only in preview mode
-            return true;
-          });
-          singleGarmentFields.forEach((field) => {
-            if (Array.isArray(field.options)) {
-              field.options = field.options.filter((option) => {
-                const isDraftItem = option.status === 'draftItem';
-                if (isDraftItem) return vm.previewMode; // Show draftItem only in preview mode
-                return true;
-              });
-            }
-          });
+            vm.fields.garmentType);
 
-          if (vm.garment && vm.garment.isAllowFabric) {
-            if (vm.secondFabric) {
-              singleGarmentFields.push(...secondFabricForm);
-            }
-            if (vm.thirdFabric) {
-              singleGarmentFields.push(...thirdFabricForm);
-            }
-          } else {
-            singleGarmentFields = singleGarmentFields.filter(
-              (el) => el.header !== 'fabric'
-            );
-          }
+        if (isSingle) {
+          // base fields
+          let fields = [...vm.fields.garmentType.childFields].filter(
+            hideWrapAndDraft
+          );
 
-          const fs1 = singleGarmentFields.find(
-            (el) => el.header === 'fabric' && el.name === 'source'
-          );
-          const fs2 = singleGarmentFields.find(
-            (el) => el.header === 'fabric 2' && el.name === 'source'
-          );
-          const fs3 = singleGarmentFields.find(
-            (el) => el.header === 'fabric 3' && el.name === 'source'
-          );
-          if (fs1 && !this.checkLengthField(fs1)) {
-            singleGarmentFields = singleGarmentFields.filter(
-              (el) => !(el.header === 'fabric' && el.name === 'fabric length')
-            );
-          }
-          if (fs2 && !this.checkLengthField(fs2)) {
-            singleGarmentFields = singleGarmentFields.filter(
-              (el) => !(el.header === 'fabric 2' && el.name === 'fabric length')
-            );
-          }
-          if (fs3 && !this.checkLengthField(fs3)) {
-            singleGarmentFields = singleGarmentFields.filter(
-              (el) => !(el.header === 'fabric 3' && el.name === 'fabric length')
-            );
-          }
-          // in case of manufacturer supplier only
-          if (
-            vm.garment &&
-            !vm.garment.hasCMTFabrics &&
-            !vm.garment.hasManufacturerOrderedFabrics
-          ) {
-            singleGarmentFields = singleGarmentFields.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'source' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasCollectionField) {
-            singleGarmentFields = singleGarmentFields.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'collection' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasDescriptionField) {
-            singleGarmentFields = singleGarmentFields.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'description' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasCompositionField) {
-            singleGarmentFields = singleGarmentFields.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'composition' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasLengthField) {
-            singleGarmentFields = singleGarmentFields.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'fabric length' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          vm.checkFabricRequiredFields(singleGarmentFields);
-          if (vm.searchFields) {
-            const lowerSearch = vm.searchFields.toLowerCase();
-            singleGarmentFields.forEach((field) => {
-              field.toShow =
-                field.name.toLowerCase().includes(lowerSearch) ||
-                field.inputType === 'SECTION';
-            });
-          } else {
-            singleGarmentFields.forEach((field) => {
-              if (!vm.checkFormChanged && vm.checkForm) {
-                return;
-              }
-              field.toShow = true;
-            });
-          }
-          singleGarmentFields.forEach((field) => {
-            if (!field.toShow) {
-              return;
-            }
-            field.toShow =
-              field.inputType !== 'FIXED_VALUE' || !isHideFixed(field);
-          });
-          if (vm.checkForm) {
-            singleGarmentFields.forEach((field) => {
-              if (!field.toShow) {
-                return;
-              }
-              if (!this.isValidField(field)) {
-                field.toShow = true;
-              } else {
-                if (vm.checkFormChanged) {
-                  field.toShow = false;
-                }
-              }
-            });
-          }
-          let tcounter = 0;
-          const filteredBT = singleGarmentFields.filter(
+          fields.forEach(hideDraftItemsInOptions);
+
+          // add/remove fabrics
+          fields = includeExtraFabricsIfAllowed(fields);
+
+          // conditionally hide "fabric length" for fabric 1/2/3
+          fields = maybeHideFabricLength(fields, 'fabric');
+          fields = maybeHideFabricLength(fields, 'fabric 2');
+          fields = maybeHideFabricLength(fields, 'fabric 3');
+
+          // strip by store flags (collection/desc/composition/length and source)
+          fields = stripByStoreFlags(fields);
+
+          // set required flags for fabric fields
+          vm.checkFabricRequiredFields(fields);
+
+          // search & check-form visibility toggles
+          applySearchAndCheckForm(fields);
+
+          // bookend top (exclude some names)
+          const filteredBT = fields.filter(
             (el) =>
               el.type === 'BOOKEND_DESIGN_TOP' &&
               el.name !== 'garment number' &&
@@ -1407,144 +1545,39 @@
               el.name !== 'priority' &&
               el.name !== 'last order'
           );
-          const actualBT = filteredBT.reduce((acc, curr) => {
-            let te = acc.findIndex((t) => t.header == curr.header);
-            if (te < 0) {
-              acc.push({
-                header: curr.header,
-                form: [curr],
-              });
-            } else {
-              acc[te].form.push(curr);
-            }
-            return acc;
-          }, []);
-          const filteredCf = singleGarmentFields.filter(
-            (el) => el.type === 'DESIGN_OPTION'
-          );
-          if (vm.templateData && vm.templateData.length && vm.useTemplate) {
-            filteredCf.map((mapel) => {
-              vm.templateData.forEach((tempsel) => {
-                if (tempsel.field.id === mapel.id) {
-                  mapel.isReadonlyField = tempsel.isReadonlyField;
-                  if (
-                    !this.isClearAll &&
-                    (!tempsel.value || tempsel.value === '#')
-                  ) {
-                    return;
-                  }
-                  if (mapel.inputType === 'MULTI_SELECT') {
-                    const gtfselArray = tempsel.value.split(',');
-                    let selectedArray = [];
-                    mapel.options.forEach((optionsel, i) => {
-                      const valFound = gtfselArray.find(
-                        (str) => str === optionsel.value
-                      );
-                      if (valFound) {
-                        selectedArray.push(optionsel.id);
-                      }
-                    });
-                    mapel.selected = selectedArray;
-                  } else if (mapel.inputType === 'SINGLE_SELECT') {
-                    const gtfselArray = tempsel.value.split();
-                    let selectedArray = [];
-                    mapel.options.forEach((optionsel, i) => {
-                      const valFound = gtfselArray.find(
-                        (str) => str === optionsel.value
-                      );
-                      if (valFound) {
-                        selectedArray.push(optionsel.id);
-                      }
-                    });
-                    mapel.selected = selectedArray[0];
-                  } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
-                    const arr = getAllowance(tempsel.value);
-                    const org = getAllowance(mapel.selected);
-                    if (arr[0] || this.isClearAll) {
-                      org[0] = arr[0];
-                    }
-                    if (arr[1] || this.isClearAll) {
-                      org[1] = arr[1];
-                    }
-                    mapel.selected = `${org[0]}#${org[1]}`;
-                  } else {
-                    mapel.selected = tempsel.value;
-                  }
-                  return mapel;
-                }
-              });
-            });
-            vm.useTemplate = false;
-          }
-          const filteredBB = singleGarmentFields.filter(
+          const actualBT = groupByHeader(filteredBT);
+
+          // design options (flat list)
+          const filteredCf = fields.filter((el) => el.type === 'DESIGN_OPTION');
+
+          // apply template to flat design options, if any
+          applyTemplateToFlatDesignOptions(filteredCf);
+
+          // bookend bottom
+          const filteredBB = fields.filter(
             (el) => el.type === 'BOOKEND_DESIGN_BOTTOM'
           );
-          const actualBB = filteredBB.reduce((acc, curr) => {
-            let te = acc.findIndex((t) => t.header == curr.header);
-            if (te < 0) {
-              acc.push({
-                header: curr.header,
-                form: [curr],
-              });
-            } else {
-              acc[te].form.push(curr);
-            }
-            return acc;
-          }, []);
-          let actualCf = [];
-          if (filteredCf.length || !vm.searchFields || !vm.checkForm) {
-            actualCf = [
-              { header: vm.fields.garmentType.name, form: filteredCf },
-            ];
-          }
-          let aoutput = null;
-          // if (vm.secondFabric) {
-          //   aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
-          // } else {
-          aoutput = actualBT.concat(actualCf, actualBB);
-          // }
-          aoutput.forEach((el) => {
-            el.form.map((el) => {
-              if (
-                el.inputType === 'SECTION' ||
-                el.inputType === 'FIXED_VALUE' ||
-                el.isReadonlyField
-              ) {
-                el['tid'] = -1;
-              } else {
-                el['tid'] = tcounter++;
-              }
-            });
+          const actualBB = groupByHeader(filteredBB);
 
-            if (this.isLogicField) {
-              let fields = [...el.form];
-              for (const field of fields) {
-                field.isVisible = true;
-              }
-              el.form.forEach((field) => {
-                field.isVisible = isVisibleFieldForForm(
-                  this.isLogicField,
-                  field,
-                  el.form
-                );
-              });
-              checkVisibleFields(fields);
-              el.form = el.form.filter((field) => field.isVisible);
-              if (this.searchFields || this.checkForm) {
-                el.form = filterSectionFields(el.form);
-              }
-            }
-          });
+          // wrap design options into a group if needed
+          const actualCf =
+            filteredCf.length || !vm.searchFields || !vm.checkForm
+              ? [{ header: vm.fields.garmentType.name, form: filteredCf }]
+              : [];
 
-          // aoutput.forEach((item) => {
-          //   if (item.header === "fabric" || item.header === "fabric 2") {
-          //     this.swapOrder(item.form);
-          //   }
-          // });
-          vm.tcounter = tcounter;
-          vm.checkFormChanged = false;
-          return aoutput;
-        } else if (
+          // assemble output
+          const output = actualBT.concat(actualCf, actualBB);
+
+          // logic visibility + section filtering per group
+          output.forEach(applyLogicVisibilityAndFilterSections);
+
+          // assign tids, finalize
+          assignTids(output);
+          return output;
+        }
+
+        // ---------- COMPOSITE GARMENT ----------
+        const isComposite =
           (vm.garment &&
             Object.keys(vm.garment).length &&
             vm.fields.compositeGarmentType &&
@@ -1552,88 +1585,28 @@
           (vm.templateData &&
             vm.fields &&
             vm.fields.compositeGarmentType &&
-            vm.fields.compositeGarmentType.garmentTypeData.length)
-        ) {
+            vm.fields.compositeGarmentType.garmentTypeData.length);
+
+        if (isComposite) {
           const { garmentTypeData } = vm.fields.compositeGarmentType;
-          let tcounter = 0;
-          let filteredBT = [...garmentTypeData[0].childFields];
-          filteredBT = filteredBT.filter((el) => {
-            const isDraft = el.status === 'draft';
-            const isWrapSection = el.inputType === 'WRAP_SECTION';
-            if (isWrapSection) return false; //hide wrapSection
-            if (isDraft) return vm.previewMode; // Show draft only in preview mode
-            return true;
-          });
-          filteredBT.forEach((field) => {
-            if (Array.isArray(field.options)) {
-              field.options = field.options.filter((option) => {
-                const isDraftItem = option.status === 'draftItem';
-                if (isDraftItem) return vm.previewMode;
-                return true;
-              });
-            }
-          });
-          if (vm.garment && vm.garment.isAllowFabric) {
-            if (vm.secondFabric) {
-              filteredBT.push(...secondFabricForm);
-            }
-            if (vm.thirdFabric) {
-              filteredBT.push(...thirdFabricForm);
-            }
-          } else {
-            filteredBT = filteredBT.filter((el) => el.header !== 'fabric');
-          }
-          // in case of manufacturer supplier only
-          if (
-            vm.garment &&
-            !vm.garment.hasCMTFabrics &&
-            !vm.garment.hasManufacturerOrderedFabrics
-          ) {
-            filteredBT = filteredBT.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'source' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasCollectionField) {
-            filteredBT = filteredBT.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'collection' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasDescriptionField) {
-            filteredBT = filteredBT.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'description' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasCompositionField) {
-            filteredBT = filteredBT.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'composition' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
-          if (!vm.hasLengthField) {
-            filteredBT = filteredBT.filter((el) => {
-              return !(
-                el.type === 'BOOKEND_DESIGN_TOP' &&
-                el.name === 'fabric length' &&
-                el.header.includes('fabric')
-              );
-            });
-          }
+
+          // top bookends come from the first garment’s childFields
+          let filteredBT = [...garmentTypeData[0].childFields].filter(
+            hideWrapAndDraft
+          );
+
+          filteredBT.forEach(hideDraftItemsInOptions);
+
+          // add/remove fabrics
+          filteredBT = includeExtraFabricsIfAllowed(filteredBT);
+
+          // strip by store flags
+          filteredBT = stripByStoreFlags(filteredBT);
+
+          // required flags for fabric
           vm.checkFabricRequiredFields(filteredBT);
+
+          // keep only bookend top (and allowed names)
           filteredBT = filteredBT.filter(
             (el) =>
               el.type === 'BOOKEND_DESIGN_TOP' &&
@@ -1642,267 +1615,112 @@
               el.name !== 'priority' &&
               el.name !== 'last order'
           );
+
+          // search & checkform for top bookends
           if (vm.searchFields) {
-            const lowerSearch = vm.searchFields.toLowerCase();
+            const q = vm.searchFields.toLowerCase();
             filteredBT.forEach((el) => {
               el.toShow =
-                el.name.toLowerCase().includes(lowerSearch) ||
-                el.inputType === 'SECTION';
+                el.name.toLowerCase().includes(q) || el.inputType === 'SECTION';
             });
           } else {
             filteredBT.forEach((el) => {
-              if (!vm.checkFormChanged && vm.checkForm) {
-                return;
-              }
-              if (el.inputType == 'WRAP_SECTION') {
-                return;
-              }
+              if (!vm.checkFormChanged && vm.checkForm) return;
+              if (el.inputType === 'WRAP_SECTION') return;
               el.toShow = true;
             });
           }
           if (vm.checkForm) {
-            filteredBT.forEach((field) => {
-              if (!field.toShow) {
-                return;
-              }
-              if (!this.isValidField(field)) {
-                field.toShow = true;
-              } else {
-                if (vm.checkFormChanged) {
-                  field.toShow = false;
-                }
-              }
+            filteredBT.forEach((f) => {
+              if (!f.toShow) return;
+              if (!vm.isValidField(f)) f.toShow = true;
+              else if (vm.checkFormChanged) f.toShow = false;
             });
           }
-          filteredBT.forEach((field) => {
-            if (!field.toShow) {
-              return;
-            }
-            field.toShow =
-              field.inputType !== 'FIXED_VALUE' || !isHideFixed(field);
+          filteredBT.forEach((f) => {
+            if (!f.toShow) return;
+            f.toShow = f.inputType !== 'FIXED_VALUE' || !isHideFixed(f);
           });
-          const actualBT = filteredBT.reduce((acc, curr) => {
-            let te = acc.findIndex((t) => t.header == curr.header);
-            if (te < 0) {
-              acc.push({
-                header: curr.header,
-                form: [curr],
-              });
-            } else {
-              acc[te].form.push(curr);
-            }
-            return acc;
-          }, []);
-          let filteredCf = [];
-          garmentTypeData.forEach((el) => {
-            let val = el.childFields.filter(
-              (fel) => fel.type === 'DESIGN_OPTION'
-            );
+
+          const actualBT = groupByHeader(filteredBT);
+
+          // design options grouped per garment
+          const filteredCf = [];
+          garmentTypeData.forEach((gt) => {
+            let val = gt.childFields.filter((f) => f.type === 'DESIGN_OPTION');
+
             if (vm.searchFields) {
-              const lowerSearch = vm.searchFields.toLowerCase();
-              val.forEach((fel) => {
-                fel.toShow =
-                  fel.name.toLowerCase().includes(lowerSearch) ||
-                  fel.inputType === 'SECTION';
+              const q = vm.searchFields.toLowerCase();
+              val.forEach((f) => {
+                f.toShow =
+                  f.name.toLowerCase().includes(q) || f.inputType === 'SECTION';
               });
             } else {
-              val.forEach((fel) => {
-                if (!vm.checkFormChanged && vm.checkForm) {
-                  return;
-                }
-                if (fel.inputType == 'WRAP_SECTION') {
-                  return;
-                }
-                fel.toShow = true;
+              val.forEach((f) => {
+                if (!vm.checkFormChanged && vm.checkForm) return;
+                if (f.inputType === 'WRAP_SECTION') return;
+                f.toShow = true;
               });
             }
             if (vm.checkForm) {
-              val.forEach((field) => {
-                if (!field.toShow) {
-                  return;
-                }
-                if (!this.isValidField(field)) {
-                  field.toShow = true;
-                } else {
-                  if (vm.checkFormChanged) {
-                    field.toShow = false;
-                  }
-                }
+              val.forEach((f) => {
+                if (!f.toShow) return;
+                if (!vm.isValidField(f)) f.toShow = true;
+                else if (vm.checkFormChanged) f.toShow = false;
               });
             }
+
             if (val.length || !vm.searchFields || vm.checkForm) {
-              filteredCf.push({ header: el.name, form: val });
+              filteredCf.push({ header: gt.name, form: val });
             }
           });
-          if (vm.templateData && vm.templateData.length && vm.useTemplate) {
-            filteredCf.forEach((el) => {
-              if (el.header === vm.templateGarmentName) {
-                el.form.map((mapel) => {
-                  vm.templateData.forEach((tempsel) => {
-                    if (tempsel.field.id === mapel.id) {
-                      mapel.isReadonlyField = tempsel.isReadonlyField;
-                      if (
-                        !this.isClearAll &&
-                        (!tempsel.value || tempsel.value === '#')
-                      ) {
-                        return;
-                      }
-                      if (mapel.inputType === 'MULTI_SELECT') {
-                        const gtfselArray = tempsel.value.split(',');
-                        let selectedArray = [];
-                        mapel.options.forEach((optionsel, i) => {
-                          const valFound = gtfselArray.find(
-                            (str) => str === optionsel.value
-                          );
-                          if (valFound) {
-                            selectedArray.push(optionsel.id);
-                          }
-                        });
-                        mapel.selected = selectedArray;
-                      } else if (mapel.inputType === 'SINGLE_SELECT') {
-                        const gtfselArray = tempsel.value.split();
-                        let selectedArray = [];
-                        mapel.options.forEach((optionsel, i) => {
-                          const valFound = gtfselArray.find(
-                            (str) => str === optionsel.value
-                          );
-                          if (valFound) {
-                            selectedArray.push(optionsel.id);
-                          }
-                        });
-                        mapel.selected = selectedArray[0];
-                      } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
-                        const arr = getAllowance(tempsel.value);
-                        const org = getAllowance(mapel.selected);
-                        if (arr[0] || this.isClearAll) {
-                          org[0] = arr[0];
-                        }
-                        if (arr[1] || this.isClearAll) {
-                          org[1] = arr[1];
-                        }
-                        mapel.selected = `${org[0]}#${org[1]}`;
-                      } else {
-                        mapel.selected = tempsel.value;
-                      }
-                      return mapel;
-                    }
-                  });
-                });
-              }
-            });
-            vm.useTemplate = false;
-          }
+
+          // apply template, if active, to the matching garment group
+          applyTemplateToGroupedOptions(filteredCf);
+
+          // bottom bookends from first garment’s childFields
           let filteredBB = garmentTypeData[0].childFields.filter(
             (el) => el.type === 'BOOKEND_DESIGN_BOTTOM'
           );
+
           if (vm.searchFields) {
-            const lowerSearch = vm.searchFields.toLowerCase();
+            const q = vm.searchFields.toLowerCase();
             filteredBB.forEach((el) => {
               el.toShow =
                 el.type === 'BOOKEND_DESIGN_BOTTOM' &&
-                el.name.toLowerCase().includes(lowerSearch);
+                el.name.toLowerCase().includes(q);
             });
           } else {
             filteredBB.forEach((el) => {
-              if (!vm.checkFormChanged && vm.checkForm) {
-                return;
-              }
+              if (!vm.checkFormChanged && vm.checkForm) return;
               el.toShow = true;
             });
           }
           if (vm.checkForm) {
-            filteredBB.forEach((field) => {
-              if (!field.toShow) {
-                return false;
-              }
-              if (!this.isValidField(field)) {
-                field.toShow = true;
-              } else {
-                if (vm.checkFormChanged) {
-                  field.toShow = false;
-                }
-              }
+            filteredBB.forEach((f) => {
+              if (!f.toShow) return;
+              if (!vm.isValidField(f)) f.toShow = true;
+              else if (vm.checkFormChanged) f.toShow = false;
             });
           }
-          const actualBB = filteredBB.reduce((acc, curr) => {
-            let te = acc.findIndex((t) => t.header == curr.header);
-            if (te < 0) {
-              acc.push({
-                header: curr.header,
-                form: [curr],
-              });
-            } else {
-              acc[te].form.push(curr);
-            }
-            return acc;
-          }, []);
-          const actualCf = filteredCf;
-          let aoutput = null;
-          // if (vm.secondFabric) {
-          //   aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
-          // } else {
-          aoutput = actualBT.concat(actualCf, actualBB);
-          // }
-          aoutput.forEach((el) => {
-            el.form.map((el) => {
-              if (
-                el.inputType === 'SECTION' ||
-                el.inputType === 'FIXED_VALUE' ||
-                el.isReadonlyField
-              ) {
-                el['tid'] = -1;
-              } else {
-                el['tid'] = tcounter++;
-              }
-            });
 
-            if (this.isLogicField) {
-              let fields = [...el.form];
-              for (const field of fields) {
-                field.isVisible = true;
-              }
-              el.form.forEach((field) => {
-                field.isVisible = isVisibleFieldForForm(
-                  this.isLogicField,
-                  field,
-                  el.form
-                );
-              });
-              checkVisibleFields(fields);
-              el.form = el.form.filter((field) => field.isVisible);
-              if (this.searchFields || this.checkForm) {
-                el.form = filterSectionFields(el.form);
-              }
-            }
-          });
+          const actualBB = groupByHeader(filteredBB);
 
-          // aoutput.forEach((item) => {
-          //   if (item.header === "fabric" || item.header === "fabric 2") {
-          //     this.swapOrder(item.form);
-          //   }
-          // });
-          vm.tcounter = tcounter;
-          vm.checkFormChanged = false;
-          return aoutput;
-        } else {
-          vm.checkFormChanged = false;
-          return [];
+          // assemble output: top bookends + grouped options + bottom bookends
+          const output = actualBT.concat(filteredCf, actualBB);
+
+          // logic visibility + section filtering per group
+          output.forEach(applyLogicVisibilityAndFilterSections);
+
+          // assign tids, finalize
+          assignTids(output);
+          return output;
         }
+
+        // ---------- no fields ----------
+        vm.checkFormChanged = false;
+        return [];
       },
-      // hasFocus() {
-      //   if (!this.selectedChildElement) {
-      //     return false;
-      //   }
-      //   if (
-      //     this.selectedChildElement.inputType === "TEXT" ||
-      //     (this.selectedChildElement.inputType === "ALPHA_NUM" &&
-      //       this.selectedChildElement.name !== "source") ||
-      //     this.selectedChildElement.inputType === "NUMERIC"
-      //   ) {
-      //     return true;
-      //   }
-      //   return false;
-      // },
       measurementUnit() {
         if (!this.manufacturerData) {
           return 0;
