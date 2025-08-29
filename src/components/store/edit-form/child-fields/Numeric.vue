@@ -164,11 +164,9 @@
       },
 
       emitUpdate() {
-        this.$emit('update', {
-          id: this.item.id,
-          gtfsId: this.item.gtfsId,
-          selected: this.numeric,
-        });
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.numeric;
+        this.$emit('update', updatedVal);
       },
 
       // ---------- keypad ----------

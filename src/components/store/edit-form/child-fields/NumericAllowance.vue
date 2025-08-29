@@ -255,9 +255,9 @@
       },
 
       emitUpdate() {
-        // Keep the same shape as existing parent listeners expect
-        const updated = { ...this.item, selected: this.curValue };
-        this.$emit('update', updated);
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.curValue;
+        this.$emit('update', updatedVal);
       },
 
       // ----- input guards -----
