@@ -207,7 +207,7 @@
                   <div class="d-flex align-center" style="gap: 16px">
                     <div>
                       <div>{{ op.value }}</div>
-                      <div class="manf-code" v-if="op.showManuCode">
+                      <div class="manf-code" v-if="showManuCode && op.mfCode">
                         {{ op.mfCode }}
                       </div>
                     </div>
@@ -216,7 +216,7 @@
                       name="Draft Item"
                       color="draft"
                     />
-                    <div v-if="op.itemType === 'WRITE_IN'">
+                    <div v-if="op.itemType === 'WRITE_IN'" class="ml-auto">
                       <write-in-option
                         :option="op"
                         :disabled="!active"
