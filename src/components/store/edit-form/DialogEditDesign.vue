@@ -110,6 +110,7 @@
                   </template>
                 </v-switch>
               </div>
+              <!-- Fullscreen -->
               <div class="mt-6">
                 <v-switch
                   color="primary darken-1"
@@ -517,6 +518,7 @@
                   >
                     <!-- field content -->
                     <div class="d-flex">
+                      <!-- Required field error color div -->
                       <v-slide-x-transition>
                         <div
                           v-if="
@@ -1072,11 +1074,6 @@
         fabric_unit: 0,
         fabric_unit2: 0,
         fabric_unit3: 0,
-        searchTermsJacket: ['Button', 'Lapel', 'Lining', 'Pocket', 'Vent'],
-        searchTermsPants: ['Bottom', 'Loops', 'Pleat', 'Pocket'],
-        searchTermsVest: ['Button', 'Lapel', 'Lining', 'Pocket'],
-        searchTermsShirt: ['Button', 'Collar', 'Cuff', 'Monogram'],
-        searchTermsSuit: ['Button', 'Lining', 'Lapel', 'Pocket', 'Vent'],
         refreshRequired: false,
         secondFabric: false,
         thirdFabric: false,
