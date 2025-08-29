@@ -24,7 +24,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
-              @blur="checkLinkedMeasurement"
+              @blur="checkLinkedMeasurement($event)"
               virtualkeyboardpolicy="manual"
               :readonly="isIos || isApplying"
             />
@@ -96,7 +96,7 @@
             :linkedItem="linkedItem"
             :currentValue="curValue"
             :loading="cmLoading"
-            :seedKey="cmSeedKey"
+            :seedKey="`${cmSeedKey}:${seedBump}`"
             :commitTick="cmCommitTick"
             @overwrite="cmHandleShowOverwriteModal"
           />
@@ -169,6 +169,8 @@
         applying: false,
         curInput: null,
         cmCommitTick: 0,
+        seedBump: 0,
+        skipBlurOnce: false, // to avoid double-triggering on blur + keypad
       };
     },
 
@@ -307,23 +309,37 @@
         if (this.curInput === this.$refs.textField2) return true;
 
         if (this.curInput === this.$refs.textField1) {
-          if (
+          const shouldCommit =
             this.bAutoLink &&
+            this.curValue &&
             this.initialVal !== this.curValue &&
-            !this.applied &&
-            this.curValue
-          ) {
-            this.cmApplyToEmpty(true);
+            !this.applied;
+
+          // prevent any pending debounced CM check from firing after focus moves
+          clearTimeout(this.debounceTimer);
+
+          // Skip the blur handler that will fire as we move focus programmatically
+          this.skipBlurOnce = true; // <-- NEW
+
+          if (shouldCommit) {
+            this.cmApplyToEmpty(true)
+              .then(() => this.cmCheckLinkedFields({ immediateSpinner: false }))
+              .then(() => {
+                this.seedBump++;
+                this.cmCommitTick++;
+                // extra safety: ensure no leftover debounce runs post-commit
+                clearTimeout(this.debounceTimer);
+              })
+              .catch(() => {});
           }
-          if (this.isReadonly) return true;
 
           this.$nextTick(() => {
-            this.$refs.textField2.$refs.input.focus();
+            this.$refs.textField2?.$refs?.input?.focus();
+            this.curInput = this.$refs.textField2;
           });
         }
         return false;
       },
-
       prev() {
         if (this.curInput === this.$refs.textField1) return true;
         if (this.curInput === this.$refs.textField2) {
@@ -347,15 +363,33 @@
         return numeric;
       },
 
-      // Optional legacy blur-auto-apply (same intent as your original)
-      checkLinkedMeasurement() {
+      async checkLinkedMeasurement(e) {
+        // one-shot: skip the blur triggered by our own programmatic focus move
+        if (this.skipBlurOnce) {
+          this.skipBlurOnce = false;
+          return;
+        }
+
+        // if the next focus target is inside the connected-measurement wrapper
+        // (e.g., the Manage button), don't commit/refetch here — let the click proceed
+        if (e && e.relatedTarget) {
+          const cmWrap = this.$el.querySelector(
+            '.connected-measurement-wrapper'
+          );
+          if (cmWrap && cmWrap.contains(e.relatedTarget)) {
+            return;
+          }
+        }
+
         if (
-          this.bAutoLink &&
           this.initialVal !== this.curValue &&
           !this.applied &&
           this.curValue
         ) {
-          this.cmApplyToEmpty(true);
+          await this.cmApplyToEmpty(true);
+          await this.cmCheckLinkedFields({ immediateSpinner: false });
+          this.seedBump++;
+          this.cmCommitTick++;
         }
       },
     },
