@@ -32,7 +32,13 @@
                 : ''
             }}
           </span>
-          <span v-for="(option, index) in item.fieldOptions" :key="index">
+          <span
+            v-for="(option, index) in getSelectedOptions(
+              item.fieldId,
+              item.fieldOptions
+            )"
+            :key="index"
+          >
             <v-chip small outlined style="margin: -2px 4px 0 0">
               {{ option }}
             </v-chip>
@@ -75,6 +81,28 @@
       logicObj: {
         type: Object,
         required: true,
+      },
+      fields: {
+        type: Array,
+        default: () => [],
+      },
+    },
+    methods: {
+      getSelectedOptions(id, fieldOptions) {
+        const curField = this.fields.find((i) => i.id == id);
+        if (!curField) return [];
+
+        // Create a map for quick lookup of options by id and value
+        const optionMap = new Map();
+        curField.options.forEach((opt) => {
+          optionMap.set(opt.id, opt.value);
+          optionMap.set(opt.value, opt.value);
+        });
+
+        // Return in the same order as fieldOptions
+        return fieldOptions
+          .filter((opt) => optionMap.has(opt))
+          .map((opt) => optionMap.get(opt));
       },
     },
   };

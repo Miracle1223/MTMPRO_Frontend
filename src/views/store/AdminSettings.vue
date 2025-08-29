@@ -280,6 +280,11 @@
           },
           { separator: true, name: 'Measurements' },
           {
+            title: 'Master Measurements',
+            path: 'masterform',
+            icon: 'mdi-table-star',
+          },
+          {
             title: 'Connected Measurements',
             path: 'connectedMeasurements',
             icon: 'mdi-link-variant',
@@ -294,11 +299,7 @@
             path: 'boundaries',
             icon: 'mdi-arrow-expand-horizontal',
           },
-          {
-            title: 'Master Form',
-            path: 'masterform',
-            icon: 'mdi-table-star',
-          },
+
           // {
           //   title: "Measurement Migration",
           //   path: "fabricMigration",

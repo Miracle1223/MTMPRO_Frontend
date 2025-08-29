@@ -37,22 +37,12 @@
       "
     >
       <div class="relative">
-        <div class="preview-btn-position">
-          <v-card outlined>
-            <v-btn height="70" class="preview-" text @click="activePreviewMode">
-              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-              Preview Form
-            </v-btn>
-          </v-card>
-          <v-card v-if="isAnyDraft" outlined class="mt-2">
-            <v-btn height="70" class="w-100 preview-" text @click="publishAll">
-              <v-icon size="22" class="mb-1" color="draft">
-                mdi-file-upload-outline
-              </v-icon>
-              Publish All
-            </v-btn>
-          </v-card>
-        </div>
+        <sticky-buttons
+          forMeasurement
+          :isAnyDraft="isAnyDraft"
+          @preview-form="activePreviewMode"
+          @publish-all="publishAll"
+        />
       </div>
     </div>
 
@@ -183,10 +173,12 @@
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
                 :logicObj="logicObj(field)"
+                :fields="fields"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
                 @open-delete-dialog="openDeleteDialog"
+                @preview-field="previewField"
               />
               <!-- Add Item Between Fields -->
               <AddItemBetween
@@ -499,10 +491,12 @@
                             :clonedField="clonedField"
                             :isLogicField="isLogicField"
                             :logicObj="logicObj(secFields)"
+                            :fields="fields"
                             @edit-field="editField"
                             @copy-field="copyField"
                             @update-drag-item="dragItem = $event"
                             @open-delete-dialog="openDeleteDialog"
+                            @preview-field="previewField"
                           />
 
                           <!-- Add Item in Tab Section -->
@@ -564,10 +558,12 @@
                     :clonedField="clonedField"
                     :isLogicField="isLogicField"
                     :logicObj="logicObj(field)"
+                    :fields="fields"
                     @edit-field="editField"
                     @copy-field="copyField"
                     @update-drag-item="dragItem = $event"
                     @open-delete-dialog="openDeleteDialog"
+                    @preview-field="previewField"
                   />
                   <AddItemBetween
                     :fieldId="field.id"
@@ -652,6 +648,7 @@
   import checkApp from '@/utils/checkApp';
   import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
   import { parseLogicString } from '@/utils/logicUtils';
+  import StickyButtons from './StickyButtons.vue';
 
   export default {
     mixins: [checkApp],
@@ -664,6 +661,7 @@
       CopyMeasurementFieldModal,
       FieldListItem,
       AddItemBetween,
+      StickyButtons,
     },
     props: {
       fields: {
@@ -725,6 +723,7 @@
         curSectionFields: [],
         isDeleting: false,
         toggleSection: '',
+        forMeasurement: true,
       };
     },
     async mounted() {
@@ -782,6 +781,9 @@
       },
     },
     methods: {
+      previewField(field) {
+        this.$emit('preview-form', field);
+      },
       setOverflowOnVWindow() {
         const vWindowElement = document.querySelector('.v-window');
         if (vWindowElement) {

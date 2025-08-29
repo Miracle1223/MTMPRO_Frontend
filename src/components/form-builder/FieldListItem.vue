@@ -68,7 +68,7 @@
             </template>
             <v-card>
               <v-card-text>
-                <LogicDescription :logicObj="logicObj" />
+                <LogicDescription :logicObj="logicObj" :fields="fields" />
               </v-card-text>
             </v-card>
           </v-menu>
@@ -149,6 +149,22 @@
         <v-icon left size="14">mdi-content-copy</v-icon>
         Clone
       </v-btn>
+      <v-tooltip v-if="isPreviewDisabled(field)" bottom max-width="200">
+        <template v-slot:activator="{ on, attrs }">
+          <!-- wrap because disabled buttons don't emit hover/focus -->
+          <div v-bind="attrs" v-on="on">
+            <v-btn class="mr-2 preview-btn" small :disabled="true">
+              <v-icon size="14">mdi-eye</v-icon>
+            </v-btn>
+          </div>
+        </template>
+        {{ previewDisabledReason(field) }}
+      </v-tooltip>
+
+      <!-- Enabled state -->
+      <v-btn v-else class="mr-2 preview-btn" small @click="previewField(field)">
+        <v-icon size="14">mdi-eye</v-icon>
+      </v-btn>
       <v-btn icon small @click="openDeleteDialog" color="error">
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
@@ -201,6 +217,10 @@
         type: Array,
         default: () => [],
       },
+      fields: {
+        type: Array,
+        default: () => [],
+      },
     },
     data() {
       return {
@@ -218,6 +238,26 @@
       },
     },
     methods: {
+      isPreviewDisabled(field) {
+        return Boolean(
+          field?.logic ||
+            field?.isReadonlyField ||
+            ['SECTION', 'TRY_ON_SIZE', 'FIXED_VALUE'].includes(field?.inputType)
+        );
+      },
+      previewDisabledReason(field) {
+        if (field?.logic)
+          return 'Preview is not available for fields with logic.';
+        if (field?.inputType === 'SECTION')
+          return 'Section Headers cannot be previewed.';
+        if (field?.inputType === 'TRY_ON_SIZE')
+          return 'Try-On Size fields cannot be previewed.';
+        if (field?.inputType === 'FIXED_VALUE')
+          return 'Fixed Value fields cannot be previewed.';
+        if (field?.isReadonlyField)
+          return 'Read Only fields cannot be previewed.';
+        return 'Preview is not available.';
+      },
       isCheckboxSelected() {
         return this.allSelectedCheckedFields?.some(
           (field) => field.id === this.field.id
@@ -270,6 +310,9 @@
       editField(field) {
         this.$emit('edit-field', field);
       },
+      previewField(field) {
+        this.$emit('preview-field', field);
+      },
       copyField(field) {
         this.$emit('copy-field', field);
       },
@@ -316,5 +359,8 @@
   }
   .checkbox::v-deep {
     margin: -3px 0 0 -4px;
+  }
+  .preview-btn {
+    min-width: 22px !important;
   }
 </style>

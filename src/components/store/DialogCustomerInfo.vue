@@ -91,18 +91,6 @@
                 tabindex="1"
               ></v-text-field>
             </v-col>
-            <!-- <v-col class="py-0" cols="12" sm="5" md="5">
-                <v-text-field
-                  autoComplete="nope"
-                  dense
-                  data-private
-                  v-model="form.middleName"
-                  label="Middle Name"
-                  hide-details
-                  class="pb-5"
-                  tabindex="2"
-                ></v-text-field>
-              </v-col> -->
             <v-col class="py-0" cols="12" sm="6" md="6">
               <v-text-field
                 hide-details
@@ -586,7 +574,6 @@
   const defaultForm = Object.freeze({
     id: null,
     firstName: null,
-    middleName: null,
     lastName: null,
     pronouns: null,
     title: null,

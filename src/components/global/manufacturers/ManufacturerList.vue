@@ -89,10 +89,10 @@
             <v-btn
               @click="$router.push(`/manufacturers/${item.id}`)"
               small
-              depressed
+              elevation="1"
             >
-              <v-icon left>mdi-pencil</v-icon>
-              Edit
+              <v-icon left size="13">mdi-cog</v-icon>
+              Settings
             </v-btn>
           </template>
         </v-data-table>
@@ -125,6 +125,7 @@
           { text: 'Global', value: 'isGlobal', align: 'center' },
           { text: 'Managed Forms', value: 'hasManagedForms', align: 'center' },
           { text: 'Portal', value: 'portalName', align: 'center' },
+          { text: 'Retailers', value: 'storeCount', align: 'center' },
           { text: '', value: 'action', align: 'right' },
         ],
         search: '',

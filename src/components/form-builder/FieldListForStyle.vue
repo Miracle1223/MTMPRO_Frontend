@@ -192,6 +192,7 @@
                   :clonedField="clonedField"
                   :isLogicField="isLogicField"
                   :logicObj="logicObj(field)"
+                  :fields="fields"
                   :isSelectFieldActive="isSelectMultipleFieldsActive"
                   :allSelectedCheckedFields="multipleSelectedFields"
                   @update-selected-item="multipleSelectedFields = $event"
@@ -199,6 +200,7 @@
                   @copy-field="copyField"
                   @update-drag-item="dragItem = $event"
                   @open-delete-dialog="openDeleteDialog"
+                  @preview-field="previewField"
                 />
                 <AddItemBetween
                   v-if="!isSelectMultipleFieldsActive"
@@ -348,6 +350,7 @@
                             :clonedField="clonedField"
                             :isLogicField="isLogicField"
                             :logicObj="logicObj(subField)"
+                            :fields="fields"
                             :isSelectFieldActive="isSelectMultipleFieldsActive"
                             :allSelectedCheckedFields="multipleSelectedFields"
                             @update-selected-item="
@@ -357,6 +360,7 @@
                             @copy-field="copyField"
                             @update-drag-item="dragItem = $event"
                             @open-delete-dialog="openDeleteDialog"
+                            @preview-field="previewField"
                           />
                           <AddItemBetween
                             v-if="!isSelectMultipleFieldsActive"
@@ -569,6 +573,9 @@
       },
     },
     methods: {
+      previewField(field) {
+        this.$emit('preview-form', field);
+      },
       handleCollpasable(id) {
         if (!id) return;
         if (this.sectionsCollapseIndex[id]) {
