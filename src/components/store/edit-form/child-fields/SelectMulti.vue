@@ -186,7 +186,7 @@
                       name="Draft Item"
                       color="draft"
                     />
-                    <div v-if="op.itemType === 'WRITE_IN'">
+                    <div v-if="op.itemType === 'WRITE_IN'" class="ml-auto">
                       <write-in-option
                         :option="op"
                         :disabled="!active"

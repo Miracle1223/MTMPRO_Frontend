@@ -2,6 +2,7 @@
   <v-card flat tile :disabled="disabled" @click.stop>
     <v-text-field
       v-model="writeInContent"
+      :placeholder="!disabled ? 'Enter a value...' : ''"
       @click.stop="handleClickTextField"
       @keydown.enter.prevent
       @keydown.space.stop="handleSpaceKey"
@@ -21,14 +22,8 @@
   export default {
     name: 'WriteInOption',
     props: {
-      option: {
-        type: Object,
-        default: () => ({}),
-      },
-      disabled: {
-        type: Boolean,
-        default: false,
-      },
+      option: { type: Object, default: () => ({}) },
+      disabled: { type: Boolean, default: false },
     },
     data() {
       return {
@@ -38,7 +33,7 @@
     },
     mounted() {
       if (!this.disabled) {
-        this.writeInContent = this.option.writeInContent || ''; // Initialize with the option content
+        this.writeInContent = this.option.writeInContent || '';
       }
       if (!this.writeInContent) {
         this.writeInContent = getWriteInCache(this.option.id);
@@ -46,19 +41,17 @@
     },
     watch: {
       writeInContent(v) {
-        this.option.writeInContent = v; // Synchronize writeInContent with the parent option
+        this.option.writeInContent = v;
         setWriteInCache(this.option.id, v);
         this.$emit('update-option');
       },
       disabled(newVal) {
-        if (!newVal) {
-          this.focusField(); // Focus the field when it becomes enabled
-        }
+        if (!newVal) this.focusField();
       },
     },
     methods: {
       handleClickTextField(e) {
-        e.stopPropagation(); // Prevent click propagation
+        e.stopPropagation();
       },
       handleSpaceKey(e) {
         e.stopPropagation();
@@ -66,16 +59,15 @@
       focusField() {
         if (!this.disabled) {
           this.$nextTick(() => {
-            const inputField = this.$refs.writeInField; // Ensure the ref name matches your template
-            if (inputField) {
-              inputField.focus(); // Focus the input field
-            }
+            const inputField = this.$refs.writeInField;
+            if (inputField) inputField.focus();
           });
         }
       },
     },
   };
 </script>
+
 <style lang="scss" scoped>
   ::v-deep .write-in {
     border-radius: $border-radius-root !important;
