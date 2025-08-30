@@ -77,9 +77,9 @@
             />
           </div>
         </template>
-        <div v-if="previousData" class="mt-2">
+        <!-- <div v-if="previousData" class="mt-2">
           Previous measurement {{ previousData }}
-        </div>
+        </div> -->
       </form>
     </div>
 
