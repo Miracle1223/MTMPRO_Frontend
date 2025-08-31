@@ -25,9 +25,9 @@
           :readonly="isIos || isApplying"
           :suffix="measurementUnit == 1 ? 'kg' : 'lbs'"
         />
-        <div v-if="previousData" class="mt-2">
+        <!-- <div v-if="previousData" class="mt-2">
           Previous measurement {{ previousData }}
-        </div>
+        </div> -->
       </form>
     </div>
 

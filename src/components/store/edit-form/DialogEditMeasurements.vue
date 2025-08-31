@@ -2313,37 +2313,63 @@
       },
       setCurrentComponent(index, fromReadonly = false) {
         if (fromReadonly) {
-          if (this.item !== index) {
+          if (this.item != index) {
             this.item = index;
             return;
           }
         }
+        let dataArray = this.childFields;
 
-        // pick the field by tid
-        for (const group of this.childFields) {
-          const f = group.form.find((el) => el.tid === index);
-          if (f) {
-            this.selectedChildElement = f;
-            break;
-          }
-        }
-
-        this.setComponent();
-
-        if (index < this.tcounter - 1) {
-          const refArr = this.$refs[`scroll-to-${index}`];
-          const target = Array.isArray(refArr) ? refArr[0] : refArr;
-          const container = this.$refs.scrollbox;
-          if (!target || !container) return;
-
-          const offset = this.getLeftPanelScrollOffset();
-
-          this.$vuetify.goTo(target, {
-            container,
-            easing: 'easeInOutQuad',
-            offset,
-            duration: 400,
+        if (!this.clickedSelected) {
+          dataArray.forEach((element) => {
+            let founditem = element.form.find(
+              (el) => el.toShow && el.tid === index && !el.isReadonlyField
+            );
+            if (founditem) {
+              if (
+                founditem.inputType === ('MULTI_SELECT' || 'SINGLE_SELECT') &&
+                founditem.selected
+              ) {
+                founditem.selected = founditem.selected.filter(
+                  (value) => !Number.isNaN(value)
+                );
+              }
+              this.selectedChildElement = founditem;
+            }
           });
+          this.setComponent();
+          if (index < this.tcounter - 1) {
+            setTimeout(() => {
+              if (
+                this.$refs[`scroll-to-${index}`] &&
+                this.$refs[`scroll-to-${index}`].length
+              ) {
+                if (this.activeField) {
+                  // Case: activeField is present
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    duration: 0,
+                    offset: -40,
+                    appOffset: 0,
+                  });
+                } else {
+                  // Case: no activeField
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container: this.$refs.scrollbox,
+                    easing: 'easeOutQuad',
+                  });
+                }
+              }
+            }, 0);
+          }
+        } else {
+          if (index < this.tcounter - 1) {
+            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+              container: this.$refs.scrollbox,
+              easing: 'easeOutQuad',
+            });
+          }
+          this.clickedSelected = false;
         }
       },
       getLeftPanelScrollOffset() {
@@ -2783,53 +2809,39 @@
         this.$emit('done', this.garment, true);
       },
       updateItem(val, fromGallery = false) {
-        if (!val) return;
-
-        // Special handling for the photo bookend
-        if (
-          val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM' &&
-          val.name === 'Photo 1 (Front)'
-        ) {
-          val.url = val.selected ? val.url : '';
-        }
-
-        // 1) Prefer matching by stable id (works for Numeric)
-        let updated = false;
-        for (const ele of this.garment) {
-          const target = ele.form.find((f) => f.id === val.id);
-          if (target) {
-            target.selected = val.selected; // property already exists → reactive
-            updated = true;
-            break;
+        if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
+          if (val.name === 'Photo 1 (Front)') {
+            val.url = val.selected ? val.url : '';
           }
         }
-
-        // 2) Fallback for bookend items that may not share ids
-        if (!updated && val.bookendType) {
-          for (const ele of this.garment) {
-            if (ele.bookendType === val.bookendType) {
-              const target = ele.form.find((f) => f.name === val.name);
-              if (target) {
-                target.selected = val.selected;
-                updated = true;
-                break;
+        this.garment.forEach((ele) => {
+          if (
+            ele.bookendType &&
+            val.bookendType &&
+            ele.bookendType === val.bookendType
+          ) {
+            ele.form.forEach((el) => {
+              if (el.name === val.name) {
+                el.selected = val.selected;
               }
-            }
+            });
+          } else {
+            ele.form.forEach((el) => {
+              if (el.name == val.name && el.id == val.id) {
+                el.selected = val.selected;
+              }
+            });
           }
-        }
-
+        });
         if (
           fromGallery &&
-          (this.selectedChildElement?.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement?.inputType === 'MULTI_SELECT')
+          (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
+            this.selectedChildElement.inputType === 'MULTI_SELECT')
         ) {
-          this.$refs.curComponent?.setValue(this.selectedChildElement.selected);
+          this.$refs.curComponent.setValue(this.selectedChildElement.selected);
         }
-
-        if (updated) {
-          this.refreshRequired = !this.refreshRequired;
-          this.$forceUpdate();
-        }
+        this.refreshRequired = !this.refreshRequired;
+        this.$forceUpdate();
       },
       saveIndividual(val) {
         if (!this.previewMode && !this.templateMode) {
