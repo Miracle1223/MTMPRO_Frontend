@@ -13,6 +13,7 @@
           v-on:keydown.enter.prevent
           v-model="numeric"
           v-on:keypress="isNumber($event)"
+          @keydown.backspace.prevent="handleBackspaceKeyboard"
           solo
           flat
           hide-details
@@ -175,13 +176,25 @@
           this.cmCommitTick++;
           this.$emit('next');
         } else if (key === -1) {
-          if (this.numeric)
-            this.numeric = this.numeric.slice(0, this.numeric.length - 1);
+          this.applySmartBackspace(); // ✅ new version
         } else if (typeof key === 'string') {
           this.numeric = this.numeric ? this.numeric + key : key;
         } else if (typeof key === 'number') {
           this.changeFloat(key);
         }
+      },
+
+      handleBackspaceKeyboard() {
+        // Always behave the same: strip decimal part if present, else delete last char
+        this.applySmartBackspace();
+      },
+
+      applySmartBackspace() {
+        const val = this.numeric != null ? String(this.numeric) : '';
+        if (!val) return;
+        const dot = val.indexOf('.');
+        this.numeric =
+          dot !== -1 ? val.slice(0, dot) : val.slice(0, val.length - 1);
       },
 
       changeFloat(key) {
