@@ -27,6 +27,7 @@
               @blur="checkLinkedMeasurement($event)"
               virtualkeyboardpolicy="manual"
               :readonly="isIos || isApplying"
+              @keydown.backspace.prevent="handleBackspaceKeyboard(1)"
             />
           </v-col>
 
@@ -58,6 +59,7 @@
                   : ''
               "
               virtualkeyboardpolicy="manual"
+              @keydown.backspace.prevent="handleBackspaceKeyboard(2)"
             />
           </v-col>
 
@@ -276,12 +278,16 @@
         return ok;
       },
 
-      // ----- keypad flow -----
+      // keypad flow
       handleKeyPad(key) {
-        let numeric = '';
-        if (this.curInput === this.$refs.textField1) numeric = this.numeric1;
-        else if (this.curInput === this.$refs.textField2)
-          numeric = this.numeric2;
+        let which =
+          this.curInput === this.$refs.textField1
+            ? 1
+            : this.curInput === this.$refs.textField2
+            ? 2
+            : 1;
+
+        let numeric = which === 1 ? this.numeric1 || '' : this.numeric2 || '';
 
         if (key === 'enter') {
           if (this.isReadonly) {
@@ -293,16 +299,34 @@
           }
           return;
         } else if (key === -1) {
-          if (numeric) numeric = numeric.slice(0, numeric.length - 1);
+          // Backspace from keypad = always strip decimal part
+          numeric = this.stripDecimal(numeric);
         } else if (typeof key === 'string') {
           numeric = numeric ? numeric + key : key;
         } else if (typeof key === 'number') {
           numeric = this.changeFloat(numeric, key);
         }
 
-        if (this.curInput === this.$refs.textField1) this.numeric1 = numeric;
-        else if (this.curInput === this.$refs.textField2)
-          this.numeric2 = numeric;
+        this.setNumericByIndex(which, numeric);
+      },
+
+      // Physical keyboard backspace
+      handleBackspaceKeyboard(fieldIdx) {
+        const val = fieldIdx === 1 ? this.numeric1 || '' : this.numeric2 || '';
+        const next = this.stripDecimal(val);
+        this.setNumericByIndex(fieldIdx, next);
+      },
+
+      // Always remove the decimal and everything after
+      stripDecimal(val) {
+        if (!val) return val;
+        const dot = val.indexOf('.');
+        return dot !== -1 ? val.slice(0, dot) : val.slice(0, val.length - 1);
+      },
+
+      setNumericByIndex(idx, v) {
+        if (idx === 1) this.numeric1 = v;
+        else this.numeric2 = v;
       },
 
       next() {

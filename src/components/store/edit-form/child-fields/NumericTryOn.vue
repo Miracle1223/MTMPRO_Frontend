@@ -27,6 +27,7 @@
               v-on:keydown.enter.prevent
               v-model="numeric1"
               v-on:keypress="isNumber($event)"
+              @keydown.backspace.prevent="handleBackspaceKeyboard(1)"
               solo
               flat
               hide-details
@@ -104,6 +105,7 @@
                   v-on:keydown.enter.prevent
                   v-model="numeric2"
                   v-on:keypress="isNumber($event)"
+                  @keydown.backspace.prevent="handleBackspaceKeyboard(2)"
                   @input="handleInput2"
                   solo
                   flat
@@ -112,7 +114,7 @@
                   inputmode="decimal"
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
-                  style="max-width: 84px; margin-left: 2px"
+                  style="width: 84px; margin-left: 2px"
                   :readonly="bTemplate || isIos || isApplying"
                   :disabled="
                     bTemplate || selectedAdjustmentToggle == -1 || isNoChange
@@ -497,38 +499,63 @@
         vm.applying = false;
       },
       handleKeyPad(key) {
-        let numeric = '';
-        if (this.curInput == this.$refs.textField1) {
-          numeric = this.numeric1;
-        } else if (this.curInput == this.$refs.textField2) {
-          numeric = this.numeric2;
-        }
+        let which =
+          this.curInput == this.$refs.textField1
+            ? 1
+            : this.curInput == this.$refs.textField2
+            ? 2
+            : 1;
+
+        let numeric = which === 1 ? this.numeric1 || '' : this.numeric2 || '';
+
         if (key == 'enter') {
-          if (this.next()) {
-            this.$emit('next');
-          }
+          if (this.next()) this.$emit('next');
           return;
         } else if (key == -1) {
-          if (numeric) {
-            numeric = numeric.slice(0, numeric.length - 1);
-          }
+          numeric = this.stripDecimal(numeric);
         } else if (typeof key == 'string') {
-          if (numeric) {
-            numeric += key;
-          } else {
-            numeric = key;
-          }
+          numeric = numeric ? numeric + key : key;
         } else if (typeof key == 'number') {
-          numeric = this.changeFloat(numeric, key);
+          // fractions from keypad
+          if (which === 2 && !numeric) {
+            // show ".25" style with no leading zero for the 2nd field
+            numeric = String(fractions[key]).slice(1); // e.g. "0.25" -> ".25"
+          } else {
+            numeric = this.changeFloat(numeric, key);
+          }
         }
 
-        if (this.curInput == this.$refs.textField1) {
+        if (which === 1) {
           this.numeric1 = numeric;
-        } else if (this.curInput == this.$refs.textField2) {
+        } else {
           this.numeric2 = numeric;
           this.handleInput2();
         }
       },
+
+      // Physical keyboard backspace on either field
+      handleBackspaceKeyboard(fieldIdx) {
+        const val = fieldIdx === 1 ? this.numeric1 || '' : this.numeric2 || '';
+        const next = this.stripDecimal(val);
+        if (fieldIdx === 1) {
+          this.numeric1 = next;
+        } else {
+          this.numeric2 = next;
+          this.handleInput2();
+        }
+      },
+
+      // Always remove the decimal and everything after it; if no decimal,
+      // delete one trailing character. Also normalize lone '-' to null.
+      stripDecimal(val) {
+        if (!val) return val;
+        const s = String(val);
+        const dot = s.indexOf('.');
+        let out = dot !== -1 ? s.slice(0, dot) : s.slice(0, s.length - 1);
+        if (out === '-') out = null;
+        return out;
+      },
+
       next() {
         if (this.curInput == this.$refs.textField2) {
           return true;
