@@ -2338,6 +2338,9 @@
             }
           });
           this.setComponent();
+          const offset = this.getLeftPanelScrollOffset();
+          const container = this.$refs.scrollbox;
+
           if (index < this.tcounter - 1) {
             setTimeout(() => {
               if (
@@ -2347,26 +2350,32 @@
                 if (this.activeField) {
                   // Case: activeField is present
                   this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                    container: this.$refs.scrollbox,
-                    duration: 0,
-                    offset: -40,
-                    appOffset: 0,
+                    container,
+                    easing: 'easeInOutQuad',
+                    offset,
+                    duration: 400,
                   });
                 } else {
                   // Case: no activeField
                   this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                    container: this.$refs.scrollbox,
-                    easing: 'easeOutQuad',
+                    container,
+                    easing: 'easeInOutQuad',
+                    offset,
+                    duration: 400,
                   });
                 }
               }
             }, 0);
           }
         } else {
+          const offset = this.getLeftPanelScrollOffset();
+          const container = this.$refs.scrollbox;
           if (index < this.tcounter - 1) {
             this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              container: this.$refs.scrollbox,
-              easing: 'easeOutQuad',
+              container,
+              easing: 'easeInOutQuad',
+              offset,
+              duration: 400,
             });
           }
           this.clickedSelected = false;
