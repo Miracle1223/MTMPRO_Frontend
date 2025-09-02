@@ -397,6 +397,9 @@
           this.$emit('next');
         }
       }, 50); //3.8actual timer
+      this.item.options.sort((a, b) => {
+        return a.displayOrder - b.displayOrder;
+      });
       if (this.galleryView) {
         this.selectOptions = getSelectOptionItems(this.item.options);
       }
@@ -818,10 +821,11 @@
       },
       getIdFromItem(item) {
         if (
-          item.selected === null ||
-          item.selected === undefined ||
-          item.selected === '' ||
-          item.selected == -1
+          item.selected !== 0 &&
+          (item.selected === null ||
+            item.selected === undefined ||
+            item.selected == '' ||
+            item.selected == -1)
         ) {
           return -1;
         }
