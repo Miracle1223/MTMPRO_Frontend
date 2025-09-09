@@ -207,7 +207,7 @@
                   <div class="d-flex align-center" style="gap: 16px">
                     <div>
                       <div>{{ op.value }}</div>
-                      <div class="manf-code" v-if="op.showManuCode">
+                      <div class="manf-code" v-if="showManuCode && op.mfCode">
                         {{ op.mfCode }}
                       </div>
                     </div>
@@ -216,7 +216,7 @@
                       name="Draft Item"
                       color="draft"
                     />
-                    <div v-if="op.itemType === 'WRITE_IN'">
+                    <div v-if="op.itemType === 'WRITE_IN'" class="ml-auto">
                       <write-in-option
                         :option="op"
                         :disabled="!active"
@@ -397,6 +397,9 @@
           this.$emit('next');
         }
       }, 50); //3.8actual timer
+      this.item.options.sort((a, b) => {
+        return a.displayOrder - b.displayOrder;
+      });
       if (this.galleryView) {
         this.selectOptions = getSelectOptionItems(this.item.options);
       }
@@ -818,10 +821,11 @@
       },
       getIdFromItem(item) {
         if (
-          item.selected === null ||
-          item.selected === undefined ||
-          item.selected === '' ||
-          item.selected == -1
+          item.selected !== 0 &&
+          (item.selected === null ||
+            item.selected === undefined ||
+            item.selected == '' ||
+            item.selected == -1)
         ) {
           return -1;
         }

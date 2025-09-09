@@ -786,7 +786,9 @@
         } catch (error) {
           console.error('getMeasurementSections =>', form.toggleSection);
         }
-        const activeSection = sections.find((el) => el.selected);
+        const activeSection = sections.find(
+          (el) => el.id == this.customerMeasurementSections[0].sectionId
+        );
         if (activeSection) {
           return activeSection;
         }
@@ -911,6 +913,7 @@
         let sectionFields = [];
         let bottomFields = [...mainFields];
         if (this.activeSection !== null) {
+          console.log('=========', nonTopFields);
           sectionFields = nonTopFields.filter(
             (el) => el.sectionId === this.activeSection.id
           );

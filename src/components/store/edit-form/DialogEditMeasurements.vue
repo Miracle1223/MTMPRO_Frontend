@@ -155,7 +155,7 @@
             </v-card-text>
           </v-card>
         </v-menu>
-
+        <!-- Done Button -->
         <v-btn
           v-if="!previewMode && !templateMode"
           color="primary"
@@ -229,6 +229,7 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
+                  id="search-fields"
                   autoComplete="off"
                   autoCorrect="off"
                 ></v-text-field>
@@ -805,12 +806,8 @@
                           !!cfsubitem.isReadonlyField
                         "
                         :ripple="false"
+                        :ref="'scroll-to-' + cfsubitem.tid"
                       >
-                        <div
-                          class="scroll-target-measurements"
-                          :ref="'scroll-to-' + cfsubitem.tid"
-                        ></div>
-
                         <!-- field content -->
                         <div class="d-flex align-center">
                           <!-- Required field error color div -->
@@ -1422,6 +1419,7 @@
 <script>
   import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
   import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
+  import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
   import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
@@ -1432,10 +1430,8 @@
   import EditDesignSelectNumericAllowance from '@/components/store/edit-form/child-fields/NumericAllowance.vue';
   import EditDesignSelectNumericTryOn from '@/components/store/edit-form/child-fields/NumericTryOn.vue';
   import EditDesignAlterationField from '@/components/store/edit-form/child-fields/AlterationType.vue';
-  import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
   import DialogGallery from '@/components/store/edit-form/child-fields/DialogGallery.vue';
-  import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
-
+  import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
   import mixin from '@/utils/mixin';
   import checkApp from '@/utils/checkApp';
   import {
@@ -1454,7 +1450,6 @@
     isVisibleFieldForForm,
   } from '@/utils/logicUtils';
   import { mapActions, mapGetters } from 'vuex';
-  import { init } from 'logrocket';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
   import EditTrimmingSelectField from './child-fields/SelectTrimming.vue';
 
@@ -1610,14 +1605,21 @@
         }
         this.setCurrentComponent(index);
       },
-      isOpen(value) {
-        if (value) {
-          this.setDefault();
+      isOpen(val) {
+        if (val) {
+          // open: lock scroll + attach listeners
           document.body.style.overflow = 'hidden';
-          this.preventDocScroll();
+          this.preventDocScroll?.();
+
+          document.addEventListener('keydown', this.focusSearch);
+          document.addEventListener('keydown', this.keyNav);
         } else {
+          // closed: unlock scroll + detach listeners
           document.body.style.overflow = '';
-          this.resetDocScroll();
+          this.resetDocScroll?.();
+
+          document.removeEventListener('keydown', this.focusSearch);
+          document.removeEventListener('keydown', this.keyNav);
         }
       },
       // searchSize(v) {
@@ -1642,8 +1644,18 @@
       setTimeout(() => {
         this.initialLoad = false;
       }, 3000);
-      window.addEventListener('keydown', this.focusSearch);
-      document.addEventListener('keydown', this.keyNav);
+      if (this.isOpen) {
+        document.body.style.overflow = 'hidden';
+        this.preventDocScroll?.();
+        document.addEventListener('keydown', this.focusSearch);
+        document.addEventListener('keydown', this.keyNav);
+      }
+    },
+    beforeDestroy() {
+      document.body.style.overflow = '';
+      this.resetDocScroll();
+      document.removeEventListener('keydown', this.focusSearch);
+      document.removeEventListener('keydown', this.keyNav);
     },
     computed: {
       ...mapGetters([
@@ -2254,11 +2266,7 @@
     // created() {
     // window.addEventListener("keydown", this.keyNav);
     // },
-    beforeDestroy() {
-      this.resetDocScroll();
-      window.removeEventListener('keydown', this.focusSearch);
-      document.removeEventListener('keydown', this.keyNav);
-    },
+
     methods: {
       ...mapActions(['setIsApplying']),
       isValidField(field) {
@@ -2306,30 +2314,6 @@
           );
         });
       },
-      keyNav(event) {
-        const vm = this;
-        // if (!this.$refs.dialogapplytemplate.isOpen) {
-        if (event.keyCode === 40 && !vm.istaf) {
-          vm.nextItem();
-        } else if (event.keyCode === 38 && !vm.istaf) {
-          vm.previousItem();
-        } else if (event.key === 'Enter' && !vm.istaf) {
-          vm.nextItem();
-          return;
-        } else if (event.key === 'Tab' && !vm.istaf) {
-          if (vm.isOpen === true) {
-            event.preventDefault();
-          } else if (event.key === 'Tab') {
-            return true;
-          }
-          if (event.shiftKey) {
-            vm.previousItem();
-          } else {
-            vm.nextItem();
-          }
-        }
-        // }
-      },
       selectedTemplate(param, index, cf) {
         this.curTemplate = param;
         this.curSelectedGarmentGroup = cf;
@@ -2365,27 +2349,94 @@
             }
           });
           this.setComponent();
+          const offset = this.getLeftPanelScrollOffset();
+          const container = this.$refs.scrollbox;
+
           if (index < this.tcounter - 1) {
             setTimeout(() => {
               if (
                 this.$refs[`scroll-to-${index}`] &&
                 this.$refs[`scroll-to-${index}`].length
               ) {
-                this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-                  container: this.$refs.scrollbox,
-                  easing: 'easeOutQuad',
-                });
+                if (this.activeField) {
+                  // Case: activeField is present
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container,
+                    easing: 'easeInOutQuad',
+                    offset,
+                    duration: 400,
+                  });
+                } else {
+                  // Case: no activeField
+                  this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                    container,
+                    easing: 'easeInOutQuad',
+                    offset,
+                    duration: 400,
+                  });
+                }
               }
             }, 0);
           }
         } else {
+          const offset = this.getLeftPanelScrollOffset();
+          const container = this.$refs.scrollbox;
           if (index < this.tcounter - 1) {
             this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              container: this.$refs.scrollbox,
-              easing: 'easeOutQuad',
+              container,
+              easing: 'easeInOutQuad',
+              offset,
+              duration: 400,
             });
           }
           this.clickedSelected = false;
+        }
+      },
+      getLeftPanelScrollOffset() {
+        if (window.innerWidth <= 600) {
+          return 86; //  mobile offset
+        }
+        return 91; //  desktop offset
+      },
+      keyNav(e) {
+        // ignore when the template dialog is open
+        if (
+          this.$refs.dialogapplytemplate &&
+          this.$refs.dialogapplytemplate.isOpen
+        )
+          return;
+        // ignore when we're in a text/alpha/numeric field or similar focus trap
+        if (this.istaf) return;
+        if (!this.isOpen) return;
+        let handled = false;
+        switch (e.key) {
+          case 'ArrowDown':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'ArrowUp':
+            this.previousItem();
+            handled = true;
+            break;
+          case 'Enter':
+          case 'NumpadEnter':
+            this.nextItem();
+            handled = true;
+            break;
+          case 'Tab':
+            if (this.isOpen) {
+              e.preventDefault(); // trap tab inside modal
+              if (e.shiftKey) this.previousItem();
+              else this.nextItem();
+              handled = true;
+            }
+            break;
+          default:
+            break;
+        }
+        if (handled) {
+          e.preventDefault(); // stop browser/Vuetify list nav
+          e.stopPropagation(); // stop other handlers from firing
         }
       },
       async closeModalTemplate(status) {
@@ -2795,54 +2846,40 @@
         this.$emit('done', this.garment, true);
       },
       updateItem(val, fromGallery = false) {
-        if (!val) return;
-
-        // Special handling for the photo bookend
-        if (
-          val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM' &&
-          val.name === 'Photo 1 (Front)'
-        ) {
-          val.url = val.selected ? val.url : '';
-        }
-
-        // 1) Prefer matching by stable id (works for Numeric)
-        let updated = false;
-        for (const ele of this.garment) {
-          const target = ele.form.find((f) => f.id === val.id);
-          if (target) {
-            target.selected = val.selected; // property already exists → reactive
-            updated = true;
-            break;
+        if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
+          if (val.name === 'Photo 1 (Front)') {
+            val.url = val.selected ? val.url : '';
           }
         }
-
-        // 2) Fallback for bookend items that may not share ids
-        if (!updated && val.bookendType) {
-          for (const ele of this.garment) {
-            if (ele.bookendType === val.bookendType) {
-              const target = ele.form.find((f) => f.name === val.name);
-              if (target) {
-                target.selected = val.selected;
-                updated = true;
-                break;
+        this.garment.forEach((ele) => {
+          if (
+            ele.bookendType &&
+            val.bookendType &&
+            ele.bookendType === val.bookendType
+          ) {
+            ele.form.forEach((el) => {
+              if (el.name === val.name) {
+                el.selected = val.selected;
               }
-            }
+            });
+          } else {
+            ele.form.forEach((el) => {
+              if (el.name == val.name && el.id == val.id) {
+                el.selected = val.selected;
+              }
+            });
           }
-        }
-
+        });
         if (
           fromGallery &&
-          (this.selectedChildElement?.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement?.inputType === 'MULTI_SELECT' ||
+          (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
+            this.selectedChildElement.inputType === 'MULTI_SELECT' ||
             this.selectedChildElement?.inputType === 'TRIMMING_LIBRARY')
         ) {
-          this.$refs.curComponent?.setValue(this.selectedChildElement.selected);
+          this.$refs.curComponent.setValue(this.selectedChildElement.selected);
         }
-
-        if (updated) {
-          this.refreshRequired = !this.refreshRequired;
-          this.$forceUpdate();
-        }
+        this.refreshRequired = !this.refreshRequired;
+        this.$forceUpdate();
       },
       saveIndividual(val) {
         if (!this.previewMode && !this.templateMode) {

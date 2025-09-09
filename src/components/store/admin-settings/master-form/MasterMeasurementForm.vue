@@ -1,31 +1,32 @@
 <template>
   <div>
     <v-card flat :disabled="!isMasterMeasurementFormEnabled">
-      <v-card-title class="headline pb-2">
-        Master Measurement Form (Beta)
-      </v-card-title>
+      <v-card-title class="headline">Master Measurements</v-card-title>
       <v-card-text>
         <p class="mb-4">
-          The Master Measurement Form is a customizable order form that can be
-          used to capture customer measurement data at a high level.
+          The Master Measurements feature allows you to create a custom order
+          form that captures and organizes customer measurements independently
+          of any garments.
         </p>
-        <p class="mb-4">
-          Measurements from the Master Form can automatically be copied to
-          various garment types from different manufacturers using the
+        <p>
+          When customer measurements are added to the Master Measurements form,
+          they can be copied to any garments in your account using the
           <router-link to="?tab=connectedMeasurements" class="underline">
             Connected Measurements
           </router-link>
           feature.
         </p>
         <p>
-          When this feature is enabled, a button to capture data using the
-          Master Form will appear on the order screen, as well as the customer
-          profile under the 'Measurements' tab.
+          When this feature is enabled, a button to open the Master Measurements
+          form will appear on the Customer Profile under the 'Measurements' tab,
+          as well as on the Order screen.
         </p>
       </v-card-text>
       <v-row>
         <v-col class="col-md-5">
-          <v-card-title class="pt-6 pb-2">Enable Feature</v-card-title>
+          <v-card-title class="pt-6 pb-2">
+            Enable Master Measurements
+          </v-card-title>
           <!-- <v-card-text class="pt-0 pb-10">
             Enabling the feature will allow you to create an additional custom
             measurement order form
@@ -53,14 +54,14 @@
           <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text class="pb-10">
-            <div class="d-flex align-center pt-2 pb-7">
+          <v-card-text class="pb-8">
+            <div class="d-flex align-center pt-2">
               <v-btn
                 color="primary"
                 class="ml-3"
                 @click="handleOpenFormBuilder"
               >
-                <v-icon size="16" left>mdi-pencil</v-icon>
+                <v-icon size="15" left>mdi-pencil</v-icon>
                 Edit Form
               </v-btn>
             </div>
@@ -68,21 +69,28 @@
         </v-col>
       </v-row>
       <v-divider class="ml-6"></v-divider>
-      <v-card-title class="pt-5 pb-4">Enter measurements as</v-card-title>
-      <v-card-text>
-        <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
-          <v-radio :value="0" label="Imperial" color="primary"></v-radio>
-          <v-radio :value="1" label="Metric" color="primary"></v-radio>
-        </v-radio-group>
-        <v-btn
-          class="mt-5"
-          depressed
-          @click="updateUnit()"
-          :loading="updatingUnit"
-        >
-          Save
-        </v-btn>
-      </v-card-text>
+      <v-row class="pt-5 pb-4">
+        <v-col class="col-md-5">
+          <v-card-title class="pb-2">Unit Preference</v-card-title>
+          <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pb-8">
+            <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
+              <v-radio :value="0" label="Imperial" color="primary"></v-radio>
+              <v-radio :value="1" label="Metric" color="primary"></v-radio>
+            </v-radio-group>
+            <v-btn
+              class="mt-5"
+              depressed
+              @click="updateUnit()"
+              :loading="updatingUnit"
+            >
+              Save
+            </v-btn>
+          </v-card-text>
+        </v-col>
+      </v-row>
     </v-card>
     <master-measurement-form-builder ref="formBuilder" />
   </div>

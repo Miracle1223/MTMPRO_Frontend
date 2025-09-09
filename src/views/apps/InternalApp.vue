@@ -399,7 +399,14 @@
           left
           bottom
           offset-y
-          v-if="$auth.isAuthenticated && storeId"
+          v-if="
+            $auth.isAuthenticated &&
+            storeId &&
+            ($auth.isStoreUser ||
+              $auth.isStoreAdmin ||
+              $auth.isStoreOwner ||
+              $auth.isGlobalAdmin)
+          "
           transition="slide-y-transition"
         >
           <!-- nudge-bottom="12" -->
