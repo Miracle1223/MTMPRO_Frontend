@@ -1464,8 +1464,6 @@
                   });
                   mapel.selected = selected[0];
                 } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
-                  console.log(tempsel.value, 'tempsel.value');
-
                   const values = tempsel.value.split();
                   const selected = [];
                   mapel.libraryOptions.forEach((opt) => {
