@@ -1650,6 +1650,13 @@
   };
 </script>
 <style lang="scss" scoped>
+  ::v-deep
+    .v-text-field--outlined:not(.v-input--dense):not(
+      .v-textarea
+    ).v-text-field--enclosed
+    div.v-input__prepend-inner {
+    margin-top: 13px !important;
+  }
   .v-input--checkbox::v-deep {
     margin-top: 1px;
     padding-top: 0;
