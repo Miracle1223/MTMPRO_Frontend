@@ -409,6 +409,28 @@
               };
               el.value = obj;
             }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value ? el.value.split('->') : '';
+              let obj = {
+                value: selectedVal ? selectedVal[0] : '',
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              el.value = obj;
+            }
           });
           let columns = [];
           let newUDT = [...UDT];
@@ -550,6 +572,28 @@
               };
             } else if (
               el.inputType === 'SINGLE_SELECT' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value.split('->');
+              let obj = {
+                value: selectedVal ? selectedVal[0] : '',
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              el.value = obj;
+            }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
               el.value &&
               this.garment.garmentStatus === 'locked'
             ) {
@@ -810,6 +854,28 @@
                 };
               }
             }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked' &&
+              typeOF !== 'object'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value ? el.value.split('->') : '';
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            }
           });
           let columns = [];
           const newUMT = this.checkTopFields(UMT);
@@ -970,6 +1036,28 @@
                   mfCode: selectedVal[1] ? selectedVal[1] : '',
                 };
               }
+            }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'SINGLE_SELECT' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked' &&
+              typeOF !== 'object'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value ? el.value.split('->') : '';
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
             }
           });
           let garmentType = [];
@@ -1424,6 +1512,13 @@
               return true;
             }
             return this.getSingleValueFromItem(el) !== item.value.value;
+          } else if (item.inputType === 'TRIMMING_LIBRARY') {
+            if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
+              return false;
+            } else if (isNonSelected(el.selected)) {
+              return true;
+            }
+            return this.getSingleValueFromItem(el) !== item.value.value;
           } else {
             return el.selected !== item.value;
           }
@@ -1460,6 +1555,15 @@
           } else if (item.inputType === 'SINGLE_SELECT') {
             const optionValue = this.getSingleValueFromItem(
               item.options,
+              el.selected
+            );
+            if (!optionValue && isNonSelected(item.value.value)) {
+              return false;
+            }
+            return !optionValue || optionValue !== item.value.value;
+          } else if (item.inputType === 'TRIMMING_LIBRARY') {
+            const optionValue = this.getSingleValueFromItem(
+              item.libraryOptions,
               el.selected
             );
             if (!optionValue && isNonSelected(item.value.value)) {
@@ -1516,6 +1620,8 @@
                 item.selected = vm.setValueMultiselect(item);
               } else if (inputType === 'SINGLE_SELECT') {
                 item.selected = vm.setValueSingleselect(item);
+              } else if (inputType === 'TRIMMING_LIBRARY') {
+                item.selected = vm.setValueTrimmingLibrary(item);
               } else {
                 item.selected = item.gtfs.value;
               }
@@ -1914,6 +2020,17 @@
               lockedField.name === field.name &&
               this.$options.filters.selectValue(lockedField.value) !=
                 this.$options.filters.selectValue(field.value)
+          );
+        }
+        if (field.inputType === 'TRIMMING_LIBRARY') {
+          if (!field.value) {
+            return false;
+          }
+          return lockedFields.some(
+            (lockedField) =>
+              lockedField.name === field.name &&
+              this.$options.filters.selectTrimmingValue(lockedField) !=
+                this.$options.filters.selectTrimmingValue(field)
           );
         }
         if (field.inputType === 'MULTI_SELECT') {
@@ -2564,6 +2681,21 @@
                         }
                       }
                     }
+                    //trimming library
+                    else if (item.inputType === 'TRIMMING_LIBRARY') {
+                      if (item.isWriteInContentField) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.item && item.item.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += item.writeInContent;
+                      } else {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                      }
+                    }
                     //multi select
                     else if (item.inputType == 'MULTI_SELECT') {
                       if (this.garment.garmentStatus == 'locked') {
@@ -2757,6 +2889,27 @@
                         );
                       } else {
                         value = item.value.value;
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                      }
+                    } else if (item.inputType == 'TRIMMING_LIBRARY') {
+                      if (item.isWriteInContentField) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.item && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += item.writeInContent;
+                      } else if (this.hasLastLockedField(item)) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += filters.selectValue(
+                          this.getLastLockedField(item)
+                        );
+                      } else {
+                        value = this.getOptionValueFromItem(item);
                         if (item.value && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
@@ -3023,6 +3176,21 @@
                             }
                           }
                         }
+                        //Timming library
+                        if (item.inputType === 'TRIMMING_LIBRARY') {
+                          if (item.isWriteInContentField) {
+                            value = this.getOptionValueFromItem(item);
+                            if (item.item && item.item.mfCode) {
+                              value += ` (${item.value.mfCode})`;
+                            }
+                            value += item.writeInContent;
+                          } else {
+                            value = this.getOptionValueFromItem(item);
+                            if (item.value && item.value.mfCode) {
+                              value += ` (${item.value.mfCode})`;
+                            }
+                          }
+                        }
                         //multi select
                         else if (item.inputType == 'MULTI_SELECT') {
                           if (this.garment.garmentStatus == 'locked') {
@@ -3226,6 +3394,30 @@
                             );
                           } else {
                             value = item.value.value;
+                            if (item.value && item.value.mfCode) {
+                              value += ` (${item.value.mfCode})`;
+                            }
+                          }
+                        } else if (item.inputType == 'TRIMMING_LIBRARY') {
+                          if (item.isWriteInContentField) {
+                            value = this.getOptionValueFromItem(item);
+                            if (item.item && item.value.mfCode) {
+                              value += ` (${item.value.mfCode})`;
+                            }
+                            value += item.writeInContent;
+                          } else if (this.hasLastLockedField(item)) {
+                            value = this.getOptionValueFromItem(item);
+                            if (item.value && item.value.mfCode) {
+                              value += ` (${item.value.mfCode})`;
+                            }
+                            value += filters.selectValue(
+                              this.getLastLockedField(item)
+                            );
+                          } else {
+                            value = item.value.value;
+                            const optionValue =
+                              this.getOptionValueFromItem(item);
+                            value = optionValue;
                             if (item.value && item.value.mfCode) {
                               value += ` (${item.value.mfCode})`;
                             }
@@ -3462,6 +3654,21 @@
         } catch (error) {
           console.error('Error generating Excel report:', error);
         }
+      },
+      getOptionValueFromItem(item) {
+        if (!item || !item.value || !item.value.value) {
+          return '';
+        }
+        const id = parseInt(item.value.value, 10); // Convert string ID to number
+        let matchedOption;
+        if (item.field) {
+          matchedOption = item.field.libraryOptions.find(
+            (option) => option.id == id
+          );
+        } else {
+          matchedOption = item.libraryOptions.find((option) => option.id == id);
+        }
+        return matchedOption ? matchedOption.value : '';
       },
     },
   };

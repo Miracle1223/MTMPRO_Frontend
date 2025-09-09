@@ -412,6 +412,28 @@ export class ExcelGenerator {
           };
           el.value = obj;
         }
+        if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          this.garment.garmentStatus !== 'locked'
+        ) {
+          const selectedVal = el.value.split('->');
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+        } else if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          el.value &&
+          this.garment.garmentStatus === 'locked'
+        ) {
+          // el.value = getParsedJson(el.value);
+          const selectedVal = el.value ? el.value.split('->') : '';
+          let obj = {
+            value: selectedVal ? selectedVal[0] : '',
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+          el.value = obj;
+        }
       });
       let columns = [];
       let newUDT = [...UDT];
@@ -563,6 +585,41 @@ export class ExcelGenerator {
           };
         } else if (
           el.inputType === 'SINGLE_SELECT' &&
+          el.value &&
+          this.garment.garmentStatus === 'locked'
+        ) {
+          if (el.value == '') {
+            el.value = {
+              value: '',
+              mfCode: '',
+            };
+          } else {
+            try {
+              if (typeof el.value != 'object') {
+                const selectedVal = el.value.split('->');
+                let obj = {
+                  value: selectedVal ? selectedVal[0] : '',
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+                el.value = obj;
+              }
+            } catch (e) {
+              console.error(el.value);
+            }
+          }
+        }
+        if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          this.garment.garmentStatus !== 'locked' &&
+          typeof el.value != 'object'
+        ) {
+          const selectedVal = el.value ? el.value.split('->') : '';
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+        } else if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
           el.value &&
           this.garment.garmentStatus === 'locked'
         ) {
@@ -823,6 +880,27 @@ export class ExcelGenerator {
             };
           }
         }
+        if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          this.garment.garmentStatus !== 'locked'
+        ) {
+          const selectedVal = el.value.split('->');
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+        } else if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          el.value &&
+          this.garment.garmentStatus === 'locked' &&
+          typeOF !== 'object'
+        ) {
+          const selectedVal = el.value ? el.value.split('->') : '';
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+        }
       });
       let columns = [];
       const newUMT = this.checkTopFields(UMT);
@@ -976,6 +1054,29 @@ export class ExcelGenerator {
               mfCode: selectedVal[1] ? selectedVal[1] : '',
             };
           }
+        }
+        if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          this.garment.garmentStatus !== 'locked' &&
+          typeOF !== 'object'
+        ) {
+          const selectedVal = el.value ? el.value.split('->') : '';
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
+        } else if (
+          el.inputType === 'TRIMMING_LIBRARY' &&
+          el.value &&
+          this.garment.garmentStatus === 'locked' &&
+          typeOF !== 'object'
+        ) {
+          // el.value = getParsedJson(el.value);
+          const selectedVal = el.value ? el.value.split('->') : '';
+          el.value = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : '',
+          };
         }
       });
       let garmentType = [];
@@ -1396,6 +1497,13 @@ export class ExcelGenerator {
           return true;
         }
         return this.getSingleValueFromItem(el) !== item.value.value;
+      } else if (item.inputType === 'TRIMMING_LIBRARY') {
+        if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
+          return false;
+        } else if (isNonSelected(el.selected)) {
+          return true;
+        }
+        return this.getSingleValueFromItem(el) !== item.value.value;
       } else {
         return el.selected !== item.value;
       }
@@ -1427,6 +1535,15 @@ export class ExcelGenerator {
       } else if (item.inputType === 'SINGLE_SELECT') {
         const optionValue = this.getSingleValueFromItem(
           item.options,
+          el.selected
+        );
+        if (!optionValue && isNonSelected(item.value.value)) {
+          return false;
+        }
+        return !optionValue || optionValue !== item.value.value;
+      } else if (item.inputType === 'TRIMMING_LIBRARY') {
+        const optionValue = this.getSingleValueFromItem(
+          item.libraryOptions,
           el.selected
         );
         if (!optionValue && isNonSelected(item.value.value)) {
@@ -1480,6 +1597,8 @@ export class ExcelGenerator {
           item.selected = vm.setValueMultiselect(item);
         } else if (inputType === 'SINGLE_SELECT') {
           item.selected = vm.setValueSingleselect(item);
+        } else if (inputType === 'TRIMMING_LIBRARY') {
+          item.selected = vm.setValueTrimmingLibrary(item);
         } else {
           item.selected = item.gtfs.value;
         }
@@ -1859,6 +1978,17 @@ export class ExcelGenerator {
           lockedField.name === field.name &&
           filters.selectValue(lockedField.value) !=
             filters.selectValue(field.value)
+      );
+    }
+    if (field.inputType === 'TRIMMING_LIBRARY') {
+      if (!field.value) {
+        return false;
+      }
+      return lockedFields.some(
+        (lockedField) =>
+          lockedField.name === field.name &&
+          filters.selectTrimmingValue(lockedField) !=
+            filters.selectTrimmingValue(field)
       );
     }
     if (field.inputType === 'MULTI_SELECT') {
@@ -2620,6 +2750,21 @@ export class ExcelGenerator {
                     }
                   }
                 }
+                //TRIMMING_LIBRARY
+                else if (item.inputType === 'TRIMMING_LIBRARY') {
+                  if (item.isWriteInContentField) {
+                    value = this.getOptionValueFromItem(item);
+                    if (item.item && item.item.mfCode) {
+                      value += ` (${item.value.mfCode})`;
+                    }
+                    value += item.writeInContent;
+                  } else {
+                    value = this.getOptionValueFromItem(item);
+                    if (item.value && item.value.mfCode) {
+                      value += ` (${item.value.mfCode})`;
+                    }
+                  }
+                }
                 //multi select
                 else if (item.inputType == 'MULTI_SELECT') {
                   if (this.garment.garmentStatus == 'locked') {
@@ -2817,6 +2962,25 @@ export class ExcelGenerator {
                     value += filters.selectValue(this.getLastLockedField(item));
                   } else {
                     value = item.value.value;
+                    if (item.value && item.value.mfCode) {
+                      value += ` (${item.value.mfCode})`;
+                    }
+                  }
+                } else if (item.inputType == 'TRIMMING_LIBRARY') {
+                  if (item.isWriteInContentField) {
+                    value = this.getOptionValueFromItem(item);
+                    if (item.item && item.value.mfCode) {
+                      value += ` (${item.value.mfCode})`;
+                    }
+                    value += item.writeInContent;
+                  } else if (this.hasLastLockedField(item)) {
+                    value = this.getOptionValueFromItem(item);
+                    if (item.value && item.value.mfCode) {
+                      value += ` (${item.value.mfCode})`;
+                    }
+                    value += filters.selectValue(this.getLastLockedField(item));
+                  } else {
+                    value = this.getOptionValueFromItem(item);
                     if (item.value && item.value.mfCode) {
                       value += ` (${item.value.mfCode})`;
                     }
@@ -3084,6 +3248,21 @@ export class ExcelGenerator {
                         }
                       }
                     }
+                    //TRIMMING_LIBRARY
+                    else if (item.inputType === 'TRIMMING_LIBRARY') {
+                      if (item.isWriteInContentField) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.item && item.item.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += item.writeInContent;
+                      } else {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                      }
+                    }
                     //multi select
                     else if (item.inputType == 'MULTI_SELECT') {
                       if (this.garment.garmentStatus == 'locked') {
@@ -3284,6 +3463,27 @@ export class ExcelGenerator {
                         );
                       } else {
                         value = item.value.value;
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                      }
+                    } else if (item.inputType == 'TRIMMING_LIBRARY') {
+                      if (item.isWriteInContentField) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.item && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += item.writeInContent;
+                      } else if (this.hasLastLockedField(item)) {
+                        value = this.getOptionValueFromItem(item);
+                        if (item.value && item.value.mfCode) {
+                          value += ` (${item.value.mfCode})`;
+                        }
+                        value += filters.selectValue(
+                          this.getLastLockedField(item)
+                        );
+                      } else {
+                        value = this.getOptionValueFromItem(item);
                         if (item.value && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
@@ -3581,6 +3781,25 @@ export class ExcelGenerator {
       return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
     }
   }
+  setValueTrimmingLibrary(item) {
+    const { value } = item.gtfs;
+    const { libraryOptions } = item.field;
+    let val = value.split('->');
+    let index = null;
+    if (libraryOptions.length) {
+      libraryOptions.forEach((el) => {
+        if (el.value === val[0]) {
+          index = el.displayOrder;
+        }
+      });
+    }
+    if (index === 0 || index) {
+      return index;
+    } else {
+      const splitedValue = value.split();
+      return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
+    }
+  }
   setValueMultiselectID(item) {
     const { value } = item.gtfs;
     let splitedValue = [];
@@ -3654,6 +3873,13 @@ export class ExcelGenerator {
     ) {
       return true;
     }
+    if (
+      item &&
+      item.inputType === 'TRIMMING_LIBRARY' &&
+      (this.item.selected !== this.initialVal || this.dataChanged)
+    ) {
+      return true;
+    }
 
     if (this.dataChanged) {
       return true;
@@ -3701,5 +3927,20 @@ export class ExcelGenerator {
       }
     }
     return false;
+  }
+  getOptionValueFromItem(item) {
+    if (!item || !item.value || !item.value.value) {
+      return '';
+    }
+    const id = parseInt(item.value.value, 10); // Convert string ID to number
+    let matchedOption;
+    if (item.field) {
+      matchedOption = item.field.libraryOptions.find(
+        (option) => option.id == id
+      );
+    } else {
+      matchedOption = item.libraryOptions.find((option) => option.id == id);
+    }
+    return matchedOption ? matchedOption.value : '';
   }
 }

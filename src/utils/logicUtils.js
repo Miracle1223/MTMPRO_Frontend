@@ -36,7 +36,7 @@ const checkCondition = (curField, obj) => {
     }
     const curOption = curField.options.find((o) => o.value == option.value);
     return obj.fieldOptions.some(
-      (fieldOpt) => fieldOpt == option.value || fieldOpt == curOption.id
+      (fieldOpt) => fieldOpt == option.value || fieldOpt == curOption?.id
     );
   }
 };

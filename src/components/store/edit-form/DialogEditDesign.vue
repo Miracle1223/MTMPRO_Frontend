@@ -995,6 +995,7 @@
   import _ from 'lodash';
   import { mapGetters } from 'vuex';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
+  import EditTrimmingSelectField from './child-fields/SelectTrimming.vue';
 
   export default {
     name: 'EditDesignModal',
@@ -1038,6 +1039,7 @@
     components: {
       EditDesignAlterationField,
       EditDesignSelectField,
+      EditTrimmingSelectField,
       EditDesignMultipleSelectField,
       EditDesignSingleLineTextField,
       EditDesignTextArea,
@@ -1450,6 +1452,18 @@
                       }
                     });
                     mapel.selected = selectedArray[0];
+                  } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
+                    const gtfselArray = tempsel.value.split();
+                    let selectedArray = [];
+                    mapel.libraryOptions.forEach((optionsel, i) => {
+                      const valFound = gtfselArray.find(
+                        (str) => str === optionsel.id
+                      );
+                      if (valFound) {
+                        selectedArray.push(optionsel.id);
+                      }
+                    });
+                    mapel.selected = selectedArray[0];
                   } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                     const arr = getAllowance(tempsel.value);
                     const org = getAllowance(mapel.selected);
@@ -1758,6 +1772,18 @@
                         mapel.options.forEach((optionsel, i) => {
                           const valFound = gtfselArray.find(
                             (str) => str === optionsel.value
+                          );
+                          if (valFound) {
+                            selectedArray.push(optionsel.id);
+                          }
+                        });
+                        mapel.selected = selectedArray[0];
+                      } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
+                        const gtfselArray = tempsel.value.split();
+                        let selectedArray = [];
+                        mapel.libraryOptions.forEach((optionsel, i) => {
+                          const valFound = gtfselArray.find(
+                            (str) => str === optionsel.id
                           );
                           if (valFound) {
                             selectedArray.push(optionsel.id);
@@ -2233,6 +2259,9 @@
             case 'SINGLE_SELECT':
               this.isComponent = 'EditDesignSelectField';
               break;
+            case 'TRIMMING_LIBRARY':
+              this.isComponent = 'EditTrimmingSelectField';
+              break;
             case 'TEXT':
               this.isComponent = 'EditDesignTextArea';
               break;
@@ -2278,7 +2307,8 @@
         if (
           fromGallery &&
           (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement.inputType === 'MULTI_SELECT')
+            this.selectedChildElement.inputType === 'MULTI_SELECT' ||
+            this.selectedChildElement.inputType === 'TRIMMING_LIBRARY')
         ) {
           this.$refs.curComponent.setValue(this.selectedChildElement.selected);
         }
@@ -2360,6 +2390,23 @@
                   ? `${selectedOption.value}->${selectedOption.mfCode}`
                   : selectedOption.value
                   ? selectedOption.value
+                  : '';
+              obj['writeInContent'] = selectedOption.writeInContent;
+              if (selectedOption.itemType === 'WRITE_IN') {
+                obj['isWriteInContentField'] = true;
+              }
+            }
+          } else if (val.inputType === 'TRIMMING_LIBRARY') {
+            if (val.selected || val.selected === 0) {
+              const selectedOption = val.libraryOptions.find(
+                (option) =>
+                  option.id === val.selected || option.value == val.selected
+              );
+              obj['value'] =
+                selectedOption.value && selectedOption.mfCode
+                  ? `${selectedOption.id}->${selectedOption.mfCode}`
+                  : selectedOption.id
+                  ? selectedOption.id
                   : '';
               obj['writeInContent'] = selectedOption.writeInContent;
               if (selectedOption.itemType === 'WRITE_IN') {
@@ -2528,6 +2575,26 @@
                 } else {
                   obj['value'] = '';
                 }
+              } else if (element.inputType === 'TRIMMING_LIBRARY') {
+                if (element.selected && element.selected >= 0) {
+                  const selectedOption = element.libraryOptions.find(
+                    (option) =>
+                      option.id == element.selected ||
+                      option.value == element.selected
+                  );
+                  obj['value'] =
+                    selectedOption.value && selectedOption.mfCode
+                      ? `${selectedOption.id}->${selectedOption.mfCode}`
+                      : selectedOption.id
+                      ? `${selectedOption.id}`
+                      : '';
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    obj['isWriteInContentField'] = true;
+                  }
+                } else {
+                  obj['value'] = '';
+                }
               } else if (element.inputType === 'SINGLE_SELECT') {
                 if (element.selected && element.selected >= 0) {
                   const selectedOption = element.options.find(
@@ -2632,6 +2699,26 @@
                 } else {
                   obj['value'] = '';
                 }
+              } else if (element.inputType === 'TRIMMING_LIBRARY') {
+                if (element.selected >= 0) {
+                  const selectedOption = element.libraryOptions.find(
+                    (option) =>
+                      option.id == element.selected ||
+                      option.value == element.selected
+                  );
+                  obj['value'] =
+                    selectedOption.value && selectedOption.mfCode
+                      ? `${selectedOption.id}->${selectedOption.mfCode}`
+                      : selectedOption.id
+                      ? `${selectedOption.id}`
+                      : '';
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    obj['isWriteInContentField'] = true;
+                  }
+                } else {
+                  obj['value'] = '';
+                }
               } else {
                 obj['value'] = element.selected
                   ? element.selected.toString()
@@ -2709,6 +2796,24 @@
                   selectedOption &&
                   (selectedOption.value || selectedOption.value === 0)
                     ? selectedOption.value.toString()
+                    : '';
+                obj['writeInContent'] = selectedOption.writeInContent;
+                if (selectedOption.itemType === 'WRITE_IN') {
+                  obj['isWriteInContentField'] = true;
+                }
+              } else if (
+                element.inputType === 'TRIMMING_LIBRARY' &&
+                element.selected >= 0
+              ) {
+                const selectedOption = element.libraryOptions.find(
+                  (option) =>
+                    option.id === element.selected ||
+                    option.value == element.selected
+                );
+                obj['value'] =
+                  selectedOption &&
+                  (selectedOption.value || selectedOption.value === 0)
+                    ? selectedOption.id.toString()
                     : '';
                 obj['writeInContent'] = selectedOption.writeInContent;
                 if (selectedOption.itemType === 'WRITE_IN') {
@@ -2809,6 +2914,24 @@
                   } else {
                     obj['value'] = '';
                   }
+                } else if (element.inputType === 'TRIMMING_LIBRARY') {
+                  if (element.selected) {
+                    const selectedOption = element.libraryOptions.find(
+                      (option) =>
+                        option.id === element.selected ||
+                        option.value == element.selected
+                    );
+                    obj['value'] = selectedOption
+                      ? selectedOption.id.toString()
+                      : '';
+                    obj['writeInContent'] = selectedOption.writeInContent;
+
+                    if (selectedOption.itemType === 'WRITE_IN') {
+                      obj['isWriteInContentField'] = true;
+                    }
+                  } else {
+                    obj['value'] = '';
+                  }
                 } else {
                   obj['value'] = element.selected
                     ? element.selected.toString()
@@ -2890,6 +3013,26 @@
                   } else {
                     obj['value'] = '';
                   }
+                } else if (element.inputType === 'TRIMMING_LIBRARY') {
+                  if (element.selected >= 0) {
+                    const selectedOption = element.libraryOptions.find(
+                      (option) =>
+                        option.id === element.selected ||
+                        option.value == element.selected
+                    );
+                    obj['value'] =
+                      selectedOption.value && selectedOption.mfCode
+                        ? `${selectedOption.id}->${selectedOption.mfCode}`
+                        : selectedOption.id
+                        ? `${selectedOption.id}`
+                        : '';
+                    obj['writeInContent'] = selectedOption.writeInContent;
+                    if (selectedOption.itemType === 'WRITE_IN') {
+                      obj['isWriteInContentField'] = true;
+                    }
+                  } else {
+                    obj['value'] = '';
+                  }
                 } else {
                   obj['value'] = element.selected
                     ? element.selected.toString()
@@ -2963,6 +3106,24 @@
                     selectedOption &&
                     (selectedOption.value || selectedOption.value === 0)
                       ? selectedOption.value.toString()
+                      : '';
+                  obj['writeInContent'] = selectedOption.writeInContent;
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    obj['isWriteInContentField'] = true;
+                  }
+                } else if (
+                  element.inputType === 'TRIMMING_LIBRARY' &&
+                  element.selected >= 0
+                ) {
+                  const selectedOption = element.libraryOptions.find(
+                    (option) =>
+                      option.id === element.selected ||
+                      option.value == element.selected
+                  );
+                  obj['value'] =
+                    selectedOption &&
+                    (selectedOption.value || selectedOption.value === 0)
+                      ? selectedOption.id.toString()
                       : '';
                   obj['writeInContent'] = selectedOption.writeInContent;
                   if (selectedOption.itemType === 'WRITE_IN') {
@@ -3194,6 +3355,19 @@
                 );
                 if (selectedOption) {
                   obj.value = selectedOption.value.toString();
+                } else {
+                  obj.value = '';
+                }
+              } else {
+                obj.value = '';
+              }
+            } else if (el.inputType === 'TRIMMING_LIBRARY') {
+              if ((el.selected || el.selected === 0) && el.selected != -1) {
+                const selectedOption = el.libraryOptions.find(
+                  (option) => option.id === el.selected
+                );
+                if (selectedOption) {
+                  obj.value = selectedOption.id.toString();
                 } else {
                   obj.value = '';
                 }

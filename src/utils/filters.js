@@ -49,6 +49,23 @@ const isSelectedSS = function (v) {
   }
   return '';
 };
+// trimming select
+const isSelectedTS = function (v) {
+  const { libraryOptions, selected } = v;
+  if (
+    (selected || selected === 0) &&
+    libraryOptions.find((option) => option.id === selected)
+  ) {
+    const option = libraryOptions.find((option) => option.id === selected);
+    if (option.writeInContent) {
+      return `
+        <div>${option.value}:</br> ${option.writeInContent}</div>
+      `;
+    }
+    return option.value ? option.value : '';
+  }
+  return '';
+};
 
 const isSelectedMSPDF = function (v) {
   const { options, value } = v;
@@ -375,6 +392,9 @@ const filters = {
         case 'SINGLE_SELECT':
           returnVal = isSelectedSS(value);
           break;
+        case 'TRIMMING_LIBRARY':
+          returnVal = isSelectedTS(value);
+          break;
         case 'TEXT':
           stripedVal = value.selected.replace(/<(.|\n)+?>/g, '');
           returnVal = stripedVal.length ? stripedVal : '';
@@ -509,6 +529,40 @@ const filters = {
       }
     } else if (typeof value == 'object') {
       return value.value;
+    } else {
+      return '';
+    }
+  },
+  selectTrimmingValue(item) {
+    if (item.selectedItem === undefined || item.selectedItem === null) {
+      return '';
+    }
+
+    if (typeof item.selectedItem == 'string') {
+      try {
+        let obj = JSON.parse(item.selectedItem);
+        if (typeof obj === 'number') {
+          return obj;
+        }
+        return obj.value;
+      } catch (err) {
+        if (item.selectedItem.includes('->')) {
+          let arr = item.selectedItem.split('->');
+          let id = parseInt(arr[0].trim());
+          let option;
+          if (item.field) {
+            option = item.field.libraryOptions.find(
+              (option) => option.id === id
+            );
+          } else {
+            option = item.libraryOptions.find((option) => option.id === id);
+          }
+          return option ? option.value : '';
+        }
+        return item.selectedItem || '';
+      }
+    } else if (typeof item.selectedItem == 'object') {
+      return item.selectedItem.value;
     } else {
       return '';
     }

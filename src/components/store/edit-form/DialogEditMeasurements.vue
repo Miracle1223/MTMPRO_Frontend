@@ -1004,7 +1004,8 @@
                                   cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
                                   cfsubitem.inputType === 'ALTERATION_TYPE' ||
                                   cfsubitem.inputType === 'SINGLE_SELECT' ||
-                                  cfsubitem.inputType === 'MULTI_SELECT'
+                                  cfsubitem.inputType === 'MULTI_SELECT' ||
+                                  cfsubitem.inputType === 'TRIMMING_LIBRARY'
                                 "
                                 v-html="$options.filters.isSelected(cfsubitem)"
                               ></span>
@@ -1455,6 +1456,7 @@
   import { mapActions, mapGetters } from 'vuex';
   import { init } from 'logrocket';
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
+  import EditTrimmingSelectField from './child-fields/SelectTrimming.vue';
 
   export default {
     name: 'EditMeasurementModal',
@@ -1528,6 +1530,7 @@
       EditDesignAlterationField,
       MeasurementProfileChip,
       ItemListChip,
+      EditTrimmingSelectField,
     },
     data() {
       return {
@@ -2078,6 +2081,13 @@
                   if (field.selected === -1) {
                     field.selected = null;
                   }
+                } else if (field.inputType === 'TRIMMING_LIBRARY') {
+                  field.selected = field.libraryOptions.findIndex(
+                    (op) => op.value == curField.value
+                  );
+                  if (field.selected === -1) {
+                    field.selected = null;
+                  }
                 } else if (field.inputType === 'MULTI_SELECT') {
                   let values = (curField.value || '').split(',');
                   field.selected = values.map((v) => {
@@ -2343,7 +2353,8 @@
             );
             if (founditem) {
               if (
-                founditem.inputType === ('MULTI_SELECT' || 'SINGLE_SELECT') &&
+                founditem.inputType ===
+                  ('MULTI_SELECT' || 'SINGLE_SELECT' || 'TRIMMING_LIBRARY') &&
                 founditem.selected
               ) {
                 founditem.selected = founditem.selected.filter(
@@ -2407,6 +2418,20 @@
             } else if (el.inputType === 'SINGLE_SELECT') {
               if ((el.selected || el.selected === 0) && el.selected != -1) {
                 const selectedOption = el.options.find(
+                  (option) =>
+                    option.id === el.selected || option.value == el.selected
+                );
+                if (selectedOption) {
+                  obj.value = selectedOption.value.toString();
+                } else {
+                  obj.value = '';
+                }
+              } else {
+                obj.value = '';
+              }
+            } else if (el.inputType === 'TRIMMING_LIBRARY') {
+              if ((el.selected || el.selected === 0) && el.selected != -1) {
+                const selectedOption = el.libraryOptions.find(
                   (option) =>
                     option.id === el.selected || option.value == el.selected
                 );
@@ -2716,6 +2741,9 @@
               case 'SINGLE_SELECT':
                 this.isComponent = 'EditDesignSelectField';
                 break;
+              case 'TRIMMING_LIBRARY':
+                this.isComponent = 'EditTrimmingSelectField';
+                break;
               case 'TEXT':
                 this.isComponent = 'EditDesignTextArea';
                 break;
@@ -2805,7 +2833,8 @@
         if (
           fromGallery &&
           (this.selectedChildElement?.inputType === 'SINGLE_SELECT' ||
-            this.selectedChildElement?.inputType === 'MULTI_SELECT')
+            this.selectedChildElement?.inputType === 'MULTI_SELECT' ||
+            this.selectedChildElement?.inputType === 'TRIMMING_LIBRARY')
         ) {
           this.$refs.curComponent?.setValue(this.selectedChildElement.selected);
         }
@@ -2892,7 +2921,8 @@
       isTemplateField(field) {
         if (
           field.inputType !== 'NUMERIC' &&
-          field.inputType !== 'SINGLE_SELECT'
+          field.inputType !== 'SINGLE_SELECT' &&
+          field.inputType !== 'TRIMMING_LIBRARY'
         ) {
           return false;
         }
@@ -2923,6 +2953,21 @@
 
         if (field.inputType === 'SINGLE_SELECT') {
           let v = field.options.find((option) => option.id === field.selected);
+          let value = null;
+          if (v) {
+            value = v.value;
+          }
+          if (value == fieldData.value) {
+            return { text: '', class: '' };
+          } else {
+            return { text: fieldData.value, class: 'red-text' };
+          }
+        }
+
+        if (field.inputType === 'TRIMMING_LIBRARY') {
+          let v = field.libraryOptions.find(
+            (option) => option.id === field.selected
+          );
           let value = null;
           if (v) {
             value = v.value;
@@ -3564,6 +3609,8 @@
               item.selected = vm.setValueMultiselectID(item);
             } else if (inputType === 'SINGLE_SELECT') {
               item.selected = vm.setValueSingleselectID(item);
+            } else if (inputType === 'TRIMMING_LIBRARY') {
+              item.selected = vm.setValueTrimmingLibrarySelectID(item);
             } else {
               item.selected = item.gtfs.value;
             }

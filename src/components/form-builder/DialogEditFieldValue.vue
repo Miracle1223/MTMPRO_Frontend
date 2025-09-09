@@ -6,6 +6,7 @@
         <v-card-title style="white-space: nowrap">Edit Item</v-card-title>
         <v-card-text class="d-flex pb-0 pt-1 pr-6 justify-end">
           <v-select
+            v-if="notTrimmingLibrary"
             v-model="option.status"
             class="item-status-select"
             :items="publishStatusItemsOptions"
@@ -220,6 +221,10 @@
       gallery: {
         type: Boolean,
         default: false,
+      },
+      notTrimmingLibrary: {
+        type: Boolean,
+        default: true,
       },
     },
     components: {
