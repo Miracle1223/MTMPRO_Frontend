@@ -608,7 +608,8 @@
                             cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
                             cfsubitem.inputType === 'ALTERATION_TYPE' ||
                             cfsubitem.inputType === 'SINGLE_SELECT' ||
-                            cfsubitem.inputType === 'MULTI_SELECT'
+                            cfsubitem.inputType === 'MULTI_SELECT' ||
+                            cfsubitem.inputType === 'TRIMMING_LIBRARY'
                           "
                           v-html="$options.filters.isSelected(cfsubitem)"
                         ></span>
