@@ -70,13 +70,7 @@
           <v-tab href="#orders">Orders</v-tab>
           <v-tab href="#shipping">Shipping Address</v-tab>
           <v-tab href="#portal">Portal</v-tab>
-          <v-tab href="#managed-form">
-            Managed Forms
-            <v-chip small class="grey--text text--darken-1 ml-1">
-              <span v-if="datafortable.length === 0">None</span>
-              <span v-else>{{ datafortable.length }}</span>
-            </v-chip>
-          </v-tab>
+          <v-tab href="#managed-form">Order Forms</v-tab>
           <v-tab href="#managed-tryons">Managed Try-Ons</v-tab>
           <v-tab-item value="retailers" :transition="false">
             <v-data-table
@@ -187,6 +181,32 @@
           </v-tab-item>
           <v-tab-item value="managed-form" :transition="false">
             <div>
+              <v-card max-width="650" flat>
+                <v-row>
+                  <v-col>
+                    <v-select
+                      v-model="orderFormType"
+                      :items="orderFormTypes"
+                      item-text="name"
+                      item-value="id"
+                      label="Order Form Loading Method"
+                      :disabled="datafortable.length > 0"
+                    ></v-select>
+                  </v-col>
+                </v-row>
+                <!-- Save Button -->
+                <v-col class="text-left">
+                  <v-btn
+                    color="primary"
+                    :disabled="!orderFormType || datafortable.length > 0"
+                  >
+                    Save
+                  </v-btn>
+                </v-col>
+              </v-card>
+            </div>
+            <!-- <v-divider></v-divider> -->
+            <div v-if="orderFormType === 2">
               <v-card-text
                 :class="
                   $vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''
@@ -487,6 +507,12 @@
           { text: 'Garment Form', value: 'garmentName' },
           { text: '', value: 'action', sortable: false, align: 'right' },
         ],
+        orderFormTypes: [
+          { id: 1, name: 'Default' },
+          { id: 2, name: 'Managed' },
+          { id: 3, name: 'Preloaded Custom' },
+        ],
+        orderFormType: null,
         search: '',
         deleteForm: false,
         manufacturer: null,
@@ -522,6 +548,7 @@
           }
           manu.portalId = manu.portal?.id || null;
           this.form = manu;
+          this.orderFormType = this.getOrderFormType(this.form);
           if (this.allStores.length) {
             let ids = [];
             this.allStores.forEach((el: { store: { id: any } }) => {
@@ -555,6 +582,15 @@
             color: 'error',
           };
           this.$root.openSnackbar(obj);
+        }
+      },
+      getOrderFormType(manufacturer) {
+        if (manufacturer.hasPreloadCustomForm) {
+          return 3;
+        } else if (manufacturer.hasManagedForms) {
+          return 2;
+        } else {
+          return 1;
         }
       },
       openDisconnectModal() {
