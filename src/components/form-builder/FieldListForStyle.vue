@@ -711,6 +711,8 @@
             el.sortOrder = field.sortOrder;
             el.charLimit = field.charLimit;
             el.status = field.status;
+            el.libraryOptions = field.libraryOptions;
+            el.selectedLibraryId = field.selectedLibraryId;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {

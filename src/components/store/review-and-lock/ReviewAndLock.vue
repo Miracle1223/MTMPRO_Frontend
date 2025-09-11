@@ -1034,6 +1034,9 @@
               if (el.inputType === 'SINGLE_SELECT') {
                 el.selectedItem = el.selectedItem ? el.selectedItem : '';
               }
+              if (el.inputType === 'TRIMMING_LIBRARY') {
+                el.selectedItem = el.selectedItem ? el.selectedItem : '';
+              }
               this.userGeneratedFormFieldsMeasurement.push(el);
             }
           } else if (el.type == 'BOOKEND_DESIGN_TOP') {
@@ -1076,6 +1079,9 @@
               }
             }
             if (el.inputType === 'SINGLE_SELECT') {
+              el.selectedItem = el.selectedItem ? el.selectedItem : '';
+            }
+            if (el.inputType === 'TRIMMING_LIBRARY') {
               el.selectedItem = el.selectedItem ? el.selectedItem : '';
             }
             this.userGeneratedFormFieldsDesign.push(el);
@@ -1332,6 +1338,21 @@
                 selectedArray && selectedArray.length ? selectedArray[0] : '';
               el['writeInContent'] = found.writeInContent;
               el['isWriteInContentField'] = found.isWriteInContentField;
+            } else if (el.inputType === 'TRIMMING_LIBRARY' && found) {
+              const gtfselArray = found.value.split();
+              let selectedArray = [];
+              el.libraryOptions.forEach((optionsel, i) => {
+                const valFound = gtfselArray.find(
+                  (str) => str === optionsel.value
+                );
+                if (valFound) {
+                  selectedArray.push(i);
+                }
+              });
+              el['selected'] =
+                selectedArray && selectedArray.length ? selectedArray[0] : '';
+              el['writeInContent'] = found.writeInContent;
+              el['isWriteInContentField'] = found.isWriteInContentField;
             } else {
               el['selected'] = found && found.value ? found.value : '';
             }
@@ -1486,6 +1507,24 @@
               }
               el['writeInContent'] = foundM.gtfs.writeInContent;
               el['isWriteInContentField'] = foundM.gtfs.isWriteInContentField;
+            } else if (
+              foundM &&
+              foundM.field.inputType === 'TRIMMING_LIBRARY'
+            ) {
+              const isInteger = !isNaN(foundM.gtfs.value);
+              const unmuted = foundM.gtfs.value;
+              if (isInteger && foundM.gtfs.value !== '') {
+                found['value'] = foundM.gtfs.value;
+                // el["selected"] = parseInt(unmuted);
+                el['selected'] = unmuted;
+              } else {
+                el['selected'] = foundM.field.libraryOptions.findIndex(
+                  (el) => el.value === foundM.gtfs.value
+                );
+                found['value'] = foundM.gtfs.value;
+              }
+              el['writeInContent'] = foundM.gtfs.writeInContent;
+              el['isWriteInContentField'] = foundM.gtfs.isWriteInContentField;
             } else if (foundM && foundM.field.inputType === 'MULTI_SELECT') {
               const selected = foundM.gtfs.value.split(',');
               const unmuted = foundM.gtfs.value;
@@ -1517,6 +1556,17 @@
             ) {
               const value = found.value.split('->')[0];
               el['selected'] = found.field.options.findIndex(
+                (el) => el.value === value
+              );
+              el['writeInContent'] = found.writeInContent;
+              el['isWriteInContentField'] = found.isWriteInContentField;
+            } else if (
+              found &&
+              found.field.inputType === 'TRIMMING_LIBRARY' &&
+              found.value
+            ) {
+              const value = found.value.split('->')[0];
+              el['selected'] = found.field.libraryOptions.findIndex(
                 (el) => el.value === value
               );
               el['writeInContent'] = found.writeInContent;
@@ -1797,6 +1847,8 @@
               item.selected = vm.setValueMultiselect(item);
             } else if (inputType === 'SINGLE_SELECT') {
               item.selected = vm.setValueSingleselect(item);
+            } else if (inputType === 'TRIMMING_LIBRARY') {
+              item.selected = vm.setValueTrimmingLibrary(item);
             } else {
               item.selected = item.gtfs.value;
             }
@@ -1919,6 +1971,35 @@
                   obj.value = el.selectedItem ? el.selectedItem : '';
                 }
               }
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.type === 'MEASUREMENT'
+            ) {
+              //if el.selectedItem has value in object form havig value and mfCode
+              if (el.selectedItem && el.selectedItem.value) {
+                obj.value = el.selectedItem.mfCode
+                  ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+                  : el.selectedItem.value.toString();
+              } else {
+                // if el.selected item has value in string formate having value->mfcode
+                const getValue = el.selectedItem
+                  ? el.selectedItem.split('->')
+                  : '';
+                const letterNumber = /^[0-9]+$/;
+                if (
+                  getValue[0] &&
+                  getValue[0].match(letterNumber) &&
+                  el.options.length > +getValue[0]
+                ) {
+                  obj.value = el.options[getValue[0]].mfCode
+                    ? `${el.options[getValue[0]].value}->${
+                        el.options[getValue[0]].mfCode
+                      }`
+                    : el.options[getValue[0]].value.toString();
+                } else {
+                  obj.value = el.selectedItem ? el.selectedItem : '';
+                }
+              }
             } else {
               obj.inputType = el.inputType;
               obj.value = el.selectedItem
@@ -1997,6 +2078,27 @@
                         el.options[getValue[0]].mfCode
                       }`
                     : el.options[getValue[0]].value.toString();
+                } else {
+                  obj.value = el.selectedItem ? el.selectedItem : '';
+                }
+              } else if (
+                el.inputType === 'TRIMMING_LIBRARY' &&
+                el.type === 'MEASUREMENT'
+              ) {
+                const getValue = el.selectedItem
+                  ? el.selectedItem.split('->')
+                  : '';
+                const letterNumber = /^[0-9]+$/;
+                if (
+                  getValue[0] &&
+                  getValue[0].match(letterNumber) &&
+                  el.libraryOptions.length > +getValue[0]
+                ) {
+                  obj.value = el.libraryOptions[getValue[0]].mfCode
+                    ? `${el.libraryOptions[getValue[0]].value}->${
+                        el.libraryOptions[getValue[0]].mfCode
+                      }`
+                    : el.libraryOptions[getValue[0]].value.toString();
                 } else {
                   obj.value = el.selectedItem ? el.selectedItem : '';
                 }
@@ -2127,6 +2229,11 @@
           const typeOfData = typeof el.value;
           if (typeOfData === 'object') {
             if (el.inputType && el.inputType === 'SINGLE_SELECT') {
+              el.value =
+                el.value && el.value.mfCode
+                  ? `${el.value.value}->${el.value.mfCode}`
+                  : el.value.value;
+            } else if (el.inputType && el.inputType === 'TRIMMING_LIBRARY') {
               el.value =
                 el.value && el.value.mfCode
                   ? `${el.value.value}->${el.value.mfCode}`
