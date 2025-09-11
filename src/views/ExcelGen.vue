@@ -2673,7 +2673,7 @@
                         if (item.item && item.item.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
-                        value += item.writeInContent;
+                        value += ' - ' + item.writeInContent;
                       } else {
                         value = item.value.value;
                         if (item.value && item.value.mfCode) {
@@ -2688,7 +2688,7 @@
                         if (item.item && item.item.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
-                        value += item.writeInContent;
+                        value += ' - ' + item.writeInContent;
                       } else {
                         value = this.getOptionValueFromItem(item);
                         if (item.value && item.value.mfCode) {
@@ -2878,7 +2878,7 @@
                         if (item.item && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
-                        value += item.writeInContent;
+                        value += ' - ' + item.writeInContent;
                       } else if (this.hasLastLockedField(item)) {
                         value = item.value.value;
                         if (item.value && item.value.mfCode) {
@@ -2899,7 +2899,7 @@
                         if (item.item && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
-                        value += item.writeInContent;
+                        value += ' - ' + item.writeInContent;
                       } else if (this.hasLastLockedField(item)) {
                         value = this.getOptionValueFromItem(item);
                         if (item.value && item.value.mfCode) {
@@ -3168,7 +3168,7 @@
                             if (item.item && item.item.mfCode) {
                               value += ` (${item.value.mfCode})`;
                             }
-                            value += item.writeInContent;
+                            value += ' - ' + item.writeInContent;
                           } else {
                             value = item.value.value;
                             if (item.value && item.value.mfCode) {
@@ -3183,7 +3183,7 @@
                             if (item.item && item.item.mfCode) {
                               value += ` (${item.value.mfCode})`;
                             }
-                            value += item.writeInContent;
+                            value += ' - ' + item.writeInContent;
                           } else {
                             value = this.getOptionValueFromItem(item);
                             if (item.value && item.value.mfCode) {
@@ -3383,7 +3383,7 @@
                             if (item.item && item.value.mfCode) {
                               value += ` (${item.value.mfCode})`;
                             }
-                            value += item.writeInContent;
+                            value += ' - ' + item.writeInContent;
                           } else if (this.hasLastLockedField(item)) {
                             value = item.value.value;
                             if (item.value && item.value.mfCode) {
@@ -3404,7 +3404,7 @@
                             if (item.item && item.value.mfCode) {
                               value += ` (${item.value.mfCode})`;
                             }
-                            value += item.writeInContent;
+                            value += ' - ' + item.writeInContent;
                           } else if (this.hasLastLockedField(item)) {
                             value = this.getOptionValueFromItem(item);
                             if (item.value && item.value.mfCode) {
