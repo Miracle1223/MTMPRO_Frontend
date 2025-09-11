@@ -393,7 +393,8 @@
                   style="max-width: fit-content"
                   v-if="
                     field.inputType == 'SINGLE_SELECT' ||
-                    field.inputType == 'MULTI_SELECT'
+                    field.inputType == 'MULTI_SELECT' ||
+                    field.inputType == 'TRIMMING_LIBRARY'
                   "
                 >
                   <v-switch
@@ -844,6 +845,168 @@
                       </template>
                     </v-switch>
                   </div>
+                </div>
+                <!-- Trimming Library -->
+                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-select
+                    :items="trimmingLibraries"
+                    item-text="name"
+                    item-value="id"
+                    v-model="selectedLibraryId"
+                    label="Select Library"
+                    dense
+                    no-data-text="No libraries available"
+                  ></v-select>
+                </div>
+                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-card
+                    outlined
+                    class="custom-scroll"
+                    style="max-height: 260px; height: 260px; overflow: auto"
+                  >
+                    <v-fade-transition mode="out-in">
+                      <div v-if="selectedLibrary" key="1">
+                        <v-text-field
+                          v-model="search"
+                          label="Search"
+                          prepend-inner-icon="mdi-magnify"
+                          clearable
+                          flat
+                          solo
+                          hide-details
+                          dense
+                        ></v-text-field>
+                        <v-divider></v-divider>
+                        <v-list
+                          dense
+                          class="py-0 mt-2"
+                          style="border-radius: 6px"
+                          key="1"
+                        >
+                          <template v-if="filteredOptions.length">
+                            <v-list-item
+                              v-for="(opt, i) in filteredOptions"
+                              :key="i"
+                              class="d-flex align-center field form-item pr-2"
+                            >
+                              <!-- Checkbox -->
+                              <v-list-item-action class="mr-2">
+                                <v-checkbox
+                                  :input-value="
+                                    selectedOptionIds.includes(opt.id)
+                                  "
+                                  @change="toggleSelection(opt.id)"
+                                  hide-details
+                                  dense
+                                ></v-checkbox>
+                              </v-list-item-action>
+
+                              <!-- Option Image -->
+                              <div
+                                v-if="
+                                  $vuetify.breakpoint.smAndUp &&
+                                  opt.itemType !== 'HEADER' &&
+                                  (opt.image || opt.image_url) &&
+                                  opt.itemType !== 'WRITE_IN'
+                                "
+                                class="align-self-center"
+                              >
+                                <v-avatar
+                                  class="image-thumb mr-2"
+                                  :class="{ background: !opt.image }"
+                                  size="44"
+                                >
+                                  <template>
+                                    <img
+                                      :src="
+                                        typeof opt.image === 'string'
+                                          ? opt.image
+                                          : opt.image_url
+                                      "
+                                      class="item-img"
+                                    />
+                                  </template>
+                                </v-avatar>
+                              </div>
+
+                              <!-- Option Name + Description -->
+                              <v-list-item-content>
+                                <v-list-item-title>
+                                  <div
+                                    :class="{
+                                      'font-weight-bold':
+                                        opt.itemType === 'HEADER',
+                                    }"
+                                    class="d-flex align-center"
+                                  >
+                                    <div>
+                                      <div class="item-name">
+                                        {{ opt.value }}
+                                      </div>
+                                      <div v-if="opt.mfCode" class="caption">
+                                        {{ opt.mfCode }}
+                                      </div>
+                                    </div>
+                                    <v-chip
+                                      v-if="opt.itemType === 'WRITE_IN'"
+                                      small
+                                      class="ml-2"
+                                      color="grey"
+                                      outlined
+                                    >
+                                      Write-In
+                                    </v-chip>
+                                    <v-menu
+                                      v-if="
+                                        opt.itemType === 'SELECT' &&
+                                        opt.hasDescription
+                                      "
+                                      max-width="380px"
+                                      right
+                                      bottom
+                                      open-on-hover
+                                      offset-y
+                                    >
+                                      <template v-slot:activator="{ on }">
+                                        <v-btn
+                                          small
+                                          plain
+                                          v-on="on"
+                                          class="ml-1 cursor-default desc-button"
+                                        >
+                                          <v-icon left size="15">
+                                            mdi-text
+                                          </v-icon>
+                                          Description
+                                        </v-btn>
+                                      </template>
+                                      <v-card>
+                                        <v-card-text
+                                          class="notes-text explainer"
+                                        >
+                                          <span v-html="opt.description"></span>
+                                        </v-card-text>
+                                      </v-card>
+                                    </v-menu>
+                                  </div>
+                                </v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </template>
+                          <v-list-item v-else disabled>
+                            <v-list-item-title>
+                              No options available
+                            </v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </div>
+                      <div v-else key="2">
+                        <v-card-text class="grey--text font-italic">
+                          No fields available
+                        </v-card-text>
+                      </div>
+                    </v-fade-transition>
+                  </v-card>
                 </div>
               </v-card-text>
             </template>
@@ -1636,6 +1799,12 @@
             hint: 'Displays a fixed value that cannot be edited',
             icon: 'mdi-pencil-lock-outline',
           },
+          {
+            name: 'Trimming Library',
+            type: 'TRIMMING_LIBRARY',
+            hint: 'Displays a trimming library that can be used to select a trimming option',
+            icon: 'mdi-library',
+          },
           { separator: true, name: 'Text Fields' },
           {
             name: 'Text',
@@ -1732,6 +1901,10 @@
         errorMessages: '',
         isInputFieldFocused: false,
         editLogicFields: [],
+        trimmingLibraries: [],
+        selectedLibraryId: null,
+        selectedOptionIds: [],
+        search: '',
       };
     },
     mounted() {
@@ -1801,6 +1974,23 @@
         isGalleryEnabled: 'isGalleryEnabled',
         // isLogicField: "isLogicField",
       }),
+      selectedLibrary() {
+        return (
+          this.trimmingLibraries.find(
+            (lib) => lib.id === this.selectedLibraryId
+          ) || null
+        );
+      },
+      filteredOptions() {
+        if (!this.selectedLibrary) return [];
+        const options = this.selectedLibrary.options || [];
+        return this.search
+          ? options.filter((opt) =>
+              opt.value.toLowerCase().includes(this.search.toLowerCase())
+            )
+          : options;
+      },
+
       charLimitValidation() {
         return (value) => {
           const scientificNotationRegex = /e[+-]\d+/;
@@ -2014,6 +2204,12 @@
         this.parseExtraField(field);
         if (field.id) {
           this.editing = true;
+          if (field.inputType === 'TRIMMING_LIBRARY') {
+            this.selectedLibraryId = field.selectedLibraryId;
+            this.selectedOptionIds = field.libraryOptions
+              ? field.libraryOptions.map((opt) => opt.id)
+              : [];
+          }
         }
         if (this.editing && !isGlobalEdit && field.isGlobal) {
           field.id = null;
@@ -2031,6 +2227,8 @@
         } else {
           this.field = Object.assign({}, field);
         }
+        this.getTrimmingLibraries();
+
         this.addItemMode = false;
         this.isShowCharLimit = !!field.charLimit;
         // this.showOptionTypes = true;
@@ -2171,6 +2369,10 @@
               ? vm.parentGarInfo.manufacturer.id
               : null;
           }
+          if (vm.field.inputType === 'TRIMMING_LIBRARY') {
+            vm.field.libraryOptionIds = vm.selectedOptionIds;
+            vm.field.selectedLibraryId = vm.selectedLibraryId;
+          }
           try {
             const resp = await vm.$http.put(
               '/field/' + vm.field.id,
@@ -2215,6 +2417,10 @@
           }
           if (vm.field.isTopField) {
             vm.field.parentGarmentTypeId = null;
+          }
+          if (vm.field.inputType === 'TRIMMING_LIBRARY') {
+            vm.field.libraryOptionIds = vm.selectedOptionIds;
+            vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
             const resp = await vm.$http.post('/field', vm.field, options);
@@ -2275,7 +2481,10 @@
           hasDescription: false,
           description: '',
         };
-        this.isOpen = false;
+        (this.trimmingLibraries = []),
+          (this.selectedLibraryId = null),
+          (this.selectedOptionIds = []),
+          (this.isOpen = false);
         this.editing = false;
         this.isLogicEnabled = false;
         this.field.inputType = null;
@@ -2323,7 +2532,14 @@
         if (!this.isShowHint && this.field.inputType != 'FIXED_VALUE') {
           this.field.hint = '';
         }
-        const gallery = this.gallery ? 'gallery' : 'list';
+        let gallery = this.gallery ? 'gallery' : 'list';
+        if (
+          this.selectedLibrary &&
+          this.selectedLibrary?.options &&
+          this.selectedLibrary?.options[0].image
+        ) {
+          gallery = 'gallery';
+        }
         const size = this.gallerySize;
         const display = this.isDisplaySearch ? 'display' : 'none';
         const showHint = this.isShowHint ? 'display' : 'none';
@@ -2481,6 +2697,40 @@
         } catch (error) {
           console.error('checkMeasurementSections =>', this.form.toggleSection);
           return [];
+        }
+      },
+      async getTrimmingLibraries() {
+        const vm = this;
+        const payload: { manufacturerId: number; storeId?: number } = {
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+        };
+
+        if (vm.parentGarInfo.store) {
+          payload.storeId = vm.parentGarInfo.store.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      getSelectedOptions() {
+        if (!this.selectedLibrary) return [];
+        return this.selectedLibrary.options.filter((opt) =>
+          this.selectedOptionIds.includes(opt.id)
+        );
+      },
+      toggleSelection(id) {
+        const idx = this.selectedOptionIds.indexOf(id);
+        if (idx === -1) {
+          this.selectedOptionIds.push(id);
+        } else {
+          this.selectedOptionIds.splice(idx, 1);
         }
       },
     },

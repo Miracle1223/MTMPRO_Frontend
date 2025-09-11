@@ -373,6 +373,54 @@
                     </v-expansion-panel>
                   </v-expansion-panels>
                 </v-card>
+
+                <!-- Trimming libraries -->
+                <v-card max-width="650" elevation="0">
+                  <v-card-title>Trimming Libraries</v-card-title>
+                  <v-card-text>
+                    <v-data-table
+                      :headers="trimmingHeaders"
+                      :items="trimmingLibraries"
+                      hide-default-footer
+                      :items-per-page="-1"
+                      no-data-text="No trimming libraries exist"
+                    >
+                      <template v-slot:[`item.action`]="{ item }">
+                        <v-btn
+                          small
+                          elevation="1"
+                          @click="editTrimmingLibrary(item)"
+                        >
+                          <v-icon left size="13">mdi-pencil</v-icon>
+                          Edit
+                        </v-btn>
+                        <v-btn
+                          class="ml-2"
+                          icon
+                          small
+                          @click="openDeleteDialog(item)"
+                          color="error"
+                        >
+                          <v-icon size="15" color="error">
+                            mdi-trash-can-outline
+                          </v-icon>
+                        </v-btn>
+                      </template>
+                    </v-data-table>
+
+                    <div class="mt-5">
+                      <v-btn
+                        depressed
+                        class="primary--text"
+                        id="new-form"
+                        @click="$refs.trimmingLibraryModal.open()"
+                      >
+                        <v-icon left size="17" dark>mdi-plus</v-icon>
+                        Add Library
+                      </v-btn>
+                    </div>
+                  </v-card-text>
+                </v-card>
                 <!-- Basted Fitting Name -->
                 <div>
                   <v-radio-group
@@ -449,6 +497,19 @@
       @disconnect="disconnectPortal"
       ref="disconnetModal"
     />
+    <trimming-library-modal
+      ref="trimmingLibraryModal"
+      :manu="form"
+      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+      @libraryUpdated="(updatedLibrary) => updateLibrary(updatedLibrary)"
+    ></trimming-library-modal>
+
+    <dialog-delete-item
+      ref="removeModal"
+      :isLoading="loadingRemove"
+      :item="'library'"
+      @remove="removeItem"
+    />
   </v-container>
 </template>
 
@@ -459,6 +520,8 @@
   import AddManagedFormsWithIdModal from '@/components/global/managed-forms/AddManagedFormsWithIdModal.vue';
   import ManageTryonSizes from '@/components/global/managed-tryons/ManageTryonSizes.vue';
   import DialogDisconnectPortal from '@/components/store/DialogDisconnectPortal.vue';
+  import TrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/TrimmingLibraryModal.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
 
   const defaultForm = Object.freeze({
     name: '',
@@ -481,6 +544,8 @@
       DeleteFormModal,
       ManageTryonSizes,
       DialogDisconnectPortal,
+      TrimmingLibraryModal,
+      DialogDeleteItem,
     },
     data() {
       return {
@@ -507,6 +572,13 @@
           { text: 'Garment Form', value: 'garmentName' },
           { text: '', value: 'action', sortable: false, align: 'right' },
         ],
+        trimmingHeaders: [
+          { text: 'Name', value: 'name' },
+          { text: '', value: 'action', align: 'end' },
+        ],
+        trimmingLibraries: [],
+        itemToBeRemoved: null,
+        loadingRemove: false,
         orderFormTypes: [
           { id: 1, name: 'Default' },
           { id: 2, name: 'Managed' },
@@ -558,6 +630,7 @@
           }
           this.manufName = this.form.name;
           this.getPortals();
+          this.fetchTrimmingLibraries();
 
           this.fetchForms();
         } catch (error) {
@@ -854,6 +927,63 @@
               error?.response?.statusText ||
               error.message
             }`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      editTrimmingLibrary(item) {
+        this.$refs.trimmingLibraryModal.open(item);
+      },
+      openDeleteDialog(item) {
+        // Set the field to be removed
+        this.itemToBeRemoved = item;
+        // Open the delete modal and pass the field name to show in the dialog
+        this.$refs.removeModal.open(item.name);
+      },
+      updateLibrary(library) {
+        const index = this.trimmingLibraries.findIndex(
+          (el) => el.id === library.id
+        );
+        if (index !== -1) {
+          this.trimmingLibraries.splice(index, 1, library);
+        }
+      },
+      async removeItem() {
+        const vm = this;
+        this.loadingRemove = true;
+        try {
+          await vm.$http.delete(`/trimming-library/${this.itemToBeRemoved.id}`);
+          const obj = {
+            message: `Deleted`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          await this.fetchTrimmingLibraries();
+          this.loadingRemove = false;
+          this.$refs.removeModal.cancel();
+          this.itemToBeRemoved = null;
+        } catch (error) {
+          this.loadingRemove = false;
+          this.itemToBeRemoved = null;
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchTrimmingLibraries() {
+        const vm = this;
+        const payload = {
+          manufacturerId: vm.form.id,
+        };
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
