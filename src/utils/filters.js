@@ -539,6 +539,15 @@ const filters = {
     }
 
     if (typeof item.selectedItem == 'string') {
+      if (/^\d+$/.test(item.selectedItem.trim())) {
+        // String just digits (e.g. "41")
+        let id = parseInt(item.selectedItem.trim());
+        let options = item.field
+          ? item.field.libraryOptions
+          : item.libraryOptions;
+        let found = options.find((option) => option.id == id);
+        return found ? found.value : item.selectedItem;
+      }
       try {
         let obj = JSON.parse(item.selectedItem);
         if (typeof obj === 'number') {

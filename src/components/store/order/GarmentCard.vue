@@ -3195,6 +3195,13 @@
                           }
                         });
                         mapel['selected'] = selectedArray[0];
+                        mapel['writeInContent'] = gtfsel.writeInContent;
+                        if (selectedArray.length > 0) {
+                          const selectedOption = mapel.options.find(
+                            (option) => option.id == selectedArray[0]
+                          );
+                          selectedOption.writeInContent = gtfsel.writeInContent;
+                        }
                       } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
@@ -3207,6 +3214,13 @@
                           }
                         });
                         mapel['selected'] = selectedArray[0];
+                        mapel['writeInContent'] = gtfsel.writeInContent;
+                        if (selectedArray.length > 0) {
+                          const selectedOption = mapel.libraryOptions.find(
+                            (option) => option.id == selectedArray[0]
+                          );
+                          selectedOption.writeInContent = gtfsel.writeInContent;
+                        }
                       } else {
                         mapel['selected'] = gtfsel.value;
                       }
