@@ -61,148 +61,150 @@
                 <div class="mb-2">
                   Which manufacturer would you like to add?
                 </div>
-                <div class="d-flex">
-                  <div v-if="showAutocomplete">
-                    <v-autocomplete
-                      clearable
-                      style="max-width: 350px"
-                      outlined
-                      hide-details
-                      @click:clear="resetToSearch"
-                      @blur.prevent
-                      v-model="manufacturerId"
-                      :items="sortedArray"
-                      @change="onManufacturerSelect"
-                      :search-input.sync="searchInput"
-                      :placeholder="
-                        mfrLoading
-                          ? 'Loading manufacturer list...'
-                          : 'Search ' + manufacturers.length + ' manufacturers'
-                      "
-                      :hide-no-data="!searchInput"
-                      :filter="() => true"
-                      :menu-props="
-                        addingOwnManufacturer ? { value: false } : {}
-                      "
-                      autofocus
-                      item-text="name"
-                      item-value="id"
-                      item-disabled="isDisabled"
-                      ref="selectMfr"
-                      append-icon=""
-                    >
-                      <template v-slot:prepend-inner>
-                        <v-icon v-if="!addingOwnManufacturer" class="ml-2">
-                          mdi-magnify
-                        </v-icon>
-                      </template>
-                      <template v-slot:append>
-                        <div v-if="searchInput && !manufacturerName">
-                          {{ displayedItemCount }} displayed
-                        </div>
-                        <!-- <div v-else-if="loading">Loading...</div> -->
-                      </template>
-                      <template v-slot:no-data>
-                        <v-card
-                          class="mx-auto d-flex flex-column align-center justify-center py-4"
-                          elevation="0"
-                          style="max-width: 300px"
-                        >
-                          <v-img
-                            src="../../../../assets/imgs/Hand sewing-pana.png"
-                            alt="No manufacturer illustration"
-                            contain
-                            max-height="140"
-                          ></v-img>
-                          <v-card-text class="pa-0 text-center">
-                            Hmm... we can't seem to find that manufacturer.
-                          </v-card-text>
-                          <v-btn
-                            primary
-                            @click="onAddOwnManufacturer"
-                            class="mt-2"
-                          >
-                            <v-icon left>mdi-plus-circle</v-icon>
-                            Add Your Own
-                          </v-btn>
-                        </v-card>
-                      </template>
-                      <template v-slot:item="data">
-                        <v-list dense class="py-0 w-100">
-                          <v-list-item class="px-0 d-flex align-center">
-                            <v-list-item-content>
-                              <v-list-item-title
-                                class="justify-space-between d-flex align-center"
-                              >
-                                {{ data.item.name }}
-                              </v-list-item-title>
-                            </v-list-item-content>
-                            <v-chip
-                              x-small
-                              label
-                              class="mr-n1"
-                              v-if="
-                                existingVerifiedManufacturer.includes(
-                                  data.item.name
-                                )
-                              "
-                            >
-                              Already Added
-                            </v-chip>
-                          </v-list-item>
-                        </v-list>
-                      </template>
-                    </v-autocomplete>
-                    <v-card-text
-                      v-if="addingOwnManufacturer"
-                      class="mt-4 notice-info d-flex align-center py-2 px-3"
-                      style="max-width: fit-content"
-                    >
-                      <v-icon class="mr-2" size="17">mdi-information</v-icon>
-                      <div class="notice-info-text">
-                        You are adding your own manufacturer. Please make sure
-                        the spelling is correct.
+                <div
+                  v-if="showAutocomplete"
+                  class="flex-grow-1 d-flex align-center"
+                >
+                  <v-autocomplete
+                    clearable
+                    style="max-width: 350px"
+                    outlined
+                    hide-details
+                    @click:clear="resetToSearch"
+                    @blur.prevent
+                    v-model="manufacturerId"
+                    :items="sortedArray"
+                    @change="onManufacturerSelect"
+                    :search-input.sync="searchInput"
+                    :placeholder="
+                      mfrLoading
+                        ? 'Loading manufacturer list...'
+                        : 'Search ' + manufacturers.length + ' manufacturers'
+                    "
+                    :hide-no-data="!searchInput"
+                    :filter="() => true"
+                    :menu-props="addingOwnManufacturer ? { value: false } : {}"
+                    autofocus
+                    item-text="name"
+                    item-value="id"
+                    item-disabled="isDisabled"
+                    ref="selectMfr"
+                    append-icon=""
+                  >
+                    <template v-slot:prepend-inner>
+                      <v-icon v-if="!addingOwnManufacturer" class="ml-2">
+                        mdi-magnify
+                      </v-icon>
+                    </template>
+                    <template v-slot:append>
+                      <div v-if="searchInput && !manufacturerName">
+                        {{ displayedItemCount }} displayed
                       </div>
-                      <!-- <a @click="resetToSearch" class="underline">
+                      <!-- <div v-else-if="loading">Loading...</div> -->
+                    </template>
+                    <template v-slot:no-data>
+                      <v-card
+                        class="mx-auto d-flex flex-column align-center justify-center py-4"
+                        elevation="0"
+                        style="max-width: 300px"
+                      >
+                        <v-img
+                          src="../../../../assets/imgs/Hand sewing-pana.png"
+                          alt="No manufacturer illustration"
+                          contain
+                          max-height="140"
+                        ></v-img>
+                        <v-card-text class="pa-0 text-center">
+                          Hmm... we can't seem to find that manufacturer.
+                        </v-card-text>
+                        <v-btn
+                          primary
+                          @click="onAddOwnManufacturer"
+                          class="mt-2"
+                        >
+                          <v-icon left>mdi-plus-circle</v-icon>
+                          Add Your Own
+                        </v-btn>
+                      </v-card>
+                    </template>
+                    <template v-slot:item="data">
+                      <v-list dense class="py-0 w-100">
+                        <v-list-item class="px-0 d-flex align-center">
+                          <v-list-item-content>
+                            <v-list-item-title
+                              class="justify-space-between d-flex align-center"
+                            >
+                              {{ data.item.name }}
+                            </v-list-item-title>
+                          </v-list-item-content>
+                          <v-chip
+                            x-small
+                            label
+                            class="mr-n1"
+                            v-if="
+                              existingVerifiedManufacturer.includes(
+                                data.item.name
+                              )
+                            "
+                          >
+                            Already Added
+                          </v-chip>
+                        </v-list-item>
+                      </v-list>
+                    </template>
+                  </v-autocomplete>
+                  <v-card-text
+                    v-if="addingOwnManufacturer"
+                    class="mt-4 notice-info d-flex align-center py-2 px-3"
+                    style="max-width: fit-content"
+                  >
+                    <v-icon class="mr-2" size="17">mdi-information</v-icon>
+                    <div class="notice-info-text">
+                      You are adding your own manufacturer. Please make sure the
+                      spelling is correct.
+                    </div>
+                    <!-- <a @click="resetToSearch" class="underline">
                       Search instead.
                     </a> -->
-                    </v-card-text>
-                    <div
-                      v-if="addingOwnManufacturer && similarManufacturer"
-                      class="mt-4 pa-4 d-flex justify-space-between"
-                      style="
-                        border-radius: 4px;
-                        background: #00000012;
-                        max-width: 400px;
-                      "
-                    >
-                      <span>
-                        Are you trying to add
-                        <strong>{{ similarManufacturer.name }}</strong>
-                        <span>?</span>
-                      </span>
-                      <v-btn
-                        small
-                        color="primary"
-                        class="ml-4 px-6"
-                        @click="selectSimilarManufacturer"
-                      >
-                        Yes
-                      </v-btn>
-                    </div>
-                  </div>
-                  <div v-else class="d-flex align-center">
-                    <span class="subtitle-1">{{ manufacturerName }}</span>
-                    <v-icon
+                  </v-card-text>
+                  <div
+                    v-if="addingOwnManufacturer && similarManufacturer"
+                    class="mt-4 pa-4 d-flex justify-space-between"
+                    style="
+                      border-radius: 4px;
+                      background: #00000012;
+                      max-width: 400px;
+                    "
+                  >
+                    <span>
+                      Are you trying to add
+                      <strong>{{ similarManufacturer.name }}</strong>
+                      <span>?</span>
+                    </span>
+                    <v-btn
                       small
-                      class="ml-2"
-                      style="cursor: pointer"
-                      @click="editManufacturer"
+                      color="primary"
+                      class="ml-4 px-6"
+                      @click="selectSimilarManufacturer"
                     >
-                      mdi-pencil
-                    </v-icon>
+                      Yes
+                    </v-btn>
                   </div>
-                  <div v-if="orderFormType">
+                  <div v-if="orderFormType" class="ml-3">
+                    {{ orderFormType }}
+                  </div>
+                </div>
+                <div v-else class="d-flex align-center flex-grow-1">
+                  <span class="subtitle-1">{{ manufacturerName }}</span>
+                  <v-icon
+                    small
+                    class="ml-2"
+                    style="cursor: pointer"
+                    @click="editManufacturer"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                  <div v-if="orderFormType" class="ml-3">
                     {{ orderFormType }}
                   </div>
                 </div>
@@ -1125,7 +1127,10 @@
         }
       },
       onManufacturerSelect(value) {
-        if (!value) return; // <-- Skip if value is empty/cleared
+        if (!value) {
+          this.orderFormType = null;
+          return; // <-- Skip if value is empty/cleared
+        }
         this.garmentTypeId = [];
         if (this.$refs.selectMfr) {
           this.$refs.selectMfr.blur();
@@ -1536,6 +1541,7 @@
         this.manufacturerId = null;
         this.searchInput = '';
         this.selectMfr = false;
+        this.orderFormType = null;
 
         const tempIndex = this.manufacturers.findIndex(
           (m) => m.id === '__custom__'
