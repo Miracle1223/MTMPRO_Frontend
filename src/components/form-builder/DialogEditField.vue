@@ -889,18 +889,6 @@
                               :key="i"
                               class="d-flex align-center field form-item pr-2"
                             >
-                              <!-- Checkbox -->
-                              <v-list-item-action class="mr-2">
-                                <v-checkbox
-                                  :input-value="
-                                    selectedOptionIds.includes(opt.id)
-                                  "
-                                  @change="toggleSelection(opt.id)"
-                                  hide-details
-                                  dense
-                                ></v-checkbox>
-                              </v-list-item-action>
-
                               <!-- Option Image -->
                               <div
                                 v-if="
@@ -1903,7 +1891,6 @@
         editLogicFields: [],
         trimmingLibraries: [],
         selectedLibraryId: null,
-        selectedOptionIds: [],
         search: '',
       };
     },
@@ -2206,9 +2193,6 @@
           this.editing = true;
           if (field.inputType === 'TRIMMING_LIBRARY') {
             this.selectedLibraryId = field.selectedLibraryId;
-            this.selectedOptionIds = field.libraryOptions
-              ? field.libraryOptions.map((opt) => opt.id)
-              : [];
           }
         }
         if (this.editing && !isGlobalEdit && field.isGlobal) {
@@ -2370,7 +2354,6 @@
               : null;
           }
           if (vm.field.inputType === 'TRIMMING_LIBRARY') {
-            vm.field.libraryOptionIds = vm.selectedOptionIds;
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
@@ -2419,7 +2402,6 @@
             vm.field.parentGarmentTypeId = null;
           }
           if (vm.field.inputType === 'TRIMMING_LIBRARY') {
-            vm.field.libraryOptionIds = vm.selectedOptionIds;
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
@@ -2483,7 +2465,6 @@
         };
         (this.trimmingLibraries = []),
           (this.selectedLibraryId = null),
-          (this.selectedOptionIds = []),
           (this.isOpen = false);
         this.editing = false;
         this.isLogicEnabled = false;
@@ -2717,20 +2698,6 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
-        }
-      },
-      getSelectedOptions() {
-        if (!this.selectedLibrary) return [];
-        return this.selectedLibrary.options.filter((opt) =>
-          this.selectedOptionIds.includes(opt.id)
-        );
-      },
-      toggleSelection(id) {
-        const idx = this.selectedOptionIds.indexOf(id);
-        if (idx === -1) {
-          this.selectedOptionIds.push(id);
-        } else {
-          this.selectedOptionIds.splice(idx, 1);
         }
       },
     },

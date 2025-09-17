@@ -749,7 +749,6 @@
       };
     },
     props: {
-      publishStatusItemsOptions: Array,
       manu: {
         type: Object,
         default: () => {},
