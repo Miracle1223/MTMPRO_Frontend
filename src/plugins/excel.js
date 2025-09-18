@@ -328,8 +328,14 @@ export class ExcelGenerator {
           (el) => el.name === 'fabric length'
         );
         if (fabricLength?.length > 0) {
-          fabricLength[0].value = fabricLength[0].value.replace('m', ' meters');
-          fabricLength[0].value = fabricLength[0].value.replace('y', ' yards');
+          fabricLength[0].value = fabricLength[0]?.value?.replace(
+            'm',
+            ' meters'
+          );
+          fabricLength[0].value = fabricLength[0]?.value?.replace(
+            'y',
+            ' yards'
+          );
         }
       }
       return newData;
@@ -1312,8 +1318,8 @@ export class ExcelGenerator {
     } else {
       const fabricLength = items.filter((el) => el.name === 'fabric length');
       if (fabricLength?.length > 0) {
-        fabricLength[0].value = fabricLength[0].value.replace('m', ' meters');
-        fabricLength[0].value = fabricLength[0].value.replace('y', ' yards');
+        fabricLength[0].value = fabricLength[0]?.value?.replace('m', ' meters');
+        fabricLength[0].value = fabricLength[0]?.value?.replace('y', ' yards');
       }
     }
     return items;
@@ -1358,8 +1364,8 @@ export class ExcelGenerator {
     } else {
       const fabricLength = items.filter((el) => el.name === 'fabric length');
       if (fabricLength?.length > 0) {
-        fabricLength[0].value = fabricLength[0].value.replace('m', ' meters');
-        fabricLength[0].value = fabricLength[0].value.replace('y', ' yards');
+        fabricLength[0].value = fabricLength[0]?.value?.replace('m', ' meters');
+        fabricLength[0].value = fabricLength[0]?.value?.replace('y', ' yards');
       }
     }
     return items;
@@ -2744,7 +2750,7 @@ export class ExcelGenerator {
                     }
                     value += ' - ' + item.writeInContent;
                   } else {
-                    value = item.value.value;
+                    value = item?.value.value;
                     if (item.value && item.value.mfCode) {
                       value += ` (${item.value.mfCode})`;
                     }
@@ -2961,7 +2967,7 @@ export class ExcelGenerator {
                     }
                     value += filters.selectValue(this.getLastLockedField(item));
                   } else {
-                    value = item.value.value;
+                    value = item?.value?.value;
                     if (item.value && item.value.mfCode) {
                       value += ` (${item.value.mfCode})`;
                     }
@@ -3242,7 +3248,7 @@ export class ExcelGenerator {
                         }
                         value += ' - ' + item.writeInContent;
                       } else {
-                        value = item.value.value;
+                        value = item?.value?.value;
                         if (item.value && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
@@ -3462,7 +3468,7 @@ export class ExcelGenerator {
                           this.getLastLockedField(item)
                         );
                       } else {
-                        value = item.value.value;
+                        value = item?.value?.value;
                         if (item.value && item.value.mfCode) {
                           value += ` (${item.value.mfCode})`;
                         }
