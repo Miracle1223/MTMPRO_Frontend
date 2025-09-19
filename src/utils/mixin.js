@@ -48,6 +48,25 @@ export default {
         return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
       }
     },
+    setValueTrimmingLibrary(item) {
+      const { value } = item.gtfs;
+      const { libraryOptions } = item.field;
+      let val = value.split('->');
+      let index = null;
+      if (libraryOptions.length) {
+        libraryOptions.forEach((el) => {
+          if (el.value === val[0]) {
+            index = el.displayOrder;
+          }
+        });
+      }
+      if (index === 0 || index) {
+        return index;
+      } else {
+        const splitedValue = value.split();
+        return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
+      }
+    },
     setValueMultiselectID(item) {
       const { value } = item.gtfs;
       let splitedValue = [];
@@ -79,6 +98,25 @@ export default {
       if (options.length) {
         options.forEach((el) => {
           if (el.value === val[0]) {
+            index = el.id;
+          }
+        });
+      }
+      if (index === 0 || index) {
+        return index;
+      } else {
+        const splitedValue = value.split();
+        return splitedValue[0] === '' ? null : parseInt(splitedValue[0]);
+      }
+    },
+    setValueTrimmingLibrarySelectID(item) {
+      const { value } = item.gtfs;
+      const { libraryOptions } = item.field;
+      let val = value.split('->');
+      let index = null;
+      if (libraryOptions.length) {
+        libraryOptions.forEach((el) => {
+          if (el.id === val[0]) {
             index = el.id;
           }
         });

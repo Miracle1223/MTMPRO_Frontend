@@ -20,26 +20,48 @@
       <v-slide-y-reverse-transition hide-on-leave>
         <div v-if="showInputTypes" class="px-2 pb-7" style="position: relative">
           <v-btn
-            @click="showInputTypes = !showInputTypes"
+            @click="handleCloseButton"
             style="position: absolute; right: 10px; top: 6px; z-index: 999"
             icon
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
+          <div class="pl-3 pt-4 mb-n4">
+            <v-text-field
+              v-model="inputTypeSearch"
+              prepend-inner-icon="mdi-magnify"
+              placeholder="Search"
+              outlined
+              hide-details
+              class="mb-4"
+              clearable
+              @click:clear="clearInputTypeSearch"
+              @input="onInputTypeSearch"
+              autocomplete="off"
+              style="max-width: 250px"
+            />
+          </div>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
               @change="handleClickInputType"
             >
-              <div v-for="(inputType, i) in inputTypes" :key="i">
+              <div
+                v-for="(inputType, i) in menuInputTypes"
+                :key="
+                  inputType.separator
+                    ? `sep-${inputType.name}-${i}`
+                    : inputType.type
+                "
+              >
                 <template v-if="inputType.separator">
                   <v-card-subtitle class="caps pt-8 pl-0 pr-0 pb-2">
                     {{ inputType.name }}
                   </v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable class="pl-2 py-1">
+                  <v-list-item class="pl-2 py-1" selectable>
                     <v-list-item-icon
                       class="pl-2 pr-1 align-self-start"
                       style="margin-top: 13px !important"
@@ -393,7 +415,8 @@
                   style="max-width: fit-content"
                   v-if="
                     field.inputType == 'SINGLE_SELECT' ||
-                    field.inputType == 'MULTI_SELECT'
+                    field.inputType == 'MULTI_SELECT' ||
+                    field.inputType == 'TRIMMING_LIBRARY'
                   "
                 >
                   <v-switch
@@ -844,6 +867,156 @@
                       </template>
                     </v-switch>
                   </div>
+                </div>
+                <!-- Trimming Library -->
+                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-select
+                    :items="trimmingLibraries"
+                    item-text="name"
+                    item-value="id"
+                    v-model="selectedLibraryId"
+                    label="Select Library"
+                    dense
+                    no-data-text="No libraries available"
+                  ></v-select>
+                </div>
+                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-card
+                    outlined
+                    class="custom-scroll"
+                    style="max-height: 260px; height: 260px; overflow: auto"
+                  >
+                    <v-fade-transition mode="out-in">
+                      <div v-if="selectedLibrary" key="1">
+                        <v-text-field
+                          v-model="search"
+                          label="Search"
+                          prepend-inner-icon="mdi-magnify"
+                          clearable
+                          flat
+                          solo
+                          hide-details
+                          dense
+                        ></v-text-field>
+                        <v-divider></v-divider>
+                        <v-list
+                          dense
+                          class="py-0 mt-2"
+                          style="border-radius: 6px"
+                          key="1"
+                        >
+                          <template v-if="filteredOptions.length">
+                            <v-list-item
+                              v-for="(opt, i) in filteredOptions"
+                              :key="i"
+                              class="d-flex align-center field form-item pr-2"
+                            >
+                              <!-- Option Image -->
+                              <div
+                                v-if="
+                                  $vuetify.breakpoint.smAndUp &&
+                                  opt.itemType !== 'HEADER' &&
+                                  (opt.image || opt.image_url) &&
+                                  opt.itemType !== 'WRITE_IN'
+                                "
+                                class="align-self-center"
+                              >
+                                <v-avatar
+                                  class="image-thumb mr-2"
+                                  :class="{ background: !opt.image }"
+                                  size="44"
+                                >
+                                  <template>
+                                    <img
+                                      :src="
+                                        typeof opt.image === 'string'
+                                          ? opt.image
+                                          : opt.image_url
+                                      "
+                                      class="item-img"
+                                    />
+                                  </template>
+                                </v-avatar>
+                              </div>
+
+                              <!-- Option Name + Description -->
+                              <v-list-item-content>
+                                <v-list-item-title>
+                                  <div
+                                    :class="{
+                                      'font-weight-bold':
+                                        opt.itemType === 'HEADER',
+                                    }"
+                                    class="d-flex align-center"
+                                  >
+                                    <div>
+                                      <div class="item-name">
+                                        {{ opt.value }}
+                                      </div>
+                                      <div v-if="opt.mfCode" class="caption">
+                                        {{ opt.mfCode }}
+                                      </div>
+                                    </div>
+                                    <v-chip
+                                      v-if="opt.itemType === 'WRITE_IN'"
+                                      small
+                                      class="ml-2"
+                                      color="grey"
+                                      outlined
+                                    >
+                                      Write-In
+                                    </v-chip>
+                                    <v-menu
+                                      v-if="
+                                        opt.itemType === 'SELECT' &&
+                                        opt.hasDescription
+                                      "
+                                      max-width="380px"
+                                      right
+                                      bottom
+                                      open-on-hover
+                                      offset-y
+                                    >
+                                      <template v-slot:activator="{ on }">
+                                        <v-btn
+                                          small
+                                          plain
+                                          v-on="on"
+                                          class="ml-1 cursor-default desc-button"
+                                        >
+                                          <v-icon left size="15">
+                                            mdi-text
+                                          </v-icon>
+                                          Description
+                                        </v-btn>
+                                      </template>
+                                      <v-card>
+                                        <v-card-text
+                                          class="notes-text explainer"
+                                        >
+                                          <span v-html="opt.description"></span>
+                                        </v-card-text>
+                                      </v-card>
+                                    </v-menu>
+                                  </div>
+                                </v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </template>
+                          <v-list-item v-else disabled>
+                            <v-list-item-title>
+                              No options available
+                            </v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </div>
+                      <div v-else key="2">
+                        <v-card-text class="grey--text font-italic">
+                          No fields available
+                        </v-card-text>
+                      </div>
+                    </v-fade-transition>
+                  </v-card>
                 </div>
               </v-card-text>
             </template>
@@ -1570,6 +1743,7 @@
     filters,
     data() {
       return {
+        inputTypeSearch: '',
         publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
           { text: 'Draft', value: 'draft', color: 'draft' },
@@ -1631,11 +1805,18 @@
             icon: 'mdi-checkbox-outline',
           },
           {
+            name: 'Trimming Library',
+            type: 'TRIMMING_LIBRARY',
+            hint: 'Displays selectable options from a trimming library',
+            icon: 'mdi-bookshelf',
+          },
+          {
             name: 'Fixed Value',
             type: 'FIXED_VALUE',
             hint: 'Displays a fixed value that cannot be edited',
             icon: 'mdi-pencil-lock-outline',
           },
+
           { separator: true, name: 'Text Fields' },
           {
             name: 'Text',
@@ -1732,6 +1913,9 @@
         errorMessages: '',
         isInputFieldFocused: false,
         editLogicFields: [],
+        trimmingLibraries: [],
+        selectedLibraryId: null,
+        search: '',
       };
     },
     mounted() {
@@ -1801,6 +1985,62 @@
         isGalleryEnabled: 'isGalleryEnabled',
         // isLogicField: "isLogicField",
       }),
+
+      menuInputTypes() {
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        // If no query, return original list untouched
+        if (!q) return this.inputTypes;
+
+        // 1) Group items into sections: { sep, items[] }
+        const sections = [];
+        let current = { sep: null as any, items: [] as any[] };
+
+        for (const it of this.inputTypes) {
+          if (it.separator) {
+            // start a new section
+            if (current.sep || current.items.length) sections.push(current);
+            current = { sep: it, items: [] };
+          } else {
+            current.items.push(it);
+          }
+        }
+        // push last group
+        if (current.sep || current.items.length) sections.push(current);
+
+        // 2) Filter items within each section, keep section only if it has matches
+        const out: any[] = [];
+        for (const s of sections) {
+          const filteredItems = s.items.filter((it) => {
+            const hay = `${it.name || ''} ${it.hint || ''} ${
+              it.type || ''
+            }`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (filteredItems.length) {
+            if (s.sep) out.push(s.sep); // push the header ONCE
+            out.push(...filteredItems); // push matching items under it
+          }
+        }
+
+        return out;
+      },
+      selectedLibrary() {
+        return (
+          this.trimmingLibraries.find(
+            (lib) => lib.id === this.selectedLibraryId
+          ) || null
+        );
+      },
+      filteredOptions() {
+        if (!this.selectedLibrary) return [];
+        const options = this.selectedLibrary.options || [];
+        return this.search
+          ? options.filter((opt) =>
+              opt.value.toLowerCase().includes(this.search.toLowerCase())
+            )
+          : options;
+      },
+
       charLimitValidation() {
         return (value) => {
           const scientificNotationRegex = /e[+-]\d+/;
@@ -1848,7 +2088,15 @@
         return obj;
       },
       filteredInputTypes() {
-        return this.inputTypes.filter((el) => el.type);
+        const list = this.inputTypes.filter((el) => el.type); // drop separators
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        if (!q) return list;
+        return list.filter((el) => {
+          const name = (el.name || '').toLowerCase();
+          const hint = (el.hint || '').toLowerCase();
+          const type = (el.type || '').toLowerCase();
+          return name.includes(q) || hint.includes(q) || type.includes(q);
+        });
       },
       filteredFields() {
         return this.field.isTopField ? this.topFields : this.fields;
@@ -1882,6 +2130,37 @@
       },
     },
     methods: {
+      handleCloseButton() {
+        const hasName = !!(
+          this.field &&
+          this.field.name &&
+          this.field.name.trim()
+        );
+        const hasType = !!(this.field && this.field.inputType);
+
+        if (!hasName && !hasType) {
+          this.cancel(); // or: this.isOpen = false;
+        } else {
+          // Something is filled => just hide the input type menu
+          this.showInputTypes = false;
+        }
+      },
+      onInputTypeSearch() {
+        const len = this.filteredInputTypes.length;
+        if (!len) {
+          this.curInputTypeIndex = undefined;
+          return;
+        }
+        if (this.curInputTypeIndex == null || this.curInputTypeIndex >= len) {
+          this.curInputTypeIndex = 0;
+        }
+      },
+      clearInputTypeSearch() {
+        this.inputTypeSearch = '';
+        // optional: reset selection to first item
+        if (this.filteredInputTypes.length) this.curInputTypeIndex = 0;
+      },
+
       removeLogic() {
         this.field.logic = '';
         this.isLogicEnabled = false;
@@ -1931,51 +2210,39 @@
         this.option.itemType = val;
       },
       handleClickInputType(newIndex) {
-        const oldIndex = this.filteredInputTypes.findIndex(
-          (el) => el.type == this.field.inputType
-        );
-        if (oldIndex === newIndex) {
-          // Close the modal and prevent further actions if the same item is clicked
-          this.showInputTypes = false;
-          return;
+        if (newIndex == null || !this.filteredInputTypes.length) return;
+
+        this.curInputTypeIndex = newIndex;
+
+        const inputType = this.filteredInputTypes[newIndex]?.type;
+        if (!inputType) return;
+
+        // Reset flags only when switching to types that don't support them
+        const typesWithInstructions = [
+          'SINGLE_SELECT',
+          'MULTI_SELECT',
+          'ALPHA_NUM',
+          'TEXT',
+          'NUMERIC',
+        ];
+        if (!typesWithInstructions.includes(inputType)) {
+          this.isShowHint = false;
+        }
+        if (
+          this.field.required &&
+          (inputType === 'SECTION' ||
+            inputType === 'FIXED_VALUE' ||
+            inputType === 'BOOLEAN')
+        ) {
+          this.field.required = false;
+          this.field.isHideEmpty = false;
         }
 
-        if (isNotNullish(newIndex)) {
-          this.curInputTypeIndex = newIndex; // Update the selected index
-          const inputType = this.filteredInputTypes[newIndex].type;
+        // Apply the selection immediately
+        this.field.inputType = inputType;
 
-          // Check if the new input type supports instructions
-          const typesWithInstructions = [
-            'SINGLE_SELECT',
-            'MULTI_SELECT',
-            'ALPHA_NUM',
-            'TEXT',
-            'NUMERIC',
-          ];
-
-          if (typesWithInstructions.includes(inputType)) {
-            // If switching to a type that supports instructions, retain isShowHint
-            // or leave it unchanged
-            // No action needed, let `isShowHint` stay as it is
-          } else {
-            // If switching to a type that doesn't support instructions, reset isShowHint
-            this.isShowHint = false;
-          }
-
-          // Handle special behavior for fields that should reset required and isHideEmpty
-          if (
-            this.field.required &&
-            (inputType === 'SECTION' ||
-              inputType === 'FIXED_VALUE' ||
-              inputType === 'BOOLEAN')
-          ) {
-            this.field.required = false;
-            this.field.isHideEmpty = false;
-          }
-
-          // Close the modal after selection
-          this.showInputTypes = false;
-        }
+        // Close the chooser
+        this.showInputTypes = false;
       },
       updateCharLimit(val) {
         if (String(val)?.includes('e+')) {
@@ -2014,6 +2281,9 @@
         this.parseExtraField(field);
         if (field.id) {
           this.editing = true;
+          if (field.inputType === 'TRIMMING_LIBRARY') {
+            this.selectedLibraryId = field.selectedLibraryId;
+          }
         }
         if (this.editing && !isGlobalEdit && field.isGlobal) {
           field.id = null;
@@ -2031,6 +2301,8 @@
         } else {
           this.field = Object.assign({}, field);
         }
+        this.getTrimmingLibraries();
+
         this.addItemMode = false;
         this.isShowCharLimit = !!field.charLimit;
         // this.showOptionTypes = true;
@@ -2171,6 +2443,9 @@
               ? vm.parentGarInfo.manufacturer.id
               : null;
           }
+          if (vm.field.inputType === 'TRIMMING_LIBRARY') {
+            vm.field.selectedLibraryId = vm.selectedLibraryId;
+          }
           try {
             const resp = await vm.$http.put(
               '/field/' + vm.field.id,
@@ -2215,6 +2490,9 @@
           }
           if (vm.field.isTopField) {
             vm.field.parentGarmentTypeId = null;
+          }
+          if (vm.field.inputType === 'TRIMMING_LIBRARY') {
+            vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
             const resp = await vm.$http.post('/field', vm.field, options);
@@ -2275,7 +2553,9 @@
           hasDescription: false,
           description: '',
         };
-        this.isOpen = false;
+        (this.trimmingLibraries = []),
+          (this.selectedLibraryId = null),
+          (this.isOpen = false);
         this.editing = false;
         this.isLogicEnabled = false;
         this.field.inputType = null;
@@ -2323,7 +2603,14 @@
         if (!this.isShowHint && this.field.inputType != 'FIXED_VALUE') {
           this.field.hint = '';
         }
-        const gallery = this.gallery ? 'gallery' : 'list';
+        let gallery = this.gallery ? 'gallery' : 'list';
+        if (
+          this.selectedLibrary &&
+          this.selectedLibrary?.options &&
+          this.selectedLibrary?.options[0].image
+        ) {
+          gallery = 'gallery';
+        }
         const size = this.gallerySize;
         const display = this.isDisplaySearch ? 'display' : 'none';
         const showHint = this.isShowHint ? 'display' : 'none';
@@ -2481,6 +2768,26 @@
         } catch (error) {
           console.error('checkMeasurementSections =>', this.form.toggleSection);
           return [];
+        }
+      },
+      async getTrimmingLibraries() {
+        const vm = this;
+        const payload: { manufacturerId: number; storeId?: number } = {
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+        };
+
+        if (vm.parentGarInfo.store) {
+          payload.storeId = vm.parentGarInfo.store.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
       },
     },

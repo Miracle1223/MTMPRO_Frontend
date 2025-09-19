@@ -268,6 +268,13 @@
                           <v-text-field
                             outlined
                             v-model="fabricSource.fixedMail"
+                            @input.native="
+                              fabricSource.fixedMail = (
+                                $event.target.value || ''
+                              )
+                                .replace(/\s+/g, '')
+                                .trim()
+                            "
                             placeholder="Recipient Email"
                             v-on:keydown.enter.prevent
                             :rules="[rules.email]"
@@ -288,6 +295,11 @@
                               outlined
                               v-on:keydown.enter.prevent
                               v-model="email.email"
+                              @input.native="
+                                email.email = ($event.target.value || '')
+                                  .replace(/\s+/g, '')
+                                  .trim()
+                              "
                               class="mt-n1 primary--text"
                               placeholder="Recipient Email"
                               :rules="[rules.email]"

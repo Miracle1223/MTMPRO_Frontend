@@ -297,6 +297,7 @@
           TEXT: 'Formatted Notes',
           SINGLE_SELECT: 'Select One',
           MULTI_SELECT: 'Select Many',
+          TRIMMING_LIBRARY: 'Trimming Library',
           NUMERIC: 'Measurement',
           BOOLEAN: 'Checkbox',
           SECTION: 'Section Header',

@@ -31,6 +31,7 @@
             <div class="d-flex align-center justify-end">
               <!-- Show Managed Form Switch -->
               <v-switch
+                v-if="$auth.isGlobalAdmin"
                 v-model="item.isEditManagedForm"
                 label="Allow Edit Managed Forms"
                 dense

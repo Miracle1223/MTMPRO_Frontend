@@ -169,6 +169,9 @@
                         > -->
                             Select Multiple
                           </div>
+                          <div v-else-if="item.inputType == 'TRIMMING_LIBRARY'">
+                            Trimming Library
+                          </div>
                           <div v-else-if="item.inputType == 'NUMERIC'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-numeric</v-icon
