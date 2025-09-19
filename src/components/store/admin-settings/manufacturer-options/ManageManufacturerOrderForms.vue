@@ -1,6 +1,7 @@
 <template>
   <div>
-    <v-card flat class="mt-8">
+    <v-card flat class="mt-2">
+      <v-card-title class="pb-4">Order Forms</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
           <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
@@ -372,8 +373,6 @@
         </v-card> -->
         <div class="mt-5" v-if="!manu.hasManagedForms">
           <v-btn
-            depressed
-            class="primary--text"
             id="new-form"
             @click="$refs.createModal.open()"
             :block="$vuetify.breakpoint.xs"
@@ -383,16 +382,25 @@
           </v-btn>
         </div>
       </v-card-text>
+      <v-divider class="ml-6 mb-5"></v-divider>
+
       <!-- Trimming libraries -->
-      <v-card elevation="0">
-        <v-card-title>Trimming Libraries</v-card-title>
-        <v-card-text>
+
+      <v-card-title class="pb-2">Trimming Libraries</v-card-title>
+      <v-card-text class="pt-0">
+        Trimming libraries provide a way to manage and standardize trimming
+        options across your garments. Once created, trimming libraries can be
+        added to your order forms using the form builder.
+      </v-card-text>
+      <v-card-text>
+        <v-card width="600" outlined class="pa-5 mb-3">
           <v-data-table
+            hide-default-header
             :headers="trimmingHeaders"
             :items="trimmingLibraries"
             hide-default-footer
             :items-per-page="-1"
-            no-data-text="No trimming libraries exist"
+            no-data-text="No trimming libraries. Click 'Add Library' to create one."
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-btn small elevation="1" @click="editTrimmingLibrary(item)">
@@ -410,21 +418,17 @@
               </v-btn>
             </template>
           </v-data-table>
+        </v-card>
 
-          <div class="mt-5">
-            <v-btn
-              depressed
-              class="primary--text"
-              id="new-form"
-              @click="$refs.trimmingLibraryModal.open()"
-            >
-              <v-icon left size="17" dark>mdi-plus</v-icon>
-              Add Library
-            </v-btn>
-          </div>
-        </v-card-text>
-      </v-card>
+        <div class="mt-5">
+          <v-btn id="new-form" @click="$refs.trimmingLibraryModal.open()">
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Library
+          </v-btn>
+        </div>
+      </v-card-text>
 
+      <v-divider class="ml-6 mt-4 mb-4"></v-divider>
       <!-- Try-on Fitting -->
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">

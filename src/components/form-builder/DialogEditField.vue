@@ -20,26 +20,48 @@
       <v-slide-y-reverse-transition hide-on-leave>
         <div v-if="showInputTypes" class="px-2 pb-7" style="position: relative">
           <v-btn
-            @click="showInputTypes = !showInputTypes"
+            @click="handleCloseButton"
             style="position: absolute; right: 10px; top: 6px; z-index: 999"
             icon
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
+          <div class="pl-3 pt-4 mb-n4">
+            <v-text-field
+              v-model="inputTypeSearch"
+              prepend-inner-icon="mdi-magnify"
+              placeholder="Search"
+              outlined
+              hide-details
+              class="mb-4"
+              clearable
+              @click:clear="clearInputTypeSearch"
+              @input="onInputTypeSearch"
+              autocomplete="off"
+              style="max-width: 250px"
+            />
+          </div>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
               @change="handleClickInputType"
             >
-              <div v-for="(inputType, i) in inputTypes" :key="i">
+              <div
+                v-for="(inputType, i) in menuInputTypes"
+                :key="
+                  inputType.separator
+                    ? `sep-${inputType.name}-${i}`
+                    : inputType.type
+                "
+              >
                 <template v-if="inputType.separator">
                   <v-card-subtitle class="caps pt-8 pl-0 pr-0 pb-2">
                     {{ inputType.name }}
                   </v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable class="pl-2 py-1">
+                  <v-list-item class="pl-2 py-1" selectable>
                     <v-list-item-icon
                       class="pl-2 pr-1 align-self-start"
                       style="margin-top: 13px !important"
@@ -1721,6 +1743,7 @@
     filters,
     data() {
       return {
+        inputTypeSearch: '',
         publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
           { text: 'Draft', value: 'draft', color: 'draft' },
@@ -1782,17 +1805,18 @@
             icon: 'mdi-checkbox-outline',
           },
           {
+            name: 'Trimming Library',
+            type: 'TRIMMING_LIBRARY',
+            hint: 'Displays selectable options from a trimming library',
+            icon: 'mdi-bookshelf',
+          },
+          {
             name: 'Fixed Value',
             type: 'FIXED_VALUE',
             hint: 'Displays a fixed value that cannot be edited',
             icon: 'mdi-pencil-lock-outline',
           },
-          {
-            name: 'Trimming Library',
-            type: 'TRIMMING_LIBRARY',
-            hint: 'Displays a trimming library that can be used to select a trimming option',
-            icon: 'mdi-library',
-          },
+
           { separator: true, name: 'Text Fields' },
           {
             name: 'Text',
@@ -1961,6 +1985,45 @@
         isGalleryEnabled: 'isGalleryEnabled',
         // isLogicField: "isLogicField",
       }),
+
+      menuInputTypes() {
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        // If no query, return original list untouched
+        if (!q) return this.inputTypes;
+
+        // 1) Group items into sections: { sep, items[] }
+        const sections = [];
+        let current = { sep: null as any, items: [] as any[] };
+
+        for (const it of this.inputTypes) {
+          if (it.separator) {
+            // start a new section
+            if (current.sep || current.items.length) sections.push(current);
+            current = { sep: it, items: [] };
+          } else {
+            current.items.push(it);
+          }
+        }
+        // push last group
+        if (current.sep || current.items.length) sections.push(current);
+
+        // 2) Filter items within each section, keep section only if it has matches
+        const out: any[] = [];
+        for (const s of sections) {
+          const filteredItems = s.items.filter((it) => {
+            const hay = `${it.name || ''} ${it.hint || ''} ${
+              it.type || ''
+            }`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (filteredItems.length) {
+            if (s.sep) out.push(s.sep); // push the header ONCE
+            out.push(...filteredItems); // push matching items under it
+          }
+        }
+
+        return out;
+      },
       selectedLibrary() {
         return (
           this.trimmingLibraries.find(
@@ -2025,7 +2088,15 @@
         return obj;
       },
       filteredInputTypes() {
-        return this.inputTypes.filter((el) => el.type);
+        const list = this.inputTypes.filter((el) => el.type); // drop separators
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        if (!q) return list;
+        return list.filter((el) => {
+          const name = (el.name || '').toLowerCase();
+          const hint = (el.hint || '').toLowerCase();
+          const type = (el.type || '').toLowerCase();
+          return name.includes(q) || hint.includes(q) || type.includes(q);
+        });
       },
       filteredFields() {
         return this.field.isTopField ? this.topFields : this.fields;
@@ -2059,6 +2130,37 @@
       },
     },
     methods: {
+      handleCloseButton() {
+        const hasName = !!(
+          this.field &&
+          this.field.name &&
+          this.field.name.trim()
+        );
+        const hasType = !!(this.field && this.field.inputType);
+
+        if (!hasName && !hasType) {
+          this.cancel(); // or: this.isOpen = false;
+        } else {
+          // Something is filled => just hide the input type menu
+          this.showInputTypes = false;
+        }
+      },
+      onInputTypeSearch() {
+        const len = this.filteredInputTypes.length;
+        if (!len) {
+          this.curInputTypeIndex = undefined;
+          return;
+        }
+        if (this.curInputTypeIndex == null || this.curInputTypeIndex >= len) {
+          this.curInputTypeIndex = 0;
+        }
+      },
+      clearInputTypeSearch() {
+        this.inputTypeSearch = '';
+        // optional: reset selection to first item
+        if (this.filteredInputTypes.length) this.curInputTypeIndex = 0;
+      },
+
       removeLogic() {
         this.field.logic = '';
         this.isLogicEnabled = false;
@@ -2108,51 +2210,39 @@
         this.option.itemType = val;
       },
       handleClickInputType(newIndex) {
-        const oldIndex = this.filteredInputTypes.findIndex(
-          (el) => el.type == this.field.inputType
-        );
-        if (oldIndex === newIndex) {
-          // Close the modal and prevent further actions if the same item is clicked
-          this.showInputTypes = false;
-          return;
+        if (newIndex == null || !this.filteredInputTypes.length) return;
+
+        this.curInputTypeIndex = newIndex;
+
+        const inputType = this.filteredInputTypes[newIndex]?.type;
+        if (!inputType) return;
+
+        // Reset flags only when switching to types that don't support them
+        const typesWithInstructions = [
+          'SINGLE_SELECT',
+          'MULTI_SELECT',
+          'ALPHA_NUM',
+          'TEXT',
+          'NUMERIC',
+        ];
+        if (!typesWithInstructions.includes(inputType)) {
+          this.isShowHint = false;
+        }
+        if (
+          this.field.required &&
+          (inputType === 'SECTION' ||
+            inputType === 'FIXED_VALUE' ||
+            inputType === 'BOOLEAN')
+        ) {
+          this.field.required = false;
+          this.field.isHideEmpty = false;
         }
 
-        if (isNotNullish(newIndex)) {
-          this.curInputTypeIndex = newIndex; // Update the selected index
-          const inputType = this.filteredInputTypes[newIndex].type;
+        // Apply the selection immediately
+        this.field.inputType = inputType;
 
-          // Check if the new input type supports instructions
-          const typesWithInstructions = [
-            'SINGLE_SELECT',
-            'MULTI_SELECT',
-            'ALPHA_NUM',
-            'TEXT',
-            'NUMERIC',
-          ];
-
-          if (typesWithInstructions.includes(inputType)) {
-            // If switching to a type that supports instructions, retain isShowHint
-            // or leave it unchanged
-            // No action needed, let `isShowHint` stay as it is
-          } else {
-            // If switching to a type that doesn't support instructions, reset isShowHint
-            this.isShowHint = false;
-          }
-
-          // Handle special behavior for fields that should reset required and isHideEmpty
-          if (
-            this.field.required &&
-            (inputType === 'SECTION' ||
-              inputType === 'FIXED_VALUE' ||
-              inputType === 'BOOLEAN')
-          ) {
-            this.field.required = false;
-            this.field.isHideEmpty = false;
-          }
-
-          // Close the modal after selection
-          this.showInputTypes = false;
-        }
+        // Close the chooser
+        this.showInputTypes = false;
       },
       updateCharLimit(val) {
         if (String(val)?.includes('e+')) {
