@@ -52,7 +52,7 @@
                       Visibility
                     </v-card-title>
                     <v-card-text class="px-0">
-                      Show or hide this garment type in MTMPRO on new orders.
+                      Show or hide this garment type on new orders.
                     </v-card-text>
                   </v-col>
                   <v-col>
