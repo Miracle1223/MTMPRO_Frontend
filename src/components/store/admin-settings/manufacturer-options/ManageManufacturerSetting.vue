@@ -18,11 +18,11 @@
         General
       </v-tab>
       <v-tab href="#orderForms" id="order-forms">
-        <v-icon class="mr-2" size="19">mdi-table-cog</v-icon>
+        <v-icon class="mr-2" size="19">mdi-file-cog-outline</v-icon>
         Order Forms
       </v-tab>
       <v-tab href="#measurements" id="measurements">
-        <v-icon class="mr-2" size="18">mdi-ruler</v-icon>
+        <v-icon class="mr-2" size="18">mdi-human-male-height</v-icon>
         Measurement Options
       </v-tab>
       <v-tab href="#fabrics" id="fabrics">
