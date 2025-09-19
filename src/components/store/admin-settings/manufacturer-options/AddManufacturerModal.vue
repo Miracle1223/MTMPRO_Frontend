@@ -679,6 +679,11 @@
                         :disabled="manufacturer.isSetByGlobalAdmin"
                         :readonly="manufacturer.isSetByGlobalAdmin"
                         v-model="manufacturer.fixedMail"
+                        @input.native="
+                          manufacturer.fixedMail = ($event.target.value || '')
+                            .replace(/\s+/g, '')
+                            .trim()
+                        "
                         placeholder="Recipient Email"
                         v-on:keydown.enter.prevent
                         :rules="[rules.email]"
@@ -720,11 +725,16 @@
                           outlined
                           v-on:keydown.enter.prevent
                           v-model="email.email"
+                          @input.native="
+                            email.email = ($event.target.value || '')
+                              .replace(/\s+/g, '')
+                              .trim()
+                          "
                           class="mt-n1 primary--text"
                           placeholder="Recipient Email"
                           :rules="[rules.email]"
                           style="max-width: 250px"
-                        ></v-text-field>
+                        />
                         <v-btn
                           class="mt-1 ml-2"
                           icon
@@ -1650,6 +1660,13 @@
   };
 </script>
 <style lang="scss" scoped>
+  ::v-deep
+    .v-text-field--outlined:not(.v-input--dense):not(
+      .v-textarea
+    ).v-text-field--enclosed
+    div.v-input__prepend-inner {
+    margin-top: 13px !important;
+  }
   .v-input--checkbox::v-deep {
     margin-top: 1px;
     padding-top: 0;

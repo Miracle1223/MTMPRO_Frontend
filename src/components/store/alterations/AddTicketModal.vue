@@ -274,7 +274,10 @@
                   </v-col>
                   <!-- alteration list -->
                   <v-col class="cols-md-4">
-                    <div class="pl-0 pb-7 custom-scroll pr-3">
+                    <div
+                      class="pl-0 pb-7 custom-scroll pr-3"
+                      style="max-height: 100vh; overflow: auto"
+                    >
                       <v-list
                         color="w-100"
                         style="height: fit-content"

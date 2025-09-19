@@ -21,6 +21,147 @@
       <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-card-text class="pt-8">
+      <v-btn color="primary" class="mb-6">
+        <v-icon>mdi-plus</v-icon>
+        Add Status
+      </v-btn>
+      <v-card width="600">
+        <v-list class="list-table">
+          <v-list-item
+            v-for="(status, i) in filteredStatuses"
+            :key="i"
+            :id="status.name"
+            class="py-8 px-6"
+          >
+            <v-list-item-action>
+              <v-icon color="grey">mdi-drag</v-icon>
+            </v-list-item-action>
+            <v-list-item-content style="max-width: 140px">
+              <div>
+                <v-chip
+                  label
+                  dark
+                  :color="!status.isVisible ? 'grey lighten-2' : status.color"
+                >
+                  {{ status.name | status }}
+                </v-chip>
+              </div>
+            </v-list-item-content>
+            <v-list-item-content class="ml-5 py-0">
+              <div
+                class="caption"
+                v-if="
+                  status.name == 'New' ||
+                  status.name == 'Submitted' ||
+                  'Ready for Review' ||
+                  (status.name == 'Fabric Ordered' && isPOEnabled) ||
+                  (status.name == 'Alterations' && isAltsEnabled)
+                "
+              >
+                <!-- Info - Draft -->
+                <div v-if="status.name == 'New'" class="d-flex align-center">
+                  <v-icon size="18" color="warning" class="mt-1 mr-2">
+                    mdi-lightning-bolt
+                  </v-icon>
+                  <div>Automatically applied when a garment is created</div>
+                </div>
+                <!-- Info - Submitted -->
+                <div
+                  v-if="status.name == 'Submitted'"
+                  class="d-flex align-center"
+                >
+                  <v-icon size="18" color="warning" class="mt-1 mr-2">
+                    mdi-lightning-bolt
+                  </v-icon>
+                  <div>Automatically applied when a garment is submitted</div>
+                </div>
+                <!-- Info - Review -->
+                <div
+                  v-if="status.name == 'Ready for Review'"
+                  class="d-flex align-center"
+                >
+                  <v-icon size="18" color="warning" class="mt-1 mr-2">
+                    mdi-lightning-bolt
+                  </v-icon>
+                  <div>
+                    Automatically applied when a garment is marked for review
+                  </div>
+                  <!-- Info - Alts -->
+                  <div
+                    v-if="status.name == 'Alterations' && isAltsEnabled"
+                    class="d-flex align-center"
+                  >
+                    <v-icon size="18" color="warning" class="mt-1 mr-2">
+                      mdi-lightning-bolt
+                    </v-icon>
+                    <div>
+                      Automatically applied when an alteration ticket is
+                      generated
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </v-list-item-content>
+            <!-- <v-list-item-action>
+              <v-btn icon class="mr-2"><v-icon>mdi-eye-outline</v-icon></v-btn>
+              <v-btn icon><v-icon>mdi-timer-outline</v-icon></v-btn>
+            </v-list-item-action> -->
+
+            <v-list-item-action>
+              <v-btn>
+                <v-icon left size="16">mdi-cog</v-icon>
+                Settings
+              </v-btn>
+              <!-- <div class="d-flex flex-column align-start">
+                <v-switch
+                  inset
+                  dense
+                  label="Visible"
+                  v-model="status.isVisible"
+                ></v-switch>
+                <div class="timer-row" v-if="status.name != 'Alterations'">
+                  <v-switch
+                    :disabled="!status.isVisible"
+                    v-model="status.isTimer"
+                    dense
+                    inset
+                    color="primary darken-2"
+                    label="Timer"
+                    @change="onChangeIsTimer(status)"
+                    hide-details
+                    class="mt-0 pt-0"
+                  ></v-switch>
+                  <v-slide-x-transition>
+                    <v-text-field
+                      v-if="status.isTimer"
+                      v-model.number="status.timer"
+                      style="max-width: 100px"
+                      dense
+                      outlined
+                      hide-details
+                      @input="onChangeTimer(status)"
+                      v-on:keydown.enter.prevent
+                      suffix="days"
+                      class="ml-4 my-n2"
+                      type="number"
+                    ></v-text-field>
+                  </v-slide-x-transition>
+                  <v-btn
+                    v-if="status.isSave"
+                    color="primary"
+                    @click="saveTimer(status)"
+                    depressed
+                    class="ml-3"
+                  >
+                    Save
+                  </v-btn>
+                </div>
+              </div> -->
+            </v-list-item-action>
+          </v-list-item>
+        </v-list>
+      </v-card>
+
       <v-row>
         <v-col cols="12" class="col-md-4">
           <v-card-subtitle class="caps pa-0 pb-5">

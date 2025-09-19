@@ -396,6 +396,44 @@
                   </div>
                 </template>
               </v-list-item-content>
+              <v-list-item-content
+                class="field-value"
+                v-else-if="item.inputType === 'TRIMMING_LIBRARY'"
+              >
+                <template v-if="item.isWriteInContentField">
+                  <div class="write-in-value">
+                    {{ item | selectTrimmingValue }}:
+                  </div>
+                  <div v-show="item.selectedItem" class="mfCode">
+                    {{ item.selectedItem | selectMfCode }}
+                  </div>
+                  <div>
+                    {{ item.writeInContent }}
+                  </div>
+                </template>
+                <template v-else-if="hasLastLockedField(item)">
+                  <span class="highlighted-field">
+                    <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
+                    <div>{{ item | selectTrimmingValue }}</div>
+                    <div v-show="item.selectedItem" class="mfCode">
+                      {{ item.selectedItem | selectMfCode }}
+                    </div>
+                  </span>
+                  <br />
+                  <span class="locked-field">
+                    <div>{{ getLastLockedField(item) | selectValue }}</div>
+                    <div v-show="item.selectedItem" class="mfCode">
+                      {{ item.selectedItem | selectMfCode }}
+                    </div>
+                  </span>
+                </template>
+                <template v-else>
+                  <div>{{ item | selectTrimmingValue }}</div>
+                  <div v-show="item.selectedItem" class="mfCode">
+                    {{ item.selectedItem | selectMfCode }}
+                  </div>
+                </template>
+              </v-list-item-content>
             </v-list-item>
 
             <v-list-item
@@ -718,6 +756,18 @@
               lockedField.name == field.name &&
               this.$options.filters.selectValue(lockedField.value) !=
                 this.$options.filters.selectValue(field.selectedItem)
+          );
+        }
+        if (field.inputType == 'TRIMMING_LIBRARY') {
+          if (!field.selectedItem) {
+            return false;
+          }
+          console.log('locked fields', this.lockedFields);
+          return this.lockedFields.some(
+            (lockedField) =>
+              lockedField.name == field.name &&
+              this.$options.filters.selectTrimmingValue(lockedField) !=
+                this.$options.filters.selectTrimmingValue(field)
           );
         }
         if (field.inputType == 'MULTI_SELECT') {

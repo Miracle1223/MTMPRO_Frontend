@@ -130,8 +130,13 @@
           {{ item.firstName }} {{ item.lastName }}
         </template>
         <template v-slot:[`item.action`]="{ item }">
+          <v-btn small elevation="1" @click="resendInvitation(item)">
+            <v-icon size="13" left>mdi-send</v-icon>
+            Resend Invite
+          </v-btn>
           <v-btn small elevation="1" @click="cancelInvitation(item)">
             <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
+            <v-icon size="13" left>mdi-timer-cancel-outline</v-icon>
             Cancel Invite
           </v-btn>
         </template>
@@ -246,6 +251,27 @@
         try {
           const resp = await vm.$http.get(`/stores/invitation/${vm.storeId}`);
           vm.invitations = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async resendInvitation(item) {
+        const vm = this;
+        vm.curItem = item;
+        try {
+          const resp = await vm.$http.put(
+            `/stores/invitation/resend/${vm.storeId}/${vm.curItem.id}`
+          );
+          const obj = {
+            message: 'The invitation has been resent',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.getInvitations();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

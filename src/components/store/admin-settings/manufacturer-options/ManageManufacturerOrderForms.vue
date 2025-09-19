@@ -1,6 +1,7 @@
 <template>
   <div>
-    <v-card flat class="mt-8">
+    <v-card flat class="mt-2">
+      <v-card-title class="pb-4">Order Forms</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
           <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
@@ -51,7 +52,7 @@
                       Visibility
                     </v-card-title>
                     <v-card-text class="px-0">
-                      Show or hide this garment type in MTMPRO on new orders.
+                      Show or hide this garment type on new orders.
                     </v-card-text>
                   </v-col>
                   <v-col>
@@ -372,8 +373,6 @@
         </v-card> -->
         <div class="mt-5" v-if="!manu.hasManagedForms">
           <v-btn
-            depressed
-            class="primary--text"
             id="new-form"
             @click="$refs.createModal.open()"
             :block="$vuetify.breakpoint.xs"
@@ -383,6 +382,53 @@
           </v-btn>
         </div>
       </v-card-text>
+      <v-divider class="ml-6 mb-5"></v-divider>
+
+      <!-- Trimming libraries -->
+
+      <v-card-title class="pb-2">Trimming Libraries</v-card-title>
+      <v-card-text class="pt-0">
+        Trimming libraries provide a way to manage and standardize trimming
+        options across your garments. Once created, trimming libraries can be
+        added to your order forms using the form builder.
+      </v-card-text>
+      <v-card-text>
+        <v-card width="600" outlined class="pa-5 mb-3">
+          <v-data-table
+            hide-default-header
+            :headers="trimmingHeaders"
+            :items="trimmingLibraries"
+            hide-default-footer
+            :items-per-page="-1"
+            no-data-text="No trimming libraries. Click 'Add Library' to create one."
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn small elevation="1" @click="editTrimmingLibrary(item)">
+                <v-icon left size="13">mdi-pencil</v-icon>
+                Edit
+              </v-btn>
+              <v-btn
+                class="ml-2"
+                icon
+                small
+                @click="openDeleteDialog(item)"
+                color="error"
+              >
+                <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card>
+
+        <div class="mt-5">
+          <v-btn id="new-form" @click="$refs.trimmingLibraryModal.open()">
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Library
+          </v-btn>
+        </div>
+      </v-card-text>
+
+      <v-divider class="ml-6 mt-4 mb-4"></v-divider>
       <!-- Try-on Fitting -->
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
@@ -605,6 +651,20 @@
       :showManuCode="showManuCode"
       @closed="$router.push('/settings?tab=manufacturers')"
     />
+
+    <trimming-library-modal
+      ref="trimmingLibraryModal"
+      :manu="manu"
+      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+      @libraryUpdated="(updatedLibrary) => updateLibrary(updatedLibrary)"
+    ></trimming-library-modal>
+
+    <dialog-delete-item
+      ref="removeModal"
+      :isLoading="loadingRemove"
+      :item="'library'"
+      @remove="removeItem"
+    />
   </div>
 </template>
 
@@ -614,12 +674,16 @@
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal';
   import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
   import { getOptions } from '@/utils/utils';
+  import TrimmingLibraryModal from './TrimmingLibraryModal.vue';
+  import DialogDeleteItem from '../../DialogDeleteItem.vue';
 
   export default {
     components: {
       CreateFormModal,
       FormBuilder,
       DeleteFormModal,
+      TrimmingLibraryModal,
+      DialogDeleteItem,
     },
     props: {
       manu: {
@@ -632,6 +696,7 @@
       this.isRequiredFieldEnabled = this.manu.isRequiredFieldEnabled1;
       this.tryonFittingType = this.manu.tryonFittingType;
       // this.showHighlight = this.manu.showHighlight;
+      await this.fetchTrimmingLibraries();
       await this.fetchForms();
       if (this.$route.path != '/settings') {
         this.$router.push('/settings?tab=manufacturers');
@@ -652,6 +717,12 @@
             width: '150px',
           },
         ],
+        trimmingHeaders: [
+          { text: 'Name', value: 'name' },
+          { text: '', value: 'action', align: 'end' },
+        ],
+        trimmingLibraries: [],
+
         search: '',
         toggles: {},
         deleteForm: false,
@@ -660,6 +731,8 @@
         showManuCode: true,
         isRequiredFieldEnabled: false,
         tryonFittingType: false,
+        itemToBeRemoved: null,
+        loadingRemove: false,
         // showHighlight: true,
       };
     },
@@ -963,6 +1036,64 @@
             vm.$root.openSnackbar(obj);
           }
         } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchTrimmingLibraries() {
+        const vm = this;
+        const payload = {
+          storeId: vm.storeId,
+          manufacturerId: vm.manu.id,
+        };
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      editTrimmingLibrary(item) {
+        this.$refs.trimmingLibraryModal.open(item);
+      },
+      updateLibrary(library) {
+        const index = this.trimmingLibraries.findIndex(
+          (el) => el.id === library.id
+        );
+        if (index !== -1) {
+          this.trimmingLibraries.splice(index, 1, library);
+        }
+      },
+      openDeleteDialog(item) {
+        // Set the field to be removed
+        this.itemToBeRemoved = item;
+        // Open the delete modal and pass the field name to show in the dialog
+        this.$refs.removeModal.open(item.name);
+      },
+      async removeItem() {
+        const vm = this;
+        this.loadingRemove = true;
+        try {
+          await vm.$http.delete(`/trimming-library/${this.itemToBeRemoved.id}`);
+          const obj = {
+            message: `Deleted`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          await this.fetchTrimmingLibraries();
+          this.loadingRemove = false;
+          this.$refs.removeModal.cancel();
+          this.itemToBeRemoved = null;
+        } catch (error) {
+          this.loadingRemove = false;
+          this.itemToBeRemoved = null;
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',

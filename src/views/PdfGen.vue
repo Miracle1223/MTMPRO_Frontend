@@ -610,6 +610,35 @@
                       </template>
                     </v-list-item-content>
 
+                    <!-- Trimming Library -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType === 'TRIMMING_LIBRARY'"
+                    >
+                      <template v-if="item.isWriteInContentField">
+                        <div class="write-in-value">
+                          {{ getOptionValueFromItem(item) }}:
+                        </div>
+                        <div
+                          v-show="item.item && item.item.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                        <div>{{ item.writeInContent }}</div>
+                      </template>
+                      <template v-else>
+                        <div>{{ getOptionValueFromItem(item) }}</div>
+
+                        <div
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                      </template>
+                    </v-list-item-content>
+
                     <!-- multi-select -->
 
                     <v-list-item-content
@@ -1010,6 +1039,57 @@
                       </span>
                       <span v-else>
                         <span>{{ item.value.value }}</span>
+                        <span
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
+                        </span>
+                      </span>
+                    </v-list-item-content>
+
+                    <!-- Trimming Library -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType === 'TRIMMING_LIBRARY'"
+                    >
+                      <template v-if="item.isWriteInContentField">
+                        <div class="write-in-value">
+                          {{ getOptionValueFromItem(item) }}:
+                        </div>
+                        <div
+                          v-show="item.value && item.value.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                        <div>
+                          {{ item.writeInContent }}
+                        </div>
+                      </template>
+                      <span v-else-if="hasLastLockedField(item)">
+                        <div class="highlighted-field">
+                          {{ getOptionValueFromItem(item) }}
+                        </div>
+                        <div
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode highlighted-field"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                        <br />
+                        <div class="locked-field">
+                          {{ getLastLockedField(item) | selectValue }}
+                        </div>
+                        <div
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode locked-field"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                      </span>
+                      <span v-else>
+                        <span>{{ getOptionValueFromItem(item) }}</span>
                         <span
                           v-if="item.value && item.value.mfCode"
                           class="mfCode"
@@ -1543,6 +1623,33 @@
                         </template>
                       </v-list-item-content>
 
+                      <!-- Trimming Library -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType === 'TRIMMING_LIBRARY'"
+                      >
+                        <template v-if="item.isWriteInContentField">
+                          <div class="write-in-value">
+                            {{ getOptionValueFromItem(item) }}:
+                          </div>
+                          <div
+                            v-show="item.value && item.value.mfCode"
+                            class="mfCode"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                          <div>
+                            {{ item.writeInContent }}
+                          </div>
+                        </template>
+                        <template v-else>
+                          <div>{{ getOptionValueFromItem(item) }}</div>
+                          <div v-if="item.value.mfCode" class="mfCode">
+                            {{ item.value.mfCode }}
+                          </div>
+                        </template>
+                      </v-list-item-content>
+
                       <!-- multi-select -->
 
                       <v-list-item-content
@@ -1974,6 +2081,75 @@
                             }"
                           >
                             {{ item.value.value }}
+                          </div>
+                          <div
+                            v-if="item.value && item.value.mfCode"
+                            class="mfCode"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                        </div>
+                      </v-list-item-content>
+
+                      <!-- Trimming Library -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType === 'TRIMMING_LIBRARY'"
+                      >
+                        <template v-if="item.isWriteInContentField">
+                          <div class="write-in-value">
+                            {{ item | selectTrimmingValue }}:
+                          </div>
+                          <div
+                            v-show="item.value && item.value.mfCode"
+                            class="mfCode"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                          <div>
+                            {{ item.writeInContent }}
+                          </div>
+                        </template>
+                        <div v-else-if="hasLastLockedField(item)">
+                          <div
+                            class="highlighted-field"
+                            :class="{
+                              'mfCode-margin': item.value && item.value.mfCode,
+                            }"
+                          >
+                            {{ getOptionValueFromItem(item) }}
+                          </div>
+
+                          <div
+                            v-if="item.value && item.value.mfCode"
+                            class="mfCode highlighted-field"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                          <br />
+                          <div
+                            class="locked-field"
+                            :class="{
+                              'mfCode-margin': item.value && item.value.mfCode,
+                            }"
+                          >
+                            {{ getLastLockedField(item) }}
+                          </div>
+
+                          <div
+                            v-if="item.value && item.value.mfCode"
+                            class="mfCode locked-field"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                        </div>
+                        <div v-else>
+                          <div
+                            :class="{
+                              'mfCode-margin': item.value && item.value.mfCode,
+                            }"
+                          >
+                            {{ getOptionValueFromItem(item) }}
                           </div>
                           <div
                             v-if="item.value && item.value.mfCode"
@@ -2862,6 +3038,28 @@
               };
               el.value = obj;
             }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value ? el.value.split('->') : '';
+              let obj = {
+                value: selectedVal ? selectedVal[0] : '',
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              el.value = obj;
+            }
           });
           let columns = [];
           let newUDT = [...UDT];
@@ -3004,6 +3202,28 @@
               };
             } else if (
               el.inputType === 'SINGLE_SELECT' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked'
+            ) {
+              // el.value = getParsedJson(el.value);
+              const selectedVal = el.value.split('->');
+              let obj = {
+                value: selectedVal ? selectedVal[0] : '',
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              el.value = obj;
+            }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
               el.value &&
               this.garment.garmentStatus === 'locked'
             ) {
@@ -3264,6 +3484,27 @@
                 };
               }
             }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value.split('->');
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked' &&
+              typeOF !== 'object'
+            ) {
+              const selectedVal = el.value ? el.value.split('->') : '';
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            }
           });
           let columns = [];
           const newUMT = this.checkTopFields(UMT);
@@ -3424,6 +3665,27 @@
                   mfCode: selectedVal[1] ? selectedVal[1] : '',
                 };
               }
+            }
+            if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              this.garment.garmentStatus !== 'locked'
+            ) {
+              const selectedVal = el.value ? el.value.split('->') : '';
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            } else if (
+              el.inputType === 'TRIMMING_LIBRARY' &&
+              el.value &&
+              this.garment.garmentStatus === 'locked' &&
+              typeOF !== 'object'
+            ) {
+              const selectedVal = el.value ? el.value.split('->') : '';
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
             }
           });
           let garmentType = [];
@@ -3831,6 +4093,21 @@
           )
         );
       },
+      getOptionValueFromItem(item) {
+        if (!item || !item.value || !item.value.value) {
+          return '';
+        }
+        const id = parseInt(item.value.value, 10); // Convert string ID to number
+        let matchedOption;
+        if (item.field) {
+          matchedOption = item.field.libraryOptions.find(
+            (option) => option.id == id
+          );
+        } else {
+          matchedOption = item.libraryOptions.find((option) => option.id == id);
+        }
+        return matchedOption ? matchedOption.value : '';
+      },
       isDifferentFromDefault(item) {
         if (
           item.parentGarmentType &&
@@ -3872,6 +4149,13 @@
             }
             return false;
           } else if (item.inputType === 'SINGLE_SELECT') {
+            if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
+              return false;
+            } else if (isNonSelected(el.selected)) {
+              return true;
+            }
+            return this.getSingleValueFromItem(el) !== item.value.value;
+          } else if (item.inputType === 'TRIMMING_LIBRARY') {
             if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
               return false;
             } else if (isNonSelected(el.selected)) {
@@ -3920,6 +4204,15 @@
               return false;
             }
             return !optionValue || optionValue !== item.value.value;
+          } else if (item.inputType === 'TRIMMING_LIBRARY') {
+            const optionValue = this.getSingleValueFromItem(
+              item.libraryOptions,
+              el.selected
+            );
+            if (!optionValue && isNonSelected(item.value.value)) {
+              return false;
+            }
+            return !optionValue || optionValue !== item.value.value;
           } else {
             return el.selected !== item.value;
           }
@@ -3952,6 +4245,8 @@
                 item.selected = vm.setValueMultiselect(item);
               } else if (inputType === 'SINGLE_SELECT') {
                 item.selected = vm.setValueSingleselect(item);
+              } else if (inputType === 'TRIMMING_LIBRARY') {
+                item.selected = vm.setValueTrimmingLibrary(item);
               } else {
                 item.selected = item.gtfs.value;
               }
@@ -4347,6 +4642,17 @@
               lockedField.name === field.name &&
               this.$options.filters.selectValue(lockedField.value) !=
                 this.$options.filters.selectValue(field.value)
+          );
+        }
+        if (field.inputType === 'TRIMMING_LIBRARY') {
+          if (!field.value) {
+            return false;
+          }
+          return lockedFields.some(
+            (lockedField) =>
+              lockedField.name === field.name &&
+              this.$options.filters.selectTrimmingValue(lockedField) !=
+                this.$options.filters.selectTrimmingValue(field)
           );
         }
         if (field.inputType === 'MULTI_SELECT') {

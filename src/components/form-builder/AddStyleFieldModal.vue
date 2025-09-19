@@ -147,6 +147,9 @@
                           <div v-else-if="item.inputType == 'MULTI_SELECT'">
                             Select Multiple
                           </div>
+                          <div v-else-if="item.inputType == 'TRIMMING_LIBRARY'">
+                            Trimming Library
+                          </div>
                           <div v-else-if="item.inputType == 'NUMERIC'">
                             Measurement
                           </div>
