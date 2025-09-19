@@ -830,6 +830,8 @@
             el.isDividedByTwo = field.isDividedByTwo;
             el.measurementType = field.measurementType;
             el.status = field.status;
+            el.libraryOptions = field.libraryOptions;
+            el.selectedLibraryId = field.selectedLibraryId;
           }
           const change = changes.find((f) => f.fieldId == el.id);
           if (change) {

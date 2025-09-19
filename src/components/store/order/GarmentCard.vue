@@ -3112,6 +3112,28 @@
                         );
                         selectedOption.writeInContent = gtfsel.writeInContent;
                       }
+                    } else if (
+                      mapel.inputType === 'TRIMMING_LIBRARY' &&
+                      gtfsel.value
+                    ) {
+                      const gtfselArray = gtfsel.value.split('->');
+                      let selectedArray = [];
+                      mapel.libraryOptions.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          (str) => Number(str) === optionsel.id
+                        );
+                        if (valFound) {
+                          selectedArray.push(optionsel.id);
+                        }
+                      });
+                      mapel['selected'] = selectedArray[0];
+                      mapel['writeInContent'] = gtfsel.writeInContent;
+                      if (selectedArray.length > 0) {
+                        const selectedOption = mapel.libraryOptions.find(
+                          (option) => option.id === selectedArray[0]
+                        );
+                        selectedOption.writeInContent = gtfsel.writeInContent;
+                      }
                     } else {
                       mapel['selected'] = gtfsel.value;
                     }
@@ -3173,6 +3195,32 @@
                           }
                         });
                         mapel['selected'] = selectedArray[0];
+                        mapel['writeInContent'] = gtfsel.writeInContent;
+                        if (selectedArray.length > 0) {
+                          const selectedOption = mapel.options.find(
+                            (option) => option.id == selectedArray[0]
+                          );
+                          selectedOption.writeInContent = gtfsel.writeInContent;
+                        }
+                      } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
+                        const gtfselArray = gtfsel.value.split('->');
+                        let selectedArray = [];
+                        mapel.libraryOptions.forEach((optionsel, i) => {
+                          const valFound = gtfselArray.find(
+                            (str) => Number(str) === optionsel.id
+                          );
+                          if (valFound) {
+                            selectedArray.push(optionsel.id);
+                          }
+                        });
+                        mapel['selected'] = selectedArray[0];
+                        mapel['writeInContent'] = gtfsel.writeInContent;
+                        if (selectedArray.length > 0) {
+                          const selectedOption = mapel.libraryOptions.find(
+                            (option) => option.id == selectedArray[0]
+                          );
+                          selectedOption.writeInContent = gtfsel.writeInContent;
+                        }
                       } else {
                         mapel['selected'] = gtfsel.value;
                       }
@@ -3333,6 +3381,24 @@
           const selectedOption = formEl.options.find(
             (option) =>
               option.id === formEl.selected || option.value === formEl.selected
+          );
+          if (selectedOption) {
+            obj['value'] = selectedOption.mfCode
+              ? `${formEl.selected}->${selectedOption.mfCode}`
+              : formEl.selected.toString();
+            obj['writeInContent'] = selectedOption.writeInContent || '';
+            if (selectedOption.itemType === 'WRITE_IN') {
+              obj['isWriteInContentField'] = true;
+            }
+          } else {
+            console.warn('selectedOption is not exist');
+          }
+        } else if (
+          formEl.inputType === 'TRIMMING_LIBRARY' &&
+          (formEl.selected || formEl.selected === 0)
+        ) {
+          const selectedOption = formEl.libraryOptions.find(
+            (option) => option.id === formEl.selected
           );
           if (selectedOption) {
             obj['value'] = selectedOption.mfCode
@@ -3557,6 +3623,24 @@
                 }
               }
             } else if (
+              formEl.inputType === 'TRIMMING_LIBRARY' &&
+              (formEl.selected || formEl.selected === 0)
+            ) {
+              const selectedOption = formEl.libraryOptions.find(
+                (option) =>
+                  option.id === formEl.selected ||
+                  option.displayOrder === formEl.selected
+              );
+              if (selectedOption) {
+                obj.value = selectedOption.mfCode
+                  ? `${selectedOption.id}->${selectedOption.mfCode}`
+                  : selectedOption.id.toString();
+                obj.writeInContent = selectedOption.writeInContent || '';
+                if (selectedOption.itemType === 'WRITE_IN') {
+                  obj.isWriteInContentField = true;
+                }
+              }
+            } else if (
               formEl.inputType === 'MULTI_SELECT' &&
               formEl.selected &&
               formEl.selected.length
@@ -3753,6 +3837,16 @@
                       );
                       selectedOption.writeInContent = item.gtfs.writeInContent;
                     }
+                  } else if (inputType === 'TRIMMING_LIBRARY') {
+                    ele.selected = vm.setValueTrimmingLibrarySelectID(item);
+                    ele.gtfsId = item.gtfs.id;
+                    ele.writeInContent = item.gtfs.writeInContent;
+                    if (typeof ele.selected === 'number' && ele.selected >= 0) {
+                      const selectedOption = ele.libraryOptions.find(
+                        (option) => option.id === ele.selected
+                      );
+                      selectedOption.writeInContent = item.gtfs.writeInContent;
+                    }
                   } else {
                     ele.gtfsId = item.gtfs.id;
                     ele.selected = item.gtfs.value;
@@ -3867,6 +3961,9 @@
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'SINGLE_SELECT') {
                       ele.selected = vm.setValueSingleselectID(item);
+                      ele.gtfsId = item.gtfs.id;
+                    } else if (inputType === 'TRIMMING_LIBRARY') {
+                      ele.selected = vm.setValueTrimmingLibrarySelectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else {
                       ele.selected = item.gtfs.value;
