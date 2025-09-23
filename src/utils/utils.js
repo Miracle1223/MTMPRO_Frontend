@@ -308,8 +308,12 @@ const formInputRules = {
   },
   minpwd: (value) => {
     if (value === '' || !value) return true;
+    // At least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
+    const regex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
     return (
-      (value && value.length >= 8) || 'Password must be at least 8 characters'
+      regex.test(value) ||
+      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.'
     );
   },
 };
