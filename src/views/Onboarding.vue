@@ -368,7 +368,17 @@
             let picture = '';
             if (vm.imgToUpload) {
               const image = await vm.handleUserImageUpload(vm.imgToUpload);
-              picture = image.imgUrl;
+              if (image) {
+                picture = image.imgUrl;
+              } else {
+                const obj = {
+                  message: `Error uploading image. Please try again.`,
+                  color: 'error',
+                };
+                vm.openSnackbar(obj);
+                vm.creating = false;
+                return;
+              }
             }
             await vm.$http.post(
               `stores/user/create?token=${vm.$route.query.token}`,
@@ -409,10 +419,10 @@
         localStorage.removeItem('orderId');
       },
       onFileChange(fieldName, file) {
+        // Max size in bytes (7MB)
+        const MAX_IMAGE_SIZE = 7 * 1024 * 1024;
         const imageFile = file[0];
-
         if (file.length > 0) {
-          const size = imageFile.size / this.maxSize / this.maxSize;
           if (
             !imageFile.type.match('image.*') &&
             !imageFile.name.endsWith('.heic')
@@ -422,18 +432,22 @@
               color: 'info',
             };
             this.$root.openSnackbar(obj);
-          } else if (size > 1) {
+          } else if (imageFile.size > MAX_IMAGE_SIZE) {
             const obj = {
-              message: 'Your file is too big! Please select an image under 1MB',
-              color: 'info',
+              message:
+                'Image is too large! Please select a profile image under 7MB.',
+              color: 'error',
             };
             this.$root.openSnackbar(obj);
+            // Optionally clear the file input
+            this.uploadedImg = null;
+            this.imgToUpload = null;
           } else {
             const imageURL = URL.createObjectURL(imageFile);
             this.uploadedImg = imageURL;
             this.imgToUpload = imageFile;
+            this.$refs.imageCropperModal.open(imageFile);
           }
-          this.$refs.imageCropperModal.open(imageFile);
         }
       },
       checkPassword() {
