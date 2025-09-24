@@ -542,7 +542,7 @@
                   class="mt-3"
                   v-if="(isLogicEnabled && field.logic) || hasLogic"
                 >
-                  <v-card-title class="px-0">Logic</v-card-title>
+                  <v-card-title class="px-0 mb-2">Logic</v-card-title>
                   <template v-if="field.logic">
                     <LogicDescription :logicObj="logicObj" :fields="fields" />
                     <div class="mt-4">
@@ -727,7 +727,9 @@
                         field.inputType === 'MULTI_SELECT'
                       "
                     >
-                      <v-card-title class="px-0">Manage Options</v-card-title>
+                      <v-card-title class="px-0 mb-2">
+                        Manage Options
+                      </v-card-title>
                       <!-- Gallery Option -->
                       <v-row>
                         <v-col class="col-4">
@@ -835,7 +837,9 @@
                       parentGarInfo.manufacturer.name.search(/trands/i) >= 0
                     "
                   >
-                    <v-card-title class="px-0">Trands Options</v-card-title>
+                    <v-card-title class="px-0 mb-2">
+                      Trands Options
+                    </v-card-title>
                     <v-switch
                       class="ma-0"
                       color="primary"
@@ -870,17 +874,19 @@
                 </div>
                 <!-- Trimming Library -->
                 <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-card-title class="px-0 mb-2">
+                    Selected Library
+                  </v-card-title>
                   <v-select
                     :items="trimmingLibraries"
                     item-text="name"
                     item-value="id"
                     v-model="selectedLibraryId"
-                    label="Select Library"
-                    dense
+                    label="Trimming Library"
                     no-data-text="No libraries available"
                   ></v-select>
                 </div>
-                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                <!-- <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
                   <v-card
                     outlined
                     class="custom-scroll"
@@ -911,7 +917,7 @@
                               :key="i"
                               class="d-flex align-center field form-item pr-2"
                             >
-                              <!-- Option Image -->
+                  
                               <div
                                 v-if="
                                   $vuetify.breakpoint.smAndUp &&
@@ -939,7 +945,7 @@
                                 </v-avatar>
                               </div>
 
-                              <!-- Option Name + Description -->
+                  
                               <v-list-item-content>
                                 <v-list-item-title>
                                   <div
@@ -1017,7 +1023,7 @@
                       </div>
                     </v-fade-transition>
                   </v-card>
-                </div>
+                </div> -->
               </v-card-text>
             </template>
 
