@@ -589,7 +589,7 @@
                     >
                       <template v-if="item.isWriteInContentField">
                         <div class="write-in-value">
-                          {{ item.value.value }}:
+                          {{ item.value?.value }}:
                         </div>
                         <div
                           v-show="item.item && item.item.mfCode"
@@ -1018,7 +1018,7 @@
                       </template>
                       <span v-else-if="hasLastLockedField(item)">
                         <div class="highlighted-field">
-                          {{ item.value.value }}
+                          {{ item.value?.value }}
                         </div>
                         <div
                           v-if="item.value && item.value.mfCode"
@@ -1038,7 +1038,7 @@
                         </div>
                       </span>
                       <span v-else>
-                        <span>{{ item.value.value }}</span>
+                        <span>{{ item.value?.value }}</span>
                         <span
                           v-if="item.value && item.value.mfCode"
                           class="mfCode"
@@ -1553,7 +1553,6 @@
 
       <v-row v-for="(parentArray, indx) in structureComposite" :key="indx">
         <!-- COMPOSITE Design -->
-
         <v-col class="col-12 col-sm-7 col-md-7">
           <div v-for="(garmentType, i) in parentArray.design" :key="i">
             <v-row>
@@ -1564,7 +1563,6 @@
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
               </v-col>
-
               <v-col
                 class="col-12 col-sm-6 col-md-6 pt-0 pb-1"
                 v-for="(cf, key) in garmentType.childField"
@@ -1603,7 +1601,7 @@
                       >
                         <template v-if="item.isWriteInContentField">
                           <div class="write-in-value">
-                            {{ item.value.value }}:
+                            {{ item.value?.value }}:
                           </div>
                           <div
                             v-show="item.value && item.value.mfCode"
@@ -2048,7 +2046,7 @@
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
-                            {{ item.value.value }}
+                            {{ item.value?.value }}
                           </div>
 
                           <div
@@ -2080,7 +2078,7 @@
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
-                            {{ item.value.value }}
+                            {{ item.value?.value }}
                           </div>
                           <div
                             v-if="item.value && item.value.mfCode"
@@ -3115,10 +3113,12 @@
           ((this.garment.form && this.garment.form.compositeGarmentType) ||
             this.garment.garmentType === 'composite')
         ) {
+          debugger;
           const UDT = this.lockedData.filter(
             (el) =>
               el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
           );
+          console.log('==========>', UDT);
           UDT.forEach((el) => {
             if (
               el.inputType === 'MULTI_SELECT' &&
@@ -4478,7 +4478,6 @@
             }
           }
         } catch (error) {
-          console.error('error', error);
           const obj = {
             message: `${error.response?.statusText}`,
             color: 'error',
@@ -4823,9 +4822,7 @@
 
         try {
           sections = JSON.parse(form.toggleSection);
-        } catch (error) {
-          console.error('getActiveSectionId =>', form.toggleSection);
-        }
+        } catch (error) {}
         const activeSection = sections.find((el) => el.selected);
         if (activeSection) {
           return activeSection.id;
