@@ -181,29 +181,35 @@
           </v-tab-item>
           <v-tab-item value="managed-form" :transition="false">
             <div>
-              <v-card max-width="650" flat>
-                <v-row>
-                  <v-col>
-                    <v-select
-                      v-model="orderFormType"
-                      :items="orderFormTypes"
-                      item-text="name"
-                      item-value="id"
-                      label="Order Form Loading Method"
-                      :disabled="datafortable.length > 0"
-                    ></v-select>
-                  </v-col>
-                </v-row>
-                <!-- Save Button -->
-                <v-col class="text-left">
-                  <v-btn
-                    color="primary"
-                    :disabled="!orderFormType || datafortable.length > 0"
-                  >
-                    Save
-                  </v-btn>
-                </v-col>
-              </v-card>
+              <v-card-text>
+                <v-card max-width="650" class="mb-4" flat>
+                  <v-card-subtitle class="caps px-0 pt-0">
+                    Loading Method
+                  </v-card-subtitle>
+                  <v-row>
+                    <v-col>
+                      <v-select
+                        v-model="orderFormType"
+                        :items="orderFormTypes"
+                        item-text="name"
+                        item-value="id"
+                        label="Order Form Loading Method"
+                        :disabled="datafortable.length > 0"
+                      ></v-select>
+                    </v-col>
+                    <!-- Save Button -->
+                    <div class="d-flex align-center">
+                      <v-btn
+                        color="primary"
+                        :disabled="!orderFormType || datafortable.length > 0"
+                        @click="updateFormType()"
+                      >
+                        Save
+                      </v-btn>
+                    </div>
+                  </v-row>
+                </v-card>
+              </v-card-text>
             </div>
             <!-- <v-divider></v-divider> -->
             <div v-if="orderFormType === 2">
@@ -452,6 +458,255 @@
                 </div>
               </v-card-text>
             </div>
+            <div v-if="orderFormType === 3">
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''
+                "
+              >
+                <v-btn
+                  color="primary"
+                  id="new-form"
+                  @click="$refs.addManagedFormsModal.open()"
+                  class="btn-xs-100"
+                  :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+                >
+                  <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>
+                  Add Preload Custom Forms
+                </v-btn>
+                <v-text-field
+                  placeholder="Search Forms"
+                  v-model="search"
+                  outlined
+                  hide-details
+                  prepend-inner-icon="mdi-magnify"
+                  dense
+                  :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+                ></v-text-field>
+              </v-card-text>
+              <v-card-text>
+                <v-card max-width="650" flat>
+                  <v-expansion-panels>
+                    <v-expansion-panel
+                      v-for="(item, index) in datafortable"
+                      :key="index"
+                    >
+                      <!-- Expansion Panel Header -->
+                      <v-expansion-panel-header>
+                        <span v-if="item.garmentType">
+                          {{ item.garmentType.name }}
+                        </span>
+                        <span v-else>
+                          {{ item.compositeGarmentType.name }}
+                          (
+                          <span
+                            v-for="(gar, garIndex) in item.compositeGarmentType
+                              .garmentTypeData"
+                            :key="garIndex"
+                          >
+                            {{ gar.name }}
+                            <span
+                              v-if="
+                                garIndex !==
+                                item.compositeGarmentType.garmentTypeData
+                                  .length -
+                                  1
+                              "
+                            >
+                              ,&nbsp;
+                            </span>
+                          </span>
+                          )
+                        </span>
+                      </v-expansion-panel-header>
+                      <!-- Expansion Panel Content -->
+                      <v-expansion-panel-content>
+                        <v-card-text class="pa-0">
+                          <v-row class="my-4">
+                            <v-col>Edit style options and measurements.</v-col>
+                            <v-col>
+                              <v-btn
+                                v-if="item.garmentType"
+                                @click.stop="
+                                  manageDefaultTemplate(item.garmentType, item)
+                                "
+                                color="primary"
+                              >
+                                <v-icon size="14" left>mdi-tools</v-icon>
+                                Customize Form
+                              </v-btn>
+                            </v-col>
+                          </v-row>
+                          <v-divider></v-divider>
+                          <!-- <v-card
+                            v-if="item.garmentType && !item.manufacturer.hasManagedForms"
+                            class="hover-card-outline"
+                            @click.stop="manageDefaultTemplate(item.garmentType, item)"
+                            :disabled="item.manufacturer.hasManagedForms ? true : false"
+                          >
+                            <v-card-text>
+                              Edit order form
+                            </v-card-text>
+                          </v-card> -->
+                          <!-- Action Buttons -->
+                          <div v-if="!item.garmentType" class="grey--text">
+                            Automatically Generated
+                            <v-tooltip bottom max-width="300">
+                              <template v-slot:activator="{ on }">
+                                <v-icon
+                                  size="15"
+                                  class="ml-1"
+                                  style="margin-top: -2px"
+                                  v-on="on"
+                                >
+                                  mdi-information-outline
+                                </v-icon>
+                              </template>
+                              <span>
+                                This form is automatically generated from the
+                                individual garments it uses. For example, a 2
+                                Piece Suit is generated by combining Jacket and
+                                Pants forms.
+                              </span>
+                            </v-tooltip>
+                          </div>
+                          <v-divider></v-divider>
+                          <v-row class="my-4">
+                            <v-col>
+                              Show an option to request a basted fitting.
+                            </v-col>
+                            <v-col>
+                              <v-radio-group
+                                v-model="item.tryonFittingOption"
+                                @change="
+                                  updateOrderFormTryonFittingOption(item, index)
+                                "
+                                dense
+                                hide-details
+                                class="mb-4 mt-2"
+                              >
+                                <v-radio
+                                  :value="1"
+                                  label="User decides to show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="2"
+                                  label="Show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="3"
+                                  label="Do not show"
+                                  color="black"
+                                ></v-radio>
+                              </v-radio-group>
+                            </v-col>
+                          </v-row>
+                          <v-divider></v-divider>
+                          <v-row class="mt-4 mb-1">
+                            <v-col></v-col>
+                            <v-col>
+                              <v-btn
+                                v-if="item.garmentType"
+                                outlined
+                                color="error"
+                                @click="checkDelete(item)"
+                              >
+                                <v-icon size="15" left>
+                                  mdi-trash-can-outline
+                                </v-icon>
+                                Remove Garment
+                              </v-btn>
+                            </v-col>
+                          </v-row>
+                        </v-card-text>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </v-expansion-panels>
+                </v-card>
+
+                <!-- Trimming libraries -->
+                <v-card max-width="650" elevation="0">
+                  <v-card-title>Trimming Libraries</v-card-title>
+                  <v-card-text>
+                    <v-data-table
+                      :headers="trimmingHeaders"
+                      :items="trimmingLibraries"
+                      hide-default-footer
+                      :items-per-page="-1"
+                      no-data-text="No trimming libraries exist"
+                    >
+                      <template v-slot:[`item.action`]="{ item }">
+                        <v-btn
+                          small
+                          elevation="1"
+                          @click="editTrimmingLibrary(item)"
+                        >
+                          <v-icon left size="13">mdi-pencil</v-icon>
+                          Edit
+                        </v-btn>
+                        <v-btn
+                          class="ml-2"
+                          icon
+                          small
+                          @click="openDeleteDialog(item)"
+                          color="error"
+                        >
+                          <v-icon size="15" color="error">
+                            mdi-trash-can-outline
+                          </v-icon>
+                        </v-btn>
+                      </template>
+                    </v-data-table>
+
+                    <div class="mt-5">
+                      <v-btn
+                        depressed
+                        class="primary--text"
+                        id="new-form"
+                        @click="$refs.trimmingLibraryModal.open()"
+                      >
+                        <v-icon left size="17" dark>mdi-plus</v-icon>
+                        Add Library
+                      </v-btn>
+                    </div>
+                  </v-card-text>
+                </v-card>
+                <!-- Basted Fitting Name -->
+                <div>
+                  <v-radio-group
+                    v-if="isShowTryFittingType"
+                    v-model="form.tryonFittingType"
+                    dense
+                    hide-details
+                    class="pt-0 mt-4"
+                  >
+                    <!-- <v-radio
+                      value="tryon"
+                      label="Try-On Fitting"
+                      color="primary"
+                    >
+                    </v-radio> -->
+                    <v-radio
+                      value="basted"
+                      label="Basted Fitting"
+                      color="primary"
+                      class="mt-0"
+                    ></v-radio>
+                    <v-radio
+                      value="rag"
+                      label="Rag Fitting"
+                      color="primary"
+                      class="mt-0"
+                    ></v-radio>
+                  </v-radio-group>
+                </div>
+              </v-card-text>
+            </div>
+            <div v-if="orderFormType == 1">
+              <v-card-text>Default forms are selected.</v-card-text>
+            </div>
           </v-tab-item>
           <v-tab-item value="managed-tryons" :transition="false">
             <manage-tryon-sizes :manu="form"></manage-tryon-sizes>
@@ -475,6 +730,7 @@
       ref="addManagedFormsModal"
       :existingforms="forms"
       :manufacturer-id="id"
+      :orderFormType="orderFormType"
     ></add-managed-forms-with-id-modal>
 
     <delete-form-modal
@@ -781,6 +1037,20 @@
             vm.$root.openSnackbar(obj);
           }
           vm.savingManufacturer = false;
+        }
+      },
+      async updateFormType() {
+        const vm = this;
+        try {
+          const resp = await this.$http.put(
+            `/manufacturers/formType/${vm.id}/${vm.orderFormType}`
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
       },
       async fetchForms() {

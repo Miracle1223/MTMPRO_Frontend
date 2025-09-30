@@ -324,7 +324,10 @@
               </v-card-text>
             </v-stepper-content>
             <v-stepper-content step="2">
-              <v-card-text v-if="!isVerified" id="add-garments">
+              <v-card-text
+                v-if="!isVerified && !hasPreloadCustomForm"
+                id="add-garments"
+              >
                 Which order forms would you like to add and customize for
                 {{ manufacturerName }}?
               </v-card-text>
@@ -341,7 +344,10 @@
                 </div>
               </v-card-text>
               <v-card-text>
-                <v-row v-if="!isVerified" class="ml-n6">
+                <v-row
+                  v-if="!isVerified && !hasPreloadCustomForm"
+                  class="ml-n6"
+                >
                   <v-col
                     v-for="(column, columnIndex) in garmentArray"
                     :key="columnIndex"
@@ -829,7 +835,7 @@
             class="mr-2"
             :disabled="
               !manufacturerId ||
-              (!isVerified && !garmentTypeId.length) ||
+              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length) ||
               !isMfrLimited
             "
           >
@@ -910,6 +916,7 @@
         searchInput1: '',
         isGlobalAdmin: false,
         isVerified: false,
+        hasPreloadCustomForm: false,
         existingVerifiedManufacturer: [],
         manfAlreadyExist: false,
         selectedManufacturer: null,
@@ -1199,6 +1206,7 @@
         this.manufacturerName = null;
         this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
       },
       reset() {
         this.dialog = false;
@@ -1210,6 +1218,7 @@
         this.manufacturerName = null;
         this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
         this.mfrSelected = false;
         this.searchInput = null;
         this.addingOwnManufacturer = false;
@@ -1227,11 +1236,12 @@
           this.isGlobalAdmin = true;
         }
 
-        if (this.isVerified) {
+        if (this.isVerified || this.hasPreloadCustomForm) {
           data = {
             hasManagedForms: this.isVerified,
             storeId: vm.storeId,
             manufacturerId: vm.manufacturerId,
+            hasPreloadCustomForm: this.hasPreloadCustomForm,
           };
         } else {
           data = {
@@ -1444,6 +1454,7 @@
           shippingAddress: this.shippingAddress,
           fabricSourceIds: this.manuFabrics.map((el) => el.id),
           hasManagedForms: this.isVerified,
+          hasPreloadCustomForm: this.hasPreloadCustomForm,
         };
 
         this.addingManufacturer = true;
@@ -1607,6 +1618,7 @@
           this.orderFormType = this.getOrderFormType(manufacturer[0]);
           this.manufacturerName = manufacturer[0].name;
           this.isVerified = manufacturer[0].hasManagedForms;
+          this.hasPreloadCustomForm = manufacturer[0].hasPreloadCustomForm;
           this.shippingAddress = manufacturer[0].shippingAddress;
           this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
             this.manufacturerName
@@ -1626,6 +1638,7 @@
           this.manufacturer = null;
           this.manufacturerName = null;
           this.isVerified = false;
+          this.hasPreloadCustomForm = false;
         }
       },
       dialog: {
