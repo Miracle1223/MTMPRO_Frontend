@@ -58,8 +58,11 @@
                 <!-- Search and sign in -->
                 <!-- <v-row style="column-gap: 36px">
                   <v-col> -->
-                <div class="mb-2">
+                <div class="mb-2" v-if="!addingOwnManufacturer">
                   Which manufacturer would you like to add?
+                </div>
+                <div class="mb-2" v-else>
+                  What is the name of the manufacturer would you like to add?
                 </div>
                 <div
                   v-if="showAutocomplete"
@@ -158,7 +161,7 @@
                     class="mt-4 notice-info d-flex align-center py-2 px-3"
                     style="max-width: fit-content"
                   >
-                    <v-icon class="mr-2" size="17">mdi-information</v-icon>
+                    <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
                     <div class="notice-info-text">
                       You are adding your own manufacturer. Please make sure the
                       spelling is correct.
@@ -293,7 +296,7 @@
                     style="max-width: 350px"
                     class="explainer notice-error error--text mt-4"
                   >
-                    TYou are already using this custom name for another
+                    You are already using this custom name for another
                     manufacturer.
                   </v-card-text>
                 </div>
@@ -328,8 +331,44 @@
                 v-if="!isVerified && !hasPreloadCustomForm"
                 id="add-garments"
               >
-                Which order forms would you like to add and customize for
-                {{ manufacturerName }}?
+                <div>
+                  Which order forms would you like to add and customize for
+                  {{ manufacturerName }}?
+                </div>
+
+                <v-card-text
+                  class="notice-info notice-info-text relative d-flex mt-3 mb-3 px-4 py-3"
+                  style="overflow: hidden"
+                >
+                  <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
+                  <!-- <v-progress-circular
+                      color="notice"
+                      size="24"
+                      width="3"
+                      :value="progressValue"
+                    ></v-progress-circular>
+                     -->
+
+                  <div class="notice-info-text">
+                    Add up to 5 garment forms to get started. Additional forms
+                    can be added after {{ manufacturerName }} is added to your
+                    account.
+                  </div>
+                  <!-- <div class="d-flex ml-auto">
+                      <strong>
+                        {{ selectedCount }}/{{ maxSelectable }} selected
+                      </strong>
+                    </div> -->
+
+                  <v-progress-linear
+                    :value="progressValue"
+                    height="4"
+                    color="#4b6e9e"
+                    stream
+                    class="absolute"
+                    style="bottom: 0; left: 0; right: 0"
+                  />
+                </v-card-text>
               </v-card-text>
               <v-card-text class="pt-2 pb-10" v-else id="preloaded">
                 Let us save you some time... MTMPRO will automatically load all
@@ -383,6 +422,7 @@
                               :label="gt.name"
                               hide-details
                               color="primary"
+                              :disabled="checkboxDisabled(gt)"
                             ></v-checkbox>
                           </template>
                         </div>
@@ -936,6 +976,7 @@
         fabricSources: [],
         manuFabrics: [],
         selectMfr: false,
+        maxSelectable: 5,
       };
     },
     mounted() {
@@ -944,6 +985,16 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isMfrLimited', 'isPOEnabled']),
+      selectedCount(): number {
+        return Math.min(this.garmentTypeId.length, this.maxSelectable);
+      },
+      progressValue(): number {
+        // 5 items -> 100%, 1 item -> 20%, etc.
+        return this.selectedCount * (100 / this.maxSelectable);
+      },
+      isAtLimit(): boolean {
+        return this.garmentTypeId.length >= this.maxSelectable;
+      },
       //manufacturer list array
       sortedArray() {
         function compare(a, b) {
@@ -1027,6 +1078,7 @@
             gta[42], // Topcoat 43
             gta[7], // Leather Jacket 8
             gta[37], // Bomber Jacket 38
+            gta[51], // Safari Jacket 52
             gta[41], // Raincoat 42
             gta[6], // Outerwear 7
           ],
@@ -1125,6 +1177,14 @@
     },
     methods: {
       handleEnter() {},
+      checkboxDisabled(gt) {
+        // Already-added garments (your existing branch) stay as-is
+        if (this.alreadyExist(gt)) return true;
+
+        // If we're at the limit, disable every *unselected* checkbox
+        const isSelected = this.garmentTypeId.includes(gt.id);
+        return !this.manufacturerId || (!isSelected && this.isAtLimit);
+      },
       addEmailField() {
         this.manufacturer.emails.push({ id: null, email: '' });
         this.addNewEmail = true;
@@ -1691,6 +1751,12 @@
               });
           }
         },
+      },
+      garmentTypeId(newVal) {
+        if (Array.isArray(newVal) && newVal.length > this.maxSelectable) {
+          // Keep the first 5; feel free to change trimming logic if you prefer last 5, etc.
+          this.garmentTypeId = newVal.slice(0, this.maxSelectable);
+        }
       },
     },
   };
