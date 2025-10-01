@@ -64,7 +64,10 @@
                 <div class="mb-2" v-else>
                   What is the name of the manufacturer would you like to add?
                 </div>
-                <div v-if="showAutocomplete">
+                <div
+                  v-if="showAutocomplete"
+                  class="flex-grow-1 d-flex align-center"
+                >
                   <v-autocomplete
                     clearable
                     style="max-width: 350px"
@@ -190,8 +193,11 @@
                       Yes
                     </v-btn>
                   </div>
+                  <div v-if="orderFormType" class="ml-3">
+                    {{ orderFormType }}
+                  </div>
                 </div>
-                <div v-else class="d-flex align-center">
+                <div v-else class="d-flex align-center flex-grow-1">
                   <span class="subtitle-1">{{ manufacturerName }}</span>
                   <v-icon
                     small
@@ -201,6 +207,9 @@
                   >
                     mdi-pencil
                   </v-icon>
+                  <div v-if="orderFormType" class="ml-3">
+                    {{ orderFormType }}
+                  </div>
                 </div>
                 <!-- </v-col> -->
                 <!-- <v-slide-y-reverse-transition>
@@ -318,7 +327,10 @@
               </v-card-text>
             </v-stepper-content>
             <v-stepper-content step="2">
-              <v-card-text v-if="!isVerified" id="add-garments">
+              <v-card-text
+                v-if="!isVerified && !hasPreloadCustomForm"
+                id="add-garments"
+              >
                 <div>
                   Which order forms would you like to add and customize for
                   {{ manufacturerName }}?
@@ -371,7 +383,10 @@
                 </div>
               </v-card-text>
               <v-card-text>
-                <v-row v-if="!isVerified" class="ml-n6">
+                <v-row
+                  v-if="!isVerified && !hasPreloadCustomForm"
+                  class="ml-n6"
+                >
                   <v-col
                     v-for="(column, columnIndex) in garmentArray"
                     :key="columnIndex"
@@ -860,7 +875,7 @@
             class="mr-2"
             :disabled="
               !manufacturerId ||
-              (!isVerified && !garmentTypeId.length) ||
+              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length) ||
               !isMfrLimited
             "
           >
@@ -931,6 +946,7 @@
         similarManufacturer: null,
         showAutocomplete: true,
         manufacturerName: null,
+        orderFormType: null,
         garmentTypeId: [],
         creating: false,
         rules: formInputRules,
@@ -940,6 +956,7 @@
         searchInput1: '',
         isGlobalAdmin: false,
         isVerified: false,
+        hasPreloadCustomForm: false,
         existingVerifiedManufacturer: [],
         manfAlreadyExist: false,
         selectedManufacturer: null,
@@ -1187,7 +1204,10 @@
         }
       },
       onManufacturerSelect(value) {
-        if (!value) return; // <-- Skip if value is empty/cleared
+        if (!value) {
+          this.orderFormType = null;
+          return; // <-- Skip if value is empty/cleared
+        }
         this.garmentTypeId = [];
         if (this.$refs.selectMfr) {
           this.$refs.selectMfr.blur();
@@ -1210,6 +1230,7 @@
         this.formStep = 1;
         this.manufacturerId = null;
         this.manufacturerName = '';
+        this.orderFormType = '';
         this.customName = '';
         this.prefix = '';
         this.searchInput = '';
@@ -1243,7 +1264,9 @@
       resetManf() {
         this.manufacturerId = null;
         this.manufacturerName = null;
+        this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
       },
       reset() {
         this.dialog = false;
@@ -1253,7 +1276,9 @@
         this.manufacturerId = null;
         this.garmentTypeId = [];
         this.manufacturerName = null;
+        this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
         this.mfrSelected = false;
         this.searchInput = null;
         this.addingOwnManufacturer = false;
@@ -1271,11 +1296,12 @@
           this.isGlobalAdmin = true;
         }
 
-        if (this.isVerified) {
+        if (this.isVerified || this.hasPreloadCustomForm) {
           data = {
             hasManagedForms: this.isVerified,
             storeId: vm.storeId,
             manufacturerId: vm.manufacturerId,
+            hasPreloadCustomForm: this.hasPreloadCustomForm,
           };
         } else {
           data = {
@@ -1488,6 +1514,7 @@
           shippingAddress: this.shippingAddress,
           fabricSourceIds: this.manuFabrics.map((el) => el.id),
           hasManagedForms: this.isVerified,
+          hasPreloadCustomForm: this.hasPreloadCustomForm,
         };
 
         this.addingManufacturer = true;
@@ -1595,6 +1622,7 @@
         this.manufacturerId = null;
         this.searchInput = '';
         this.selectMfr = false;
+        this.orderFormType = null;
 
         const tempIndex = this.manufacturers.findIndex(
           (m) => m.id === '__custom__'
@@ -1631,6 +1659,11 @@
           }
         });
       },
+      getOrderFormType(item) {
+        if (item.hasPreloadCustomForm) return 'Preloaded Custom Forms';
+        if (item.hasManagedForms) return 'Managed Forms';
+        return 'Default Forms';
+      },
     },
     watch: {
       async manufacturerId(value) {
@@ -1642,8 +1675,10 @@
             (el) => el.id === value
           );
           this.manufacturer = await this.getManufacturerInfo(manufacturer[0]);
+          this.orderFormType = this.getOrderFormType(manufacturer[0]);
           this.manufacturerName = manufacturer[0].name;
           this.isVerified = manufacturer[0].hasManagedForms;
+          this.hasPreloadCustomForm = manufacturer[0].hasPreloadCustomForm;
           this.shippingAddress = manufacturer[0].shippingAddress;
           this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
             this.manufacturerName
@@ -1663,6 +1698,7 @@
           this.manufacturer = null;
           this.manufacturerName = null;
           this.isVerified = false;
+          this.hasPreloadCustomForm = false;
         }
       },
       dialog: {
