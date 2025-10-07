@@ -75,6 +75,22 @@
                 <v-divider></v-divider>
                 <v-row class="my-4">
                   <v-col>
+                    <!-- Show last edited info if available -->
+                    <div
+                      v-if="item.lastEditedBy"
+                      class="text-caption grey--text text--darken-1 mb-2"
+                    >
+                      <template v-if="parseLastEdited(item.lastEditedBy)">
+                        <span>Last edited on</span>
+                        <DateSpan
+                          :date="parseLastEdited(item.lastEditedBy).date"
+                        />
+                        <span>
+                          by {{ parseLastEdited(item.lastEditedBy).user }}
+                        </span>
+                      </template>
+                    </div>
+
                     <v-card-title class="pt-0 px-0 pb-2">
                       Order Forms
                     </v-card-title>
@@ -650,6 +666,7 @@
       ref="mt"
       :showManuCode="showManuCode"
       @closed="$router.push('/settings?tab=manufacturers')"
+      @formUpdated="updateFormInTable"
     />
 
     <trimming-library-modal
@@ -676,6 +693,7 @@
   import { getOptions } from '@/utils/utils';
   import TrimmingLibraryModal from './TrimmingLibraryModal.vue';
   import DialogDeleteItem from '../../DialogDeleteItem.vue';
+  import DateSpan from '@/components/utility/DateSpan.vue';
 
   export default {
     components: {
@@ -684,6 +702,7 @@
       DeleteFormModal,
       TrimmingLibraryModal,
       DialogDeleteItem,
+      DateSpan,
     },
     props: {
       manu: {
@@ -1099,6 +1118,21 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        }
+      },
+      parseLastEdited(lastEditedBy) {
+        if (!lastEditedBy) return null;
+        const [user, dateStr] = lastEditedBy.split('|');
+        if (!user || !dateStr) return null;
+        return { user, date: dateStr };
+      },
+      updateFormInTable(updatedForm) {
+        const index = this.formsfortable.findIndex(
+          (f) => f.id === updatedForm.id
+        );
+        if (index !== -1) {
+          // Replace the old form with the new updated one
+          this.$set(this.formsfortable, index, updatedForm);
         }
       },
     },
