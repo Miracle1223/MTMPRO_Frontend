@@ -2838,6 +2838,7 @@
           const obj = { message: 'Order info updated', color: 'success' };
           this.$root.openSnackbar(obj);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -2937,6 +2938,7 @@
           this.closeFabricInfo();
           this.$emit('updateCard');
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -2958,6 +2960,7 @@
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3022,6 +3025,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3038,6 +3042,7 @@
           );
           return resp.data;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3279,6 +3284,7 @@
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3474,6 +3480,7 @@
           try {
             const resp = await vm.$http.post('measurement/master/solo', param);
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -3726,6 +3733,7 @@
               vm.loadingEMModal = false;
             }
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -3759,6 +3767,7 @@
             );
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3779,6 +3788,7 @@
             );
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3833,9 +3843,14 @@
                     ele.writeInContent = item.gtfs.writeInContent;
                     if (typeof ele.selected === 'number' && ele.selected >= 0) {
                       const selectedOption = ele.options.find(
-                        (option) => option.id === ele.selected
+                        (option) =>
+                          option.id === ele.selected ||
+                          option.displayOrder === ele.selected
                       );
-                      selectedOption.writeInContent = item.gtfs.writeInContent;
+                      if (item.gtfs.writeInContent && selectedOption) {
+                        selectedOption.writeInContent =
+                          item.gtfs.writeInContent;
+                      }
                     }
                   } else if (inputType === 'TRIMMING_LIBRARY') {
                     ele.selected = vm.setValueTrimmingLibrarySelectID(item);
@@ -4046,6 +4061,7 @@
             }
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4087,6 +4103,7 @@
           );
           this.updateCustomerToStore(resp);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4154,6 +4171,7 @@
             );
             vm.garmentInfoData = resp.data;
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -4200,6 +4218,7 @@
             return;
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4337,6 +4356,7 @@
             this.thirdFabric = false;
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
