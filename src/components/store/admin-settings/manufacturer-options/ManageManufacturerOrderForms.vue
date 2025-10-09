@@ -75,22 +75,6 @@
                 <v-divider></v-divider>
                 <v-row class="my-4">
                   <v-col>
-                    <!-- Show last edited info if available -->
-                    <div
-                      v-if="item.lastEditedBy"
-                      class="text-caption grey--text text--darken-1 mb-2"
-                    >
-                      <template v-if="parseLastEdited(item.lastEditedBy)">
-                        <span>Last edited on</span>
-                        <DateSpan
-                          :date="parseLastEdited(item.lastEditedBy).date"
-                        />
-                        <span>
-                          by {{ parseLastEdited(item.lastEditedBy).user }}
-                        </span>
-                      </template>
-                    </div>
-
                     <v-card-title class="pt-0 px-0 pb-2">
                       Order Forms
                     </v-card-title>
@@ -128,6 +112,21 @@
                     </v-card-text>
                   </v-col>
                   <v-col>
+                    <!-- Show last edited info if available -->
+                    <div v-if="item.lastEditedBy" class="mb-4 explainer">
+                      <v-icon size="19" class="mr-1" style="margin-top: -1px">
+                        mdi-account-edit
+                      </v-icon>
+                      <template v-if="parseLastEdited(item.lastEditedBy)">
+                        <span>Last edited by</span>
+                        <span>
+                          {{ parseLastEdited(item.lastEditedBy).user }} on
+                        </span>
+                        <DateSpan
+                          :date="parseLastEdited(item.lastEditedBy).date"
+                        />
+                      </template>
+                    </div>
                     <v-btn
                       v-if="item.garmentType"
                       @click.stop="
