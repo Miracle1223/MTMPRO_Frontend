@@ -129,7 +129,9 @@
                     v-for="(option, index) in getFieldOptions(item.fieldId)"
                     :key="index"
                     :value="
-                      item.fieldOptions.includes(option.value)
+                      option.id === undefined || option.id === null
+                        ? option.value
+                        : item.fieldOptions.includes(option.value)
                         ? option.value
                         : option.id
                     "
@@ -224,6 +226,7 @@
         return this.fields.find((field) => field.id === id)?.name || '';
       },
       getFieldOptions(id) {
+        console.log(this.item);
         const curField = this.curFields.find((i) => i.id == id);
         return curField
           ? curField.inputType == 'BOOLEAN'

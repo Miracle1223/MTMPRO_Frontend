@@ -193,6 +193,7 @@
             gta[42], // Topcoat 43
             gta[7], // Leather Jacket 8
             gta[37], // Bomber Jacket 38
+            gta[51], // Safari Jacket 52
             gta[41], // Raincoat 42
             gta[6], // Outerwear 7
           ],

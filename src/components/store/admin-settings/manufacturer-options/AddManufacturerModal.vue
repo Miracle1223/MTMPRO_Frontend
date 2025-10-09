@@ -58,10 +58,16 @@
                 <!-- Search and sign in -->
                 <!-- <v-row style="column-gap: 36px">
                   <v-col> -->
-                <div class="mb-2">
+                <div class="mb-2" v-if="!addingOwnManufacturer">
                   Which manufacturer would you like to add?
                 </div>
-                <div v-if="showAutocomplete">
+                <div class="mb-2" v-else>
+                  What is the name of the manufacturer would you like to add?
+                </div>
+                <div
+                  v-if="showAutocomplete"
+                  class="flex-grow-1 d-flex align-center"
+                >
                   <v-autocomplete
                     clearable
                     style="max-width: 350px"
@@ -155,7 +161,7 @@
                     class="mt-4 notice-info d-flex align-center py-2 px-3"
                     style="max-width: fit-content"
                   >
-                    <v-icon class="mr-2" size="17">mdi-information</v-icon>
+                    <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
                     <div class="notice-info-text">
                       You are adding your own manufacturer. Please make sure the
                       spelling is correct.
@@ -187,8 +193,11 @@
                       Yes
                     </v-btn>
                   </div>
+                  <div v-if="orderFormType" class="ml-3">
+                    {{ orderFormType }}
+                  </div>
                 </div>
-                <div v-else class="d-flex align-center">
+                <div v-else class="d-flex align-center flex-grow-1">
                   <span class="subtitle-1">{{ manufacturerName }}</span>
                   <v-icon
                     small
@@ -198,6 +207,9 @@
                   >
                     mdi-pencil
                   </v-icon>
+                  <div v-if="orderFormType" class="ml-3">
+                    {{ orderFormType }}
+                  </div>
                 </div>
                 <!-- </v-col> -->
                 <!-- <v-slide-y-reverse-transition>
@@ -284,7 +296,7 @@
                     style="max-width: 350px"
                     class="explainer notice-error error--text mt-4"
                   >
-                    TYou are already using this custom name for another
+                    You are already using this custom name for another
                     manufacturer.
                   </v-card-text>
                 </div>
@@ -315,9 +327,48 @@
               </v-card-text>
             </v-stepper-content>
             <v-stepper-content step="2">
-              <v-card-text v-if="!isVerified" id="add-garments">
-                Which order forms would you like to add and customize for
-                {{ manufacturerName }}?
+              <v-card-text
+                v-if="!isVerified && !hasPreloadCustomForm"
+                id="add-garments"
+              >
+                <div>
+                  Which order forms would you like to add and customize for
+                  {{ manufacturerName }}?
+                </div>
+
+                <v-card-text
+                  class="notice-info notice-info-text relative d-flex mt-3 mb-3 px-4 py-3"
+                  style="overflow: hidden"
+                >
+                  <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
+                  <!-- <v-progress-circular
+                      color="notice"
+                      size="24"
+                      width="3"
+                      :value="progressValue"
+                    ></v-progress-circular>
+                     -->
+
+                  <div class="notice-info-text">
+                    Add up to 5 garment forms to get started. Additional forms
+                    can be added after {{ manufacturerName }} is added to your
+                    account.
+                  </div>
+                  <!-- <div class="d-flex ml-auto">
+                      <strong>
+                        {{ selectedCount }}/{{ maxSelectable }} selected
+                      </strong>
+                    </div> -->
+
+                  <v-progress-linear
+                    :value="progressValue"
+                    height="4"
+                    color="#4b6e9e"
+                    stream
+                    class="absolute"
+                    style="bottom: 0; left: 0; right: 0"
+                  />
+                </v-card-text>
               </v-card-text>
               <v-card-text class="pt-2 pb-10" v-else id="preloaded">
                 Let us save you some time... MTMPRO will automatically load all
@@ -332,7 +383,10 @@
                 </div>
               </v-card-text>
               <v-card-text>
-                <v-row v-if="!isVerified" class="ml-n6">
+                <v-row
+                  v-if="!isVerified && !hasPreloadCustomForm"
+                  class="ml-n6"
+                >
                   <v-col
                     v-for="(column, columnIndex) in garmentArray"
                     :key="columnIndex"
@@ -368,6 +422,7 @@
                               :label="gt.name"
                               hide-details
                               color="primary"
+                              :disabled="checkboxDisabled(gt)"
                             ></v-checkbox>
                           </template>
                         </div>
@@ -820,7 +875,7 @@
             class="mr-2"
             :disabled="
               !manufacturerId ||
-              (!isVerified && !garmentTypeId.length) ||
+              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length) ||
               !isMfrLimited
             "
           >
@@ -891,6 +946,7 @@
         similarManufacturer: null,
         showAutocomplete: true,
         manufacturerName: null,
+        orderFormType: null,
         garmentTypeId: [],
         creating: false,
         rules: formInputRules,
@@ -900,6 +956,7 @@
         searchInput1: '',
         isGlobalAdmin: false,
         isVerified: false,
+        hasPreloadCustomForm: false,
         existingVerifiedManufacturer: [],
         manfAlreadyExist: false,
         selectedManufacturer: null,
@@ -919,6 +976,7 @@
         fabricSources: [],
         manuFabrics: [],
         selectMfr: false,
+        maxSelectable: 5,
       };
     },
     mounted() {
@@ -927,6 +985,16 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isMfrLimited', 'isPOEnabled']),
+      selectedCount(): number {
+        return Math.min(this.garmentTypeId.length, this.maxSelectable);
+      },
+      progressValue(): number {
+        // 5 items -> 100%, 1 item -> 20%, etc.
+        return this.selectedCount * (100 / this.maxSelectable);
+      },
+      isAtLimit(): boolean {
+        return this.garmentTypeId.length >= this.maxSelectable;
+      },
       //manufacturer list array
       sortedArray() {
         function compare(a, b) {
@@ -1010,6 +1078,7 @@
             gta[42], // Topcoat 43
             gta[7], // Leather Jacket 8
             gta[37], // Bomber Jacket 38
+            gta[51], // Safari Jacket 52
             gta[41], // Raincoat 42
             gta[6], // Outerwear 7
           ],
@@ -1108,6 +1177,14 @@
     },
     methods: {
       handleEnter() {},
+      checkboxDisabled(gt) {
+        // Already-added garments (your existing branch) stay as-is
+        if (this.alreadyExist(gt)) return true;
+
+        // If we're at the limit, disable every *unselected* checkbox
+        const isSelected = this.garmentTypeId.includes(gt.id);
+        return !this.manufacturerId || (!isSelected && this.isAtLimit);
+      },
       addEmailField() {
         this.manufacturer.emails.push({ id: null, email: '' });
         this.addNewEmail = true;
@@ -1127,7 +1204,10 @@
         }
       },
       onManufacturerSelect(value) {
-        if (!value) return; // <-- Skip if value is empty/cleared
+        if (!value) {
+          this.orderFormType = null;
+          return; // <-- Skip if value is empty/cleared
+        }
         this.garmentTypeId = [];
         if (this.$refs.selectMfr) {
           this.$refs.selectMfr.blur();
@@ -1150,6 +1230,7 @@
         this.formStep = 1;
         this.manufacturerId = null;
         this.manufacturerName = '';
+        this.orderFormType = '';
         this.customName = '';
         this.prefix = '';
         this.searchInput = '';
@@ -1183,7 +1264,9 @@
       resetManf() {
         this.manufacturerId = null;
         this.manufacturerName = null;
+        this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
       },
       reset() {
         this.dialog = false;
@@ -1193,7 +1276,9 @@
         this.manufacturerId = null;
         this.garmentTypeId = [];
         this.manufacturerName = null;
+        this.orderFormType = null;
         this.isVerified = false;
+        this.hasPreloadCustomForm = false;
         this.mfrSelected = false;
         this.searchInput = null;
         this.addingOwnManufacturer = false;
@@ -1211,11 +1296,12 @@
           this.isGlobalAdmin = true;
         }
 
-        if (this.isVerified) {
+        if (this.isVerified || this.hasPreloadCustomForm) {
           data = {
             hasManagedForms: this.isVerified,
             storeId: vm.storeId,
             manufacturerId: vm.manufacturerId,
+            hasPreloadCustomForm: this.hasPreloadCustomForm,
           };
         } else {
           data = {
@@ -1428,6 +1514,7 @@
           shippingAddress: this.shippingAddress,
           fabricSourceIds: this.manuFabrics.map((el) => el.id),
           hasManagedForms: this.isVerified,
+          hasPreloadCustomForm: this.hasPreloadCustomForm,
         };
 
         this.addingManufacturer = true;
@@ -1535,6 +1622,7 @@
         this.manufacturerId = null;
         this.searchInput = '';
         this.selectMfr = false;
+        this.orderFormType = null;
 
         const tempIndex = this.manufacturers.findIndex(
           (m) => m.id === '__custom__'
@@ -1571,6 +1659,11 @@
           }
         });
       },
+      getOrderFormType(item) {
+        if (item.hasPreloadCustomForm) return 'Preloaded Custom Forms';
+        if (item.hasManagedForms) return 'Managed Forms';
+        return 'Default Forms';
+      },
     },
     watch: {
       async manufacturerId(value) {
@@ -1582,8 +1675,10 @@
             (el) => el.id === value
           );
           this.manufacturer = await this.getManufacturerInfo(manufacturer[0]);
+          this.orderFormType = this.getOrderFormType(manufacturer[0]);
           this.manufacturerName = manufacturer[0].name;
           this.isVerified = manufacturer[0].hasManagedForms;
+          this.hasPreloadCustomForm = manufacturer[0].hasPreloadCustomForm;
           this.shippingAddress = manufacturer[0].shippingAddress;
           this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
             this.manufacturerName
@@ -1603,6 +1698,7 @@
           this.manufacturer = null;
           this.manufacturerName = null;
           this.isVerified = false;
+          this.hasPreloadCustomForm = false;
         }
       },
       dialog: {
@@ -1655,6 +1751,12 @@
               });
           }
         },
+      },
+      garmentTypeId(newVal) {
+        if (Array.isArray(newVal) && newVal.length > this.maxSelectable) {
+          // Keep the first 5; feel free to change trimming logic if you prefer last 5, etc.
+          this.garmentTypeId = newVal.slice(0, this.maxSelectable);
+        }
       },
     },
   };
