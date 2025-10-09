@@ -1716,6 +1716,7 @@
     History,
   } from 'tiptap-vuetify';
   import ItemListChip from './ItemListChip.vue';
+  import { createField } from '@/utils/apiService';
 
   export default {
     components: {
@@ -2501,7 +2502,7 @@
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
-            const resp = await vm.$http.post('/field', vm.field, options);
+            const resp = await createField(vm.field);
             const data = resp.data;
             if (vm.field.subSection) {
               let cloneFields = _.cloneDeep(vm.fields);
@@ -2530,8 +2531,16 @@
             vm.$root.openSnackbar(obj);
             vm.$emit('fieldCreated', data);
           } catch (error) {
+            let message = 'Something went wrong';
+
+            if (error.response && error.response.statusText) {
+              message = error.response.statusText;
+            } else if (error.message) {
+              message = error.message;
+            }
+
             const obj = {
-              message: `${error.response.statusText}`,
+              message,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
