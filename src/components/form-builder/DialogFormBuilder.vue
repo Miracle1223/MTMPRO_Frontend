@@ -453,7 +453,28 @@
         }
         vm.savingData = false;
       },
-      saveAndExit() {
+      async saveAndExit() {
+        const vm = this;
+        if (vm.prevItem?.id) {
+          let payload = {
+            formId: vm.prevItem?.id,
+            lastEditedBy:
+              vm.$auth.user['https://api.mtmpro.com/firstName'] +
+              ' ' +
+              vm.$auth.user['https://api.mtmpro.com/lastName'],
+          };
+          try {
+            const res = await vm.$http.post('/forms/lastEditedBy/', payload);
+            // emit updated form back to parent
+            this.$emit('formUpdated', res.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
         // this.save();
         setTimeout(() => {
           this.tab = 0;
