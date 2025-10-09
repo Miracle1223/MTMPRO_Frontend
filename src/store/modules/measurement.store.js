@@ -75,6 +75,7 @@ const actions = {
         color: 'error',
       };
       commit('snackbar/showMessage', obj, { root: true });
+      return false;
     }
   },
 };
