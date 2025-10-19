@@ -13,8 +13,12 @@ export async function createSectionField(fieldData) {
   return response;
 }
 
-export async function createField(fieldData) {
-  if (!fieldData.parentGarmentTypeId && !fieldData.isTopField) {
+export async function createField(fieldData, isMasterMeasurement = false) {
+  if (
+    !fieldData.parentGarmentTypeId &&
+    !fieldData.isTopField &&
+    !isMasterMeasurement
+  ) {
     throw new Error('Please referesh the page and try again.');
   }
 
