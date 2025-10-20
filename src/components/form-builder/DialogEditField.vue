@@ -2315,11 +2315,17 @@
         // this.showOptionTypes = true;
         this.isOpen = true;
       },
-      openForSave(field) {
+      async openForSave(field) {
         this.parseExtraField(field);
         this.field = Object.assign({}, field);
         // this.isOpen = true;
-        this.save(true);
+        await this.save(true);
+      },
+      async openForSaveForMeasurement(field) {
+        this.parseExtraField(field);
+        this.field = Object.assign({}, field);
+        // this.isOpen = true;
+        await this.save(true, false, true);
       },
       onFieldFocus() {
         this.isInputFieldFocused = true;
@@ -2391,7 +2397,11 @@
       removeOption(i) {
         this.field.options.splice(i, 1);
       },
-      async save(bCopy = false, bSaveTemplate = false) {
+      async save(
+        bCopy = false,
+        bSaveTemplate = false,
+        isMeasurementSave = false
+      ) {
         const vm = this;
         const options = {
           headers: {
@@ -2467,6 +2477,7 @@
             };
             vm.$root.openSnackbar(obj);
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${error.response.statusText}`,
               color: 'error',
@@ -2502,7 +2513,7 @@
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
-            const resp = await createField(vm.field);
+            const resp = await createField(vm.field, isMeasurementSave);
             const data = resp.data;
             if (vm.field.subSection) {
               let cloneFields = _.cloneDeep(vm.fields);
@@ -2531,6 +2542,7 @@
             vm.$root.openSnackbar(obj);
             vm.$emit('fieldCreated', data);
           } catch (error) {
+            console.error(error);
             let message = 'Something went wrong';
 
             if (error.response && error.response.statusText) {
