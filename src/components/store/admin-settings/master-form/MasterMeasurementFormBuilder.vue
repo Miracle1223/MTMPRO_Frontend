@@ -47,7 +47,7 @@
               :newFieldObject="newMsmntFieldObject"
               @deletefield="dfMeasurement"
               @updateSortOrder="updateMeasurementOrder"
-              @updatedSortOrder="save"
+              @updatedSortOrder="updateSortOrder"
               @preview-form="selectFieldInPreviewMode"
               @enable-preview="activePreviewMode"
               @publish-all="publishAll"
@@ -302,6 +302,44 @@
         const gttToFields = msmntGttToFields.concat(sectionGttToFields);
         let payload = {
           fields: gttToFields,
+        };
+        if (vm.$route.name === 'admin-settings') {
+          payload['parentManufacturerId'] = vm.parentGarInfo
+            ? vm.parentGarInfo.manufacturer.id
+            : null;
+          payload['storeId'] = vm.storeId;
+        }
+        try {
+          await vm.$http.put(
+            '/garment-type-templates/save-fields/' + vm.garmentTypeTemplateId,
+            payload,
+            options
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.savingData = false;
+      },
+      async updateSortOrder(fields) {
+        const vm = this;
+        vm.savingData = true;
+        const options = {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        };
+        const msmntGttToFields = fields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          return obj;
+        });
+        let payload = {
+          fields: msmntGttToFields,
         };
         if (vm.$route.name === 'admin-settings') {
           payload['parentManufacturerId'] = vm.parentGarInfo
