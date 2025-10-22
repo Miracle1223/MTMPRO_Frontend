@@ -2307,6 +2307,9 @@
           : this.garment.manufacturerId;
       },
       isPortalLockedGarment() {
+        if (!this.garmentInfoData['garment_number'] || !this.garmentnumber) {
+          return false;
+        }
         if (this.garment.garmentStatus !== 'locked') {
           return false;
         }
