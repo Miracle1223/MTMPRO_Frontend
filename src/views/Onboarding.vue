@@ -1,14 +1,20 @@
 <template>
   <v-container style="width: 100%; height: 100vh" class="pa-0">
     <v-row style="width: 100%; height: 100%" class="ma-0">
-      <v-col
+      <!-- <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
-        md="6"
+        md="4"
         class="onboarding-image"
-      ></v-col>
-      <v-col cols="12" md="6" class="d-flex align-center">
-        <v-card v-if="resetPassword" width="300" flat style="margin: 0 auto">
+      ></v-col> -->
+      <v-col cols="12" md="12" class="d-flex align-center onboarding-image">
+        <v-card
+          v-if="resetPassword"
+          width="300"
+          style="margin: 0 auto"
+          class="px-8 py-6"
+          elevation="6"
+        >
           <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ resetData.storeName }}
           </v-card-subtitle>
@@ -16,7 +22,7 @@
             Reset your password
           </v-card-title>
           <v-card-text>
-            <v-form autoComplete="nope" ref="form" v-model="valid">
+            <v-form autocomplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
                 <v-col class="col-md-12 py-0">
                   <!--New Password-->
@@ -65,17 +71,18 @@
         <v-card
           v-else-if="!expired"
           max-width="400"
-          flat
+          class="px-6 py-6"
           style="margin: 0 auto"
+          elevation="6"
         >
-          <v-card-subtitle class="caps text-center pb-0 grey--text">
+          <v-card-subtitle class="caps text-center pb-2 grey--text">
             {{ storeName }}
           </v-card-subtitle>
-          <v-card-title class="pt-0 pb-4 d-flex justify-center">
+          <v-card-title class="pt-0 pb-1 d-flex justify-center">
             Create Your Account
           </v-card-title>
-          <v-card-text class="py-0 pb-6 grey--text text-center caption">
-            All fields and profile photo are required
+          <v-card-text class="py-0 pb-2 grey--text text-center caption">
+            All fields and profile photo are required.
           </v-card-text>
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
@@ -87,8 +94,8 @@
                     <v-avatar size="120" class="elevation-0">
                       <v-icon
                         v-if="!uploadedImg"
-                        color="grey lighten-2"
-                        size="172"
+                        color="grey lighten-3"
+                        size="120"
                       >
                         mdi-account-circle
                       </v-icon>
@@ -122,7 +129,7 @@
                   </v-hover>
                   <div v-if="!uploadedImg" class="mt-2 mb-4">
                     <v-btn
-                      text
+                      outlined
                       class="primary--text text--darken-2"
                       @click="$refs.file.click()"
                     >
@@ -169,6 +176,7 @@
                     :rules="[rules.required, rules.minpwd]"
                     hint="Password must be at least 8 characters"
                     class="mt-0"
+                    autocomplete="new-password"
                   ></v-text-field>
 
                   <v-text-field
@@ -428,15 +436,17 @@
             !imageFile.name.endsWith('.heic')
           ) {
             const obj = {
-              message: 'Please select an image file',
+              message: 'Please select an image file.',
               color: 'info',
+              timeout: 5000,
             };
             this.$root.openSnackbar(obj);
           } else if (imageFile.size > MAX_IMAGE_SIZE) {
             const obj = {
               message:
-                'Image is too large! Please select a profile image under 7MB.',
+                'File is too large — please select an image 7 MB or less.',
               color: 'error',
+              timeout: 7000,
             };
             this.$root.openSnackbar(obj);
             // Optionally clear the file input
