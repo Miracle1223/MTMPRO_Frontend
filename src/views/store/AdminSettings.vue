@@ -200,12 +200,12 @@
         <v-card-text class="pt-0 pb-6 text-center" st>
           Please review this manufacturer's settings carefully
           <br />
-          to ensure accuracy and apply detailed preferences.
+          to ensure accuracy, and apply detailed preferences.
         </v-card-text>
         <v-card-actions class="justify-center pt-0 pb-7">
           <!-- <v-spacer></v-spacer> -->
           <v-btn @click="dialog = false">
-            Review Settings
+            Settings
             <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
           </v-btn>
         </v-card-actions>
