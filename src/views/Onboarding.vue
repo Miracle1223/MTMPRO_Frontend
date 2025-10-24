@@ -25,10 +25,8 @@
             <v-form autocomplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
                 <v-col class="col-md-12 py-0">
-                  <!--New Reset Password-->
-                  <!-- :rules="[rules.required, rules.minpwd]" -->
+                  <!-- New Reset Password -->
                   <v-text-field
-                    @input="checkPassword"
                     data-private
                     tabindex="3"
                     v-model="password"
@@ -36,9 +34,12 @@
                     :type="show1 ? 'text' : 'password'"
                     label="Create Password"
                     @click:append="show1 = !show1"
-                    :rules="[rules.required, rules.minpwd]"
-                    hint="Password must be at least 8 characters"
+                    :rules="[rules.required, passwordComplexityRule]"
+                    hint="Password must be at least 8 characters and include 1 uppercase, 1 lowercase, 1 number, and 1 special (!@#$%^&*)"
                     class="mt-0"
+                    validate-on-blur
+                    @input="checkNewPassword"
+                    @blur="passwordTouched = true"
                   ></v-text-field>
 
                   <v-text-field
@@ -50,6 +51,8 @@
                     @click:append="show2 = !show2"
                     :rules="[rules.required, confirmPwd]"
                     class="mt-0"
+                    validate-on-blur
+                    @blur="passwordTouched = true"
                   ></v-text-field>
                 </v-col>
               </v-row>
@@ -68,6 +71,7 @@
             </v-btn>
           </v-card-text>
         </v-card>
+
         <v-card
           v-else-if="!expired"
           max-width="400"
@@ -91,28 +95,14 @@
                   class="d-flex flex-column justify-center align-center w-100 pb-4"
                 >
                   <v-hover v-slot:default="{ hover }">
-                    <v-avatar size="120" class="elevation-0">
+                    <v-avatar size="110" class="elevation-0">
                       <v-icon
                         v-if="!uploadedImg"
                         color="grey lighten-3"
-                        size="120"
+                        size="110"
                       >
                         mdi-account-circle
                       </v-icon>
-                      <!-- <v-card
-                        height="100%"
-                        width="100%"
-                        v-show="hover"
-                        style="
-                          position: absolute;
-                          background-color: rgba(0, 0, 0, 0.3);
-                        "
-                        @click="$refs.file.click()"
-                      >
-                        <v-icon left color="white" size="24" class="d-flex"
-                          >mdi-pencil</v-icon
-                        ></v-card
-                      >-->
                       <input
                         type="file"
                         ref="file"
@@ -124,21 +114,24 @@
                         style="display: none"
                       />
                       <img v-if="uploadedImg" :src="uploadedImg" />
-                      <!-- <img v-else-if="!uploadedImg" src="/user_icon.webp" /> -->
                     </v-avatar>
                   </v-hover>
-                  <div v-if="!uploadedImg" class="mt-2 mb-4">
+                  <div class="mt-2 mb-4">
                     <v-btn
-                      outlined
+                      :outlined="!uploadedImg"
+                      :text="!!uploadedImg"
                       class="primary--text text--darken-2"
                       @click="$refs.file.click()"
                     >
-                      <v-icon left>mdi-tray-arrow-up</v-icon>
-                      Upload Profile Photo
+                      <v-icon left v-if="!uploadedImg">
+                        mdi-tray-arrow-up
+                      </v-icon>
+                      {{ !uploadedImg ? 'Upload Profile' : 'Change' }} Photo
                     </v-btn>
                   </div>
                 </div>
-                <!--Name-->
+
+                <!-- First Name -->
                 <v-col class="py-0" cols="12" sm="6" md="6">
                   <v-text-field
                     hide-details
@@ -148,8 +141,14 @@
                     label="First Name"
                     class="mb-4"
                     tabindex="1"
+                    @keydown.space="blockLeadingSpace('firstName', $event)"
+                    @paste="handleNamePaste('firstName', $event)"
+                    @input="handleNameInput('firstName', $event)"
+                    @blur="trimNameOnBlur('firstName')"
                   ></v-text-field>
                 </v-col>
+
+                <!-- Last Name -->
                 <v-col class="py-0" cols="12" sm="6" md="6">
                   <v-text-field
                     hide-details
@@ -159,12 +158,15 @@
                     v-model="lastName"
                     label="Last Name"
                     tabindex="2"
+                    @keydown.space="blockLeadingSpace('lastName', $event)"
+                    @paste="handleNamePaste('lastName', $event)"
+                    @input="handleNameInput('lastName', $event)"
+                    @blur="trimNameOnBlur('lastName')"
                   ></v-text-field>
                 </v-col>
 
                 <v-col class="col-md-12 py-0">
-                  <!--New Password-->
-
+                  <!-- New Password (Create Account) -->
                   <v-menu
                     v-model="showPasswordChecker"
                     :nudge-right="315"
@@ -185,13 +187,16 @@
                         :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
                         :type="show1 ? 'text' : 'password'"
                         @click:append="toggleShowPassword"
-                        :rules="[rules.required]"
+                        :rules="[rules.required, passwordComplexityRule]"
+                        validate-on-blur
                         @focus="showPasswordChecker = true"
-                        @blur="handlePasswordBlur"
+                        @blur="
+                          passwordTouched = true;
+                          handlePasswordBlur($event);
+                        "
                         @input="checkNewPassword"
                         class="mt-0"
                         autocomplete="new-password"
-                        hide-details="auto"
                       ></v-text-field>
                     </template>
 
@@ -201,6 +206,7 @@
                       :contains_uppercase="contains_uppercase"
                       :contains_number="contains_number"
                       :contains_eight_characters="contains_eight_characters"
+                      :contains_special="contains_special"
                     />
                   </v-menu>
 
@@ -213,6 +219,8 @@
                     @click:append="show2 = !show2"
                     :rules="[rules.required, confirmPwd]"
                     class="mt-0"
+                    validate-on-blur
+                    @blur="passwordTouched = true"
                   ></v-text-field>
                 </v-col>
               </v-row>
@@ -241,6 +249,7 @@
             </v-btn>
           </v-card-text>
         </v-card>
+
         <v-card v-else flat class="text-center" style="margin: 0 auto">
           <v-card-text class="text-center">
             This invitation is no longer available.
@@ -256,7 +265,7 @@
       center
       transition="slide-y-reverse-transition"
     >
-      <template v-slot:action="{ close, index, message, id }">
+      <template v-slot:action="{ close }">
         <v-btn text @click="close()" class="d-none">Close</v-btn>
       </template>
     </v-snackbars>
@@ -273,6 +282,9 @@
   import { mapActions } from 'vuex';
   import ImageCropperModal from '@/components/ImageCropper.vue';
   import PasswordChecker from '@/components/utility/PasswordChecker.vue';
+
+  // Allowed special characters set for validation & docs
+  const SPECIALS_REGEX = /[!@#$%^&*]/;
 
   export default {
     components: {
@@ -305,22 +317,36 @@
         contains_number: false,
         contains_uppercase: false,
         contains_lowercase: false,
+        contains_special: false, // NEW
         valid_password: false,
         creating: false,
         resetPassword: false,
         resetData: null,
         updating: false,
         showPasswordChecker: false,
+        passwordTouched: false, // track first blur to gate error messages
       };
     },
     computed: {
+      passwordIsComplex(): boolean {
+        return (
+          this.contains_lowercase &&
+          this.contains_uppercase &&
+          this.contains_number &&
+          this.contains_special && // NEW
+          this.contains_eight_characters
+        );
+      },
       fieldsComplete() {
+        // Require valid complexity + matching confirm + photo
         return (
           this.firstName &&
           this.lastName &&
           this.password &&
           this.confirmPassword &&
-          this.uploadedImg
+          this.uploadedImg &&
+          this.passwordIsComplex &&
+          this.password === this.confirmPassword
         );
       },
       fieldsCompleteNoPhoto() {
@@ -333,7 +359,13 @@
         );
       },
       passwordFieldsComplete() {
-        return this.password && this.confirmPassword;
+        // For reset-password form: require complexity + confirm match
+        return (
+          this.password &&
+          this.confirmPassword &&
+          this.passwordIsComplex &&
+          this.password === this.confirmPassword
+        );
       },
       confirmPwd() {
         return () =>
@@ -342,12 +374,78 @@
     },
     mounted() {
       this.getOnboardingData();
-      // this.confirmEmail();
     },
     methods: {
       ...mapActions({
         handleUserImageUpload: 'measurement/handleUserImageUpload',
       }),
+
+      // --- Name input guards ---
+      blockLeadingSpace(field: 'firstName' | 'lastName', e: KeyboardEvent) {
+        if (e.key !== ' ' && e.code !== 'Space') return;
+        const el = e.target as HTMLInputElement;
+        if (!el || el.selectionStart === 0) {
+          e.preventDefault();
+          return;
+        }
+        if (
+          typeof el.selectionStart === 'number' &&
+          typeof el.selectionEnd === 'number' &&
+          el.selectionStart === 0 &&
+          el.selectionEnd === (el.value ? el.value.length : 0)
+        ) {
+          e.preventDefault();
+        }
+      },
+      handleNamePaste(field: 'firstName' | 'lastName', e: ClipboardEvent) {
+        const clipboard = e.clipboardData?.getData('text') ?? '';
+        const sanitized = clipboard.replace(/^\s+/, '');
+        e.preventDefault();
+        const el = e.target as HTMLInputElement;
+        if (!el) {
+          (this as any)[field] = sanitized;
+          return;
+        }
+        const start = el.selectionStart ?? 0;
+        const end = el.selectionEnd ?? start;
+        const current = (this as any)[field] as string;
+        const next =
+          (current ?? '').slice(0, start) +
+          sanitized +
+          (current ?? '').slice(end);
+        (this as any)[field] = next;
+        this.$nextTick(() => {
+          const pos = start + sanitized.length;
+          el.setSelectionRange(pos, pos);
+        });
+      },
+      handleNameInput(field: 'firstName' | 'lastName', val: string) {
+        const sanitized = (val || '').replace(/^\s+/, '');
+        if (sanitized !== (this as any)[field]) {
+          (this as any)[field] = sanitized;
+        }
+      },
+      trimNameOnBlur(field: 'firstName' | 'lastName') {
+        const current = ((this as any)[field] || '') as string;
+        (this as any)[field] = current.replace(/\s+$/, '');
+      },
+
+      // --- Password validation helpers ---
+      passwordComplexityRule() {
+        if (!this.passwordTouched) return true;
+        return this.passwordIsComplex
+          ? true
+          : 'Password must be at least 8 characters and include 1 uppercase, 1 lowercase, 1 number, and 1 special character.';
+      },
+      checkNewPassword() {
+        const pw = this.password || '';
+        this.contains_lowercase = /[a-z]/.test(pw);
+        this.contains_uppercase = /[A-Z]/.test(pw);
+        this.contains_number = /\d/.test(pw);
+        this.contains_special = SPECIALS_REGEX.test(pw); // NEW
+        this.contains_eight_characters = pw.length >= 8;
+      },
+
       async getOnboardingData() {
         const vm = this;
         try {
@@ -367,11 +465,6 @@
           vm.storeId = resp.data.store.id;
         } catch (error) {
           vm.expired = true;
-          // const obj = {
-          //   message: `${error.response.statusText}`,
-          //   color: "error",
-          // };
-          // vm.openSnackbar(obj);
         }
       },
       openSnackbar(obj) {
@@ -385,7 +478,7 @@
       async createAccount() {
         const vm = this;
         try {
-          if (vm.$refs.form.validate() && vm.imgToUpload) {
+          if (vm.$refs.form.validate() && vm.imgToUpload && vm.fieldsComplete) {
             vm.creating = true;
             let picture = '';
             if (vm.imgToUpload) {
@@ -393,11 +486,10 @@
               if (image) {
                 picture = image.imgUrl;
               } else {
-                const obj = {
+                vm.openSnackbar({
                   message: `Error uploading image. Please try again.`,
                   color: 'error',
-                };
-                vm.openSnackbar(obj);
+                });
                 vm.creating = false;
                 return;
               }
@@ -414,110 +506,82 @@
                 picture,
               }
             );
-            const obj = {
-              message: 'Created successfully',
+            vm.openSnackbar({
+              message: 'Account created successfully. Redirecting to login...',
               color: 'info',
-            };
-            vm.openSnackbar(obj);
+            });
             vm.logout();
           }
         } catch (error) {
-          // vm.expired = true;
-          const obj = {
-            message: `${error.response.statusText}`,
+          vm.openSnackbar({
+            message: `${
+              error.response?.statusText ||
+              'Error creating account. Please contact support.'
+            }`,
             color: 'error',
-          };
-          vm.openSnackbar(obj);
+          });
         }
         vm.creating = false;
       },
       logout() {
-        this.$auth.logout({
-          returnTo: window.location.origin,
-        });
+        this.$auth.logout({ returnTo: window.location.origin });
         localStorage.removeItem('storeIdLocal');
         localStorage.removeItem('portalIdLocal');
         localStorage.removeItem('storeName');
         localStorage.removeItem('orderId');
       },
       onFileChange(fieldName, file) {
-        // Max size in bytes (7MB)
-        const MAX_IMAGE_SIZE = 7 * 1024 * 1024;
+        const MAX_IMAGE_SIZE = 7 * 1024 * 1024; // 7MB
         const imageFile = file[0];
         if (file.length > 0) {
           if (
             !imageFile.type.match('image.*') &&
             !imageFile.name.endsWith('.heic')
           ) {
-            const obj = {
+            this.openSnackbar({
               message: 'Please select an image file.',
-              // color: 'info',
               timeout: 5000,
-            };
-            this.openSnackbar(obj);
-            if (this.$refs.file) {
+            });
+            if (this.$refs.file)
               (this.$refs.file as HTMLInputElement).value = '';
-            }
           } else if (imageFile.size > MAX_IMAGE_SIZE) {
-            const obj = {
+            this.openSnackbar({
               message:
                 'File is too large — please select an image 7 MB or less.',
-              // color: 'error',
               timeout: 5000,
-            };
-            this.openSnackbar(obj);
-            // Optionally clear the file input
+            });
             this.uploadedImg = null;
             this.imgToUpload = null;
-            if (this.$refs.file) {
+            if (this.$refs.file)
               (this.$refs.file as HTMLInputElement).value = '';
-            }
           } else {
             const imageURL = URL.createObjectURL(imageFile);
             this.uploadedImg = imageURL;
             this.imgToUpload = imageFile;
             this.$refs.imageCropperModal.open(imageFile);
-            if (this.$refs.file) {
+            if (this.$refs.file)
               (this.$refs.file as HTMLInputElement).value = '';
-            }
           }
         }
       },
+
+      // (Legacy) not used for validation anymore.
       checkPassword() {
         const pw = this.password;
         this.password_length = pw.length;
-
-        if (this.password_length >= 6) {
-          this.contains_six_characters = true;
-        } else {
-          this.contains_six_characters = false;
-        }
-
-        if (this.contains_six_characters === true) {
-          this.valid_password = true;
-        } else {
-          this.valid_password = false;
-        }
+        this.valid_password = this.password_length >= 6;
       },
+
       toggleShowPassword() {
         this.show1 = !this.show1;
-        // Prevent menu from closing when toggling visibility
         this.showPasswordChecker = true;
       },
-      handlePasswordBlur(e) {
-        // Check if blur target is outside both the field and menu
+      handlePasswordBlur() {
         requestAnimationFrame(() => {
           const menuEl = this.$el.querySelector('.v-menu__content');
           if (menuEl && menuEl.contains(document.activeElement)) return;
           this.showPasswordChecker = false;
         });
-      },
-      checkNewPassword() {
-        const pw = this.password || '';
-        this.contains_lowercase = /[a-z]/.test(pw);
-        this.contains_uppercase = /[A-Z]/.test(pw);
-        this.contains_number = /\d/.test(pw);
-        this.contains_eight_characters = pw.length >= 8;
       },
 
       async updUserDetails(val, imageFile = null) {
@@ -532,26 +596,20 @@
           vm.updating = true;
           await vm.$http.post(
             `stores/user/reset-password?token=${vm.$route.query.token}`,
-            {
-              id: vm.resetData.userId,
-              password: vm.password,
-            }
+            { id: vm.resetData.userId, password: vm.password }
           );
-          const obj = {
+          vm.openSnackbar({
             message: 'Reset password successfully',
             color: 'info',
-          };
-          vm.openSnackbar(obj);
-          setTimeout(() => {
-            vm.logout();
-          }, 3000);
+          });
+          setTimeout(() => vm.logout(), 3000);
         } catch (error) {
-          // vm.expired = true;
-          const obj = {
-            message: `${error.response.statusText}`,
+          vm.openSnackbar({
+            message: `${
+              error.response?.statusText || 'Error resetting password'
+            }`,
             color: 'error',
-          };
-          vm.openSnackbar(obj);
+          });
         }
         vm.updating = false;
       },
