@@ -661,7 +661,7 @@
         field.name += ' (cloned)';
         field.sortOrder += 1;
         field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-        this.$refs.fieldModal.openForSaveForMeasurement(field);
+        this.$refs.fieldModal.openForSave(field);
       },
       fieldUpdate(field, changes) {
         let fields = field.isTopField
