@@ -25,7 +25,7 @@
             <v-form autocomplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
                 <v-col class="col-md-12 py-0">
-                  <!--New Password-->
+                  <!--New Reset Password-->
                   <!-- :rules="[rules.required, rules.minpwd]" -->
                   <v-text-field
                     @input="checkPassword"
@@ -164,20 +164,45 @@
 
                 <v-col class="col-md-12 py-0">
                   <!--New Password-->
-                  <v-text-field
-                    @input="checkPassword"
-                    data-private
-                    tabindex="3"
-                    v-model="password"
-                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="show1 ? 'text' : 'password'"
-                    label="Create Password"
-                    @click:append="show1 = !show1"
-                    :rules="[rules.required, rules.minpwd]"
-                    hint="Password must be at least 8 characters"
-                    class="mt-0"
-                    autocomplete="new-password"
-                  ></v-text-field>
+
+                  <v-menu
+                    v-model="showPasswordChecker"
+                    :nudge-right="315"
+                    transition="slide-x-transition"
+                    bottom
+                    right
+                    :close-on-content-click="false"
+                    :open-on-click="false"
+                    :close-on-click="false"
+                    :close-on-focus="false"
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="password"
+                        data-private
+                        tabindex="3"
+                        label="Create Password"
+                        :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                        :type="show1 ? 'text' : 'password'"
+                        @click:append="toggleShowPassword"
+                        :rules="[rules.required]"
+                        @focus="showPasswordChecker = true"
+                        @blur="handlePasswordBlur"
+                        @input="checkNewPassword"
+                        class="mt-0"
+                        autocomplete="new-password"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </template>
+
+                    <!-- PasswordChecker shown in floating menu -->
+                    <PasswordChecker
+                      :contains_lowercase="contains_lowercase"
+                      :contains_uppercase="contains_uppercase"
+                      :contains_number="contains_number"
+                      :contains_eight_characters="contains_eight_characters"
+                    />
+                  </v-menu>
 
                   <v-text-field
                     tabindex="4"
@@ -225,9 +250,8 @@
     </v-row>
 
     <v-snackbars
-      :messages.sync="messages"
+      :objects.sync="messages"
       color="rgba(0, 0, 0, 0.75)"
-      :timeout="2800"
       bottom
       center
       transition="slide-y-reverse-transition"
@@ -248,11 +272,13 @@
   import VSnackbars from 'v-snackbars';
   import { mapActions } from 'vuex';
   import ImageCropperModal from '@/components/ImageCropper.vue';
+  import PasswordChecker from '@/components/utility/PasswordChecker.vue';
 
   export default {
     components: {
       VSnackbars,
       ImageCropperModal,
+      PasswordChecker,
     },
     data() {
       return {
@@ -261,9 +287,6 @@
         replyTo: 'email@address.com',
         aliasId: '1234',
         messages: [],
-        snackbarMessage: null,
-        snackbarColor: null,
-        timeout: null,
         valid: false,
         firstName: '',
         lastName: '',
@@ -287,6 +310,7 @@
         resetPassword: false,
         resetData: null,
         updating: false,
+        showPasswordChecker: false,
       };
     },
     computed: {
@@ -351,22 +375,12 @@
         }
       },
       openSnackbar(obj) {
-        const vm = this;
-        vm.snackbarMessage = obj.message;
-        vm.snackbarColor = obj.color;
-        if (obj.timeout) {
-          vm.timeout = obj.timeout;
-        }
-        // vm.snackbarVisible = true;
-        this.messages.push(obj.message);
-        setTimeout(() => {
-          vm.resetSnackbar();
-        }, vm.timeout);
-      },
-      resetSnackbar() {
-        this.snackbarMessage = null;
-        this.snackbarColor = null;
-        this.timeout = 4000;
+        this.messages.push({
+          id: Date.now(),
+          message: obj.message,
+          color: obj.color || 'rgba(0, 0, 0, 0.75)',
+          timeout: obj.timeout || 2800,
+        });
       },
       async createAccount() {
         const vm = this;
@@ -437,26 +451,35 @@
           ) {
             const obj = {
               message: 'Please select an image file.',
-              color: 'info',
+              // color: 'info',
               timeout: 5000,
             };
-            this.$root.openSnackbar(obj);
+            this.openSnackbar(obj);
+            if (this.$refs.file) {
+              (this.$refs.file as HTMLInputElement).value = '';
+            }
           } else if (imageFile.size > MAX_IMAGE_SIZE) {
             const obj = {
               message:
                 'File is too large — please select an image 7 MB or less.',
-              color: 'error',
-              timeout: 7000,
+              // color: 'error',
+              timeout: 5000,
             };
-            this.$root.openSnackbar(obj);
+            this.openSnackbar(obj);
             // Optionally clear the file input
             this.uploadedImg = null;
             this.imgToUpload = null;
+            if (this.$refs.file) {
+              (this.$refs.file as HTMLInputElement).value = '';
+            }
           } else {
             const imageURL = URL.createObjectURL(imageFile);
             this.uploadedImg = imageURL;
             this.imgToUpload = imageFile;
             this.$refs.imageCropperModal.open(imageFile);
+            if (this.$refs.file) {
+              (this.$refs.file as HTMLInputElement).value = '';
+            }
           }
         }
       },
@@ -476,6 +499,27 @@
           this.valid_password = false;
         }
       },
+      toggleShowPassword() {
+        this.show1 = !this.show1;
+        // Prevent menu from closing when toggling visibility
+        this.showPasswordChecker = true;
+      },
+      handlePasswordBlur(e) {
+        // Check if blur target is outside both the field and menu
+        requestAnimationFrame(() => {
+          const menuEl = this.$el.querySelector('.v-menu__content');
+          if (menuEl && menuEl.contains(document.activeElement)) return;
+          this.showPasswordChecker = false;
+        });
+      },
+      checkNewPassword() {
+        const pw = this.password || '';
+        this.contains_lowercase = /[a-z]/.test(pw);
+        this.contains_uppercase = /[A-Z]/.test(pw);
+        this.contains_number = /\d/.test(pw);
+        this.contains_eight_characters = pw.length >= 8;
+      },
+
       async updUserDetails(val, imageFile = null) {
         if (imageFile) {
           this.uploadedImg = URL.createObjectURL(imageFile);
