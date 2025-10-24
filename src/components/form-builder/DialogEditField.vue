@@ -2308,7 +2308,9 @@
         } else {
           this.field = Object.assign({}, field);
         }
-        this.getTrimmingLibraries();
+        if (!this.isMMField) {
+          this.getTrimmingLibraries();
+        }
 
         this.addItemMode = false;
         this.isShowCharLimit = !!field.charLimit;
@@ -2320,12 +2322,6 @@
         this.field = Object.assign({}, field);
         // this.isOpen = true;
         await this.save(true);
-      },
-      async openForSaveForMeasurement(field) {
-        this.parseExtraField(field);
-        this.field = Object.assign({}, field);
-        // this.isOpen = true;
-        await this.save(true, false, true);
       },
       onFieldFocus() {
         this.isInputFieldFocused = true;
@@ -2397,11 +2393,7 @@
       removeOption(i) {
         this.field.options.splice(i, 1);
       },
-      async save(
-        bCopy = false,
-        bSaveTemplate = false,
-        isMeasurementSave = false
-      ) {
+      async save(bCopy = false, bSaveTemplate = false) {
         const vm = this;
         const options = {
           headers: {
@@ -2513,7 +2505,7 @@
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
-            const resp = await createField(vm.field, isMeasurementSave);
+            const resp = await createField(vm.field, this.isMMField);
             const data = resp.data;
             if (vm.field.subSection) {
               let cloneFields = _.cloneDeep(vm.fields);
