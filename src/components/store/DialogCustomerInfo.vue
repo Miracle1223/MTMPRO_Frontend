@@ -20,7 +20,14 @@
           max-width="250"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn text small class="mr-4" v-bind="attrs" v-on="on">
+            <v-btn
+              text
+              small
+              class="mr-4"
+              v-bind="attrs"
+              v-on="on"
+              id="customer-modal-settings"
+            >
               <v-icon left size="16">mdi-menu-down</v-icon>
               Settings
             </v-btn>

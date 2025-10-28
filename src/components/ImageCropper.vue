@@ -87,11 +87,55 @@
       },
       cropImage() {
         const { canvas } = this.$refs.cropper.getResult();
-        canvas.toBlob((blob) => {
-          this.imageFile = blob;
-          this.url = URL.createObjectURL(blob);
-          this.$emit('save', 'save-img', blob);
-          this.dialog = false;
+        // Compress image with quality of 0.8 and convert to JPEG format
+        canvas.toBlob(
+          (blob) => {
+            this.compressImage(blob).then((compressedBlob) => {
+              this.imageFile = compressedBlob;
+              this.url = URL.createObjectURL(compressedBlob);
+              this.$emit('save', 'save-img', compressedBlob);
+              this.dialog = false;
+            });
+          },
+          'image/jpeg',
+          0.8
+        );
+      },
+      async compressImage(blob) {
+        // Maximum width for the compressed image
+        const MAX_WIDTH = 1200;
+
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.src = URL.createObjectURL(blob);
+
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            // Calculate new dimensions while maintaining aspect ratio
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Convert to blob with compression
+            canvas.toBlob(
+              (compressedBlob) => {
+                URL.revokeObjectURL(img.src); // Clean up
+                resolve(compressedBlob);
+              },
+              'image/jpeg',
+              0.8 // 80% quality
+            );
+          };
         });
       },
     },
