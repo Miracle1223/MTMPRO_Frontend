@@ -2656,12 +2656,12 @@
                       title += ` (${item.measurementType})`;
                     }
 
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += ` (Skin+)`;
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += ` (Skin+)`;
+                    // }
 
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
@@ -2715,21 +2715,23 @@
                           }
                         });
                       } else {
-                        item.selectedItem.forEach((it, index1) => {
-                          if (it.isWriteInContentField) {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
+                        if (item.selectedItem) {
+                          item.selectedItem.forEach((it, index1) => {
+                            if (it.isWriteInContentField) {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += it.writeInContent + '\n';
+                            } else {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += '\n';
                             }
-                            value += it.writeInContent + '\n';
-                          } else {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
-                            }
-                            value += '\n';
-                          }
-                        });
+                          });
+                        }
                       }
                     }
                     //allowance
@@ -2862,12 +2864,12 @@
                     ) {
                       title += ` (${item.measurementType})`;
                     }
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += '\nSkin+';
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += '\nSkin+';
+                    // }
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
                     }
@@ -3151,12 +3153,12 @@
                           title += ` (${item.measurementType})`;
                         }
 
-                        if (
-                          this.showMeasurementType &&
-                          item.inputType === 'NUMERIC_ALLOWANCE'
-                        ) {
-                          title += ` (Skin+)`;
-                        }
+                        // if (
+                        //   this.showMeasurementType &&
+                        //   item.inputType === 'NUMERIC_ALLOWANCE'
+                        // ) {
+                        //   title += ` (Skin+)`;
+                        // }
 
                         if (item.name && item.mfCode) {
                           title += ` (${item.mfCode})`;
@@ -3367,12 +3369,12 @@
                         ) {
                           title += ` (${item.measurementType})`;
                         }
-                        if (
-                          this.showMeasurementType &&
-                          item.inputType === 'NUMERIC_ALLOWANCE'
-                        ) {
-                          title += '\n Skin+';
-                        }
+                        // if (
+                        //   this.showMeasurementType &&
+                        //   item.inputType === 'NUMERIC_ALLOWANCE'
+                        // ) {
+                        //   title += '\n Skin+';
+                        // }
                         if (item.name && item.mfCode) {
                           title += ` (${item.mfCode})`;
                         }

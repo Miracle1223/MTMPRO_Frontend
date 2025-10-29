@@ -726,7 +726,7 @@
               findGarmentmatch[0].form.push(...topFieldsData.form);
             }
             const tryonSizeField = this.tryonSizeFields.find(
-              (ele) => ele.garmentTypeId == el.parentGarmentType.id
+              (ele) => ele.garmentTypeId == el.parentGarmentType?.id
             );
             if (tryonSizeField && findGarmentmatch[0]?.form) {
               const lockedTryonSizeField =
