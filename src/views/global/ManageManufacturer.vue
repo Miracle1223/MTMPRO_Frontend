@@ -389,7 +389,7 @@
                       :items="trimmingLibraries"
                       hide-default-footer
                       :items-per-page="-1"
-                      no-data-text="No trimming libraries exist"
+                      no-data-text="No trimming libraries. Click 'Add Library' to create one."
                     >
                       <template v-slot:[`item.action`]="{ item }">
                         <v-btn
@@ -414,15 +414,20 @@
                       </template>
                     </v-data-table>
 
-                    <div class="mt-5">
+                    <div class="mt-5 d-flex" style="gap: 8px">
                       <v-btn
-                        depressed
                         class="primary--text"
                         id="new-form"
                         @click="$refs.trimmingLibraryModal.open()"
                       >
                         <v-icon left size="17" dark>mdi-plus</v-icon>
                         Add Library
+                      </v-btn>
+                      <v-btn @click="$refs.fieldToTrimmingLibraryModal.open()">
+                        <v-icon left size="17" dark>
+                          mdi-content-duplicate
+                        </v-icon>
+                        Create Library From Field
                       </v-btn>
                     </div>
                   </v-card-text>
@@ -635,7 +640,7 @@
                       :items="trimmingLibraries"
                       hide-default-footer
                       :items-per-page="-1"
-                      no-data-text="No trimming libraries exist"
+                      no-data-text="No trimming libraries. Click 'Add Library' to create one."
                     >
                       <template v-slot:[`item.action`]="{ item }">
                         <v-btn
@@ -660,15 +665,20 @@
                       </template>
                     </v-data-table>
 
-                    <div class="mt-5">
+                    <div class="mt-5 d-flex" style="gap: 8px">
                       <v-btn
-                        depressed
                         class="primary--text"
                         id="new-form"
                         @click="$refs.trimmingLibraryModal.open()"
                       >
                         <v-icon left size="17" dark>mdi-plus</v-icon>
                         Add Library
+                      </v-btn>
+                      <v-btn @click="$refs.fieldToTrimmingLibraryModal.open()">
+                        <v-icon left size="17" dark>
+                          mdi-content-duplicate
+                        </v-icon>
+                        Create Library From Field
                       </v-btn>
                     </div>
                   </v-card-text>
@@ -766,6 +776,11 @@
       :item="'library'"
       @remove="removeItem"
     />
+    <FieldToTrimmingLibraryModal
+      :manu="form"
+      ref="fieldToTrimmingLibraryModal"
+      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+    />
   </v-container>
 </template>
 
@@ -778,6 +793,7 @@
   import DialogDisconnectPortal from '@/components/store/DialogDisconnectPortal.vue';
   import TrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/TrimmingLibraryModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
+  import FieldToTrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/FieldToTrimmingLibraryModal.vue';
 
   const defaultForm = Object.freeze({
     name: '',
@@ -802,6 +818,7 @@
       DialogDisconnectPortal,
       TrimmingLibraryModal,
       DialogDeleteItem,
+      FieldToTrimmingLibraryModal,
     },
     data() {
       return {

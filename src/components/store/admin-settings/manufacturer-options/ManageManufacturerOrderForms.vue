@@ -435,10 +435,14 @@
           </v-data-table>
         </v-card>
 
-        <div class="mt-5">
+        <div class="mt-5 d-flex" style="gap: 8px">
           <v-btn id="new-form" @click="$refs.trimmingLibraryModal.open()">
             <v-icon left size="17" dark>mdi-plus</v-icon>
             Add Library
+          </v-btn>
+          <v-btn @click="$refs.fieldToTrimmingLibraryModal.open()">
+            <v-icon left size="17" dark>mdi-content-duplicate</v-icon>
+            Create Library From Field
           </v-btn>
         </div>
       </v-card-text>
@@ -681,6 +685,11 @@
       :item="'library'"
       @remove="removeItem"
     />
+    <FieldToTrimmingLibraryModal
+      :manu="manu"
+      ref="fieldToTrimmingLibraryModal"
+      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+    />
   </div>
 </template>
 
@@ -693,6 +702,7 @@
   import TrimmingLibraryModal from './TrimmingLibraryModal.vue';
   import DialogDeleteItem from '../../DialogDeleteItem.vue';
   import DateSpan from '@/components/utility/DateSpan.vue';
+  import FieldToTrimmingLibraryModal from './FieldToTrimmingLibraryModal.vue';
 
   export default {
     components: {
@@ -702,6 +712,7 @@
       TrimmingLibraryModal,
       DialogDeleteItem,
       DateSpan,
+      FieldToTrimmingLibraryModal,
     },
     props: {
       manu: {
