@@ -116,7 +116,6 @@
                 ></v-text-field>
 
                 <v-divider></v-divider>
-
                 <div
                   class="grey--text text--darken-1 font-italic text-subtitle-2 mt-2 ml-3"
                 >
