@@ -775,9 +775,10 @@
         if (item && item.id) {
           this.editing = true;
           this.field = _.cloneDeep(item);
-          if (item.options[0] && item.options[0]?.image) {
-            this.gallery = true;
-          }
+          const hasGalleryOption = item.options?.some(
+            (opt) => opt.itemType === 'SELECT' && opt.image
+          );
+          this.gallery = !!hasGalleryOption;
         }
         this.dialog = true;
         this.showOptionTypes = true;
