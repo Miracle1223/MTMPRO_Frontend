@@ -554,6 +554,9 @@
             (el) => el.id === parentId
           );
           if (fieldEl) {
+            fieldEl.parentGarmentTypeId = fieldEl.parentGarmentType
+              ? fieldEl.parentGarmentType.id
+              : null;
             let arrayEl = JSON.parse(fieldEl.wrapSection);
             arrayEl = arrayEl.filter((el) => el !== fieldId);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
