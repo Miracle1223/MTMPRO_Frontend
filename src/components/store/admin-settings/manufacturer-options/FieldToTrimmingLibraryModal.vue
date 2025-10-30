@@ -9,7 +9,7 @@
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
-            v-if="$auth.isGlobalAdmin && storeId == null"
+            v-if="$auth.isGlobalAdmin"
             class="text-capitalize mb-n2"
             label="Source"
             :items="sources"
@@ -21,9 +21,7 @@
           ></v-select>
           <!-- Store -->
           <v-autocomplete
-            v-if="
-              curSource == 'Account' && $auth.isGlobalAdmin && storeId == null
-            "
+            v-if="curSource == 'Account' && $auth.isGlobalAdmin"
             label="Account"
             :items="stores"
             item-text="name"
@@ -118,6 +116,11 @@
                 ></v-text-field>
 
                 <v-divider></v-divider>
+                <div
+                  class="grey--text text--darken-1 font-italic text-subtitle-2 mt-2 ml-3"
+                >
+                  Showing all Single Select Fields
+                </div>
 
                 <v-list
                   dense
@@ -280,7 +283,7 @@
       open() {
         this.dialog = true;
         this.resetForm();
-        if (this.$auth.isGlobalAdmin && this.storeId == null) {
+        if (this.$auth.isGlobalAdmin) {
           this.fetchStores();
         }
       },
@@ -289,7 +292,7 @@
         if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
           this.curSource = 'Account';
           this.isFirstOpen = false;
-          if (this.$auth.isGlobalAdmin && this.storeId == null) {
+          if (this.$auth.isGlobalAdmin) {
             this.curStore = null;
           } else {
             this.curStore = this.storeId;
