@@ -884,6 +884,8 @@
                     v-model="selectedLibraryId"
                     label="Trimming Library"
                     no-data-text="No libraries available"
+                    :error="hasError"
+                    :error-messages="errorMessages"
                   ></v-select>
                 </div>
                 <!-- <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
@@ -2409,6 +2411,18 @@
           vm.hasError = false;
           vm.errorMessages = '';
         }
+        // Validate trimming library selected
+        if (
+          vm.field.inputType === 'TRIMMING_LIBRARY' &&
+          vm.selectedLibraryId == null
+        ) {
+          vm.errorMessages = 'Please select a trimming library';
+          vm.hasError = true;
+          return;
+        } else {
+          vm.hasError = false;
+          vm.errorMessages = '';
+        }
         vm.loading = true;
         try {
           for (const opt of vm.field.options) {
@@ -2578,6 +2592,8 @@
         this.editing = false;
         this.isLogicEnabled = false;
         this.field.inputType = null;
+        this.errorMessages = '';
+        this.hasError = false;
       },
       async handleImgUpload(imagetobeuploaded) {
         const vm = this;
