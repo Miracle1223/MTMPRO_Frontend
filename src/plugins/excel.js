@@ -1938,6 +1938,13 @@ export class ExcelGenerator {
     return output;
   }
   UpdateCustomerURL(url) {
+    if (!url) {
+      return '';
+    }
+
+    if (url.indexOf('http://res.cloudinary.com/') == -1) {
+      return '';
+    }
     const dynamicWidth =
       'w_500,q_50,f_auto,e_auto_color,e_sharpen,e_blur_faces:500/';
     const position = url.indexOf('upload/') + 7;
@@ -1949,6 +1956,13 @@ export class ExcelGenerator {
     return output;
   }
   UpdateFabricURL(url) {
+    if (!url) {
+      return '';
+    }
+
+    if (url.indexOf('http://res.cloudinary.com/') == -1) {
+      return '';
+    }
     const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
     const position = url.indexOf('upload/') + 7;
     const output = [

@@ -1328,6 +1328,7 @@
         }
       },
       navToOrderDetail(order) {
+        console.log('hey, stress!!!!');
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       },
       formatDate(date) {
@@ -1474,7 +1475,6 @@
       async fetchOrders() {
         const vm = this;
         vm.loadCards = true;
-
         // const orderId = parseInt(localStorage.getItem("orderId"));
         try {
           const resp = await vm.$http.get(
@@ -2457,6 +2457,8 @@
       async removeItem() {
         const vm = this;
         this.setLoading(true);
+        console.log('hey, stress2');
+
         // const orderId = parseInt(localStorage.getItem("orderId"));
         try {
           const resp = await vm.$http.delete(
