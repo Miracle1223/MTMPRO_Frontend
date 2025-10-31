@@ -224,7 +224,6 @@
       },
       async navToOrderDetail(order, customer) {
         // localStorage.setItem("orderId", order.id);
-        console.log('hey, stress!');
         if (
           this.ongoingCustomer &&
           Object.keys(this.ongoingCustomer).length &&
@@ -238,7 +237,6 @@
       },
       async navToOrderDetailNewTab(order, customer) {
         // localStorage.setItem("orderId", order.id);
-        console.log('hey, stress!!');
         const ntLink = this.$router.resolve(
           `/orders/${this.storeId}/${order.aliasId}`
         );
