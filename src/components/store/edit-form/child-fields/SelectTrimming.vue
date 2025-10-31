@@ -576,6 +576,12 @@
         this.galleryView = arr[0] === 'gallery';
         this.gallerySize = arr[1] || 'md';
         // this.hint = arr[2] == "display";
+        if (field?.libraryOptions && Array.isArray(field?.libraryOptions)) {
+          const hasGalleryOption = field?.libraryOptions.some(
+            (opt) => opt.itemType === 'SELECT' && opt.image
+          );
+          this.galleryView = !!hasGalleryOption;
+        }
       },
       select(op, event) {
         if (event instanceof KeyboardEvent) {

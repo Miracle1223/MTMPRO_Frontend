@@ -1474,7 +1474,6 @@
       async fetchOrders() {
         const vm = this;
         vm.loadCards = true;
-
         // const orderId = parseInt(localStorage.getItem("orderId"));
         try {
           const resp = await vm.$http.get(
@@ -2457,6 +2456,7 @@
       async removeItem() {
         const vm = this;
         this.setLoading(true);
+
         // const orderId = parseInt(localStorage.getItem("orderId"));
         try {
           const resp = await vm.$http.delete(
