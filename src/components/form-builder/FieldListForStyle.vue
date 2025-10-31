@@ -739,6 +739,9 @@
             (el) => el.id === this.addFieldAfterInSection.id
           );
           if (fieldEl) {
+            fieldEl.parentGarmentTypeId = fieldEl.parentGarmentType
+              ? fieldEl.parentGarmentType.id
+              : null;
             const arrayEl = JSON.parse(fieldEl.wrapSection);
             arrayEl.splice(field.sortOrder - 1, 0, field.id);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
@@ -883,6 +886,9 @@
           },
         };
         try {
+          payload.parentGarmentTypeId = payload.parentGarmentType
+            ? payload.parentGarmentType.id
+            : null;
           await this.$http.put('/field/' + payload.id, payload, options);
           this.$nextTick(() => {
             this.updateDragSortOrder();

@@ -2527,6 +2527,10 @@
                 (el) => el.id === vm.field.parentSectionId
               );
               if (fieldParendEl) {
+                fieldParendEl.parentGarmentTypeId =
+                  fieldParendEl.parentGarmentType
+                    ? fieldParendEl.parentGarmentType.id
+                    : null;
                 let warpSectionEl = JSON.parse(fieldParendEl.wrapSection);
                 warpSectionEl.splice(vm.field.sortOrder, 0, data.id);
                 warpSectionEl = JSON.stringify(warpSectionEl);
