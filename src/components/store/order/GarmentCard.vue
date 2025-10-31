@@ -4452,6 +4452,13 @@
         );
       },
       updateFabricURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [

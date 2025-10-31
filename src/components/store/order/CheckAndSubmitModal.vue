@@ -1276,17 +1276,17 @@
                 'Content-Type': 'application/json',
                 Authorization: 'Bearer ' + this.$auth.accessToken,
               };
-              try {
-                await this.$http.post(
-                  `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-                  payload,
-                  { headers: headers }
-                );
-                this.submittingStatus.compilingAndEmailingSuccessCount++;
-              } catch (error) {
-                console.error('email', error);
-                this.submittingStatus.compilingAndEmailingFailureCount++;
-              }
+              // try {
+              //   await this.$http.post(
+              //     `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+              //     payload,
+              //     { headers: headers }
+              //   );
+              //   this.submittingStatus.compilingAndEmailingSuccessCount++;
+              // } catch (error) {
+              //   console.error('email', error);
+              //   this.submittingStatus.compilingAndEmailingFailureCount++;
+              // }
             }
             this.submittingStatus.compilingAndEmailing = this.submittingStatus
               .compilingAndEmailingFailureCount
