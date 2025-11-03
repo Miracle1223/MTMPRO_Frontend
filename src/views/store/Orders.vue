@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pt-2">Orders</v-card-title>
+      <v-card-title class="pt-2">Orders</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
