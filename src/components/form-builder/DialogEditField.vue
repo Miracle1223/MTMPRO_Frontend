@@ -2646,9 +2646,7 @@
         if (
           this.selectedLibrary &&
           this.selectedLibrary?.options &&
-          this.selectedLibrary.options.some(
-            (opt) => opt.itemType === 'SELECT' && opt.image
-          )
+          this.selectedLibrary.options.some((opt) => opt.image)
         ) {
           gallery = 'gallery';
         }
