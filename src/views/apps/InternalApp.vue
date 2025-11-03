@@ -413,7 +413,7 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-4">
-              <v-btn v-bind="attrs" v-on="on" text style="margin-top: 2px">
+              <v-btn v-bind="attrs" v-on="on" style="margin-top: 2px">
                 <v-icon left size="18">mdi-plus-circle</v-icon>
                 New
               </v-btn>
@@ -608,17 +608,6 @@
                 </v-list-item-icon>
                 <v-list-item-title>Account Settings </v-list-item-title>
               </v-list-item> -->
-              <v-list-item
-                v-if="$auth.isStoreAdmin || $auth.isStoreOwner"
-                href="https://mtmpro.slack.com"
-                target="_blank"
-                class="pl-4 pr-4"
-              >
-                <v-list-item-icon class="mr-2">
-                  <v-icon size="17">mdi-slack</v-icon>
-                </v-list-item-icon>
-                <v-list-item-title>Slack Community</v-list-item-title>
-              </v-list-item>
               <!-- <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-swap-horizontal</v-icon>
