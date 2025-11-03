@@ -578,7 +578,7 @@
         // this.hint = arr[2] == "display";
         if (field?.libraryOptions && Array.isArray(field?.libraryOptions)) {
           const hasGalleryOption = field?.libraryOptions.some(
-            (opt) => opt.itemType === 'SELECT' && opt.image
+            (opt) => opt.image && opt.image.trim() !== ''
           );
           this.galleryView = !!hasGalleryOption;
         }
