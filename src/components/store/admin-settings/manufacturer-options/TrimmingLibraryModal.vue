@@ -776,7 +776,7 @@
           this.editing = true;
           this.field = _.cloneDeep(item);
           const hasGalleryOption = item.options?.some(
-            (opt) => opt.itemType === 'SELECT' && opt.image
+            (opt) => opt.image && opt.image.trim() !== ''
           );
           this.gallery = !!hasGalleryOption;
         }
