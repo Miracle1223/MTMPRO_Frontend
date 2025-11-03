@@ -115,7 +115,7 @@
                     <!-- Show last edited info if available -->
                     <div v-if="item.lastEditedBy" class="mb-4 explainer">
                       <v-icon size="19" class="mr-1" style="margin-top: -1px">
-                        mdi-account-edit
+                        mdi-history
                       </v-icon>
                       <template v-if="parseLastEdited(item.lastEditedBy)">
                         <span>Last edited by</span>
