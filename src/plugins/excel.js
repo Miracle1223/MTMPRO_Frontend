@@ -2485,9 +2485,9 @@ export class ExcelGenerator {
           cell.alignment = { ...cell.alignment, wrapText: true };
 
           // Adjust column width
-          const partLength = part?.toString().length || 10;
+          const partLength = part?.toString().length || 3;
           sheet.getColumn(colIndex).width = Math.max(
-            sheet.getColumn(colIndex).width || 10,
+            sheet.getColumn(colIndex).width || 3,
             partLength + 2
           );
           if (part === '+' || part === '=' || part === '-') {
@@ -2731,12 +2731,12 @@ export class ExcelGenerator {
                   title += ` (${item.measurementType})`;
                 }
 
-                if (
-                  this.showMeasurementType &&
-                  item.inputType === 'NUMERIC_ALLOWANCE'
-                ) {
-                  title += ` (Skin+)`;
-                }
+                // if (
+                //   this.showMeasurementType &&
+                //   item.inputType === 'NUMERIC_ALLOWANCE'
+                // ) {
+                //   title += ` (Skin+)`;
+                // }
 
                 if (item.name && item.mfCode) {
                   title += ` (${item.mfCode})`;
@@ -2943,12 +2943,12 @@ export class ExcelGenerator {
                 ) {
                   title += ` (${item.measurementType})`;
                 }
-                if (
-                  this.showMeasurementType &&
-                  item.inputType === 'NUMERIC_ALLOWANCE'
-                ) {
-                  title += '\nSkin+';
-                }
+                // if (
+                //   this.showMeasurementType &&
+                //   item.inputType === 'NUMERIC_ALLOWANCE'
+                // ) {
+                //   title += '\nSkin+';
+                // }
                 if (item.name && item.mfCode) {
                   title += ` (${item.mfCode})`;
                 }
@@ -3174,10 +3174,21 @@ export class ExcelGenerator {
                 value = '';
               }
               let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
+              let splitedValueByComma = value.split(',');
               if (checkFunctionResult && checkFunctionResult.length == 5) {
                 addKeyValueParts(
                   title,
                   checkFunctionResult,
+                  orderRow,
+                  columnIndex
+                );
+              } else if (
+                splitedValueByComma &&
+                splitedValueByComma.length == 5
+              ) {
+                addKeyValueParts(
+                  title,
+                  splitedValueByComma,
                   orderRow,
                   columnIndex
                 );
@@ -3229,12 +3240,12 @@ export class ExcelGenerator {
                       title += ` (${item.measurementType})`;
                     }
 
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += ` (Skin+)`;
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += ` (Skin+)`;
+                    // }
 
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
@@ -3442,12 +3453,12 @@ export class ExcelGenerator {
                     ) {
                       title += ` (${item.measurementType})`;
                     }
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += '\n Skin+';
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += '\n Skin+';
+                    // }
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
                     }
@@ -3687,10 +3698,21 @@ export class ExcelGenerator {
                     value = '';
                   }
                   let checkFunctionResult = value.match(/[\d.]+|[+=\-*/]/g);
+                  let splitedValueByComma = value.split(',');
                   if (checkFunctionResult && checkFunctionResult.length == 5) {
                     addKeyValueParts(
                       title,
                       checkFunctionResult,
+                      orderRow,
+                      columnIndex
+                    );
+                  } else if (
+                    splitedValueByComma &&
+                    splitedValueByComma.length == 5
+                  ) {
+                    addKeyValueParts(
+                      title,
+                      splitedValueByComma,
                       orderRow,
                       columnIndex
                     );
