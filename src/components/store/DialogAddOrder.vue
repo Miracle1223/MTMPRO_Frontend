@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="370">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
       <v-card-title>Add Order</v-card-title>
       <v-card-text class="pt-0">
@@ -21,12 +21,16 @@
           prepend-inner-icon="mdi-magnify"
         >
           <template v-slot:no-data>
+            <v-card-text class="pb-0 pt-1 font-italic explainer grey--text">
+              Customer not found
+            </v-card-text>
+
             <v-list-item @click="goToClientPage()">
-              <v-list-item-icon class="mr-0">
-                <v-icon left size="17" color="primary">mdi-plus</v-icon>
+              <v-list-item-icon class="add-icon">
+                <v-icon left size="17" color="primary">mdi-account-plus</v-icon>
               </v-list-item-icon>
               <v-list-item-title>
-                <span class="primary--text">Add new customer</span>
+                <span class="primary--text">Add Customer</span>
               </v-list-item-title>
             </v-list-item>
           </template>
@@ -204,5 +208,9 @@
     .v-select__slot {
       padding-bottom: 3px !important;
     }
+  }
+  ::v-deep .add-icon {
+    margin-right: 3px !important;
+    margin-top: 10px !important;
   }
 </style>
