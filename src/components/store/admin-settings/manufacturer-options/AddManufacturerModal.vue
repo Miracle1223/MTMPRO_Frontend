@@ -1568,20 +1568,25 @@
             (el) => el.isSearchable === true && el.isGlobal === false
           );
 
+          console.log('hiddenManu', hiddenManufacturers);
+
           const lowerSearch = name.toLowerCase();
-          const splitSearch = lowerSearch.split(' ');
-          const firstWord = splitSearch[0];
-          const lastWord = splitSearch[splitSearch.length - 1];
 
           this.similarManufacturer = hiddenManufacturers.find((m) => {
             const mName = m.name.toLowerCase();
-            const mWords = mName.split(' ');
+
             return (
               mName.includes(lowerSearch) ||
-              mWords.some((word) => lowerSearch.includes(word)) ||
-              (mWords.includes(firstWord) && mWords.includes(lastWord))
+              mName
+                .split('')
+                .some(
+                  (_, index) =>
+                    mName.slice(index).startsWith(lowerSearch) ||
+                    mName.slice(0, index + 1).endsWith(lowerSearch)
+                )
             );
           });
+          console.log('similarManu', this.similarManufacturer);
         } catch (error) {
           this.$root.openSnackbar({
             message: `${error}`,
@@ -1667,22 +1672,21 @@
     },
     watch: {
       async manufacturerId(value) {
-        if (this.addingOwnManufacturer && value && value !== '__custom__') {
-          this.resetToSearch();
-        }
         if (typeof value === 'number') {
           const manufacturer = this.manufacturers.filter(
             (el) => el.id === value
           );
-          this.manufacturer = await this.getManufacturerInfo(manufacturer[0]);
-          this.orderFormType = this.getOrderFormType(manufacturer[0]);
-          this.manufacturerName = manufacturer[0].name;
-          this.isVerified = manufacturer[0].hasManagedForms;
-          this.hasPreloadCustomForm = manufacturer[0].hasPreloadCustomForm;
-          this.shippingAddress = manufacturer[0].shippingAddress;
-          this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
-            this.manufacturerName
-          );
+          if (manufacturer.length > 0) {
+            this.manufacturer = await this.getManufacturerInfo(manufacturer[0]);
+            this.orderFormType = this.getOrderFormType(manufacturer[0]);
+            this.manufacturerName = manufacturer[0].name;
+            this.isVerified = manufacturer[0].hasManagedForms;
+            this.hasPreloadCustomForm = manufacturer[0].hasPreloadCustomForm;
+            this.shippingAddress = manufacturer[0].shippingAddress;
+            this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
+              this.manufacturerName
+            );
+          }
         } else if (value === '__custom__') {
           this.manufacturerName = this.searchInput?.trim();
           this.manufacturer = {
