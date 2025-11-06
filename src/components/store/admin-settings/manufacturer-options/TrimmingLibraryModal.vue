@@ -779,6 +779,7 @@
             (opt) => opt.image && opt.image.trim() !== ''
           );
           this.gallery = !!hasGalleryOption;
+          this.gallerySize = item.extra?.trim() || 'md';
         }
         this.dialog = true;
         this.showOptionTypes = true;
@@ -964,6 +965,7 @@
         };
         vm.loading = true;
         this.field;
+        this.field.extra = this.gallerySize;
         try {
           for (const opt of vm.field.options) {
             if (opt.image instanceof File) {
