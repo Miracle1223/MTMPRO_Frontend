@@ -2643,14 +2643,17 @@
           this.field.hint = '';
         }
         let gallery = this.gallery ? 'gallery' : 'list';
+        let size = this.gallerySize;
         if (
           this.selectedLibrary &&
           this.selectedLibrary?.options &&
           this.selectedLibrary.options.some((opt) => opt.image)
         ) {
           gallery = 'gallery';
+          size = this.selectedLibrary?.extra?.trim()
+            ? this.selectedLibrary.extra
+            : 'md';
         }
-        const size = this.gallerySize;
         const display = this.isDisplaySearch ? 'display' : 'none';
         const showHint = this.isShowHint ? 'display' : 'none';
 
