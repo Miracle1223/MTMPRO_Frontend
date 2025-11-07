@@ -133,7 +133,7 @@
           class="error--text"
         >
           <v-icon left color="error">mdi-account-cancel-outline</v-icon>
-          Disable User
+          Deactivate User
         </v-btn>
       </v-card-text>
     </v-sheet>
