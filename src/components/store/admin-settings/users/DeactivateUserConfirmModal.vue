@@ -1,21 +1,24 @@
 <template>
-  <v-dialog v-model="dialog" max-width="430">
+  <v-dialog v-model="dialog" max-width="550" class="pa-1">
     <v-card class="pa-1">
-      <v-card-title>Disable User Account</v-card-title>
+      <v-card-title>Deactivate User Account</v-card-title>
       <v-card-text class="pt-0">
-        <div class="font-weight-bold grey--text text--darken-2 mb-4">
+        <div class="font-weight-bold mb-4">
           {{ fullName }}
         </div>
         <p>
-          This action will prevent {{ fullName }} from accessing MTMPRO. Their
-          name may still be visible on previous orders and garment histories.
+          This action will prevent {{ firstName }} from accessing MTMPRO. Their
+          name will remain on previous orders and garment histories.
         </p>
         <p>
           The user can be reactivated at any time if there are available user
-          seats available on your account.
+          seats on your account. Reactivating this user will not reassign them
+          to their original customers.
         </p>
-        <div>
-          What should happen when this user is deactivated?
+        <v-card class="pa-4 mt-4" outlined>
+          <v-card-text class="pa-0">
+            How should the user's customer assignments be handled?
+          </v-card-text>
           <v-radio-group
             v-model="deactivationOption"
             dense
@@ -24,88 +27,116 @@
           >
             <v-radio
               :value="'unassign'"
-              label="Unassign this user from every customer they’re assigned to."
+              :label="
+                'Unassign ' +
+                firstName +
+                ' from every customer they’re assigned to.'
+              "
               color="primary"
-              class="mt-6"
             />
             <v-radio
               :value="'reassign'"
-              label="Unassign this user and assign other users to the same customers."
+              :label="
+                'Unassign ' + firstName + ', and assign other user(s) instead.'
+              "
               color="primary"
             />
-            <v-card
-              flat
-              class="ml-8"
-              :disabled="deactivationOption === 'unassign'"
-            >
-              <div>Which user(s) should be assigned to the customers?</div>
-              <v-select
-                v-model="selectedUsers"
-                :items="users"
-                item-text="name"
-                item-value="id"
-                multiple
-                chips
-                deletable-chips
-                :disabled="deactivationOption === 'unassign'"
+            <v-slide-y-transition>
+              <v-card
+                flat
+                class="ml-8"
+                v-if="deactivationOption === 'reassign'"
               >
-                <template v-slot:selection="{ item, index }">
-                  <v-chip
-                    v-if="index < 3"
-                    close
-                    @click:close="removeUser(item)"
-                  >
-                    <v-avatar left>
-                      <v-img
-                        v-if="item.avatar"
-                        :src="item.avatar"
-                        alt="user avatar"
-                      ></v-img>
-                      <span v-else class="white--text">
-                        {{ item.noAvatar }}
-                      </span>
-                    </v-avatar>
-                    {{ item.name }}
-                  </v-chip>
-                  <span v-if="index === 3" class="grey--text text-caption">
-                    (+{{ selectedUsers.length - 3 }} others)
-                  </span>
-                </template>
-                <template v-slot:item="{ item }">
-                  <v-list-item-avatar>
-                    <v-img
-                      v-if="item.avatar"
-                      :src="item.avatar"
-                      alt="user avatar"
-                    ></v-img>
-                    <span v-else class="white--text">{{ item.noAvatar }}</span>
-                  </v-list-item-avatar>
-                  <v-list-item-content class="py-2">
-                    <v-list-item-title class="mb-1">
+                <div>Which user(s) will be assigned to the customers?</div>
+                <v-select
+                  v-model="selectedUsers"
+                  :items="users"
+                  item-text="name"
+                  item-value="id"
+                  multiple
+                  chips
+                  deletable-chips
+                  outlined
+                  :menu-props="{ offsetY: true, maxHeight: 300 }"
+                  hide-details
+                  class="custom-select"
+                >
+                  <!-- Selection chips (limit to 3 + summary) -->
+                  <template v-slot:selection="{ item, index }">
+                    <v-chip
+                      v-if="index < 3"
+                      close
+                      @click:close="removeUser(item)"
+                      small
+                    >
+                      <v-avatar left class="py-1" size="21">
+                        <v-img
+                          v-if="item.avatar"
+                          :src="item.avatar"
+                          alt="user avatar"
+                        ></v-img>
+                        <span v-else class="white--text">
+                          {{ item.noAvatar }}
+                        </span>
+                      </v-avatar>
                       {{ item.name }}
-                    </v-list-item-title>
-                    <v-list-item-subtitle>
-                      {{ item.email }}
-                    </v-list-item-subtitle>
-                  </v-list-item-content>
-                </template>
-              </v-select>
-            </v-card>
+                    </v-chip>
+                    <span v-if="index === 3" class="grey--text text-caption">
+                      (+{{ selectedUsers.length - 3 }} others)
+                    </span>
+                  </template>
+
+                  <!-- Dropdown list items with checkbox -->
+                  <template v-slot:item="{ item }">
+                    <v-list-item
+                      dense
+                      @click="toggleUser(item.id)"
+                      :value="item.id"
+                      class="user-list-item"
+                    >
+                      <v-list-item-action>
+                        <v-checkbox
+                          :input-value="selectedUsers.includes(item.id)"
+                          color="primary"
+                          hide-details
+                          dense
+                        ></v-checkbox>
+                      </v-list-item-action>
+
+                      <v-list-item-avatar size="28" class="mr-2 py-1">
+                        <v-img
+                          v-if="item.avatar"
+                          :src="item.avatar"
+                          alt="user avatar"
+                        ></v-img>
+                        <span v-else class="white--text">
+                          {{ item.noAvatar }}
+                        </span>
+                      </v-list-item-avatar>
+
+                      <v-list-item-content class="py-2">
+                        <v-list-item-title>{{ item.name }}</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </template>
+                </v-select>
+              </v-card>
+            </v-slide-y-transition>
           </v-radio-group>
-        </div>
+        </v-card>
       </v-card-text>
-      <v-card-actions>
+      <v-card-actions class="pt-8">
         <v-spacer></v-spacer>
-        <v-btn text @click="close()">Go Back</v-btn>
         <v-btn
           color="error"
           dark
-          depressed
           :loading="loading"
           @click="deactivate()"
+          class="mr-2"
         >
-          Confirm Deactivation
+          Deactivate User
         </v-btn>
+        <v-btn text @click="close()">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -137,6 +168,12 @@
         }
         return '';
       },
+      firstName() {
+        if (!this.user) return '';
+        if (this.user.firstName) return this.user.firstName;
+        if (this.user.name) return this.user.name.split(' ')[0];
+        return '';
+      },
     },
     methods: {
       open(user) {
@@ -145,6 +182,14 @@
         this.deactivationOption = 'unassign';
         this.getStoreUsers();
         this.selectedUsers = [];
+      },
+      toggleUser(id) {
+        const index = this.selectedUsers.indexOf(id);
+        if (index === -1) {
+          this.selectedUsers.push(id);
+        } else {
+          this.selectedUsers.splice(index, 1);
+        }
       },
       close() {
         this.dialog = false;
@@ -223,3 +268,28 @@
     },
   };
 </script>
+<style scoped>
+  .custom-select::v-deep .v-input__control .v-input__slot {
+    min-height: 42px !important;
+    max-height: unset !important;
+    height: 42px;
+    border-radius: 6px;
+  }
+
+  .custom-select::v-deep .v-menu__content {
+    margin-top: 6px !important; /* offsets menu below */
+  }
+  .user-list-item::v-deep .v-input--checkbox {
+    margin-right: 6px;
+  }
+  .custom-select::v-deep .v-chip {
+    margin-right: 2px;
+    padding-right: 8px;
+  }
+  .custom-select::v-deep .v-chip .v-avatar {
+    height: 19px !important;
+    min-width: 19px !important;
+    width: 19px !important;
+    margin-left: -9px;
+  }
+</style>
