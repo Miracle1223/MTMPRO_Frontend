@@ -1995,6 +1995,9 @@
         // isLogicField: "isLogicField",
       }),
 
+      selectableInputTypes() {
+        return this.menuInputTypes.filter((item) => !item.separator);
+      },
       menuInputTypes() {
         const q = (this.inputTypeSearch || '').trim().toLowerCase();
         // If no query, return original list untouched
@@ -2220,6 +2223,20 @@
         this.option.itemType = val;
       },
       handleClickInputType(newIndex) {
+        if (newIndex == null) {
+          if (this.field.inputType) {
+            const typeToRevertTo = this.field.inputType;
+            const indexToRevertTo = this.selectableInputTypes.findIndex(
+              (item) => item.type === typeToRevertTo
+            );
+            if (indexToRevertTo !== -1) {
+              this.$nextTick(() => {
+                this.curInputTypeIndex = indexToRevertTo;
+              });
+            }
+            this.showInputTypes = false;
+          }
+        }
         if (newIndex == null || !this.filteredInputTypes.length) return;
 
         this.curInputTypeIndex = newIndex;
