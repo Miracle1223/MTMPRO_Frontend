@@ -2148,6 +2148,7 @@
         const hasType = !!(this.field && this.field.inputType);
 
         if (!hasName && !hasType) {
+          this.showInputTypes = false;
           this.cancel(); // or: this.isOpen = false;
         } else {
           // Something is filled => just hide the input type menu
