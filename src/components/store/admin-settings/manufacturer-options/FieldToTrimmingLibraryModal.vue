@@ -57,14 +57,14 @@
               <v-list-item
                 v-bind="attrs"
                 v-on="on"
-                :disabled="item.hasPreloadCustomForm"
+                :disabled="item.hasManagedForms"
                 class="d-flex align-center justify-space-between"
               >
                 <v-list-item-content>
                   <v-list-item-title>{{ item.name }}</v-list-item-title>
                 </v-list-item-content>
 
-                <v-chip v-if="item.hasPreloadCustomForm" x-small label>
+                <v-chip v-if="item.hasManagedForms" x-small label>
                   Manufacturer Managed
                 </v-chip>
               </v-list-item>
