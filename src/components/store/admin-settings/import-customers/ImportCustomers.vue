@@ -28,7 +28,7 @@
             :items="importDetails"
             :loading="loading"
             sort-by="createdAt"
-            class="elevation-1"
+            class="elevation-1 pl-6"
           >
             <template v-slot:item.createdAt="{ item }">
               <DateSpan :date="item.createdDate" />
