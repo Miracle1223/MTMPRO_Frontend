@@ -23,6 +23,7 @@
             <v-tab href="#users">Users</v-tab>
             <v-tab href="#multi_stores">Locations</v-tab>
             <v-tab href="#billing">Billing</v-tab>
+            <v-tab href="#import_customers">Import Customers</v-tab>
           </v-card>
 
           <v-tabs-items :value="tab" class="pt-1">
@@ -34,6 +35,13 @@
             </v-tab-item>
             <v-tab-item value="multi_stores" class="mb-10" :transition="false">
               <multi-stores ref="multiStores"></multi-stores>
+            </v-tab-item>
+            <v-tab-item
+              value="import_customers"
+              class="mb-10"
+              :transition="false"
+            >
+              <import-customers ref="import_customers"></import-customers>
             </v-tab-item>
             <v-tab-item value="billing" class="mb-10" :transition="false">
               <manage-billing ref="billing"></manage-billing>
@@ -61,6 +69,7 @@
   import ManageAccountOption from '@/components/store/admin-settings/account-options/ManageAccountOption';
   import ManageBilling from '@/components/store/account-settings/ManageBilling';
   import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
+  import ImportCustomers from '@/components/store/admin-settings/import-customers/ImportCustomers.vue';
 
   export default {
     name: 'AdminSettings',
@@ -70,6 +79,7 @@
       ManageAccountOption,
       ManageBilling,
       GeneralSettings,
+      ImportCustomers,
     },
     data() {
       return {

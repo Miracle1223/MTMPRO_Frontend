@@ -47,7 +47,8 @@
     "vue-web-cam": "^1.9.0",
     "vuedraggable": "^2.23.2",
     "vuetify": "^2.6.10",
-    "vuex": "^3.1.2"
+    "vuex": "^3.1.2",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@mdi/font": "^6.5.95",
