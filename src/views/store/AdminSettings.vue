@@ -27,7 +27,7 @@
               ></v-text-field>
             </div>
             <!-- list -->
-            <v-list dense class="padded py-0 menu-type">
+            <v-list dense class="padded py-0 vertical-menu-tabs">
               <v-list-item-group :value="selectedItem" :mandatory="!search">
                 <div
                   v-for="(menuItem, i) in filteredMenuItems"
@@ -61,9 +61,11 @@
                       <v-list-item-icon>
                         <v-icon
                           :color="
-                            selectedItem === menuItem.path ? undefined : 'grey'
+                            selectedItem === menuItem.path
+                              ? 'primary-darken-1'
+                              : 'grey'
                           "
-                          size="16"
+                          size="17"
                         >
                           {{ menuItem.icon }}
                         </v-icon>
@@ -558,24 +560,4 @@
     },
   };
 </script>
-<style scoped lang="scss">
-  ::v-deep .v-list-item {
-    padding-left: 14px;
-    position: relative;
-    &.v-list-item--active .item-tab {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      top: 0;
-      width: 3px;
-      height: 100%;
-      background-color: var(--v-primary-base);
-      z-index: 1;
-    }
-  }
-
-  .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
-    margin-right: 16px;
-  }
-</style>
+<style scoped lang="scss"></style>

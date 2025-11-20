@@ -19,9 +19,11 @@ $notice-background-blue: #f2f8fe;
 
 //GLOBALS
 $border-radius-root: 6px; //3px
-$body-font-family: 'Roboto', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC' !default;
+$body-font-family: 'Roboto', sans-serif, 'Noto Sans', 'Noto Sans JP',
+  'Noto Sans SC', 'Noto Sans TC' !default;
 // $body-font-family: "Roboto", sans-serif !default;
-$header-font-family: 'Montserrat', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC' !default;
+$header-font-family: 'Montserrat', sans-serif, 'Noto Sans', 'Noto Sans JP',
+  'Noto Sans SC', 'Noto Sans TC' !default;
 // $header-font-family: "Cormorant", sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
@@ -44,6 +46,7 @@ $btn-letter-spacing: 0.03rem;
 $btn-text-transform: none !default;
 $btn-outline-border-width: 1px !default;
 $btn-focus-opacity: 0.3 !default; //.24 default
+$btn-font-size: 0.8749rem !default; //0.875rem default
 
 //ICONS
 $icon-size: 19px !default;
@@ -56,6 +59,13 @@ $tooltip-padding: 4px 8px !default;
 
 //FORMS
 // $text-field-outlined-fieldset-border-width: 1px !default; //border width
+// $text-field-font-size: 0.8749rem !default; //0.875rem default
+// $text-field-label-font-weight: 400 !default; //500 default
+// $text-field-label-letter-spacing: 0.014rem !default; //0.014rem
+
+$list-item-font-size: 0.8749rem !default; //0.875rem default
+$list-item-font-weight: 400 !default; //500 default
+$list-item-letter-spacing: 0.014rem !default; //0.014rem
 
 //CARDS
 //card titles
@@ -64,7 +74,10 @@ $card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;
 
-$card-text-font-size: 0.875rem; //card text
+$card-text-font-size: 0.8749rem; //card text
+$card-text-letter-spacing: -0.014rem;
+$card-text-line-height: 1.6rem;
+$card-text-color: rgba(0, 0, 0, 0.56) !default;
 
 //modal titles
 $dialog-card-text-padding: 16px 24px !default; //0 24px 20px !default;
