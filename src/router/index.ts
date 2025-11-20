@@ -20,11 +20,7 @@ const localRoutes = [
     name: 'home',
     // redirect: "/home",
     // component: Landing,
-    // beforeEnter: checkLoginGuard
     beforeEnter: authGuard,
-    // redirect: to => {
-
-    // }
   },
   {
     path: '/profile',
@@ -56,8 +52,8 @@ const routes = [
 ];
 // import InternalApp from "@/views/InternalApp.vue";
 // import PdfGen from "@/views/PdfGen.vue";
-// import { supportSiteGuard } from "@/utils/supportSite";
-// import SupportSiteComponent from "./SupportSiteComponent.vue";
+import { HashToSupportSiteGuard } from '@/utils/siteGateLink';
+// import SupportSiteComponent from './SupportSiteComponent.vue';
 const newR = [
   {
     path: '/pdf-gen',
@@ -92,10 +88,10 @@ const newR = [
     component: () => import('@/views/apps/InternalApp.vue'),
     children: routes,
   },
-  // {
-  //   path: "/support-site",
-  //   beforeEnter: multiguard([authGuard, supportSiteGuard]),
-  // },
+  {
+    path: '/support-site',
+    beforeEnter: multiguard([authGuard, HashToSupportSiteGuard]),
+  },
 ];
 const router = new VueRouter({
   mode: 'history',
