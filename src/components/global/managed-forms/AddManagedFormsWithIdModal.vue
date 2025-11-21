@@ -55,7 +55,6 @@
 </template>
 
 <script lang="ts">
-  import { openSupportSite } from '@/utils/supportSite.js';
   import { mapGetters } from 'vuex';
   import Axios from 'axios';
   import { formInputRules } from '@/utils/utils.js';
@@ -85,7 +84,6 @@
       ...mapGetters(['storeId']),
     },
     methods: {
-      openSupportSite,
       open() {
         this.dialog = true;
       },
