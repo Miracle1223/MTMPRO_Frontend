@@ -4,22 +4,20 @@
       <v-card-title class="headline">Master Measurements</v-card-title>
       <v-card-text>
         <p class="mb-4">
-          The Master Measurements feature allows you to create a custom order
-          form that captures and organizes customer measurements independently
-          of any garments.
+          Create a custom order form that captures and organizes customer
+          measurements independently of any garments.
         </p>
         <p>
-          When customer measurements are added to the Master Measurements form,
-          they can be copied to any garments in your account using the
-          <router-link to="?tab=connectedMeasurements" class="underline">
-            Connected Measurements
-          </router-link>
+          When measurements are added to the Master Measurements form, they can
+          be automatically copied to any garments from any manufacturer using
+          the
+          <!-- prettier-ignore -->
+          <router-link to="?tab=connectedMeasurements" class="underline">Connected Measurements</router-link>
           feature.
         </p>
         <p>
-          When this feature is enabled, a button to open the Master Measurements
-          form will appear on the Customer Profile under the 'Measurements' tab,
-          as well as on the Order screen.
+          If enabled, a 'Master Measurements' button will appear on the Customer
+          Profile under the Measurements tab, as well as on the Order screen.
         </p>
       </v-card-text>
       <v-row>

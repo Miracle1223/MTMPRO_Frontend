@@ -3,17 +3,6 @@
     <v-card>
       <v-card-title class="pb-3">
         Lock {{ multiple ? 'Multiple' : '' }} Garment
-        <!-- <v-spacer></v-spacer>
-        <v-btn
-          plain
-          icon
-          :ripple="false"
-          @click="openSupportSite('https://support.mtmpro.com/54')"
-        >
-          <v-icon size="20">
-            mdi-help-circle-outline
-          </v-icon>
-        </v-btn> -->
       </v-card-title>
       <v-card-text class="pt-0 pb-10">
         This action will create a permanent record of this garment. Once a
