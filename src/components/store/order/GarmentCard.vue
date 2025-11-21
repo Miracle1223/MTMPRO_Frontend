@@ -1783,6 +1783,7 @@
       :customerName="customerName"
       :templates="templates"
       :fabricSources="fabricSourcesForGarment"
+      :trimmingLibraries="trimmingLibraries"
       @close="close"
       ref="editDesign"
     />
@@ -1798,6 +1799,7 @@
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
       :activeProfileIds="activeProfileIds"
+      :trimmingLibraries="trimmingLibraries"
       @linked-applied="updateChildFields"
       @replace-fields="
         $emit('updateActiveProfileIds', garment.id);
@@ -2040,6 +2042,7 @@
           isStockFabric: false,
         },
         curStatusRef: null,
+        trimmingLibraries: [],
         mBookendTop: _.cloneDeep(mBookendTop),
         isPreviewLoading: false,
         // mBookendBottom: _.cloneDeep(mBookendBottom),
@@ -3059,6 +3062,7 @@
         vm.loadingEDModal = true;
         vm.styleLoading = true;
         try {
+          vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
           vm.fetchTemplates(item.form.manufacturer);
           const gtfs = await vm.getGTFS();
           this.gtfsData = gtfs;
@@ -3102,6 +3106,10 @@
                       mapel.inputType === 'SINGLE_SELECT' &&
                       gtfsel.value
                     ) {
+                      mapel.options = this.expandTrimmingLibraries(
+                        mapel.options,
+                        this.trimmingLibraries
+                      );
                       const gtfselArray = gtfsel.value.split('->');
                       let selectedArray = [];
                       mapel.options.forEach((optionsel, i) => {
@@ -3192,6 +3200,10 @@
                         mapel['selected'] = selectedArray;
                         parseWriteInContentForMultiSelect(mapel, gtfsel);
                       } else if (mapel.inputType === 'SINGLE_SELECT') {
+                        mapel.options = this.expandTrimmingLibraries(
+                          mapel.options,
+                          this.trimmingLibraries
+                        );
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
                         mapel.options.forEach((optionsel, i) => {
@@ -3259,6 +3271,36 @@
       },
       close() {
         this.$emit('closeEditDesign');
+      },
+      async getTrimmingLibraries(params) {
+        const vm = this;
+        let payload;
+        if (vm.garment?.form && vm.garment?.form?.manufacturer) {
+          payload = {
+            manufacturerId: vm.garment.form.manufacturer.id,
+          };
+        } else if (
+          this.garment.garmentStatus === 'locked' &&
+          this.garment.lockedData
+        ) {
+          payload = {
+            manufacturerId: vm.garment?.manufacturerId,
+          };
+        }
+
+        if (!params) {
+          payload.storeId = vm.storeId;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
       handleEditMeasurementsPrompt(item) {
         this.openEMModal(this.garment, item);
@@ -3802,6 +3844,7 @@
       async openEMModal(item, emFor, bLinked) {
         const vm = this;
         vm.measureLoading = true;
+        vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
         const gtfs = await vm.getGTFS();
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fetchMeasurementTemplates(item.form.manufacturer);
@@ -3841,6 +3884,10 @@
                     ele.gtfsId = item.gtfs.id;
                     parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === 'SINGLE_SELECT') {
+                    item.field.options = this.expandTrimmingLibraries(
+                      item.field.options,
+                      this.trimmingLibraries
+                    );
                     ele.selected = vm.setValueSingleselectID(item);
                     ele.gtfsId = item.gtfs.id;
                     ele.writeInContent = item.gtfs.writeInContent;
@@ -3978,6 +4025,10 @@
                       ele.selected = vm.setValueMultiselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'SINGLE_SELECT') {
+                      item.field.options = this.expandTrimmingLibraries(
+                        item.field.options,
+                        this.trimmingLibraries
+                      );
                       ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'TRIMMING_LIBRARY') {
@@ -4275,6 +4326,37 @@
       },
       fetchData() {
         this.$emit('updateCard');
+      },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
       },
       async fetchFabricSourceInfo() {
         const vm = this;
