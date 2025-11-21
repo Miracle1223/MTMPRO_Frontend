@@ -359,6 +359,10 @@
         type: Boolean,
         default: false,
       },
+      trimmingLibraries: {
+        type: Array,
+        default: () => [],
+      },
     },
     data() {
       return {
@@ -381,7 +385,6 @@
       };
     },
     mounted() {
-      this.setDefault();
       if (!this.bTemplate && !this.previewMode) {
         this.setLinkedItem();
       }
@@ -400,6 +403,19 @@
       this.item.options.sort((a, b) => {
         return a.displayOrder - b.displayOrder;
       });
+
+      // expand trimming libraries
+      if (
+        Array.isArray(this.trimmingLibraries) &&
+        this.trimmingLibraries.length
+      ) {
+        this.item.options = this.expandTrimmingLibraries(
+          this.item.options,
+          this.trimmingLibraries
+        );
+      }
+
+      this.setDefault();
       if (this.galleryView) {
         this.selectOptions = getSelectOptionItems(this.item.options);
       }
@@ -556,6 +572,38 @@
           return this.curLinkedField;
         });
       },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
+      },
+
       isLinkedOption(op) {
         if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
           return;
