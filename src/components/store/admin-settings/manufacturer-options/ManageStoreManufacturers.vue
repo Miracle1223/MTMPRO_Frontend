@@ -4,7 +4,7 @@
     <v-card-text>
       Add manufacturers and garments, and customize order forms, fabric setup,
       and order submission preferences.
-      <help-link path="knowledge-base/how-secure-is-my-password/"></help-link>
+      <!-- <help-link path="knowledge-base/how-secure-is-my-password/"></help-link> -->
     </v-card-text>
     <div class="px-6">
       <div class="d-flex align-start">
