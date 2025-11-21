@@ -1,206 +1,172 @@
 <template>
   <div>
-    <v-row>
-      <v-col class="col-md-12">
-        <v-card flat>
-          <v-row>
-            <v-col class="pa-0 col-md-5">
-              <v-card-text class="text-right">
-                <img src="/setup.webp" style="width: 300px; height: auto" />
-              </v-card-text>
-            </v-col>
-            <v-col class="pa-0">
+    <v-card flat class="mb-12">
+      <v-card-title class="headline px-0">
+        <v-icon size="24" class="mr-2" color="grey darken-2">mdi-cog</v-icon>
+        Admin Settings
+      </v-card-title>
+
+      <div v-if="isPOEnabled && missingFabricPosInfo">
+        <v-card-text class="notice-error error--text py-2 px-4 mt-4">
+          <v-icon class="mr-1" size="17">mdi-alert</v-icon>
+          There is missing information in the
+          <!-- prettier-ignore -->
+          <a @click="navigateTo('fabricPos')" class="underline">
+            Purchase Orders Settings</a>
+          that may affect fabric order processing.
+        </v-card-text>
+      </div>
+
+      <div v-for="(section, i) in settingsSections" :key="i" class="mb-4">
+        <v-card-title class="px-0 pb-2">{{ section.title }}</v-card-title>
+        <v-row>
+          <v-col
+            v-for="card in section.cards"
+            :key="card.path"
+            cols="12"
+            md="6"
+          >
+            <v-card
+              class="light-shadow hover-card-outline h-100"
+              @click="navigateTo(card.path)"
+            >
               <v-card-text>
-                <div class="pl-6">Let's get started!</div>
-                <v-list dense class="padded" style="max-width: min-content">
-                  <v-list-item
-                    selectable
-                    v-for="(item, index) in checklist"
-                    :key="index"
-                    @click="handleItemClick(item)"
-                    :disabled="
-                      (index === 2 && !isCalendarEnabled) ||
-                      (index === 3 && !isLinkedEnabled)
-                    "
-                  >
-                    <v-hover v-slot="{ hover }">
-                      <div class="d-flex w-100">
-                        <v-list-item-icon>
-                          <v-icon
-                            v-if="!getNumberOfItem(item)"
-                            color="grey lighten-2"
-                            size="22"
-                          >
-                            mdi-check-circle
-                          </v-icon>
-                          <v-icon v-else-if="hover" color="success" size="22">
-                            mdi-check-circle-outline
-                          </v-icon>
-                          <v-icon v-else color="success" size="22">
-                            mdi-check-circle
-                          </v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-content>
-                          <v-list-item-title>
-                            <span class="underline">
-                              {{ item.name }}
-                            </span>
-                          </v-list-item-title>
-                        </v-list-item-content>
-                      </div>
-                    </v-hover>
-                  </v-list-item>
-                </v-list>
-                <!-- <v-switch
-                  label="Show demo data"
-                  :value="true"
-                  inset
-                  color="success"
-                  dense
-                  class="ml-3"
-                ></v-switch>  -->
+                <div class="flex-row d-flex align-start">
+                  <v-icon size="20" class="dash-setting-icon">
+                    {{ card.icon }}
+                  </v-icon>
+                  <div>
+                    <div class="mb-1 d-flex align-center">
+                      <span class="grey--text text--darken-3 font-weight-bold">
+                        {{ card.title }}
+                      </span>
+                      <v-chip
+                        v-if="
+                          card.title === 'Master Measurements' ||
+                          card.title === 'Review Process'
+                        "
+                        x-small
+                        label
+                        class="ml-2"
+                        color="grey lighten-3"
+                      >
+                        <v-icon size="12" class="mr-1">mdi-creation</v-icon>
+                        Premier
+                      </v-chip>
+                      <v-chip
+                        v-if="card.title === 'Purchase Orders'"
+                        x-small
+                        label
+                        class="ml-2"
+                      >
+                        Add-On Feature
+                      </v-chip>
+                    </div>
+                    <div>
+                      <div>{{ card.description }}</div>
+
+                      <!-- <v-divider
+                        class="mt-2"
+                        v-if="
+                          card.title === 'Manufacturer Settings' ||
+                          card.title === 'Connected Measurements' ||
+                          card.title === 'Style Templates'
+                        "
+                      ></v-divider> -->
+                      <!-- manufacturers -->
+                      <!-- <div
+                        v-if="card.title === 'Manufacturer Settings'"
+                        class="d-flex algin-center caption mt-3"
+                      >
+                        <v-icon
+                          size="8"
+                          :color="
+                            storeInfo.numberOfManufacturers !== 0
+                              ? 'success'
+                              : 'grey lighten-2'
+                          "
+                          class="active-dot"
+                        >
+                          mdi-circle
+                        </v-icon>
+                        <div>
+                          {{ storeInfo.numberOfManufacturers }} active
+                          manufacturers
+                        </div>
+                      </div> -->
+                      <!-- connected measurements -->
+                      <!-- <div
+                        v-if="card.title === 'Connected Measurements'"
+                        class="d-flex algin-center caption mt-3"
+                      >
+                        <v-icon
+                          size="8"
+                          :color="
+                            storeInfo.numberOfConnectedMeasurements !== 0
+                              ? 'success'
+                              : 'grey lighten-2'
+                          "
+                          class="active-dot"
+                        >
+                          mdi-circle
+                        </v-icon>
+                        <div>
+                          {{ storeInfo.numberOfConnectedMeasurements }}
+                          connections
+                        </div>
+                      </div> -->
+                      <!-- style templates  -->
+                      <!-- <div
+                        v-if="card.title === 'Style Templates'"
+                        class="d-flex algin-center caption mt-3"
+                      >
+                        <v-icon
+                          size="8"
+                          :color="
+                            storeInfo.numberOfStyleTemplates !== 0
+                              ? 'success'
+                              : 'grey lighten-2'
+                          "
+                          class="active-dot"
+                        >
+                          mdi-circle
+                        </v-icon>
+                        <div>
+                          {{ storeInfo.numberOfStyleTemplates }}
+                          style templates
+                        </div>
+                      </div> -->
+                      <!-- CMT suppliers -->
+                      <!-- <div
+                        v-if="card.title === 'CMT Fabric Suppliers'"
+                        class="d-flex algin-center caption mt-3"
+                      >
+                        <v-icon
+                          size="8"
+                          :color="
+                            storeInfo.numberOfFabricSuppliers !== 0
+                              ? 'success'
+                              : 'grey lighten-2'
+                          "
+                          class="active-dot"
+                        >
+                          mdi-circle
+                        </v-icon>
+                        <div>
+                          {{ storeInfo.numberOfFabricSuppliers }} active CMT
+                          fabric suppliers
+                        </div>
+                      </div> -->
+                    </div>
+                  </div>
+                </div>
               </v-card-text>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-col>
-      <v-col class="col-md-12">
-        <div v-if="isPOEnabled && missingFabricPosInfo">
-          <v-card-text class="notice-error error--text">
-            There is missing information in the
-            <router-link to="?tab=fabricPos" class="underline">
-              Purchase Orders
-            </router-link>
-            settings.
-          </v-card-text>
-        </div>
-      </v-col>
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>
-            <!-- <v-icon color="grey lighten-1"
-                                size="24"
-                                class="mr-2">mdi-factory</v-icon> -->
-            Manufacturers
-          </v-card-title>
-          <v-card-text>
-            <div>
-              <div class="counter">{{ storeInfo.numberOfManufacturers }}</div>
-              Active Manufacturers
-            </div>
-            <div class="mt-4">
-              <v-btn
-                depressed
-                class="mr-2"
-                @click="handleAddManufacturer()"
-                :disabled="isFreeTier && storeInfo.numberOfManufacturers >= 2"
-              >
-                <v-icon size="16" left>mdi-plus</v-icon>
-                Add Manufacturer
-              </v-btn>
-              <v-btn text @click="handleManageManufacturers">
-                Manage
-                <!-- <v-icon class="ml-1"
-                                        right
-                                        size="16">mdi-chevron-right</v-icon> -->
-              </v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
+            </v-card>
+          </v-col>
+        </v-row>
+      </div>
+    </v-card>
 
-      <!-- Connected Measurements -->
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>
-            <!-- <v-icon color="grey lighten-1"
-                                size="24"
-                                class="mr-2">mdi-link-variant</v-icon> -->
-            Connected Measurements
-          </v-card-title>
-          <v-card-text>
-            <div>
-              <div class="counter">
-                {{ storeInfo.numberOfConnectedMeasurements }}
-              </div>
-              Connections
-            </div>
-            <div class="mt-4">
-              <v-btn
-                depressed
-                class="mr-2"
-                @click="$refs.addLinkedMeasurementsModal.open()"
-              >
-                <v-icon size="16" left>mdi-plus</v-icon>
-                Add Connection
-              </v-btn>
-              <v-btn text @click="handleManageConnectedMeasurements">
-                Manage
-              </v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <!-- Style Templates -->
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>
-            <!-- <v-icon color="grey lighten-1" size="28" class="mr-2"
-              >mdi-palette-swatch-outline</v-icon
-            > -->
-
-            Style Templates
-          </v-card-title>
-          <v-card-text>
-            <div>
-              <div class="counter">{{ storeInfo.numberOfStyleTemplates }}</div>
-              Templates
-            </div>
-            <div class="mt-4">
-              <v-btn
-                depressed
-                class="mr-2"
-                @click="$refs.addTemplateModal.open()"
-              >
-                <v-icon size="16" left>mdi-plus</v-icon>
-                Add Template
-              </v-btn>
-              <v-btn text @click="handleManageStyleTemplates">Manage</v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <!-- CMT Suppliers -->
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>
-            <!-- <v-icon color="grey lighten-1"
-                                size="28"
-                                class="mr-2">mdi-sheep</v-icon> -->
-            CMT Fabric Suppliers
-          </v-card-title>
-          <v-card-text>
-            <div>
-              <div class="counter">{{ storeInfo.numberOfFabricSuppliers }}</div>
-              Active Fabric Suppliers
-            </div>
-            <div class="mt-4">
-              <v-btn depressed class="mr-2" @click="$refs.chooseModal.open()">
-                <v-icon size="16" left>mdi-plus</v-icon>
-                Add Supplier
-              </v-btn>
-              <v-btn text @click="handleManageFabricSuppliers">Manage</v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-
-    <!-- <create-form-modal
-      @newForm="getStoreInfo"
-      ref="createModal"
-      :existingforms="forms"
-    ></create-form-modal> -->
     <add-template-modal
       @continue="getStoreInfo"
       :itemsforTemplate="itemsforTemplate"
@@ -220,7 +186,9 @@
   import AddTemplateModal from '@/components/store/admin-settings/design-templates/AddTemplateModal.vue';
   import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
   import SelectFabricSourceModal from '@/components/store/admin-settings/fabric-suppliers/SelectFabricSourceModal.vue';
+
   export default {
+    name: 'AdminSettingsDash',
     components: {
       SelectFabricSourceModal,
       AddLinkedMeasurementModal,
@@ -252,6 +220,139 @@
         },
         forms: [],
         linkedMeasurements: [],
+        // Moved to raw data, will be filtered by computed property
+        rawSettingsSections: [
+          {
+            title: 'Manufacturers',
+            cards: [
+              {
+                title: 'Manufacturer Settings',
+                path: 'manufacturers',
+                icon: 'mdi-factory',
+                description:
+                  'Add and manage your manufacturers. Customize order forms and order submission settings.',
+              },
+            ],
+          },
+          {
+            title: 'Measurements',
+            cards: [
+              {
+                title: 'Master Measurements',
+                path: 'masterform',
+                icon: 'mdi-table-star',
+                description:
+                  'Add and manage manufacturer options here. Customize order forms and order submission settings.',
+              },
+              {
+                title: 'Connected Measurements',
+                path: 'connectedMeasurements',
+                icon: 'mdi-link-variant',
+                description:
+                  'Automatically copy measurements across different manufacturers and garments.',
+              },
+              {
+                title: 'Fit Profiles',
+                path: 'fitProfiles',
+                icon: 'mdi-account-box-multiple-outline',
+                description:
+                  'Allows multiple measurement fits for the same customer. For example, tight and loose fitting jackets.',
+              },
+              {
+                title: 'Measurement Boundaries',
+                path: 'boundaries',
+                icon: 'mdi-arrow-expand-horizontal',
+                description:
+                  'Define upper and lower measurement limits for additional accuracy.',
+              },
+            ],
+          },
+          {
+            title: 'Templates',
+            cards: [
+              {
+                title: 'Style Templates',
+                path: 'templates',
+                icon: 'mdi-palette-swatch-outline',
+                description:
+                  'Created preloaded garment styles for fast and easy order generation.',
+              },
+              {
+                title: 'Try-On Sizes',
+                path: 'tryOn',
+                icon: 'mdi-hanger',
+                description:
+                  'Preload measurements for try-ons, stock sizes, and custom blocks to make quick fitting adjustments.',
+              },
+              {
+                title: 'Measurement Templates',
+                path: 'measurementTemplate',
+                icon: 'mdi-human-male-height',
+                description:
+                  'Add preloaded measurements for different garments. Great for loading allowances and overages.',
+              },
+            ],
+          },
+          {
+            title: 'CMT Fabric',
+            cards: [
+              {
+                title: 'CMT Fabric Suppliers',
+                path: 'fabrics',
+                icon: 'mdi-sheep',
+                description:
+                  'Manage your fabric vendors, mills, and cut-make-trim fabric suppliers.',
+              },
+              {
+                title: 'Purchase Orders',
+                path: 'fabricPos',
+                icon: 'mdi-text-box-outline',
+                description:
+                  'Fabric purchase order settings including default shipment routing and order recipients.',
+              },
+              {
+                title: 'Fabric Lengths',
+                path: 'fabricQuantities',
+                icon: 'mdi-tape-measure',
+                description:
+                  'Define fabric consumption rules and length requirements for specific garments.',
+              },
+            ],
+          },
+          {
+            title: 'Work Flow',
+            cards: [
+              {
+                title: 'Statuses',
+                path: 'status',
+                icon: 'mdi-timeline-check-outline',
+                description:
+                  'Customize workflow stages, tracking statuses, and automated time triggers.',
+              },
+              {
+                title: 'Groups',
+                path: 'groups',
+                icon: 'mdi-account-group-outline',
+                description:
+                  'Manage groups to track customers and garments. Ideal for wedding parties, trunk shows, and corporate accounts.',
+              },
+              {
+                title: 'Review Process',
+                path: 'reviewProcess',
+                icon: 'mdi-clipboard-check-outline',
+                description:
+                  'Setup quality control checkpoints and approval workflows for orders.',
+              },
+              {
+                title: 'Alterations',
+                path: 'alterations',
+                icon: 'mdi-scissors-cutting',
+                description:
+                  'Customize alteration work to be performed and other workflow options.',
+              },
+            ],
+          },
+        ],
       };
     },
     computed: {
@@ -261,12 +362,26 @@
         'isCalendarEnabled',
         'isPOEnabled',
         'isFreeTier',
+        'isReviewProcess',
+        'isMeasurementBoundary',
+        'isMasterMeasurementFormEnabled',
       ]),
       itemsforTemplate() {
         this.forms.forEach((el) => {
           el.garmentName = el.garmentType.name;
         });
         return this.forms;
+      },
+      // Computed property filters the list before the template receives it
+      settingsSections() {
+        return this.rawSettingsSections
+          .map((section) => {
+            return {
+              ...section,
+              cards: section.cards.filter((card) => this.checkVisibility(card)),
+            };
+          })
+          .filter((section) => section.cards.length > 0); // Hide empty sections
       },
     },
     mounted() {
@@ -276,9 +391,29 @@
     },
     methods: {
       ...mapActions(['setOpenModalInSettings']),
+
+      checkVisibility(card) {
+        if (card.title === 'Boundaries' && !this.isMeasurementBoundary)
+          return false;
+        if (card.title === 'Review Process' && !this.isReviewProcess)
+          return false;
+        if (
+          card.title === 'Master Form' &&
+          !this.isMasterMeasurementFormEnabled
+        )
+          return false;
+        if (card.path === 'fabricPos' && !this.isPOEnabled) return false;
+        return true;
+      },
+
+      navigateTo(tabName) {
+        this.$router.replace({
+          query: { ...this.$route.query, tab: tabName },
+        });
+        this.$emit('change', { tab: tabName });
+      },
+
       handleItemClick(item) {
-        // Perform actions based on the clicked item
-        // For example, you might toggle a "selected" state or navigate to another page
         if (item.key === 'manufacturer') {
           this.handleAddManufacturer();
         } else if (item.key === 'style-template') {
@@ -291,54 +426,30 @@
       },
       handleAddManufacturer() {
         this.setOpenModalInSettings(true);
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'manufacturers' },
-        });
-        this.$emit('change', { tab: 'manufacturers' });
+        this.navigateTo('manufacturers');
       },
       handleAddStyleTemplate() {
         this.setOpenModalInSettings(true);
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'templates' },
-        });
-        this.$emit('change', { tab: 'templates' });
+        this.navigateTo('templates');
       },
       handleAddStatus() {
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'status' },
-        });
-        this.$emit('change', { tab: 'status' });
+        this.navigateTo('status');
       },
       handleAddConnectedMeasurements() {
         this.setOpenModalInSettings(true);
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'connectedMeasurements' },
-        });
-        this.$emit('change', { tab: 'connectedMeasurements' });
+        this.navigateTo('connectedMeasurements');
       },
       handleManageManufacturers() {
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'manufacturers' },
-        });
-        this.$emit('change', { tab: 'manufacturers' });
+        this.navigateTo('manufacturers');
       },
       handleManageConnectedMeasurements() {
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'connectedMeasurements' },
-        });
-        this.$emit('change', { tab: 'connectedMeasurements' });
+        this.navigateTo('connectedMeasurements');
       },
       handleManageStyleTemplates() {
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'templates' },
-        });
-        this.$emit('change', { tab: 'templates' });
+        this.navigateTo('templates');
       },
       handleManageFabricSuppliers() {
-        this.$router.replace({
-          query: { ...this.$route.query, tab: 'fabrics' },
-        });
-        this.$emit('change', { tab: 'fabrics' });
+        this.navigateTo('fabrics');
       },
       async getStoreInfo() {
         const vm = this;
@@ -399,7 +510,7 @@
   };
 </script>
 
-<style>
+<style scoped>
   .counter {
     font-size: 3rem;
     height: fit-content;
@@ -410,5 +521,20 @@
   .underline {
     border-bottom: 1px dotted;
     border-color: inherit;
+    cursor: pointer;
+  }
+  .dash-setting-icon {
+    margin: 4px 16px 0 0;
+    padding: 12px;
+    background-color: #f1f6f9;
+    border-radius: 8px;
+    color: #465d6a !important;
+  }
+  /* Helper class to make cards same height */
+  .h-100 {
+    height: 100%;
+  }
+  .active-dot {
+    margin: 1px 6px 0 0;
   }
 </style>
