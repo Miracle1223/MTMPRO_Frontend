@@ -1,6 +1,5 @@
 <template>
   <v-container v-if="!loading">
-    <!-- <v-container class="with-help-bar"> -->
     <v-card flat class="mt-2">
       <v-card-text
         class="py-0 d-flex"
@@ -8,14 +7,12 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <!-- menu container -->
           <div
             flat
             class="mb-10 pb-6"
             style="height: fit-content; min-width: 246px"
           >
-            <!-- search -->
-            <div class="mx-3 mt-6">
+            <div class="mx-3 mt-6 mb-4">
               <v-text-field
                 v-model="search"
                 placeholder="Search"
@@ -26,9 +23,8 @@
                 prepend-inner-icon="mdi-magnify"
               ></v-text-field>
             </div>
-            <!-- list -->
             <v-list dense class="padded py-0 vertical-menu-tabs">
-              <v-list-item-group :value="selectedItem" :mandatory="!search">
+              <v-list-item-group :value="selectedItem" :mandatory="true">
                 <div
                   v-for="(menuItem, i) in filteredMenuItems"
                   :key="menuItem.name || menuItem.title"
@@ -86,10 +82,8 @@
             </v-card-text>
           </div>
         </template>
-        <!-- pages -->
         <div class="w-100">
           <div v-if="selectedItem === 'manufacturers'" class="mb-10">
-            <!-- Order Management -->
             <ManageManufacturerSetting
               ref="storeManufacturers"
               @back="curManu = null"
@@ -105,27 +99,22 @@
           <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
           </div>
-          <!-- Fit Profiles -->
           <div v-if="selectedItem === 'fitProfiles'" class="mb-10">
             <ManageFitProfiles ref="fitProfiles"></ManageFitProfiles>
           </div>
-          <!-- Measurement Boundaries -->
           <div v-if="selectedItem === 'boundaries'" class="mb-10">
             <ManageMeasurementBoundaries
               ref="boundaries"
             ></ManageMeasurementBoundaries>
           </div>
-          <!-- master form -->
           <div v-if="selectedItem === 'masterform'" class="mb-10">
             <MasterMeasurementForm
               ref="masterMeasurementForm"
             ></MasterMeasurementForm>
           </div>
-          <!-- alterations -->
           <div v-if="selectedItem === 'alterations'" class="mb-10">
             <Alterations ref="alterations"></Alterations>
           </div>
-          <!-- Templates -->
           <div v-if="selectedItem === 'templates'" class="mb-10">
             <ManageTemplates ref="templates"></ManageTemplates>
           </div>
@@ -137,7 +126,6 @@
           <div v-if="selectedItem === 'tryOn'" class="mb-10">
             <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
           </div>
-          <!-- Fabrics -->
           <div v-if="selectedItem === 'fabrics'" class="mb-10">
             <manage-supplier-setting
               v-if="curSupplier"
@@ -164,20 +152,19 @@
               @missing-fabric-pos-info="handleMissingFabricPosInfo"
             ></manage-fabric-pos>
           </div>
-          <!-- Workflow -->
           <div v-if="selectedItem === 'status'" class="mb-10">
             <Status ref="status"></Status>
           </div>
-          <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
-              <ManageNotifications ref="nofitications"></ManageNotifications>
-            </v-tab-item> -->
           <div v-if="selectedItem === 'reviewProcess'" class="mb-10">
             <ManageReview ref="review"></ManageReview>
           </div>
           <div v-if="selectedItem === 'groups'" class="mb-10">
             <Tags ref="groups"></Tags>
           </div>
-          <div v-if="selectedItem == null" class="mb-10">
+          <div
+            v-if="selectedItem === 'settingsHome' || selectedItem == null"
+            class="mb-10"
+          >
             <admin-settings-dash
               ref="adminDash"
               :missingFabricPosInfo="missingFabricPosInfo"
@@ -205,7 +192,6 @@
           to ensure accuracy, and apply detailed preferences.
         </v-card-text>
         <v-card-actions class="justify-center pt-0 pb-7">
-          <!-- <v-spacer></v-spacer> -->
           <v-btn @click="dialog = false">
             Settings
             <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
@@ -274,6 +260,12 @@
         manufacturerName: '',
         storeInfo: {},
         menuItems: [
+          // CHANGED: Added Settings Home
+          {
+            title: 'Settings Home',
+            path: 'settingsHome',
+            icon: 'mdi-cog',
+          },
           { separator: true, name: 'Manufacturers' },
           {
             title: 'Manufacturer Settings',
@@ -314,15 +306,16 @@
             icon: 'mdi-palette-swatch-outline',
           },
           {
-            title: 'Measurement Templates',
-            path: 'measurementTemplate',
-            icon: 'mdi-human-male-height',
-          },
-          {
             title: 'Try-on Sizes',
             path: 'tryOn',
             icon: 'mdi-hanger',
           },
+          {
+            title: 'Measurement Templates',
+            path: 'measurementTemplate',
+            icon: 'mdi-human-male-height',
+          },
+
           { separator: true, name: 'CMT Fabric' },
           {
             title: 'CMT Fabric Suppliers',
@@ -367,6 +360,12 @@
       // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
       // this.$emit("missing-fabric-pos-info", missingInfo);
       this.selectedItem = this.$route.query.tab;
+
+      // CHANGED: Default to settingsHome if no tab selected
+      if (!this.selectedItem) {
+        this.selectedItem = 'settingsHome';
+      }
+
       this.checkStoreInfo();
       this.$root.$on('update-manu', async () => {
         if (!this.curManu) {
@@ -463,10 +462,18 @@
           ) {
             this.$refs.linkedMeasurements.fetchLinkedMeasurements();
           }
+
+          // Update query param if it changed
           if (tab !== this.$route.query.tab) {
-            this.$router.replace({
-              query: { ...this.$route.query, tab },
-            });
+            // If defaulting to settingsHome, we might not want to clutter URL,
+            // but typically we sync them.
+            if (tab === 'settingsHome' && !this.$route.query.tab) {
+              // optional: don't push query if it's the default
+            } else {
+              this.$router.replace({
+                query: { ...this.$route.query, tab },
+              });
+            }
           }
         });
       },
@@ -531,21 +538,14 @@
       },
       async checkStoreInfo() {
         const vm = this;
-        const checklist = [
-          'manufacturer',
-          'style-template',
-          'status',
-          'connectedMeasurements',
-        ];
-
         try {
           const resp = await this.$http.get(`/stores/store-info/${vm.storeId}`);
           vm.storeInfo = resp.data;
-          const isAllChecked = checklist.every(
-            (item) => !!vm.getNumberOfItem(item)
-          );
-          if (isAllChecked && !vm.selectedItem) {
-            vm.selectedItem = 'manufacturers';
+
+          // CHANGED: Removed the old auto-redirect logic completely
+          // and ensured default is set if not already set
+          if (!vm.selectedItem) {
+            vm.selectedItem = 'settingsHome';
           }
         } catch (error) {
           const obj = {
