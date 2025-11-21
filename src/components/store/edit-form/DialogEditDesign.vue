@@ -874,6 +874,7 @@
                     ref="curComponent"
                     :is="isComponent"
                     :item="selectedChildElement"
+                    :trimmingLibraries="trimmingLibraries"
                     :unit="
                       selectedChildElement.header == 'fabric'
                         ? fabric_unit
@@ -1031,6 +1032,10 @@
         default: () => [],
       },
       fabricSources: {
+        type: Array,
+        default: () => [],
+      },
+      trimmingLibraries: {
         type: Array,
         default: () => [],
       },
