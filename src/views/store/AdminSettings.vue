@@ -59,7 +59,7 @@
                           :color="
                             selectedItem === menuItem.path
                               ? 'primary-darken-1'
-                              : 'grey'
+                              : ''
                           "
                           size="17"
                         >
