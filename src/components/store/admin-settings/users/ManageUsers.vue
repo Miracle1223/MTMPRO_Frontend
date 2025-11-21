@@ -56,7 +56,7 @@
       </div>
       <v-tabs v-model="tabIndex">
         <v-tab :value="0">Active Users</v-tab>
-        <v-tab :value="1">Disabled Users</v-tab>
+        <v-tab :value="1">Inactive Users</v-tab>
       </v-tabs>
       <v-data-table
         :headers="headers"

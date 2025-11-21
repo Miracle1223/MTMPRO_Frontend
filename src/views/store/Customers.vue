@@ -37,7 +37,7 @@
           dense
           outlined
           append-icon=""
-          prepend-inner-icon="mdi-account-multiple"
+          prepend-inner-icon="mdi-account-multiple-outline"
           :style="
             $vuetify.breakpoint.smAndUp ? 'min-width:218px' : 'min-width: 100%'
           "
@@ -56,7 +56,7 @@
           :items="usersWithUnassigned"
           item-text="name"
           item-value="id"
-          prepend-inner-icon="mdi-account"
+          prepend-inner-icon="mdi-account-arrow-right"
           :menu-props="{
             offsetY: true,
             transition: 'slide-y-transition',

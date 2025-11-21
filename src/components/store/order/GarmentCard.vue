@@ -1,5 +1,8 @@
 <template>
-  <v-card :id="garment.id" class="mx-auto mx-2 garment-card">
+  <v-card
+    :id="garment.id"
+    class="mx-auto mx-2 garment-card hover-card-outline panel-shadow"
+  >
     <!-- hover-card-outline garment-card -->
     <v-img
       height="72px"
@@ -626,6 +629,7 @@
       </v-img>
     </div>
     <!-- Toolbar Icon Menu -->
+    <v-divider style="border-color: rgba(0, 0, 0, 0.08)"></v-divider>
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
@@ -642,8 +646,8 @@
           min-width="300"
           width="300"
           nudge-top="96"
+          transition="slide-y-reverse-transition"
         >
-          <!--           transition="slide-y-reverse-transition" -->
           <template v-slot:activator="{ on: onMenu }">
             <v-tooltip bottom nudge-top="4">
               <template v-slot:activator="{ on: onTooltip }">
@@ -1482,7 +1486,7 @@
                   </v-list-item> -->
             <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
               <v-list-item-icon class="mr-2">
-                <v-icon size="18">mdi-tray-arrow-down</v-icon>
+                <v-icon size="18">mdi-file-document-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Download PDF</v-list-item-title>
             </v-list-item>
@@ -1492,6 +1496,7 @@
               </v-list-item-icon>
               <v-list-item-title>Download Excel</v-list-item-title>
             </v-list-item>
+            <v-divider class="my-1"></v-divider>
             <v-list-item
               @click="$refs.lockPromptModal.open()"
               :disabled="garment.garmentStatus === 'locked'"
@@ -1541,10 +1546,11 @@
         </v-menu>
       </div>
     </v-card-text>
+
     <!-- CARD HEADER -->
     <!--Manufacturer Name and Garment Number-->
-    <v-card-text class="py-0 d-flex flex-row align-center">
-      <span v-if="garment.form && garment.form.manufacturer" class="explainer">
+    <v-card-text class="py-0 d-flex flex-row align-center caption">
+      <span v-if="garment.form && garment.form.manufacturer">
         {{ garment.form.manufacturer.showName }}
       </span>
       <span
@@ -1560,7 +1566,7 @@
         <span class="text-sep" v-if="garment.garmentNumber">·</span>
       </v-fade-transition>
       <v-slide-y-reverse-transition>
-        <div v-if="garment.garmentNumber" class="explainer">
+        <div v-if="garment.garmentNumber">
           {{ garment.garmentNumber }}
         </div>
       </v-slide-y-reverse-transition>
@@ -4572,19 +4578,15 @@
       align-content: center;
     }
   }
-  .garment-card {
-    transition-duration: 800ms !important;
-  }
   .v-card.garment-card::v-deep {
-    transition: 0.1s outline ease;
     // outline: thin solid rgba(0, 0, 0, 0.058);
     box-shadow: //default shadow for card
       rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
       rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
-    &:hover {
-      outline: thin solid rgba(0, 0, 0, 0.3);
-    }
+    // &:hover {
+    //   outline: thin solid rgba(0, 0, 0, 0.3);
+    // }
     > .v-card__text.mfr-number {
       color: rgba(0, 0, 0, 0.46) !important;
     }

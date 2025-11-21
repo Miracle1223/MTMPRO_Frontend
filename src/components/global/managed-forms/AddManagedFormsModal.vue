@@ -70,17 +70,6 @@
             >
               Cancel
             </v-btn>
-            <div class="ml-auto">
-              <a
-                href="#"
-                @click="openSupportSite('https://support.mtmpro.com/26')"
-              >
-                My manufacturer is not listed
-              </a>
-              <v-icon size="16" color="grey" class="ml-1">
-                mdi-open-in-new
-              </v-icon>
-            </div>
           </div>
         </v-stepper-content>
         <v-stepper-step step="2">
@@ -142,7 +131,6 @@
 </template>
 
 <script lang="ts">
-  import { openSupportSite } from '@/utils/supportSite.js';
   import { mapGetters } from 'vuex';
   import Axios from 'axios';
   import { formInputRules } from '@/utils/utils.js';
@@ -193,7 +181,6 @@
       },
     },
     methods: {
-      openSupportSite,
       open() {
         this.dialog = true;
       },
