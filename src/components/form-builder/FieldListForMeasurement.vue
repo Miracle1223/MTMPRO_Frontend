@@ -239,13 +239,13 @@
           </v-icon>
           Add Tab Section
         </v-btn>
-        <!-- Section Chips -->
+        <!-- Tab Chips -->
         <v-chip-group
           v-if="sections.length"
           v-model="sectionId"
           @change="handleChangeSection"
           row
-          class="ml-3 section-chips"
+          class="ml-3 tab-chips"
           mandatory
         >
           <draggable
@@ -263,14 +263,19 @@
               :value="section.id"
               :outlined="sectionId !== section.id"
               :class="{ 'white--text': sectionId === section.id }"
-              color="section"
+              color="formBuilderTabs"
               :ripple="false"
+              label
             >
               <v-icon
                 class="handle move"
                 size="18"
                 left
-                :color="sectionId === section.id ? '#b1cadf' : 'grey lighten-1'"
+                :color="
+                  sectionId === section.id
+                    ? 'rgba(255,255,255,0.5)'
+                    : 'grey lighten-1'
+                "
               >
                 mdi-drag-vertical
               </v-icon>
@@ -332,7 +337,7 @@
                 />
               </div>
               <v-card tile flat v-if="curSection" class="sub-field">
-                <v-toolbar dense color="formBuilderSection">
+                <v-toolbar dense color="formBuilderTabs" dark>
                   <div class="d-flex align-center">
                     <v-icon
                       @mousedown="dragItem = true"
@@ -352,8 +357,17 @@
                     >
                       mdi-drag-vertical
                     </v-icon>
-                    <v-card-text class="sub-field-title pa-0">
-                      {{ sectionName }}
+                    <v-card-text class="pa-0">
+                      <v-chip
+                        small
+                        label
+                        dark
+                        class="mr-3"
+                        color="rgba(255,255,255,.12)"
+                      >
+                        Tab
+                      </v-chip>
+                      <span class="sub-field-title">{{ sectionName }}</span>
                     </v-card-text>
                   </div>
                   <div
@@ -1311,25 +1325,23 @@
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
   // Tab Section
-  .section-chips::v-deep {
+  .tab-chips::v-deep {
     .v-chip {
       box-shadow: none;
     }
 
-    .v-slide-item--active,
+    // .v-slide-item--active,
     .sortable-drag,
     .sortable-chosen,
     .sortable-ghost {
       box-shadow: none !important;
-      border: 1px solid var(--v-section-base) !important;
-      border-radius: 20px !important;
 
       &:before {
         background: none;
       }
 
       &.v-chip--active {
-        background-color: var(--v-section-base) !important;
+        background: var(--v-formBuilderTabs-base) !important;
         color: white !important;
       }
     }
@@ -1341,7 +1353,7 @@
   }
 
   .section-card::v-deep {
-    border: 2px solid var(--v-section-base);
+    border: 2px solid var(--v-formBuilderTabs-base);
   }
 
   .theme--light.v-chip--active::before {
