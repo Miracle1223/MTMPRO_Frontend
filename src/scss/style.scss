@@ -197,7 +197,7 @@ html {
 }
 
 a.back-link {
-  font-size: 0.875rem;
+  font-size: 0.8749rem;
   font-weight: 400;
   line-height: 1.375rem;
   // letter-spacing: 0.0071428571em;
@@ -382,10 +382,10 @@ a.back-link {
     margin-right: 14px !important;
     min-width: auto;
 
-    // i.v-icon {
-    //default margin-right
-    // color: rgba(0, 0, 0, 0.28); //default icon color on list
-    // }
+    i.v-icon {
+      margin-top: 2px;
+      color: rgba(0, 0, 0, 0.4); //default icon color on list
+    }
   }
 }
 
@@ -890,8 +890,8 @@ $custom-scrollbar-width: 19px;
   line-height: 0;
   margin: 0px 8px;
   position: relative;
-  top: 2px;
-  opacity: 0.26;
+  top: 1px;
+  opacity: 0.6;
 }
 
 //clear fonts on nav drawers
@@ -1196,7 +1196,7 @@ nav.v-navigation-drawer {
   // font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
   text-shadow: none !important;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.8749rem;
   // letter-spacing: 0.0071428571em;
 }
 
@@ -1831,7 +1831,7 @@ tr {
     overflow: hidden;
 
     .v-list-item__title {
-      font-size: 0.875rem !important;
+      font-size: 0.8749rem !important;
       font-weight: 400;
     }
   }
@@ -2044,7 +2044,8 @@ tr {
   input,
   .v-label,
   .v-input__slot {
-    font-size: 0.875rem !important;
+    font-size: $card-text-font-size !important;
+    letter-spacing: $card-text-letter-spacing !important;
   }
 }
 
@@ -2083,7 +2084,7 @@ tr {
 
   .v-label {
     color: rgba(0, 0, 0, 0.6) !important;
-    font-size: 0.875rem;
+    font-size: 0.8749rem;
 
     // &.v-label--active {
     // 	max-width: 133% !important;
