@@ -154,6 +154,7 @@
         :fields="fields"
         :previewMode="previewMode"
         :active-field="activeField"
+        :trimmingLibraries="trimmingLibraries"
         @closePreviewMode="closePreviewMode"
         ref="editDesign"
       />
@@ -163,6 +164,7 @@
         :garment="garment"
         :previewMode="previewMode"
         :active-field="activeField"
+        :trimmingLibraries="trimmingLibraries"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -227,6 +229,8 @@
         hideFieldHint: false,
         prevGt: null,
         prevItem: null,
+        trimmingLibraries: [],
+        savedScrollPosition: 0,
       };
     },
 
@@ -299,7 +303,8 @@
         // Add logic here to allow document scroll again
         document.body.style.overflow = '';
       },
-      selectFieldInPreviewMode(field = null) {
+      async selectFieldInPreviewMode(field = null) {
+        await this.getTrimmingLibraries();
         this.activePreviewMode(field);
       },
       close() {
@@ -708,7 +713,15 @@
       publishAll() {
         this.$refs.publishAll.open();
       },
-      activePreviewMode(field = null) {
+      async activePreviewMode(field = null) {
+        const scrollContainer = document.querySelector('.overflow-scroll');
+        if (scrollContainer) {
+          this.savedScrollPosition = scrollContainer.scrollTop;
+        } else {
+          this.savedScrollPosition = 0;
+        }
+        await this.getTrimmingLibraries();
+        await this.$nextTick();
         const vm = this;
         vm.activeField = field;
         vm.previewMode = true;
@@ -796,9 +809,35 @@
           }
         }
       },
+      async getTrimmingLibraries() {
+        const vm = this;
+        const payload = {
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+        };
+
+        if (vm.parentGarInfo.store) {
+          payload.storeId = vm.parentGarInfo.store.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       closePreviewMode() {
         this.previewMode = false;
         this.activeField = null;
+        this.$nextTick(() => {
+          const scrollContainer = document.querySelector('.overflow-scroll');
+          if (scrollContainer) {
+            scrollContainer.scrollTop = this.savedScrollPosition;
+          }
+        });
         // this.fetchFields();
       },
       fetchFields() {
