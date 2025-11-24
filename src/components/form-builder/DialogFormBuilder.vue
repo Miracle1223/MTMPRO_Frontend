@@ -230,6 +230,7 @@
         prevGt: null,
         prevItem: null,
         trimmingLibraries: [],
+        savedScrollPosition: 0,
       };
     },
 
@@ -713,6 +714,12 @@
         this.$refs.publishAll.open();
       },
       async activePreviewMode(field = null) {
+        const scrollContainer = document.querySelector('.overflow-scroll');
+        if (scrollContainer) {
+          this.savedScrollPosition = scrollContainer.scrollTop;
+        } else {
+          this.savedScrollPosition = 0;
+        }
         await this.getTrimmingLibraries();
         await this.$nextTick();
         const vm = this;
@@ -825,6 +832,12 @@
       closePreviewMode() {
         this.previewMode = false;
         this.activeField = null;
+        this.$nextTick(() => {
+          const scrollContainer = document.querySelector('.overflow-scroll');
+          if (scrollContainer) {
+            scrollContainer.scrollTop = this.savedScrollPosition;
+          }
+        });
         // this.fetchFields();
       },
       fetchFields() {
