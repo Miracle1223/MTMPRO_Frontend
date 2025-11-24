@@ -2071,6 +2071,29 @@
         if (manuId) {
           this.getShowManuCode(manuId);
         }
+
+        if (this.activeField) {
+          let targetTid = null;
+
+          for (const group of this.childFields) {
+            const found = group.form.find(
+              (el) =>
+                el.id === this.activeField.id ||
+                el.name === this.activeField.name
+            );
+            if (found) {
+              targetTid = found.tid;
+              break;
+            }
+          }
+
+          if (targetTid !== null) {
+            this.item = targetTid;
+            setTimeout(() => {
+              this.setCurrentComponent(targetTid);
+            }, 30);
+          }
+        }
       },
       close(bRefresh = true) {
         this.isOpen = false;
