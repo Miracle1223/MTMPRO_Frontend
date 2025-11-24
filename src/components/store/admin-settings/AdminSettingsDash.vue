@@ -242,7 +242,7 @@
                 path: 'masterform',
                 icon: 'mdi-table-star',
                 description:
-                  'Add and manage manufacturer options here. Customize order forms and order submission settings.',
+                  'Add an master set of measurements for each customer that automatically copies to garments.',
               },
               {
                 title: 'Connected Measurements',
