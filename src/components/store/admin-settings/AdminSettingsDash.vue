@@ -242,7 +242,7 @@
                 path: 'masterform',
                 icon: 'mdi-table-star',
                 description:
-                  'Add an master set of measurements for each customer that automatically copies to garments.',
+                  'Add an separate, customizable set of measurements for each customer that automatically copies to garments.',
               },
               {
                 title: 'Connected Measurements',
