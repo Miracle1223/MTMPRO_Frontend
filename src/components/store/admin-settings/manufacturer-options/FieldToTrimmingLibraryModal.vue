@@ -200,7 +200,7 @@
     data() {
       return {
         dialog: false,
-        sources: ['Account', 'Managed Forms'],
+        sources: ['Account', 'Managed Forms', 'Preload Custom Forms'],
         curSource: 'Account',
         stores: [],
         curStore: null,
@@ -402,7 +402,11 @@
       async fetchStyleFields() {
         const vm = this;
         try {
-          const resp = await vm.$http.get(`/forms/style-fields/${vm.curForm}`);
+          const resp = await vm.$http.get(
+            `/forms/style-fields/${vm.curForm}?isPreloadCustomForm=${
+              vm.curSource == 'Preload Custom Forms' ? true : false
+            }`
+          );
           vm.fields = resp.data.garmentType.childFields
             .filter((field) => field.type == 'DESIGN_OPTION')
             .map((field) => ({
