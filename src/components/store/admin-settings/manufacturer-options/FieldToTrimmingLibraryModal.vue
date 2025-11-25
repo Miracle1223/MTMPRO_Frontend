@@ -200,7 +200,7 @@
     data() {
       return {
         dialog: false,
-        sources: ['Account', 'Managed Forms'],
+        sources: ['Account', 'Managed Forms', 'Preloaded Custom'],
         curSource: 'Account',
         stores: [],
         curStore: null,
@@ -289,6 +289,7 @@
       },
       resetForm() {
         this.search = '';
+        this.selectedFieldId = null;
         if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
           this.curSource = 'Account';
           this.isFirstOpen = false;
@@ -348,7 +349,18 @@
             }
           } else {
             const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
-            vm.manufacturers = resp.data;
+
+            if (vm.curSource === 'Preloaded Custom') {
+              // Show ONLY Preloaded Custom
+              vm.manufacturers = resp.data.filter(
+                (el) => el.hasPreloadCustomForm
+              );
+            } else {
+              // Managed Forms: Exclude Preloaded Custom to separate them
+              vm.manufacturers = resp.data.filter(
+                (el) => !el.hasPreloadCustomForm
+              );
+            }
           }
           vm.manufacturers.sort((a, b) => {
             if (a.name > b.name) {
