@@ -489,7 +489,7 @@
       async dfMeasurement(field) {
         const res = await this.deleteFormField(field.id);
         if (!res) {
-          this.$refs.mfcMeasurement.resetRemovePrompt(false, field);
+          this.$refs.mfcMeasurement.deleteMeasurementField(false, field);
           return;
         }
         if (res) {
