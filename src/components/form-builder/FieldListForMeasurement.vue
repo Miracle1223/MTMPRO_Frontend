@@ -920,12 +920,11 @@
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id
           );
-          this.curSectionFields = this.curSectionFields.filter(
-            (el) => el.id !== field.id
-          );
           this.loadingRemove = false;
           this.$refs.removeModal.cancel();
-          this.updateDragSortOrder();
+          setTimeout(() => {
+            this.updateDragSortOrder();
+          });
         } else {
           this.loadingRemove = false;
           this.$root.openSnackbar({
