@@ -490,7 +490,11 @@
                       force-fallback="true"
                       @change="updateDragSortOrderToggleFields"
                     >
-                      <transition-group name="field" tag="div">
+                      <transition-group
+                        name="field"
+                        tag="div"
+                        :key="curSectionFields"
+                      >
                         <!-- Section Fields -->
                         <div
                           v-for="secFields in curSectionFields"
@@ -915,6 +919,9 @@
         if (success) {
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id
+          );
+          this.curSectionFields = this.sectionFields.filter(
+            (el) => el.sectionId === this.sectionId
           );
           this.loadingRemove = false;
           this.$refs.removeModal.cancel();
