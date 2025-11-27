@@ -913,11 +913,9 @@
         this.loadingRemove = true;
         await this.$emit('deletefield', field);
       },
-      resetRemovePrompt(success, field) {
-        console.log(success, field, 'reset remove prompt');
+      deleteMeasurementField(success, field) {
         this.loadingRemove = false;
         this.$refs.removeModal.cancel();
-        this.loadingRemove = false;
         if (success) {
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id

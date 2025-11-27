@@ -521,7 +521,7 @@
             }
           }
         }
-        this.$refs.mfcMeasurement.resetRemovePrompt(true, field);
+        this.$refs.mfcMeasurement.deleteMeasurementField(true, field);
       },
       async dfDesign(field) {
         let res;
