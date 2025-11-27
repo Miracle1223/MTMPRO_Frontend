@@ -908,7 +908,8 @@
         this.$refs.removeModal.open(field.name);
       },
       async removeField() {
-        const field = this.fieldToBeRemoved;
+        const field = _.cloneDeep(this.fieldToBeRemoved);
+        this.fieldToBeRemoved = null;
         this.loadingRemove = true;
         const success = await this.$emit('deletefield', field);
         if (success) {
@@ -916,7 +917,6 @@
             (f) => f.id !== field.id
           );
           this.loadingRemove = false;
-          this.fieldToBeRemoved = null;
           this.$refs.removeModal.cancel();
           this.updateDragSortOrder();
         } else {
