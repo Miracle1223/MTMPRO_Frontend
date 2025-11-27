@@ -510,10 +510,12 @@
                 }
               });
             } else {
-              const updatedSectionFields = _.cloneDeep(
-                this.sectionFields
-              ).filter((f) => f.id !== field.id);
-              this.sectionFields = updatedSectionFields;
+              setTimeout(() => {
+                const updatedSectionFields = _.cloneDeep(
+                  this.sectionFields
+                ).filter((f) => f.id !== field.id);
+                this.sectionFields = updatedSectionFields;
+              });
             }
           }
         }
