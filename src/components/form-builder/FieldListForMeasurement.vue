@@ -490,11 +490,7 @@
                       force-fallback="true"
                       @change="updateDragSortOrderToggleFields"
                     >
-                      <transition-group
-                        name="field"
-                        tag="div"
-                        :key="curSectionFields"
-                      >
+                      <transition-group name="field" tag="div">
                         <!-- Section Fields -->
                         <div
                           v-for="secFields in curSectionFields"
@@ -915,28 +911,25 @@
         const field = _.cloneDeep(this.fieldToBeRemoved);
         this.fieldToBeRemoved = null;
         this.loadingRemove = true;
-        const success = await this.$emit('deletefield', field);
+        await this.$emit('deletefield', field);
+      },
+      resetRemovePrompt(success, field) {
+        console.log(success, field, 'reset remove prompt');
+        this.loadingRemove = false;
+        this.$refs.removeModal.cancel();
+        this.loadingRemove = false;
         if (success) {
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id
           );
-          this.loadingRemove = false;
           this.$refs.removeModal.cancel();
-          setTimeout(() => {
-            this.updateDragSortOrder();
-          });
+          this.updateDragSortOrder();
         } else {
-          this.loadingRemove = false;
           this.$root.openSnackbar({
             message: 'Failed to delete field',
             color: 'error',
           });
         }
-      },
-      resetRemovePrompt() {
-        // being called via parent ( ManageTemplate.vue )
-        this.loadingRemove = false;
-        this.$refs.removeModal.cancel();
       },
       createNewField(isTopField = false, top = false) {
         const field = { ...this.newFieldObject, isTopField };

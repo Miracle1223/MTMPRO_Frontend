@@ -488,6 +488,10 @@
       },
       async dfMeasurement(field) {
         const res = await this.deleteFormField(field.id);
+        if (!res) {
+          this.$refs.mfcMeasurement.resetRemovePrompt(false, field);
+          return;
+        }
         if (res) {
           if (field.isTopField) {
             this.topFields = this.topFields.filter((f) => f.id !== field.id);
@@ -517,7 +521,7 @@
             }
           }
         }
-        this.$refs.mfcMeasurement.resetRemovePrompt();
+        this.$refs.mfcMeasurement.resetRemovePrompt(true, field);
       },
       async dfDesign(field) {
         let res;
