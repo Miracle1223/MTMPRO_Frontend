@@ -510,10 +510,10 @@
                 }
               });
             } else {
-              setTimeout(() => {
-                const updatedSectionFields = _.cloneDeep(
-                  this.sectionFields
-                ).filter((f) => f.id !== field.id);
+              const updatedSectionFields = _.cloneDeep(
+                this.sectionFields
+              ).filter((f) => f.id !== field.id);
+              this.$nextTick(() => {
                 this.sectionFields = updatedSectionFields;
               });
             }
