@@ -920,9 +920,11 @@
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id
           );
-          this.curSectionFields = this.sectionFields.filter(
-            (el) => el.sectionId === this.sectionId
-          );
+          setTimeout(() => {
+            this.curSectionFields = this.sectionFields.filter(
+              (el) => el.sectionId === this.sectionId
+            );
+          });
           this.loadingRemove = false;
           this.$refs.removeModal.cancel();
           this.updateDragSortOrder();
