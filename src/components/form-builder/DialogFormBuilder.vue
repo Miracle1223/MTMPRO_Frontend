@@ -488,6 +488,10 @@
       },
       async dfMeasurement(field) {
         const res = await this.deleteFormField(field.id);
+        if (!res) {
+          this.$refs.mfcMeasurement.deleteMeasurementField(false, field);
+          return;
+        }
         if (res) {
           if (field.isTopField) {
             this.topFields = this.topFields.filter((f) => f.id !== field.id);
@@ -510,13 +514,14 @@
                 }
               });
             } else {
-              this.sectionFields = this.sectionFields.filter(
-                (f) => f.id !== field.id
-              );
+              const updatedSectionFields = _.cloneDeep(
+                this.sectionFields
+              ).filter((f) => f.id !== field.id);
+              this.sectionFields = updatedSectionFields;
             }
           }
         }
-        this.$refs.mfcMeasurement.resetRemovePrompt();
+        this.$refs.mfcMeasurement.deleteMeasurementField(true, field);
       },
       async dfDesign(field) {
         let res;

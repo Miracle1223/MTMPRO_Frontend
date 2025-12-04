@@ -607,6 +607,7 @@
               @apply-filter="applyFilter"
               @empty="initOptions"
               class="ml-3"
+              :loading="resetSavedFilter"
             />
 
             <!-- Saved Filters -->
@@ -1462,6 +1463,7 @@
           fabric_target_unit: 0,
           isStockFabric: false,
         },
+        resetSavedFilter: 0,
       };
     },
     watch: {
@@ -1874,6 +1876,7 @@
         this.dates1 = [];
         this.selected = [];
         this.selectedGarments = [];
+        this.resetSavedFilter++;
       },
       mfrShowName(item) {
         if (
