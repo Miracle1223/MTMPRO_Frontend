@@ -874,6 +874,7 @@
                     ref="curComponent"
                     :is="isComponent"
                     :item="selectedChildElement"
+                    :trimmingLibraries="trimmingLibraries"
                     :unit="
                       selectedChildElement.header == 'fabric'
                         ? fabric_unit
@@ -1031,6 +1032,10 @@
         default: () => [],
       },
       fabricSources: {
+        type: Array,
+        default: () => [],
+      },
+      trimmingLibraries: {
         type: Array,
         default: () => [],
       },
@@ -2065,6 +2070,29 @@
         this.isOpen = true;
         if (manuId) {
           this.getShowManuCode(manuId);
+        }
+
+        if (this.activeField) {
+          let targetTid = null;
+
+          for (const group of this.childFields) {
+            const found = group.form.find(
+              (el) =>
+                el.id === this.activeField.id ||
+                el.name === this.activeField.name
+            );
+            if (found) {
+              targetTid = found.tid;
+              break;
+            }
+          }
+
+          if (targetTid !== null) {
+            this.item = targetTid;
+            setTimeout(() => {
+              this.setCurrentComponent(targetTid);
+            }, 30);
+          }
         }
       },
       close(bRefresh = true) {

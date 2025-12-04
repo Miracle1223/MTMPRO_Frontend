@@ -30,7 +30,7 @@ export default new Vuetify({
         anchor: '#455e90', //link color #56688c
         accent: '#333333', //#44607c
         primary: '#706d62', //706c62 //6e695f //7d7a70
-        secondary: '#1a1a1a', //292929 dark headers
+        secondary: '#1a1a1a', //212736 dark headers
         error: '#954345', //aa4345 red
         info: '#000000',
         success: '#458a77', //60a58b //3cae7f
@@ -38,7 +38,8 @@ export default new Vuetify({
         section: '#517898',
         upgrade: '#416b6f',
         favorite: '#d6c072',
-        formBuilderSection: '#515b6c',
+        formBuilderSection: '#3c4d5a', //515b6c
+        formBuilderTabs: '#52435a',
         draft: '#a43415',
       },
       dark: {},

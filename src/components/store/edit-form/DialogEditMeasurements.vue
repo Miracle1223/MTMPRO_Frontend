@@ -1338,6 +1338,7 @@
                     ref="curComponent"
                     :is="isComponent"
                     :item="selectedChildElement"
+                    :trimmingLibraries="trimmingLibraries"
                     @update="updateItem"
                     @beforeExit="saveIndividual"
                     @focus="istaf = true"
@@ -1504,6 +1505,10 @@
         default: true,
       },
       activeProfileIds: {
+        type: Array,
+        default: () => [],
+      },
+      trimmingLibraries: {
         type: Array,
         default: () => [],
       },
@@ -1795,6 +1800,11 @@
                 field.options = field.options.filter((option) => {
                   return option.status !== 'draftItem' || this.previewMode;
                 });
+
+                field.options = this.expandTrimmingLibraries(
+                  field.options,
+                  this.trimmingLibraries
+                );
               }
             });
             measurementData.push({
@@ -2438,6 +2448,37 @@
           e.preventDefault(); // stop browser/Vuetify list nav
           e.stopPropagation(); // stop other handlers from firing
         }
+      },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
       },
       async closeModalTemplate(status) {
         const vm = this;

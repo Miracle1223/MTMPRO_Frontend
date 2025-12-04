@@ -607,6 +607,7 @@
               @apply-filter="applyFilter"
               @empty="initOptions"
               class="ml-3"
+              :loading="resetSavedFilter"
             />
 
             <!-- Saved Filters -->
@@ -999,7 +1000,7 @@
 
                     <v-list-item @click="downloadPdf(item)">
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                        <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Download PDF</v-list-item-title>
                     </v-list-item>
@@ -1462,6 +1463,7 @@
           fabric_target_unit: 0,
           isStockFabric: false,
         },
+        resetSavedFilter: 0,
       };
     },
     watch: {
@@ -1874,6 +1876,7 @@
         this.dates1 = [];
         this.selected = [];
         this.selectedGarments = [];
+        this.resetSavedFilter++;
       },
       mfrShowName(item) {
         if (

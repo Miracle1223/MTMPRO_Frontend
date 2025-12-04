@@ -1,5 +1,8 @@
 <template>
-  <v-card :id="garment.id" class="mx-auto mx-2 garment-card">
+  <v-card
+    :id="garment.id"
+    class="mx-auto mx-2 garment-card hover-card-outline panel-shadow"
+  >
     <!-- hover-card-outline garment-card -->
     <v-img
       height="72px"
@@ -626,6 +629,7 @@
       </v-img>
     </div>
     <!-- Toolbar Icon Menu -->
+    <v-divider style="border-color: rgba(0, 0, 0, 0.08)"></v-divider>
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
@@ -642,8 +646,8 @@
           min-width="300"
           width="300"
           nudge-top="96"
+          transition="slide-y-reverse-transition"
         >
-          <!--           transition="slide-y-reverse-transition" -->
           <template v-slot:activator="{ on: onMenu }">
             <v-tooltip bottom nudge-top="4">
               <template v-slot:activator="{ on: onTooltip }">
@@ -1482,7 +1486,7 @@
                   </v-list-item> -->
             <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
               <v-list-item-icon class="mr-2">
-                <v-icon size="18">mdi-tray-arrow-down</v-icon>
+                <v-icon size="18">mdi-file-document-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Download PDF</v-list-item-title>
             </v-list-item>
@@ -1492,6 +1496,7 @@
               </v-list-item-icon>
               <v-list-item-title>Download Excel</v-list-item-title>
             </v-list-item>
+            <v-divider class="my-1"></v-divider>
             <v-list-item
               @click="$refs.lockPromptModal.open()"
               :disabled="garment.garmentStatus === 'locked'"
@@ -1541,10 +1546,11 @@
         </v-menu>
       </div>
     </v-card-text>
+
     <!-- CARD HEADER -->
     <!--Manufacturer Name and Garment Number-->
-    <v-card-text class="py-0 d-flex flex-row align-center">
-      <span v-if="garment.form && garment.form.manufacturer" class="explainer">
+    <v-card-text class="py-0 d-flex flex-row align-center caption">
+      <span v-if="garment.form && garment.form.manufacturer">
         {{ garment.form.manufacturer.showName }}
       </span>
       <span
@@ -1560,7 +1566,7 @@
         <span class="text-sep" v-if="garment.garmentNumber">·</span>
       </v-fade-transition>
       <v-slide-y-reverse-transition>
-        <div v-if="garment.garmentNumber" class="explainer">
+        <div v-if="garment.garmentNumber">
           {{ garment.garmentNumber }}
         </div>
       </v-slide-y-reverse-transition>
@@ -1783,6 +1789,7 @@
       :customerName="customerName"
       :templates="templates"
       :fabricSources="fabricSourcesForGarment"
+      :trimmingLibraries="trimmingLibraries"
       @close="close"
       ref="editDesign"
     />
@@ -1798,6 +1805,7 @@
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
       :activeProfileIds="activeProfileIds"
+      :trimmingLibraries="trimmingLibraries"
       @linked-applied="updateChildFields"
       @replace-fields="
         $emit('updateActiveProfileIds', garment.id);
@@ -2040,6 +2048,7 @@
           isStockFabric: false,
         },
         curStatusRef: null,
+        trimmingLibraries: [],
         mBookendTop: _.cloneDeep(mBookendTop),
         isPreviewLoading: false,
         // mBookendBottom: _.cloneDeep(mBookendBottom),
@@ -3059,6 +3068,7 @@
         vm.loadingEDModal = true;
         vm.styleLoading = true;
         try {
+          vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
           vm.fetchTemplates(item.form.manufacturer);
           const gtfs = await vm.getGTFS();
           this.gtfsData = gtfs;
@@ -3102,6 +3112,10 @@
                       mapel.inputType === 'SINGLE_SELECT' &&
                       gtfsel.value
                     ) {
+                      mapel.options = this.expandTrimmingLibraries(
+                        mapel.options,
+                        this.trimmingLibraries
+                      );
                       const gtfselArray = gtfsel.value.split('->');
                       let selectedArray = [];
                       mapel.options.forEach((optionsel, i) => {
@@ -3192,6 +3206,10 @@
                         mapel['selected'] = selectedArray;
                         parseWriteInContentForMultiSelect(mapel, gtfsel);
                       } else if (mapel.inputType === 'SINGLE_SELECT') {
+                        mapel.options = this.expandTrimmingLibraries(
+                          mapel.options,
+                          this.trimmingLibraries
+                        );
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
                         mapel.options.forEach((optionsel, i) => {
@@ -3259,6 +3277,36 @@
       },
       close() {
         this.$emit('closeEditDesign');
+      },
+      async getTrimmingLibraries(params) {
+        const vm = this;
+        let payload;
+        if (vm.garment?.form && vm.garment?.form?.manufacturer) {
+          payload = {
+            manufacturerId: vm.garment.form.manufacturer.id,
+          };
+        } else if (
+          this.garment.garmentStatus === 'locked' &&
+          this.garment.lockedData
+        ) {
+          payload = {
+            manufacturerId: vm.garment?.manufacturerId,
+          };
+        }
+
+        if (!params) {
+          payload.storeId = vm.storeId;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
       },
       handleEditMeasurementsPrompt(item) {
         this.openEMModal(this.garment, item);
@@ -3802,6 +3850,7 @@
       async openEMModal(item, emFor, bLinked) {
         const vm = this;
         vm.measureLoading = true;
+        vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
         const gtfs = await vm.getGTFS();
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fetchMeasurementTemplates(item.form.manufacturer);
@@ -3841,6 +3890,10 @@
                     ele.gtfsId = item.gtfs.id;
                     parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === 'SINGLE_SELECT') {
+                    item.field.options = this.expandTrimmingLibraries(
+                      item.field.options,
+                      this.trimmingLibraries
+                    );
                     ele.selected = vm.setValueSingleselectID(item);
                     ele.gtfsId = item.gtfs.id;
                     ele.writeInContent = item.gtfs.writeInContent;
@@ -3978,6 +4031,10 @@
                       ele.selected = vm.setValueMultiselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'SINGLE_SELECT') {
+                      item.field.options = this.expandTrimmingLibraries(
+                        item.field.options,
+                        this.trimmingLibraries
+                      );
                       ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'TRIMMING_LIBRARY') {
@@ -4276,6 +4333,37 @@
       fetchData() {
         this.$emit('updateCard');
       },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
+      },
       async fetchFabricSourceInfo() {
         const vm = this;
         try {
@@ -4572,19 +4660,15 @@
       align-content: center;
     }
   }
-  .garment-card {
-    transition-duration: 800ms !important;
-  }
   .v-card.garment-card::v-deep {
-    transition: 0.1s outline ease;
     // outline: thin solid rgba(0, 0, 0, 0.058);
     box-shadow: //default shadow for card
       rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
       rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
-    &:hover {
-      outline: thin solid rgba(0, 0, 0, 0.3);
-    }
+    // &:hover {
+    //   outline: thin solid rgba(0, 0, 0, 0.3);
+    // }
     > .v-card__text.mfr-number {
       color: rgba(0, 0, 0, 0.46) !important;
     }

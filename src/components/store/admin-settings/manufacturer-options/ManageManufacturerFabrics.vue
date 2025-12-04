@@ -571,7 +571,6 @@
 <script lang="ts">
   // import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
   import { mapGetters } from 'vuex';
-  // import { openSupportSite } from "@/utils/supportSite.js";
   export default {
     // components: {
     //   AddManufacturerFabricModal,

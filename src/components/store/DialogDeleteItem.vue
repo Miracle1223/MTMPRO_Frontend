@@ -1,15 +1,15 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card class="pb-1">
-      <v-card-title class="pb-3">Delete {{ item }}?</v-card-title>
-      <v-card-text v-if="fieldName" class="pt-0">
+      <v-card-title class="pb-2">Delete {{ item }}?</v-card-title>
+      <v-card-text v-if="fieldName" class="pt-0 pb-6">
         <v-card flat>
           <v-card-text class="background font-weight-bold">
             {{ fieldName }}
           </v-card-text>
         </v-card>
       </v-card-text>
-      <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
+      <v-card-text class="pt-0 mt-n2">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0 error--text" v-if="errorText != ''">
         * {{ errorText }}
       </v-card-text>

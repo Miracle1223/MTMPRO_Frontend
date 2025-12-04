@@ -779,7 +779,16 @@
             (opt) => opt.image && opt.image.trim() !== ''
           );
           this.gallery = !!hasGalleryOption;
-          this.gallerySize = item.extra?.trim() || 'md';
+          const validSizes = ['xs', 'sm', 'md', 'lg'];
+          const extra = item.extra?.trim();
+          this.gallerySize = extra
+            ? validSizes.find((size) =>
+                extra
+                  .split(',')
+                  .map((s) => s.trim())
+                  .includes(size)
+              ) || 'md'
+            : 'md';
         }
         this.dialog = true;
         this.showOptionTypes = true;

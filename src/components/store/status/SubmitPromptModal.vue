@@ -1,20 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="pb-3">
-        Lock Garment
-        <!-- <v-spacer></v-spacer>
-        <v-btn
-          plain
-          icon
-          :ripple="false"
-          @click="openSupportSite('https://support.mtmpro.com/54')"
-        >
-          <v-icon size="20">
-            mdi-help-circle-outline
-          </v-icon>
-        </v-btn> -->
-      </v-card-title>
+      <v-card-title class="pb-3">Lock Garment</v-card-title>
       <v-card-text class="pt-0 pb-10">
         This garment must be locked before the status can be updated. This
         ensures that the garment is not modified after it has been submitted.
