@@ -26,6 +26,13 @@
           :readonly="isIos || isApplying"
         />
 
+        <v-slide-y-reverse-transition>
+          <div class="mt-2" v-if="checkBoundary">
+            <v-chip x-small label rounded outlined color="red">
+              <span>Out of boundary</span>
+            </v-chip>
+          </div>
+        </v-slide-y-reverse-transition>
         <div
           v-if="isLinkedEnabled && isLinkedField && !bTemplate && !previewMode"
           class="connected-measurement-wrapper"
@@ -96,6 +103,7 @@
       bTemplate: { type: Boolean, default: false },
       previewMode: { type: Boolean, default: false },
       measurementUnit: { type: Number, default: 0 },
+      checkBoundary: { type: Boolean, default: false },
     },
 
     data() {
