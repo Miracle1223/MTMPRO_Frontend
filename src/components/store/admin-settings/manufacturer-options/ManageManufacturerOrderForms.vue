@@ -675,7 +675,12 @@
     <trimming-library-modal
       ref="trimmingLibraryModal"
       :manu="manu"
-      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+      @libraryCreated="
+        (newLibrary) => {
+          trimmingLibraries.push(newLibrary);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
       @libraryUpdated="(updatedLibrary) => updateLibrary(updatedLibrary)"
     ></trimming-library-modal>
 
@@ -688,7 +693,12 @@
     <FieldToTrimmingLibraryModal
       :manu="manu"
       ref="fieldToTrimmingLibraryModal"
-      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+      @libraryCreated="
+        (newLibrary) => {
+          trimmingLibraries.push(newLibrary);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
     />
   </div>
 </template>
@@ -1081,6 +1091,9 @@
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
+          vm.trimmingLibraries = resp.data.sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -1098,6 +1111,7 @@
         );
         if (index !== -1) {
           this.trimmingLibraries.splice(index, 1, library);
+          this.trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
         }
       },
       openDeleteDialog(item) {
