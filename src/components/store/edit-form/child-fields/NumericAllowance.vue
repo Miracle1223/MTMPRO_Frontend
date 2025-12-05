@@ -86,6 +86,14 @@
           </v-col>
         </v-row>
 
+        <v-slide-y-reverse-transition>
+          <div class="mt-2" v-if="checkBoundary">
+            <v-chip x-small label outlined rounded color="red">
+              <span>Out of boundary</span>
+            </v-chip>
+          </div>
+        </v-slide-y-reverse-transition>
+
         <!-- Connected Measurements banner (same behavior/placement as Numeric) -->
         <div
           v-if="isLinkedEnabled && isLinkedField && !bTemplate && !previewMode"
@@ -160,6 +168,7 @@
       isMobile: { type: Boolean, default: false },
       isIos: { type: Boolean, default: false },
       measurementUnit: { type: Number, default: 0 },
+      checkBoundary: { type: Boolean, default: false },
     },
 
     data() {

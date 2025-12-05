@@ -878,7 +878,7 @@
                     Selected Library
                   </v-card-title>
                   <v-select
-                    :items="trimmingLibraries"
+                    :items="sortedTrimmingLibraries"
                     item-text="name"
                     item-value="id"
                     v-model="selectedLibraryId"
@@ -1228,7 +1228,7 @@
                         v-if="option.itemType == 'TRIMMING_LIBRARY'"
                       >
                         <v-select
-                          :items="trimmingLibraries"
+                          :items="sortedTrimmingLibraries"
                           item-text="name"
                           item-value="id"
                           v-model="appendLibraryId"
@@ -2126,6 +2126,13 @@
             (lib) => lib.id === this.selectedLibraryId
           ) || null
         );
+      },
+      sortedTrimmingLibraries() {
+        if (!this.trimmingLibraries) return [];
+
+        return [...this.trimmingLibraries].sort((a, b) => {
+          return a.name.localeCompare(b.name);
+        });
       },
       appendLibrary() {
         return (
