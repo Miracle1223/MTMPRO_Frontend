@@ -74,11 +74,11 @@
                 </div>
                 <div class="mt-4">
                   <v-btn
-                    color="secondary"
                     elevation="0"
                     href="../../../../../public/template/hubspot_contacts_60_with_notes.xlsx"
                     download
                     class="text-none"
+                    outlined
                   >
                     <v-icon left>mdi-file-download</v-icon>
                     Click here to download the recommended Excel format.
@@ -136,7 +136,35 @@
                                 hide-details
                                 :placeholder="`Map Col ${index + 1}`"
                                 class="white"
-                              ></v-select>
+                              >
+                                <template v-slot:item="{ item, on, attrs }">
+                                  <v-list-item-content v-bind="attrs" v-on="on">
+                                    <v-list-item-title
+                                      class="d-flex align-center justify-space-between"
+                                    >
+                                      {{ item }}
+                                      <v-tooltip bottom v-if="item === 'Name'">
+                                        <template
+                                          v-slot:activator="{ on: tooltipOn }"
+                                        >
+                                          <v-icon
+                                            small
+                                            color="red"
+                                            class="ml-2"
+                                            v-on="tooltipOn"
+                                            @click.stop
+                                          >
+                                            mdi-alert-circle-outline
+                                          </v-icon>
+                                        </template>
+                                        <span>
+                                          Split into Firstname and Lastname
+                                        </span>
+                                      </v-tooltip>
+                                    </v-list-item-title>
+                                  </v-list-item-content>
+                                </template>
+                              </v-select>
 
                               <div
                                 v-if="
@@ -375,6 +403,7 @@
           'Company',
           'Email',
           'First Name',
+          'Name',
           'Last Name',
           'LinkedIn URL',
           'Notes',
@@ -563,8 +592,34 @@
                 const obj: any = {};
                 this.selectedMappings.forEach((selectedField, idx) => {
                   if (!selectedField) return;
-                  const backendKey = fieldMap[selectedField] || selectedField;
                   let cellValue = row[idx] || null;
+
+                  // --- NEW LOGIC: Full Name Splitting ---
+                  if (selectedField === 'Name') {
+                    if (cellValue) {
+                      const cleanName = String(cellValue).trim();
+                      const parts = cleanName.split(/\s+/); // Split by spaces
+
+                      if (parts.length === 1) {
+                        // Case: "Cher"
+                        obj['firstName'] = parts[0];
+                        // Ensure we don't overwrite if lastName was mapped elsewhere,
+                        // but usually Full Name overrides specific columns
+                        if (!obj['lastName']) obj['lastName'] = '';
+                      } else {
+                        // Case: "John Doe" or "John Middle Doe"
+                        // Last word goes to lastName
+                        const lastName = parts.pop();
+                        // All remaining words go to firstName
+                        const firstName = parts.join(' ');
+
+                        obj['lastName'] = lastName;
+                        obj['firstName'] = firstName;
+                      }
+                    }
+                    return;
+                  }
+                  const backendKey = fieldMap[selectedField] || selectedField;
 
                   // Wrap notes field in <p>...</p>
                   if (backendKey === 'notes' && cellValue) {

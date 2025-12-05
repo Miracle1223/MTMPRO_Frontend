@@ -27,10 +27,10 @@
             :headers="headers"
             :items="importDetails"
             :loading="loading"
-            sort-by="createdAt"
+            sort-by="createdDate"
             class="elevation-1 pl-6"
           >
-            <template v-slot:item.createdAt="{ item }">
+            <template v-slot:item.createdDate="{ item }">
               <DateSpan :date="item.createdDate" />
             </template>
 
@@ -71,7 +71,7 @@
         importDetails: [],
         loading: false,
         headers: [
-          { text: 'Date', value: 'createdAt', sortable: true },
+          { text: 'Date', value: 'createdDate', sortable: true },
           { text: 'Records', value: 'importedCustomersCount', sortable: false },
           { text: 'User', value: 'user', sortable: false },
         ],
