@@ -1339,6 +1339,7 @@
                     :is="isComponent"
                     :item="selectedChildElement"
                     :trimmingLibraries="trimmingLibraries"
+                    :checkBoundary="isOutOfBoundary(selectedChildElement)"
                     @update="updateItem"
                     @beforeExit="saveIndividual"
                     @focus="istaf = true"
@@ -1598,6 +1599,9 @@
         curTemplate: null,
         curSelectedGarmentGroup: null,
         initialLoad: true,
+        unit: 0, //imperial by default
+        boundaryDelayTimers: {},
+        delayedBoundaryState: {},
       };
     },
     watch: {
@@ -3096,6 +3100,7 @@
           if (resp.data) {
             vm.manufacturerData = resp.data;
             vm.showManuCode = resp.data[0].showManuCode;
+            vm.unit = resp.data[0]?.unit;
             vm.showHeight = resp.data.some((el) => el.showHeight);
             vm.showWeight = resp.data.some((el) => el.showWeight);
             if (vm.showHeight && vm.showWeight) {
@@ -3563,7 +3568,7 @@
         }
         return data.heightUnit;
       },
-      isOutOfBoundary(field) {
+      computeBoundary(field, unit) {
         if (
           !this.isMeasurementBoundary ||
           !field.isBoundaryEnabled ||
@@ -3571,16 +3576,77 @@
         ) {
           return false;
         }
-        const min = +field.minValue,
-          max = +field.maxValue;
+
+        let min = +field.minValue;
+        let max = +field.maxValue;
+
+        if (this.unit === 1) {
+          // imperial → metric
+          min = min * 2.54;
+          max = max * 2.54;
+        }
+
         if (field.inputType === 'NUMERIC') {
           const v = +field.selected;
-          return v < min || max < v;
-        } else if (field.inputType === 'NUMERIC_ALLOWANCE') {
+          return v < min || v > max;
+        }
+        if (field.inputType === 'NUMERIC_ALLOWANCE') {
           const a = getValues(field.selected);
           const v = +a[0] + +a[1];
-          return v < min || max < v;
+          return v < min || v > max;
         }
+        return false;
+      },
+      isOutOfBoundary(field) {
+        const result = this.computeBoundary(field, this.unit);
+
+        const val = field.selected?.toString() || '';
+        let isSingleDigit = false;
+
+        if (field.inputType === 'NUMERIC_ALLOWANCE') {
+          const a = getValues(field.selected);
+          const totalValue = +a[0] + +a[1];
+
+          isSingleDigit =
+            Math.abs(totalValue) >= 0 && Math.abs(totalValue) <= 9;
+        } else {
+          isSingleDigit = val.length === 1;
+        }
+        //  Initialize trackers if missing
+        if (!this.boundaryLastChecked) this.boundaryLastChecked = {};
+        if (!this.delayedBoundaryState) this.delayedBoundaryState = {};
+
+        // Check if value changed
+        if (this.boundaryLastChecked[field.id] === val) {
+          return this.delayedBoundaryState[field.id] === true;
+        }
+
+        // Value changed, update tracker
+        this.boundaryLastChecked[field.id] = val;
+
+        // If NOT out of boundary
+        if (!result) {
+          clearTimeout(this.boundaryDelayTimers[field.id]);
+          this.$set(this.delayedBoundaryState, field.id, false);
+          return false;
+        }
+
+        //  If multiple digits (or sum > 9)
+        if (!isSingleDigit) {
+          clearTimeout(this.boundaryDelayTimers[field.id]);
+          this.$set(this.delayedBoundaryState, field.id, true);
+          return true;
+        }
+
+        // 3. If single digit (or sum is 0-9)
+        clearTimeout(this.boundaryDelayTimers[field.id]);
+
+        this.$set(this.delayedBoundaryState, field.id, false);
+
+        this.boundaryDelayTimers[field.id] = setTimeout(() => {
+          this.$set(this.delayedBoundaryState, field.id, true);
+        }, 3000);
+
         return false;
       },
       handleLinkApplied(data) {
