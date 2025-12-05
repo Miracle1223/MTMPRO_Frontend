@@ -72,53 +72,99 @@
                   Selected File:
                   <strong>{{ selectedFile.name }}</strong>
                 </div>
+                <div class="mt-4">
+                  <v-btn
+                    color="secondary"
+                    elevation="0"
+                    href="../../../../../public/template/hubspot_contacts_60_with_notes.xlsx"
+                    download
+                    class="text-none"
+                  >
+                    <v-icon left>mdi-file-download</v-icon>
+                    Click here to download the recommended Excel format.
+                  </v-btn>
+                </div>
               </v-card-text>
             </v-stepper-content>
-            <v-stepper-content step="2">
-              <v-row v-if="previewData.length" class="mt-4" no-gutters>
-                <v-col cols="12">
-                  <v-row
-                    v-for="(cell, index) in previewData"
-                    :key="index"
-                    class="align-center"
+
+            <v-stepper-content step="2" class="pa-0">
+              <v-card flat height="100%" class="d-flex flex-column">
+                <v-card-text class="flex-grow-1 pa-4 overflow-hidden">
+                  <v-alert dense text type="info" class="mb-2 text-caption">
+                    Select the corresponding field for each column using the
+                    dropdowns in the table headers.
+                  </v-alert>
+
+                  <v-data-table
+                    :headers="step2Headers"
+                    :items="dynamicItems"
+                    fixed-header
+                    height="calc(100vh - 450px)"
+                    class="elevation-1 mapping-table"
+                    :disable-sort="true"
+                    :items-per-page="-1"
+                    hide-default-footer
                   >
-                    <v-col cols="6" class="text-body-2">
-                      {{ cell }}
-                    </v-col>
+                    <template v-slot:header="{ props: { headers } }">
+                      <thead>
+                        <tr>
+                          <th
+                            v-for="(header, index) in headers"
+                            :key="index"
+                            class="text-start pa-3"
+                            style="
+                              vertical-align: top;
+                              min-width: 180px;
+                              background: #fff;
+                              border-bottom: thin solid rgba(0, 0, 0, 0.12);
+                            "
+                          >
+                            <div class="d-flex flex-column">
+                              <!-- <span
+                                class="text-caption grey--text text--darken-1 font-weight-bold mb-2 text-truncate"
+                                :title="header.text"
+                              >
+                                {{ header.text }}
+                              </span> -->
 
-                    <!-- Field mapping select -->
-                    <v-col cols="3">
-                      <v-select
-                        v-model="selectedMappings[index]"
-                        :items="mappingOptions"
-                        outlined
-                        dense
-                        hide-details
-                        placeholder="Select field"
-                      ></v-select>
-                    </v-col>
+                              <v-select
+                                v-if="selectedMappings.length > index"
+                                v-model="selectedMappings[index]"
+                                :items="mappingOptions"
+                                outlined
+                                dense
+                                hide-details
+                                :placeholder="`Map Col ${index + 1}`"
+                                class="white"
+                              ></v-select>
 
-                    <!-- Dynamic Type select for phone fields -->
-                    <v-col
-                      cols="3"
-                      v-if="
-                        ['Primary Phone', 'Secondary Phone'].includes(
-                          selectedMappings[index]
-                        )
-                      "
-                    >
-                      <v-select
-                        v-model="phoneTypeMappings[index]"
-                        :items="phoneTypeOptions"
-                        outlined
-                        dense
-                        hide-details
-                        placeholder="Select Type"
-                      ></v-select>
-                    </v-col>
-                  </v-row>
-                </v-col>
-              </v-row>
+                              <div
+                                v-if="
+                                  selectedMappings.length > index &&
+                                  ['Primary Phone', 'Secondary Phone'].includes(
+                                    selectedMappings[index]
+                                  )
+                                "
+                                class="mt-2"
+                              >
+                                <v-select
+                                  v-model="phoneTypeMappings[index]"
+                                  :items="phoneTypeOptions"
+                                  outlined
+                                  dense
+                                  hide-details
+                                  placeholder="Phone Type"
+                                  class="white"
+                                ></v-select>
+                              </div>
+                            </div>
+                          </th>
+                        </tr>
+                      </thead>
+                    </template>
+                  </v-data-table>
+                </v-card-text>
+              </v-card>
             </v-stepper-content>
             <v-stepper-content step="3">
               <v-card-text>
@@ -173,14 +219,6 @@
                     ></v-checkbox>
                   </v-col>
                 </v-row>
-
-                <div
-                  v-if="!skipDuplicateName || !skipDuplicateEmail"
-                  class="mt-4 text-body-2 grey--text text--darken-1"
-                >
-                  Not selecting any options may result in some duplicate
-                  customer records being imported.
-                </div>
               </v-card-text>
             </v-stepper-content>
             <v-stepper-content step="4">
@@ -322,10 +360,8 @@
         formStep: 1,
         tableHeaders: [],
         tableRows: [],
-        steps: 2,
         dialog: false,
         loading: false,
-        selected: true,
         selectedFile: null,
         previewData: [],
         selectedMappings: [],
@@ -371,6 +407,17 @@
         );
       },
 
+      // Headers for Step 2 Table (Columns)
+      step2Headers() {
+        if (!this.previewData || this.previewData.length === 0) return [];
+        return this.previewData.map((headerText, index) => ({
+          text: headerText || `Column ${index + 1}`, // Ensure text is never undefined
+          value: `col_${index}`,
+          sortable: false,
+        }));
+      },
+
+      // Headers for Step 3 Preview (Based on selection)
       dynamicHeaders() {
         return this.selectedMappings.map((field, index) => ({
           text: field || `Column ${index + 1}`,
@@ -378,9 +425,12 @@
         }));
       },
 
+      // Data Rows for Table
       dynamicItems() {
+        if (!this.tableRows || !this.tableRows.length) return [];
         return this.tableRows.map((row) => {
           const newRow = {};
+          // Map row object keys (which might be A, B, C or Excel Headers) to col_0, col_1
           Object.keys(row).forEach((key, index) => {
             newRow[`col_${index}`] = row[key];
           });
@@ -402,16 +452,19 @@
         this.previewData = [];
         this.selectedMappings = [];
         this.phoneTypeMappings = [];
+        this.tableRows = [];
         this.formStep = 1;
         this.skipDuplicateName = true;
         this.skipDuplicateEmail = true;
+        // Reset File Input
         const input: HTMLInputElement | undefined = this.$refs.fileInput as
           | HTMLInputElement
           | undefined;
         if (input) input.value = '';
       },
       triggerFileInput() {
-        this.$refs.fileInput.click();
+        const input = this.$refs.fileInput;
+        if (input) input.click();
       },
       handleFileSelect(event) {
         const file = event.target.files[0];
@@ -436,19 +489,25 @@
             const workbook = XLSX.read(data, { type: 'array' });
             const sheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[sheetName];
-            const json = XLSX.utils.sheet_to_json<string[]>(worksheet, {
+
+            // 1. Get raw headers (First row)
+            const jsonHeaders = XLSX.utils.sheet_to_json<string[]>(worksheet, {
               header: 1,
             }) as string[][];
-            if (Array.isArray(json) && json.length) {
-              this.previewData = json[1];
-              this.selectedMappings = Array(json[0].length).fill(null);
+
+            if (Array.isArray(jsonHeaders) && jsonHeaders.length) {
+              // Safe assignment for headers
+              this.previewData = jsonHeaders[0] || [];
+              // Initialize mappings array with nulls
+              this.selectedMappings = Array(this.previewData.length).fill(null);
             }
+
+            // 2. Get data rows
             const jsonData = XLSX.utils.sheet_to_json(worksheet, {
-              defval: '',
+              defval: '', // ensure empty cells are empty strings
             });
             if (Array.isArray(jsonData) && jsonData.length) {
               this.tableRows = jsonData;
-              this.tableHeaders = Object.keys(jsonData[0]);
             }
           }
         };
@@ -460,8 +519,11 @@
           this.isImporting = true;
           this.formStep = 4;
 
+          // Re-read file to be safe or just use this.tableRows
           const reader = new FileReader();
           reader.onload = async (e: ProgressEvent<FileReader>) => {
+            // ... (Your existing Import Logic Logic remains exactly the same)
+            // Copied for completeness context:
             const result = e.target?.result;
             if (result && typeof result !== 'string') {
               const data = new Uint8Array(result);
@@ -475,10 +537,8 @@
               const rows = json.filter(
                 (row) => Array.isArray(row) && row.some((cell) => cell)
               );
-              const headerRow = rows[0];
               const dataRows = rows.slice(1);
 
-              // explicit mapping dictionary
               const fieldMap: Record<string, string> = {
                 'First Name': 'firstName',
                 'Last Name': 'lastName',
@@ -558,7 +618,7 @@
                 storeId: this.storeId,
               };
 
-              const res = await this.$http.post('/import-details', body, {
+              await this.$http.post('/import-details', body, {
                 headers: { 'Content-Type': 'application/json' },
               });
 
@@ -597,20 +657,6 @@
       display: none;
     }
   }
-
-  .upload-area {
-    border: 1px dashed #9e9e9e;
-    background-color: #f7f7f7;
-    padding: 24px;
-    width: 100%;
-    max-width: 400px;
-    transition: background-color 0.2s ease;
-  }
-
-  .upload-area:hover {
-    background-color: #f0f0f0;
-    cursor: pointer;
-  }
   .upload-box {
     border: 2px dotted #aaa;
     border-radius: 6px;
@@ -624,18 +670,16 @@
     color: #000;
     cursor: pointer;
   }
-  .table-scroll-wrapper {
-    width: 100%;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 8px;
-  }
-
-  .table-scroll-wrapper table {
-    min-width: max-content;
-  }
-
   .no-top-margin ::v-deep(.v-input--selection-controls__input) {
     margin-top: 0 !important;
+  }
+  /* Ensure the custom header sticks correctly */
+  .mapping-table ::v-deep .v-data-table__wrapper {
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+  .mapping-table ::v-deep thead th {
+    box-shadow: 0px 2px 4px -1px rgba(0, 0, 0, 0.1);
+    z-index: 2;
   }
 </style>
