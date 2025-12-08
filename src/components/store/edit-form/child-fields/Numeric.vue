@@ -25,14 +25,7 @@
           virtualkeyboardpolicy="manual"
           :readonly="isIos || isApplying"
         />
-
-        <v-slide-y-reverse-transition>
-          <div class="mt-2" v-if="checkBoundary">
-            <v-chip x-small label rounded outlined color="red">
-              <span>Out of boundary</span>
-            </v-chip>
-          </div>
-        </v-slide-y-reverse-transition>
+        <out-of-boundary-chip :visible="checkBoundary" />
         <div
           v-if="isLinkedEnabled && isLinkedField && !bTemplate && !previewMode"
           class="connected-measurement-wrapper"
@@ -77,17 +70,18 @@
   import Keypad from '@/components/store/Keypad.vue';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
+  import OutOfBoundaryChip from './components/OutOfBoundaryChip.vue';
 
   export default {
     name: 'EditDesignSelectNumeric',
 
-    // Let the mixin know which reactive key represents the value to compare
     cmValueKey: 'numeric',
 
     components: {
       ConnectedMeasurementsChildFieldInfo,
       OverwriteModal,
       Keypad,
+      OutOfBoundaryChip,
     },
 
     mixins: [cmMixin, mixin],
@@ -116,11 +110,10 @@
 
     mounted() {
       this.seedDefaults();
-      this.cmInit({ immediateSpinner: true }); // first fetch + spinner behavior
+      this.cmInit({ immediateSpinner: true });
     },
 
     beforeDestroy() {
-      // Keep exact original auto-link behavior on unmount
       if (
         this.bAutoLink &&
         this.initialVal != this.numeric &&
@@ -133,7 +126,7 @@
 
     watch: {
       numeric() {
-        this.emitUpdate(); // mixin watcher handles debounced CM checks
+        this.emitUpdate();
       },
     },
 
@@ -145,7 +138,6 @@
       },
     },
     methods: {
-      // ---------- local helpers ----------
       seedDefaults() {
         if (Object.keys(this.item || {}).length) {
           this.numeric = this.item.selected;
@@ -178,13 +170,12 @@
         this.$emit('update', updatedVal);
       },
 
-      // ---------- keypad ----------
       handleKeyPad(key) {
         if (key === 'enter') {
           this.cmCommitTick++;
           this.$emit('next');
         } else if (key === -1) {
-          this.applySmartBackspace(); // ✅ new version
+          this.applySmartBackspace();
         } else if (typeof key === 'string') {
           this.numeric = this.numeric ? this.numeric + key : key;
         } else if (typeof key === 'number') {
@@ -193,7 +184,6 @@
       },
 
       handleBackspaceKeyboard() {
-        // Always behave the same: strip decimal part if present, else delete last char
         this.applySmartBackspace();
       },
 
@@ -222,4 +212,10 @@
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="css">
+  .boundary-chip-wrapper {
+    position: absolute;
+    top: 8px;
+    right: 0px;
+  }
+</style>

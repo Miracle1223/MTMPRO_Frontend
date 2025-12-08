@@ -821,18 +821,11 @@
                               class="check-error-block"
                             ></div>
                           </v-slide-x-transition>
-                          <!-- Out of bounds notification color div -->
+                          <!-- Out of boundary notification color div -->
                           <v-slide-x-transition>
                             <div
                               v-if="isOutOfBoundary(cfsubitem)"
-                              style="
-                                position: absolute;
-                                top: 0;
-                                bottom: 0;
-                                left: 0;
-                                width: 12px;
-                                background: #ecd385;
-                              "
+                              class="boundary-error-block"
                             ></div>
                           </v-slide-x-transition>
                           <v-list-item-content class="align-self-start">
@@ -923,7 +916,7 @@
                                 cf.manufacturer.isUseFitProfiles &&
                                 isDifferentFromDefault(cfsubitem)
                               "
-                              class="grey--text"
+                              class="grey--text mb-0"
                               :style="
                                 cfsubitem.inputType === 'NUMERIC'
                                   ? 'max-width: 50%'
@@ -1028,6 +1021,21 @@
                                     isDifferentFromDefault(cfsubitem),
                                 }"
                               ></span>
+                              <!-- boundary chip -->
+                              <!-- <v-slide-x-transition>
+                                <v-chip
+                                  label
+                                  v-if="isOutOfBoundary(cfsubitem)"
+                                  class="d-inline-block out-of-boundary-icon"
+                                >
+                                  <v-icon
+                                    size="18"
+                                    color="measurementBoundary darken-3"
+                                  >
+                                    mdi-arrow-expand-horizontal
+                                  </v-icon>
+                                </v-chip>
+                              </v-slide-x-transition> -->
                             </div>
                           </v-list-item-content>
                           <v-list-item-content
@@ -3645,7 +3653,7 @@
 
         this.boundaryDelayTimers[field.id] = setTimeout(() => {
           this.$set(this.delayedBoundaryState, field.id, true);
-        }, 3000);
+        }, 2000);
 
         return false;
       },
@@ -4066,6 +4074,29 @@
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+  .boundary-error-block {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    background: #dfc676;
+  }
+  .out-of-boundary-icon {
+    padding: 4px 6px;
+    margin-left: 4px;
+    position: relative;
+    background-color: transparent !important;
+
+    &::before {
+      content: '';
+      background-color: #faf3dd;
+      opacity: 1;
+      // background-color: var(--v-measurementBoundary-base);
+      // opacity: 0.22;
+    }
+  }
+
   .v-btn-toggle::v-deep .v-btn.v-btn--active {
     color: inherit;
     opacity: 1;
@@ -4149,10 +4180,10 @@
   // }
   .profile-blue {
     max-width: min-content;
-    padding: 4px 6px;
+    padding: 6px 7px;
     font-size: 0.9rem;
-    background: rgb(232, 250, 255);
-    border-radius: 4px;
+    background: #e8faff;
+    border-radius: 6px;
     color: rgb(70, 140, 152) !important;
   }
 </style>
