@@ -167,7 +167,7 @@
 
                 <v-data-table
                   :headers="headers1"
-                  :items="fabricShippings ? fabricShippings : []"
+                  :items="groupedFabricShippings"
                   :items-per-page="-1"
                   sort-by="name"
                   :loading="fabricShippings === null"
@@ -183,7 +183,23 @@
                   </template>
                   <template v-slot:[`item.fabricSourceName`]="{ item }">
                     <div class="d-flex h-100 align-start pt-1">
-                      {{ item.fabricSource && item.fabricSource.name }}
+                      <ul
+                        style="
+                          list-style-type: disc;
+                          padding-left: 15px;
+                          margin-bottom: 0;
+                        "
+                      >
+                        <li
+                          v-for="groupedItem in item.groupedItems"
+                          :key="groupedItem.id"
+                        >
+                          {{
+                            groupedItem.fabricSource &&
+                            groupedItem.fabricSource.name
+                          }}
+                        </li>
+                      </ul>
                     </div>
                   </template>
                   <template v-slot:[`item.shippingAddress`]="{ item }">
@@ -531,7 +547,7 @@
           { value: 'action', align: 'right', sortable: false },
         ],
         headers1: [
-          { text: 'Fabric Supplier', value: 'fabricSourceName' },
+          { text: 'Fabric Suppliers', value: 'fabricSourceName' },
           { text: 'Manufacturer', value: 'mfrName' },
           { text: 'Shipping Address', value: 'shippingAddress' },
           { value: 'action', align: 'right', sortable: false },
@@ -571,6 +587,34 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isPOEnabled', 'updateTrigger']),
+      // NEW COMPUTED PROPERTY: Groups items by Manufacturer + Shipping Address
+      groupedFabricShippings() {
+        if (!this.fabricShippings) return [];
+
+        const groups = {};
+
+        this.fabricShippings.forEach((item) => {
+          // Create a unique key based on Manu ID and trimmed Address
+          const manuId = item.manu ? item.manu.id : 'unknown';
+          const address = item.shippingAddress
+            ? item.shippingAddress.trim()
+            : '';
+          const key = `${manuId}|${address}`;
+
+          if (!groups[key]) {
+            // If group doesn't exist, create it.
+            // We use spread ...item so the row has data for sorting/display columns
+            groups[key] = {
+              ...item,
+              groupedItems: [],
+            };
+          }
+          // Push the original item into the group array
+          groups[key].groupedItems.push(item);
+        });
+
+        return Object.values(groups);
+      },
       isAddressMissingValue() {
         if (
           this.filteredManufacturers &&
@@ -983,10 +1027,18 @@
         const vm = this;
         vm.loadingRemove = true;
         try {
-          const specialShippingId = vm.specialAddressToDelete.id;
-          await vm.$http.delete(
-            `/fabric-sources/special-shipping/${specialShippingId}`
-          );
+          // UPDATED: Logic to handle multiple items if grouped
+          const itemsToDelete = vm.specialAddressToDelete.groupedItems
+            ? vm.specialAddressToDelete.groupedItems
+            : [vm.specialAddressToDelete];
+
+          // Loop through all items in the group and delete them
+          // This bridges the gap until the backend supports batch delete
+          for (const item of itemsToDelete) {
+            await vm.$http.delete(
+              `/fabric-sources/special-shipping/${item.id}`
+            );
+          }
           const obj = {
             message: 'Shipping address deleted',
             color: 'success',

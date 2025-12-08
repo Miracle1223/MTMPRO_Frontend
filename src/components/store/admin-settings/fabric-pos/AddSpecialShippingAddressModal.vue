@@ -18,61 +18,17 @@
       <v-card-title>Special Shipping Address</v-card-title>
 
       <v-stepper v-model="formStep" vertical style="box-shadow: none">
-        <v-stepper-step dark step="1" :complete="formStep > 1">
-          Fabric Supplier
+        <v-stepper-step step="1" :complete="formStep > 1">
+          Manufacturer
           <v-slide-x-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1">
-              {{ selectedFabricSupplierName }}
+              {{ selectedManufacturerName }}
             </v-card-text>
           </v-slide-x-transition>
         </v-stepper-step>
         <v-stepper-content step="1" class="pt-0">
           <v-fade-transition>
             <v-sheet v-if="formStep === 1">
-              <v-card-text class="pa-0">
-                Which fabric supplier is shipping to the updated address?
-                <div class="mt-4">
-                  <v-autocomplete
-                    style="max-width: 350px"
-                    :items="fabricSources"
-                    item-text="name"
-                    item-value="id"
-                    placeholder="Select fabric supplier"
-                    v-model="fabricSourceId"
-                    outlined
-                    @keydown.enter.prevent="handleEnter"
-                    ref="fabricSourceInput"
-                    hide-details
-                  ></v-autocomplete>
-                </div>
-              </v-card-text>
-
-              <div class="mt-4 mb-5">
-                <v-btn
-                  color="primary"
-                  elevation="0"
-                  @click="formStep = 2"
-                  class="mr-2"
-                  :disabled="!fabricSourceId"
-                >
-                  Next
-                </v-btn>
-                <v-btn text @click="close()">Cancel</v-btn>
-              </div>
-            </v-sheet>
-          </v-fade-transition>
-        </v-stepper-content>
-        <v-stepper-step step="2" :complete="formStep > 2">
-          Manufacturer
-          <v-slide-x-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">
-              {{ selectedManufacturerName }}
-            </v-card-text>
-          </v-slide-x-transition>
-        </v-stepper-step>
-        <v-stepper-content step="2" class="pt-0">
-          <v-fade-transition>
-            <v-sheet v-if="formStep === 2">
               <v-card-text class="pa-0">
                 Which manufacturer will be receiving the fabric?
               </v-card-text>
@@ -95,8 +51,57 @@
                   elevation="0"
                   color="primary"
                   class="mr-2"
-                  @click="formStep = 3"
+                  @click="formStep = 2"
                   :disabled="!manufacturerId"
+                >
+                  Next
+                </v-btn>
+                <v-btn text @click="close()">Cancel</v-btn>
+              </div>
+            </v-sheet>
+          </v-fade-transition>
+        </v-stepper-content>
+
+        <v-stepper-step dark step="2" :complete="formStep > 2">
+          Fabric Suppliers
+          <v-slide-x-transition>
+            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">
+              {{ selectedFabricSupplierName }}
+            </v-card-text>
+          </v-slide-x-transition>
+        </v-stepper-step>
+
+        <v-stepper-content step="2" class="pt-0">
+          <v-fade-transition>
+            <v-sheet v-if="formStep === 2">
+              <v-card-text class="pa-0">
+                Which fabric supplier is shipping to the updated address?
+                <div class="mt-4">
+                  <v-autocomplete
+                    style="max-width: 350px"
+                    :items="fabricSources"
+                    item-text="name"
+                    item-value="id"
+                    placeholder="Select fabric supplier"
+                    v-model="fabricSourceId"
+                    outlined
+                    @keydown.enter.prevent="handleEnter"
+                    ref="fabricSourceInput"
+                    hide-details
+                    deletable-chips
+                    chips
+                    multiple
+                  ></v-autocomplete>
+                </div>
+              </v-card-text>
+
+              <div class="mt-4 mb-5">
+                <v-btn
+                  color="primary"
+                  elevation="0"
+                  @click="formStep = 3"
+                  class="mr-2"
+                  :disabled="!fabricSourceId"
                 >
                   Next
                 </v-btn>
