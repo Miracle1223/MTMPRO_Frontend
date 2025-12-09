@@ -93,7 +93,7 @@
                 mdi-arrow-expand-horizontal
               </v-icon>
               <span class="measurementBoundary--text text--darken-4">
-                Exceeds Boundary
+                Out of Boundary
               </span>
             </v-chip>
           </v-slide-x-transition>
