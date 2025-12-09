@@ -136,6 +136,11 @@
           // alert();
         }
       },
+      loading(v) {
+        this.updateDragSortOrder();
+        this.search = '';
+        this.curFilter = null;
+      },
       savedFilters() {
         if (!this.savedFilters.length) {
           this.isMenuOpen = false;
@@ -162,6 +167,8 @@
       },
       applyFilter(item) {
         this.curFilter = item;
+        this.search = this.curFilter.name;
+        this.isMenuOpen = false;
         this.$emit('apply-filter', this.curFilter.filter);
       },
       editFilter(item) {
