@@ -75,7 +75,7 @@
                 <div class="mt-4">
                   <v-btn
                     elevation="0"
-                    href="../../../../../public/template/hubspot_contacts_60_with_notes.xlsx"
+                    href="/template/Dummy.xlsx"
                     download
                     class="text-none"
                     outlined
@@ -85,6 +85,15 @@
                   </v-btn>
                 </div>
               </v-card-text>
+              <div class="pl-6" @click.stop>
+                <v-checkbox
+                  v-model="hasHeader"
+                  label="Does your file have a Header Row?"
+                  dense
+                  hide-details
+                  class="ma-0 pa-0"
+                ></v-checkbox>
+              </div>
             </v-stepper-content>
 
             <v-stepper-content step="2" class="pa-0">
@@ -98,7 +107,7 @@
                   <v-data-table
                     :headers="step2Headers"
                     :items="dynamicItems"
-                    fixed-header
+                    hide-default-header
                     height="calc(100vh - 450px)"
                     class="elevation-1 mapping-table"
                     :disable-sort="true"
@@ -143,7 +152,10 @@
                                       class="d-flex align-center justify-space-between"
                                     >
                                       {{ item }}
-                                      <v-tooltip bottom v-if="item === 'Name'">
+                                      <v-tooltip
+                                        bottom
+                                        v-if="item === 'Full Name'"
+                                      >
                                         <template
                                           v-slot:activator="{ on: tooltipOn }"
                                         >
@@ -367,6 +379,11 @@
           </v-btn>
           <v-btn text @click="formStep = 2">Go Back</v-btn>
         </div>
+        <div v-else-if="formStep === 4">
+          <v-btn color="primary" elevation="0" @click="reset()" class="mr-2">
+            Finish
+          </v-btn>
+        </div>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -386,6 +403,8 @@
         importResults: null,
         total: null,
         formStep: 1,
+        hasHeader: false,
+        rawExcelData: [],
         tableHeaders: [],
         tableRows: [],
         dialog: false,
@@ -403,7 +422,7 @@
           'Company',
           'Email',
           'First Name',
-          'Name',
+          'Full Name',
           'Last Name',
           'LinkedIn URL',
           'Notes',
@@ -420,6 +439,15 @@
     },
     mounted() {
       this.loading = false;
+    },
+    // --- FIX: Watch hasHeader to update table immediately when clicked ---
+    watch: {
+      hasHeader() {
+        // When user toggles the checkbox, re-process the raw data
+        if (this.rawExcelData.length > 0) {
+          this.processTableData();
+        }
+      },
     },
     computed: {
       ...mapGetters(['storeId', 'store']),
@@ -440,7 +468,7 @@
       step2Headers() {
         if (!this.previewData || this.previewData.length === 0) return [];
         return this.previewData.map((headerText, index) => ({
-          text: headerText || `Column ${index + 1}`, // Ensure text is never undefined
+          text: headerText || `Column ${index + 1}`,
           value: `col_${index}`,
           sortable: false,
         }));
@@ -459,10 +487,16 @@
         if (!this.tableRows || !this.tableRows.length) return [];
         return this.tableRows.map((row) => {
           const newRow = {};
-          // Map row object keys (which might be A, B, C or Excel Headers) to col_0, col_1
           Object.keys(row).forEach((key, index) => {
-            newRow[`col_${index}`] = row[key];
+            // Handle both array-based rows and object-based rows
+            newRow[`col_${key}`] = row[key];
           });
+          // Ensure array access works for col_0, col_1...
+          if (Array.isArray(row)) {
+            row.forEach((val, idx) => {
+              newRow[`col_${idx}`] = val;
+            });
+          }
           return newRow;
         });
       },
@@ -482,10 +516,11 @@
         this.selectedMappings = [];
         this.phoneTypeMappings = [];
         this.tableRows = [];
-        this.formStep = 1;
+        this.rawExcelData = []; // Clear raw data
         this.skipDuplicateName = true;
         this.skipDuplicateEmail = true;
-        // Reset File Input
+        this.hasHeader = false;
+        this.formStep = 1;
         const input: HTMLInputElement | undefined = this.$refs.fileInput as
           | HTMLInputElement
           | undefined;
@@ -519,169 +554,168 @@
             const sheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[sheetName];
 
-            // 1. Get raw headers (First row)
-            const jsonHeaders = XLSX.utils.sheet_to_json<string[]>(worksheet, {
+            // 1. Read everything as a raw array of arrays
+            const allRows = XLSX.utils.sheet_to_json<string[]>(worksheet, {
               header: 1,
+              defval: '',
             }) as string[][];
 
-            if (Array.isArray(jsonHeaders) && jsonHeaders.length) {
-              // Safe assignment for headers
-              this.previewData = jsonHeaders[0] || [];
-              // Initialize mappings array with nulls
-              this.selectedMappings = Array(this.previewData.length).fill(null);
-            }
-
-            // 2. Get data rows
-            const jsonData = XLSX.utils.sheet_to_json(worksheet, {
-              defval: '', // ensure empty cells are empty strings
-            });
-            if (Array.isArray(jsonData) && jsonData.length) {
-              this.tableRows = jsonData;
+            if (Array.isArray(allRows) && allRows.length) {
+              // --- FIX: Store raw data first ---
+              this.rawExcelData = allRows;
+              // --- FIX: Call processing function ---
+              this.processTableData();
             }
           }
         };
         reader.readAsArrayBuffer(file);
       },
+
+      processTableData() {
+        if (!this.rawExcelData || this.rawExcelData.length === 0) return;
+
+        if (this.hasHeader) {
+          this.previewData = this.rawExcelData[0] || [];
+          this.tableRows = this.rawExcelData.slice(1);
+        } else {
+          const maxCols = this.rawExcelData[0].length;
+          this.previewData = Array.from(
+            { length: maxCols },
+            (_, i) => `Column ${i + 1}`
+          );
+          this.tableRows = this.rawExcelData;
+        }
+
+        if (this.selectedMappings.length !== this.previewData.length) {
+          this.selectedMappings = Array(this.previewData.length).fill(null);
+          this.phoneTypeMappings = Array(this.previewData.length).fill(null);
+        }
+      },
+
       async importData() {
         try {
           this.loading = true;
           this.isImporting = true;
           this.formStep = 4;
 
-          // Re-read file to be safe or just use this.tableRows
-          const reader = new FileReader();
-          reader.onload = async (e: ProgressEvent<FileReader>) => {
-            // ... (Your existing Import Logic Logic remains exactly the same)
-            // Copied for completeness context:
-            const result = e.target?.result;
-            if (result && typeof result !== 'string') {
-              const data = new Uint8Array(result);
-              const workbook = XLSX.read(data, { type: 'array' });
-              const sheetName = workbook.SheetNames[0];
-              const worksheet = workbook.Sheets[sheetName];
-              const json = XLSX.utils.sheet_to_json<string[]>(worksheet, {
-                header: 1,
-              }) as string[][];
+          const dataRows = this.tableRows;
 
-              const rows = json.filter(
-                (row) => Array.isArray(row) && row.some((cell) => cell)
-              );
-              const dataRows = rows.slice(1);
+          const validRows = dataRows.filter(
+            (row) =>
+              (Array.isArray(row) && row.some((cell) => cell)) ||
+              (typeof row === 'object' &&
+                Object.values(row).some((cell) => cell))
+          );
 
-              const fieldMap: Record<string, string> = {
-                'First Name': 'firstName',
-                'Last Name': 'lastName',
-                Email: 'email',
-                City: 'city',
-                'State / Provience': 'state',
-                ZIP: 'zip',
-                Notes: 'notes',
-                'Primary Phone': 'phonePrimary',
-                'Secondary Phone': 'phoneSecondary',
-                Pronouns: 'pronouns',
-                'Street Line 1': 'streetLine1',
-                'Street Line 2': 'streetLine2',
-                Company: 'company',
-                Title: 'title',
-                'Website URL': 'websiteUrl',
-                'LinkedIn URL': 'linkedinUrl',
-              };
-
-              // build proper DTO payload
-              const customers = dataRows.map((row) => {
-                const obj: any = {};
-                this.selectedMappings.forEach((selectedField, idx) => {
-                  if (!selectedField) return;
-                  let cellValue = row[idx] || null;
-
-                  // --- NEW LOGIC: Full Name Splitting ---
-                  if (selectedField === 'Name') {
-                    if (cellValue) {
-                      const cleanName = String(cellValue).trim();
-                      const parts = cleanName.split(/\s+/); // Split by spaces
-
-                      if (parts.length === 1) {
-                        // Case: "Cher"
-                        obj['firstName'] = parts[0];
-                        // Ensure we don't overwrite if lastName was mapped elsewhere,
-                        // but usually Full Name overrides specific columns
-                        if (!obj['lastName']) obj['lastName'] = '';
-                      } else {
-                        // Case: "John Doe" or "John Middle Doe"
-                        // Last word goes to lastName
-                        const lastName = parts.pop();
-                        // All remaining words go to firstName
-                        const firstName = parts.join(' ');
-
-                        obj['lastName'] = lastName;
-                        obj['firstName'] = firstName;
-                      }
-                    }
-                    return;
-                  }
-                  const backendKey = fieldMap[selectedField] || selectedField;
-
-                  // Wrap notes field in <p>...</p>
-                  if (backendKey === 'notes' && cellValue) {
-                    cellValue = `<p>${cellValue}</p>`;
-                  }
-
-                  // Add phone fields + types
-                  if (
-                    backendKey === 'phonePrimary' ||
-                    backendKey === 'phoneSecondary'
-                  ) {
-                    obj[backendKey] = cellValue;
-
-                    const typeValue = this.phoneTypeMappings[idx];
-                    if (typeValue) {
-                      const typeKey =
-                        backendKey === 'phonePrimary'
-                          ? 'phonePrimaryType'
-                          : 'phoneSecondaryType';
-                      obj[typeKey] = typeValue;
-                    }
-                  } else {
-                    obj[backendKey] = cellValue;
-                  }
-                });
-
-                obj.storeId = this.storeId;
-                return obj;
-              });
-
-              const payload = {
-                customers,
-                skipDuplicateName: this.skipDuplicateName,
-                skipDuplicateEmail: this.skipDuplicateEmail,
-              };
-
-              const resp = await this.$http.post('/customers/bulk', payload, {
-                headers: { 'Content-Type': 'application/json' },
-              });
-
-              this.importResults = resp.data.details;
-              this.total = resp.data.importedCount;
-              this.isImporting = false;
-
-              const body = {
-                importedCustomersCount: this.total,
-                user:
-                  this.$auth.user['https://api.mtmpro.com/firstName'] +
-                  ' ' +
-                  this.$auth.user['https://api.mtmpro.com/lastName'],
-                storeId: this.storeId,
-              };
-
-              await this.$http.post('/import-details', body, {
-                headers: { 'Content-Type': 'application/json' },
-              });
-
-              this.$emit('import-finished');
-            }
+          const fieldMap: Record<string, string> = {
+            'First Name': 'firstName',
+            'Last Name': 'lastName',
+            Email: 'email',
+            City: 'city',
+            'State / Provience': 'state',
+            ZIP: 'zip',
+            Notes: 'notes',
+            'Primary Phone': 'phonePrimary',
+            'Secondary Phone': 'phoneSecondary',
+            Pronouns: 'pronouns',
+            'Street Line 1': 'streetLine1',
+            'Street Line 2': 'streetLine2',
+            Company: 'company',
+            Title: 'title',
+            'Website URL': 'websiteUrl',
+            'LinkedIn URL': 'linkedinUrl',
           };
 
-          reader.readAsArrayBuffer(this.selectedFile);
+          const customers = validRows.map((row) => {
+            const obj: any = {};
+            this.selectedMappings.forEach((selectedField, idx) => {
+              if (!selectedField) return;
+
+              let cellValue = null;
+              if (Array.isArray(row)) {
+                cellValue = row[idx];
+              } else {
+                cellValue = row[idx] || row[Object.keys(row)[idx]];
+              }
+
+              if (!cellValue && cellValue !== 0) cellValue = null;
+
+              if (selectedField === 'Full Name') {
+                if (cellValue) {
+                  const cleanName = String(cellValue).trim();
+                  const parts = cleanName.split(/\s+/);
+                  if (parts.length === 1) {
+                    obj['firstName'] = parts[0];
+                    if (!obj['lastName']) obj['lastName'] = '';
+                  } else {
+                    const lastName = parts.pop();
+                    const firstName = parts.join(' ');
+
+                    obj['lastName'] = lastName;
+                    obj['firstName'] = firstName;
+                  }
+                }
+                return;
+              }
+              const backendKey = fieldMap[selectedField] || selectedField;
+
+              // Wrap notes field in <p>...</p>
+              if (backendKey === 'notes' && cellValue) {
+                cellValue = `<p>${cellValue}</p>`;
+              }
+
+              // Add phone fields + types
+              if (
+                backendKey === 'phonePrimary' ||
+                backendKey === 'phoneSecondary'
+              ) {
+                obj[backendKey] = cellValue;
+
+                const typeValue = this.phoneTypeMappings[idx];
+                if (typeValue) {
+                  const typeKey =
+                    backendKey === 'phonePrimary'
+                      ? 'phonePrimaryType'
+                      : 'phoneSecondaryType';
+                  obj[typeKey] = typeValue;
+                }
+              } else {
+                obj[backendKey] = cellValue;
+              }
+            });
+
+            obj.storeId = this.storeId;
+            return obj;
+          });
+
+          const payload = {
+            customers,
+            skipDuplicateName: this.skipDuplicateName,
+            skipDuplicateEmail: this.skipDuplicateEmail,
+          };
+
+          const resp = await this.$http.post('/customers/bulk', payload, {
+            headers: { 'Content-Type': 'application/json' },
+          });
+
+          this.importResults = resp.data.details;
+          this.total = resp.data.importedCount;
+          this.isImporting = false;
+
+          const body = {
+            importedCustomersCount: this.total,
+            user:
+              this.$auth.user['https://api.mtmpro.com/firstName'] +
+              ' ' +
+              this.$auth.user['https://api.mtmpro.com/lastName'],
+            storeId: this.storeId,
+          };
+
+          await this.$http.post('/import-details', body, {
+            headers: { 'Content-Type': 'application/json' },
+          });
+
+          this.$emit('import-finished');
         } catch (err) {
           console.error('Import failed', err);
           this.$root.openSnackbar({
