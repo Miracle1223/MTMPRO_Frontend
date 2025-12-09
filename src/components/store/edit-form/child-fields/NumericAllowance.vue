@@ -3,8 +3,7 @@
     <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
         <v-row>
-          <!-- Left number -->
-          <v-col cols="3" style="position: relative">
+          <v-col cols="3" class="relative">
             <v-text-field
               ref="textField1"
               spellcheck="false"
@@ -31,12 +30,10 @@
             />
           </v-col>
 
-          <!-- plus sign -->
           <v-col class="d-flex justify-center align-center">
             <span style="font-size: 34px; opacity: 0.54">+</span>
           </v-col>
 
-          <!-- Right number (read-only on template if configured) -->
           <v-col cols="3">
             <v-text-field
               ref="textField2"
@@ -63,12 +60,10 @@
             />
           </v-col>
 
-          <!-- equals sign -->
           <v-col class="d-flex justify-center align-center">
             <span style="font-size: 36px; opacity: 0.54">=</span>
           </v-col>
 
-          <!-- Sum field (always readonly) -->
           <v-col cols="3">
             <v-text-field
               style="border-bottom: none; opacity: 0.54; min-width: 70px"
@@ -85,8 +80,25 @@
             />
           </v-col>
         </v-row>
+        <!-- <out-of-boundary-chip :visible="checkBoundary" /> -->
+        <div class="boundary-chip-wrapper">
+          <v-slide-x-transition>
+            <v-chip
+              label
+              small
+              v-if="checkBoundary"
+              class="out-of-boundary-chip"
+            >
+              <v-icon left size="16" color="measurementBoundary darken-3">
+                mdi-arrow-expand-horizontal
+              </v-icon>
+              <span class="measurementBoundary--text text--darken-4">
+                Out of Boundary
+              </span>
+            </v-chip>
+          </v-slide-x-transition>
+        </div>
 
-        <!-- Connected Measurements banner (same behavior/placement as Numeric) -->
         <div
           v-if="isLinkedEnabled && isLinkedField && !bTemplate && !previewMode"
           class="connected-measurement-wrapper"
@@ -106,7 +118,6 @@
       </form>
     </div>
 
-    <!-- Keypad -->
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
@@ -115,7 +126,6 @@
       />
     </div>
 
-    <!-- Overwrite modal -->
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="cmApplyToEmpty"
@@ -130,7 +140,7 @@
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
   import Keypad from '@/components/store/Keypad.vue';
-
+  // import OutOfBoundaryChip from './components/OutOfBoundaryChip.vue';
   import { mapActions, mapGetters } from 'vuex';
   import baseMixin from '@/utils/mixin';
   import cmMixin from '@/utils/connectedMeasurementsMixin'; // shared mixin
@@ -146,6 +156,7 @@
       ConnectedMeasurementsChildFieldInfo,
       OverwriteModal,
       Keypad,
+      // OutOfBoundaryChip,
     },
     mixins: [baseMixin, cmMixin],
 
@@ -160,6 +171,7 @@
       isMobile: { type: Boolean, default: false },
       isIos: { type: Boolean, default: false },
       measurementUnit: { type: Number, default: 0 },
+      checkBoundary: { type: Boolean, default: false },
     },
 
     data() {
@@ -421,4 +433,21 @@
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="scss" scoped>
+  .boundary-chip-wrapper {
+    position: relative;
+    margin-top: 4px;
+    margin-left: -2px;
+    min-width: fit-content;
+
+    .out-of-boundary-chip {
+      border-color: var(--v-measurementBoundary-darken2) !important;
+      border-width: 1px !important;
+      background: transparent;
+      &::before {
+        background-color: var(--v-measurementBoundary-base);
+        opacity: 0.22;
+      }
+    }
+  }
+</style>

@@ -908,29 +908,26 @@
         this.$refs.removeModal.open(field.name);
       },
       async removeField() {
-        const field = this.fieldToBeRemoved;
+        const field = _.cloneDeep(this.fieldToBeRemoved);
+        this.fieldToBeRemoved = null;
         this.loadingRemove = true;
-        const success = await this.$emit('deletefield', field);
+        await this.$emit('deletefield', field);
+      },
+      deleteMeasurementField(success, field) {
+        this.loadingRemove = false;
+        this.$refs.removeModal.cancel();
         if (success) {
           this.bottomFields = this.bottomFields.filter(
             (f) => f.id !== field.id
           );
-          this.loadingRemove = false;
-          this.fieldToBeRemoved = null;
           this.$refs.removeModal.cancel();
           this.updateDragSortOrder();
         } else {
-          this.loadingRemove = false;
           this.$root.openSnackbar({
             message: 'Failed to delete field',
             color: 'error',
           });
         }
-      },
-      resetRemovePrompt() {
-        // being called via parent ( ManageTemplate.vue )
-        this.loadingRemove = false;
-        this.$refs.removeModal.cancel();
       },
       createNewField(isTopField = false, top = false) {
         const field = { ...this.newFieldObject, isTopField };

@@ -25,12 +25,11 @@
     <v-divider class="ml-6"></v-divider>
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
-        <v-card-title class="pb-2">Custom Name</v-card-title>
+        <v-card-title class="pb-2">Display Name</v-card-title>
         <v-card-text class="pt-0">
-          Setting a custom name will replace the name '{{ manu.name }}'
-          everywhere in MTMPRO. However, the original manufacturer name will
-          still be visible in the settings and in the Fabric Purchase Order
-          module.
+          Setting a display name will replace the name '{{ manu.name }}'
+          everywhere in MTMPRO. The original manufacturer name will still be
+          visible in the settings and for fabric purchase orders.
         </v-card-text>
       </v-col>
       <v-col class="col-md-7">

@@ -1,174 +1,108 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="700">
-    <v-card class="pa-1">
-      <div class="d-flex">
-        <!-- <v-card-title class="d-flex flex-grow"
-          >Albini Group Jacket</v-card-title
-        > -->
-        <v-card-text class="text-right py-0 pr-8">
-          All units in {{ unit ? 'centimeters' : 'inches' }}
-        </v-card-text>
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+    <v-card>
+      <div class="d-flex justify-space-between pt-1">
+        <div>
+          <v-card-title style="min-width: fit-content" class="pt-3">
+            Add Boundaries
+          </v-card-title>
+        </div>
+        <div>
+          <v-card-text class="caption">
+            Values for {{ manufacturerName }} are in
+            <v-chip label small class="ml-1">
+              {{ unit ? 'Centimeters' : 'Inches' }}
+            </v-chip>
+          </v-card-text>
+        </div>
       </div>
-      <div style="max-height: 600px" class="scrollable custom-scroll">
-        <v-list dense>
-          <div v-for="field in fields" :key="field.id">
-            <v-list-item
-              :disabled="
-                field.inputType !== 'NUMERIC' &&
-                field.inputType !== 'NUMERIC_ALLOWANCE'
-              "
-              :style="
-                field.inputType !== 'NUMERIC' &&
-                field.inputType !== 'NUMERIC_ALLOWANCE'
-                  ? 'opacity: .5'
-                  : ''
-              "
-            >
-              <v-list-item-content
-                class="d-flex align-center"
-                style="max-width: 50px"
-              >
-                <v-checkbox
-                  v-if="
-                    field.inputType === 'NUMERIC' ||
-                    field.inputType === 'NUMERIC_ALLOWANCE'
-                  "
-                  v-model="field.isBoundaryEnabled"
-                  class="ml-3 mt-0 pt-0"
-                  dense
-                  hide-details
-                ></v-checkbox>
-              </v-list-item-content>
-              <v-list-item-content
-                :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
-              >
-                <div class="d-flex flex-row">
-                  <v-card-text
-                    class="pa-0"
-                    :class="
-                      field.inputType === 'NUMERIC' ||
-                      field.inputType === 'NUMERIC_ALLOWANCE'
-                        ? 'black--text'
-                        : ''
-                    "
-                  >
-                    <div>
-                      <span
-                        class="font-weight-bold"
-                        v-if="field.inputType == 'SECTION'"
+      <v-card-text class="py-0" v-if="sections.length">
+        <v-chip-group
+          v-model="sectionId"
+          @change="handleChangeSection"
+          row
+          class="tab-chips"
+          mandatory
+        >
+          <v-chip
+            v-for="(section, index) in sections"
+            :key="section.id"
+            :value="section.id"
+            :outlined="sectionId !== section.id"
+            :class="{ 'white--text': sectionId === section.id }"
+            color="formBuilderTabs"
+            :ripple="false"
+            label
+            small
+            @click="sectionId = section.id"
+          >
+            {{ section.name }}
+            <span v-if="index == 0" class="ml-1">&nbsp;(default)</span>
+          </v-chip>
+        </v-chip-group>
+      </v-card-text>
+
+      <v-card-text
+        style="max-height: calc(100vh - 265px)"
+        class="scrollable custom-scroll"
+      >
+        <v-list dense class="py-0">
+          <div v-for="field in allFields" :key="field.id">
+            <div v-if="field.isSection">
+              <v-card tile flat v-if="curSection" class="sub-field">
+                <v-toolbar dense color="formBuilderTabs" dark>
+                  <div class="d-flex align-center">
+                    <v-card-text class="pa-0">
+                      <v-chip
+                        small
+                        label
+                        dark
+                        class="mr-3"
+                        color="rgba(255,255,255,.12)"
                       >
-                        {{ field.name }}
-                      </span>
-                      <span v-else>{{ field.name }}</span>
-                      <span v-if="field.required" style="margin-left: 1px">
-                        *
-                      </span>
-                    </div>
-                    <!-- <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-if="field.mfCode"
-                    >
-                      {{ field.mfCode }}
-                    </div> -->
-                  </v-card-text>
-                </div>
-              </v-list-item-content>
-              <!-- field type -->
-              <v-list-item-content>
-                <v-card-text class="pa-0 d-flex align-center">
-                  <template>
-                    <div v-if="field.inputType == 'ALPHA_NUM'">Text Field</div>
-                    <div v-else-if="field.inputType == 'TEXT'">
-                      Formatted Notes
-                    </div>
-                    <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                      Select Single
-                    </div>
-                    <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                      Select Multiple
-                    </div>
-                    <div v-else-if="field.inputType == 'NUMERIC'">
-                      Measurement
-                    </div>
-                    <div v-else-if="field.inputType == 'BOOLEAN'">Checkbox</div>
-                    <div v-else-if="field.inputType == 'SECTION'">
-                      Section Header
-                    </div>
-                    <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                      Measurement + Allowance
-                    </div>
-                    <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
-                      Try-on ± Adjustment
-                    </div>
-                    <div v-else-if="field.inputType == 'FIXED_VALUE'">
-                      Fixed Value
-                    </div>
-                    <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
-                      Alteration
-                    </div>
-                  </template>
+                        Tab
+                      </v-chip>
+                      <span class="sub-field-title">{{ sectionName }}</span>
+                    </v-card-text>
+                  </div>
+                </v-toolbar>
+                <v-card-text class="pa-0 sub-field-text">
+                  <v-list class="py-0 field-list">
+                    <transition-group name="field" tag="div">
+                      <boundary-field-row
+                        v-for="secField in curSectionFields"
+                        :key="secField.id"
+                        :field="secField"
+                        :ref="`row-${secField.id}`"
+                        class="field"
+                        @toggle="toggleBoundary"
+                      />
+                    </transition-group>
+                  </v-list>
                 </v-card-text>
-              </v-list-item-content>
-              <!-- Min Max Fields -->
-              <v-list-item-content
-                style="min-width: 134px; padding-top: 12px; overflow: visible"
-              >
-                <div
-                  v-if="
-                    field.inputType === 'NUMERIC' ||
-                    field.inputType === 'NUMERIC_ALLOWANCE'
-                  "
-                  class="d-flex align-center justify-end"
-                >
-                  <v-text-field
-                    v-model="field.minValue"
-                    v-on:keydown.enter.prevent
-                    v-on:keypress="isNumber($event)"
-                    :disabled="!isAvailable(field)"
-                    label="Min"
-                    outlined
-                    flat
-                    solo
-                    hide-details
-                    dense
-                    style="max-width: 60px"
-                  ></v-text-field>
-                  <v-icon
-                    class="mx-2"
-                    size="16"
-                    :color="
-                      !isAvailable(field) ? 'grey lighten-2' : 'grey darken-3'
-                    "
-                  >
-                    mdi-arrow-left-right
-                  </v-icon>
-                  <v-text-field
-                    v-model="field.maxValue"
-                    v-on:keydown.enter.prevent
-                    v-on:keypress="isNumber($event)"
-                    :disabled="!isAvailable(field)"
-                    label="Max"
-                    outlined
-                    flat
-                    solo
-                    hide-details
-                    dense
-                    style="max-width: 60px"
-                  ></v-text-field>
-                </div>
-              </v-list-item-content>
-            </v-list-item>
+              </v-card>
+            </div>
+
+            <div v-else>
+              <boundary-field-row
+                :field="field"
+                :ref="`row-${field.id}`"
+                @toggle="toggleBoundary"
+              />
+            </div>
+
             <v-divider class="ml-5 mr-3 grey lighten-3" />
           </div>
         </v-list>
-      </div>
-      <v-card-actions class="pb-2">
+      </v-card-text>
+
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
           depressed
           :loading="saving"
+          :disabled="!hasSelectedBoundary"
           @click="handleClickSave"
         >
           Save
@@ -181,8 +115,12 @@
 
 <script lang="ts">
   import { mapGetters } from 'vuex';
+  import BoundaryFieldRow from './BoundaryFieldRow.vue';
 
   export default {
+    components: {
+      BoundaryFieldRow,
+    },
     props: {
       activator: String,
     },
@@ -192,22 +130,99 @@
         saving: false,
         unit: 0,
         fields: [],
+        allFields: [],
+        sections: [],
+        sectionId: null,
+        form: null,
+        sectionFields: [],
+        curSectionFields: [],
+        manufacturerName: '',
       };
+    },
+    watch: {
+      dialog(val) {
+        if (val) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = '';
+        }
+      },
     },
     computed: {
       ...mapGetters(['storeId']),
+      curSection() {
+        return this.sections.find((el) => el.id === this.sectionId);
+      },
+      sectionName() {
+        return this.curSection ? this.curSection.name : '';
+      },
+      /**
+       * UPDATED LOGIC:
+       * Returns true (enables Save) only if:
+       * 1. There is AT LEAST ONE enabled field.
+       * 2. AND there are NO enabled fields that are missing both min and max values.
+       */
+      hasSelectedBoundary() {
+        const enabledFields = this.fields.filter(
+          (field) => field.isBoundaryEnabled
+        );
+
+        // 1. Must have at least one enabled field to enable the save button at all.
+        if (enabledFields.length === 0) {
+          return false;
+        }
+
+        // 2. Check if ANY enabled field is missing both values.
+        const hasInvalidEnabledField = enabledFields.some((field) => {
+          const hasMinValue = field.minValue !== '' && field.minValue != null;
+          const hasMaxValue = field.maxValue !== '' && field.maxValue != null;
+
+          // If it's enabled but is missing both min AND max, it's invalid.
+          return !(hasMinValue || hasMaxValue);
+        });
+
+        // The button is enabled if there are enabled fields AND none of them are invalid.
+        return !hasInvalidEnabledField;
+      },
     },
     methods: {
-      open(item) {
+      async open(item, formData) {
         this.dialog = true;
-        const { unit } = this.getManufacturerPrefix(item.manufacturer.id);
+        this.form = formData;
+        const { unit } = await this.getManufacturerPrefix(item.manufacturer.id);
         this.unit = unit;
-        this.fetchMeasurementFields(item);
+        this.manufacturerName = item?.manufacturer?.name;
+        await this.fetchMeasurementFields(item);
+
+        // convert old stored values to metric only when unit = 1
+        if (this.unit === 1) {
+          this.fields.forEach((f) => {
+            if (f.minValue !== '' && f.minValue != null) {
+              const cm = this.inchToCm(parseFloat(f.minValue));
+              f.minValue = this.roundToNearestHalf(cm);
+            }
+
+            if (f.maxValue !== '' && f.maxValue != null) {
+              const cm = this.inchToCm(parseFloat(f.maxValue));
+              f.maxValue = this.roundToNearestHalf(cm);
+            }
+          });
+        }
+
+        await this.handleUpdateSection();
       },
       resetForm() {
         this.fields = [];
         this.unit = 0;
         this.dialog = false;
+        this.allFields = [];
+        this.sections = [];
+        this.sectionId = null;
+        this.form = null;
+        this.sectionFields = [];
+        this.curSectionFields = [];
+        this.manufacturerName = '';
+        document.body.style.overflow = '';
       },
       async getManufacturerPrefix(manuId) {
         try {
@@ -225,6 +240,33 @@
         }
         return null;
       },
+      toggleBoundary(field) {
+        if (
+          field.inputType !== 'NUMERIC' &&
+          field.inputType !== 'NUMERIC_ALLOWANCE'
+        )
+          return;
+
+        // Toggle the state first
+        field.isBoundaryEnabled = !field.isBoundaryEnabled;
+
+        // NEW LOGIC: If boundary was just enabled, focus the input
+        if (field.isBoundaryEnabled) {
+          this.$nextTick(() => {
+            // Access the child component instance using the dynamic ref
+            const rowRef = this.$refs[`row-${field.id}`];
+
+            // Dynamic refs in v-for return an array, otherwise it's a single element
+            const componentInstance = Array.isArray(rowRef)
+              ? rowRef[0]
+              : rowRef;
+
+            if (componentInstance && componentInstance.focusMinInput) {
+              componentInstance.focusMinInput();
+            }
+          });
+        }
+      },
       async fetchMeasurementFields(item) {
         const vm = this;
         try {
@@ -233,9 +275,17 @@
           const resp = await vm.$http.get(
             `/field?parentGarmentTypeId=${garmentTypeId}&parentManufacturerId=${manufacturerId}&storeId=${vm.storeId}`
           );
+          // const rawData = resp.data; // Unused in original code
+
           vm.fields = resp.data.filter(
             (f) => f.type === 'MEASUREMENT' && !f.isTopField
           );
+          vm.sectionFields = vm.fields.filter((el) => el.sectionId);
+          vm.allFields = vm.fields.filter((f) => !f.sectionId);
+          vm.allFields = vm.allFields.map((field) => {
+            field.isSection = false;
+            return field;
+          });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -244,28 +294,54 @@
           vm.$root.openSnackbar(obj);
         }
       },
-      isNumber(evt) {
-        if (this._isDestroyed) {
+      updateAllFields() {
+        const updatedMainFields = this.allFields.filter(
+          (field) => !field.isSection
+        );
+        if (this.curSection) {
+          updatedMainFields.splice(
+            this.curSection.sortOrder - 1,
+            0,
+            this.curSection
+          );
+        }
+        this.allFields = updatedMainFields;
+      },
+      handleUpdateSection() {
+        this.updateSection(this.form?.toggleSection);
+        this.updateAllFields();
+      },
+      updateSection(toggleSection) {
+        let sections = [];
+        try {
+          if (toggleSection) {
+            sections = JSON.parse(toggleSection);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+        this.sections = sections;
+        this.sections = this.sections.map((sec) => {
+          sec.sortOrder || (sec.sortOrder = 1);
+          sec.isSection = true;
+          return sec;
+        });
+        const selectedSection = sections.find((el) => el.selected);
+        this.sectionId = selectedSection ? selectedSection.id : null;
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
+        );
+      },
+      async handleChangeSection() {
+        if (!this.sectionId) {
+          this.$nextTick(() => {
+            this.sectionId = this.previousSectionId;
+          });
           return;
         }
-        evt = evt ? evt : window.event;
-        var charCode = evt.which ? evt.which : evt.keyCode;
-        if (
-          charCode > 31 &&
-          (charCode < 48 || charCode > 57) &&
-          charCode !== 46 &&
-          charCode !== 45
-        ) {
-          evt.preventDefault();
-        } else {
-          return true;
-        }
-      },
-      isAvailable(field) {
-        return (
-          (field.inputType === 'NUMERIC' ||
-            field.inputType === 'NUMERIC_ALLOWANCE') &&
-          field.isBoundaryEnabled
+        this.previousSectionId = this.sectionId;
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
         );
       },
       async handleClickSave() {
@@ -273,13 +349,26 @@
         if (!vm.fields.length) {
           return;
         }
+        vm.saving = true;
         try {
           const payload = vm.fields.map((el) => {
+            let minVal = el.minValue;
+            let maxVal = el.maxValue;
+
+            // convert to imperial when in metric
+            if (vm.unit === 1) {
+              if (minVal !== '' && minVal != null)
+                minVal = vm.cmToInch(parseFloat(minVal));
+
+              if (maxVal !== '' && maxVal != null)
+                maxVal = vm.cmToInch(parseFloat(maxVal));
+            }
+
             return {
               fieldId: el.id,
               isBoundaryEnabled: el.isBoundaryEnabled,
-              minValue: el.minValue,
-              maxValue: el.maxValue,
+              minValue: minVal,
+              maxValue: maxVal,
             };
           });
           await vm.$http.post('/field/update-boundary', payload);
@@ -289,6 +378,7 @@
           };
           vm.$root.openSnackbar(obj);
           vm.resetForm();
+          vm.saving = false;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -297,10 +387,32 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      // inches → cm
+      inchToCm(value) {
+        if (value == null || value === '') return value;
+        return value * 2.54;
+      },
+
+      // cm → inches
+      cmToInch(value) {
+        if (value == null || value === '') return value;
+        return value / 2.54;
+      },
+
+      // round to nearest .5
+      roundToNearestHalf(value) {
+        if (value == null || value === '') return value;
+        return Math.round(value * 2) / 2;
+      },
     },
   };
 </script>
+
+<style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+  .formBuilderTabs.theme--light.v-chip--active::before {
+    opacity: 0;
+  }
   .v-list.v-list--dense::v-deep .v-list-item {
     min-height: 44px;
     height: 44px;
@@ -311,5 +423,10 @@
 
   .v-text-field--outlined.v-input--is-disabled::v-deep fieldset {
     border-color: rgba(0, 0, 0, 0.1);
+  }
+  .tab-chips::v-deep {
+    .v-chip {
+      box-shadow: none;
+    }
   }
 </style>
