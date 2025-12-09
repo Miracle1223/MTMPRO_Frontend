@@ -481,7 +481,7 @@ a.v-list-item {
 
 // overwrites unusual default 2px bottom padding
 .v-list-item__content > *:not(:last-child) {
-  margin-bottom: auto !important;
+  margin-bottom: auto;
 }
 
 // .v-list-item.v-list-item--disabled.item-opacity {
