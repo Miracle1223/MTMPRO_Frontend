@@ -177,13 +177,14 @@
                   hide-default-footer
                 >
                   <template v-slot:[`item.mfrName`]="{ item }">
-                    <div class="d-flex h-100 align-start pt-1">
+                    <div class="d-flex h-100 align-center pt-1">
                       {{ item.manu && item.manu.name }}
                     </div>
                   </template>
                   <template v-slot:[`item.fabricSourceName`]="{ item }">
                     <div class="d-flex h-100 align-start pt-1">
                       <ul
+                        v-if="item.groupedItems.length > 1"
                         style="
                           list-style-type: disc;
                           padding-left: 15px;
@@ -194,12 +195,14 @@
                           v-for="groupedItem in item.groupedItems"
                           :key="groupedItem.id"
                         >
-                          {{
-                            groupedItem.fabricSource &&
-                            groupedItem.fabricSource.name
-                          }}
+                          {{ groupedItem.fabricSource?.name }}
                         </li>
                       </ul>
+
+                      <!-- when not grouped -->
+                      <div v-else>
+                        {{ item.groupedItems[0].fabricSource?.name }}
+                      </div>
                     </div>
                   </template>
                   <template v-slot:[`item.shippingAddress`]="{ item }">
@@ -501,7 +504,10 @@
     </v-card>
 
     <edit-shipping-modal ref="editShippingModal" />
-    <edit-special-shipping-modal ref="editSpecialShippingModal" />
+    <edit-special-shipping-modal
+      ref="editSpecialShippingModal"
+      @address-updated="fetchSpecialShippingAddresses"
+    />
     <upgrade-modal ref="upgradeModal" />
     <add-special-shipping-address-modal
       ref="addSpecialShippingAddressModal"
@@ -568,6 +574,7 @@
         forms: [],
         items: [],
         addNewEmail: false,
+        toDeleteIds: [],
         replyEmail: '',
         tempManuf: [],
         rules: formInputRules,
@@ -591,29 +598,28 @@
       groupedFabricShippings() {
         if (!this.fabricShippings) return [];
 
-        const groups = {};
+        // Group by manu + shippingAddress
+        const map = {};
 
         this.fabricShippings.forEach((item) => {
-          // Create a unique key based on Manu ID and trimmed Address
-          const manuId = item.manu ? item.manu.id : 'unknown';
-          const address = item.shippingAddress
-            ? item.shippingAddress.trim()
-            : '';
-          const key = `${manuId}|${address}`;
+          const manuName = item.manu?.name || '';
+          const shipping = item.shippingAddress || '';
 
-          if (!groups[key]) {
-            // If group doesn't exist, create it.
-            // We use spread ...item so the row has data for sorting/display columns
-            groups[key] = {
-              ...item,
+          const key = manuName + '___' + shipping;
+
+          if (!map[key]) {
+            map[key] = {
+              manu: item.manu,
+              shippingAddress: item.shippingAddress,
               groupedItems: [],
             };
           }
-          // Push the original item into the group array
-          groups[key].groupedItems.push(item);
+
+          map[key].groupedItems.push(item);
         });
 
-        return Object.values(groups);
+        // Convert to array
+        return Object.values(map);
       },
       isAddressMissingValue() {
         if (
@@ -808,7 +814,13 @@
         this.$refs.editShippingModal.open(item);
       },
       editSpecialShippingAddress(item) {
-        this.$refs.editSpecialShippingModal.open(item);
+        this.$refs.editSpecialShippingModal.open({
+          isGroup: item.groupedItems.length > 1,
+          manu: item.manu,
+          shippingAddress: item.shippingAddress,
+          fabricSourceNames: item.groupedItems.map((i) => i.fabricSource.name),
+          ids: item.groupedItems.map((i) => i.id),
+        });
       },
       async fetchSelectedFabricSourceEmails() {
         try {
@@ -1019,26 +1031,22 @@
           vm.$root.openSnackbar(obj);
         }
       },
-      showDeleteSpecialShipping(param) {
-        this.specialAddressToDelete = param;
+      showDeleteSpecialShipping(item) {
+        if (item.groupedItems && item.groupedItems.length > 0) {
+          this.toDeleteIds = item.groupedItems.map((x) => x.id);
+        } else {
+          this.toDeleteIds = [];
+        }
         this.$refs.removeModal.open();
       },
       async removeSpecialShippingAddress() {
         const vm = this;
+        if (!vm.toDeleteIds.length) return;
         vm.loadingRemove = true;
         try {
-          // UPDATED: Logic to handle multiple items if grouped
-          const itemsToDelete = vm.specialAddressToDelete.groupedItems
-            ? vm.specialAddressToDelete.groupedItems
-            : [vm.specialAddressToDelete];
-
-          // Loop through all items in the group and delete them
-          // This bridges the gap until the backend supports batch delete
-          for (const item of itemsToDelete) {
-            await vm.$http.delete(
-              `/fabric-sources/special-shipping/${item.id}`
-            );
-          }
+          await vm.$http.delete('/fabric-sources/special-shipping/multiple', {
+            data: { ids: vm.toDeleteIds },
+          });
           const obj = {
             message: 'Shipping address deleted',
             color: 'success',

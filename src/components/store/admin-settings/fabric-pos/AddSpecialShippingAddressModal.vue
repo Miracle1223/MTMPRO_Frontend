@@ -76,7 +76,7 @@
             <v-sheet v-if="formStep === 2">
               <v-card-text class="pa-0">
                 Which fabric supplier is shipping to the updated address?
-                <div class="mt-4">
+                <div class="mt-4 chip-autocomplete">
                   <v-autocomplete
                     style="max-width: 350px"
                     :items="fabricSources"
@@ -178,10 +178,21 @@
     computed: {
       ...mapGetters(['storeId']),
       selectedFabricSupplierName() {
-        const selectedFabricSupplier = this.fabricSources.find(
+        if (!this.fabricSourceId || this.fabricSourceId.length === 0) return '';
+
+        if (Array.isArray(this.fabricSourceId)) {
+          const names = this.fabricSources
+            .filter((src) => this.fabricSourceId.includes(src.id))
+            .map((src) => src.name);
+
+          return names.join(', ');
+        }
+
+        const selected = this.fabricSources.find(
           (supplier) => supplier.id === this.fabricSourceId
         );
-        return selectedFabricSupplier ? selectedFabricSupplier.name : '';
+
+        return selected ? selected.name : '';
       },
       selectedManufacturerName() {
         const selectedManufacturer = this.manufacturers.find(
@@ -321,4 +332,23 @@
     },
   };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+  .chip-autocomplete ::v-deep .v-input__slot {
+    max-height: none !important; /* expansion allowed */
+    align-items: center !important; /* align placeholder properly */
+    flex-wrap: wrap !important;
+  }
+
+  .chip-autocomplete ::v-deep .v-select__selections:not(:empty) {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .chip-autocomplete ::v-deep .v-autocomplete.v-select--chips input {
+    max-height: 24px !important; /* restores placeholder visibility */
+  }
+
+  .chip-autocomplete ::v-deep .v-select__selections .v-chip {
+    margin-bottom: 4px !important; /* avoid tight stacking */
+  }
+</style>
