@@ -444,6 +444,10 @@
             <v-icon left size="17" dark>mdi-content-duplicate</v-icon>
             Create Library From Field
           </v-btn>
+          <v-btn @click="$refs.addLibFromMfrModal.open()">
+            <v-icon left size="17" dark>mdi-content-copy</v-icon>
+            Create From Another Manufacturer
+          </v-btn>
         </div>
       </v-card-text>
 
@@ -700,6 +704,16 @@
         }
       "
     />
+    <AddLibFromMfrModal
+      :manu="manu"
+      ref="addLibFromMfrModal"
+      @libraryCreated="
+        (newLibraries) => {
+          trimmingLibraries.push(...newLibraries);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
+    />
   </div>
 </template>
 
@@ -713,6 +727,7 @@
   import DialogDeleteItem from '../../DialogDeleteItem.vue';
   import DateSpan from '@/components/utility/DateSpan.vue';
   import FieldToTrimmingLibraryModal from './FieldToTrimmingLibraryModal.vue';
+  import AddLibFromMfrModal from './AddLibFromMfrModal.vue';
 
   export default {
     components: {
@@ -723,6 +738,7 @@
       DialogDeleteItem,
       DateSpan,
       FieldToTrimmingLibraryModal,
+      AddLibFromMfrModal,
     },
     props: {
       manu: {
