@@ -119,24 +119,20 @@
                   </template>
                 </template>
                 <template v-if="!item.hasManagedForms">
-                  <div>
-                    <form autocomplete="off">
-                      <v-text-field
-                        v-if="item.garmentTypes.length > 5"
-                        v-model="searchGarmentType"
-                        autofocus
-                        clearable
-                        hide-details
-                        solo
-                        flat
-                        prepend-inner-icon="mdi-magnify"
-                        placeholder="Search"
-                      ></v-text-field>
-                    </form>
-                  </div>
-                  <div>
-                    <v-divider></v-divider>
-                  </div>
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-if="item.garmentTypes.length > 5"
+                      v-model="searchGarmentType"
+                      autofocus
+                      clearable
+                      hide-details
+                      solo
+                      flat
+                      prepend-inner-icon="mdi-magnify"
+                      placeholder="Search"
+                    ></v-text-field>
+                  </form>
+                  <v-divider v-if="item.garmentTypes.length > 5"></v-divider>
                   <v-list
                     dense
                     :class="
