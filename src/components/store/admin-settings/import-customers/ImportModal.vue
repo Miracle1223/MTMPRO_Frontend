@@ -427,8 +427,8 @@
         createDivider(),
         createOption('Company', 'Company'),
         createOption('Title', 'Title'),
-        createOption('Website URL', 'Website URL'), // Re-included as per last conversation
-        createOption('LinkedIn URL', 'LinkedIn URL'), // Re-included as per last conversation
+        // createOption('Website URL', 'Website URL'), // Re-included as per last conversation
+        // createOption('LinkedIn URL', 'LinkedIn URL'), // Re-included as per last conversation
         createDivider(),
         createOption('Street Address', 'Street Address'),
         createOption('Street Address 2', 'Street Address 2'),
@@ -683,8 +683,8 @@
             'Street Address 2': 'streetLine2',
             Company: 'company',
             Title: 'title',
-            'Website URL': 'websiteUrl',
-            'LinkedIn URL': 'linkedinUrl',
+            // 'Website URL': 'websiteUrl',
+            // 'LinkedIn URL': 'linkedinUrl',
             // Added secondary lookups to cover the new display names that differ from the key if needed,
             // but the `mappingOptions` array is now defined to use the correct 'value' keys.
             'State / Province': 'state', // New display name that maps to 'state'
