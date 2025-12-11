@@ -116,9 +116,9 @@
           },
           { title: 'Branding', value: 'account_options', icon: 'mdi-palette' },
           {
-            title: 'Import Customer',
+            title: 'Import Customers',
             value: 'import_customers',
-            icon: 'mdi-import',
+            icon: 'mdi-application-import',
           },
         ],
       };
