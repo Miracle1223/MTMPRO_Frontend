@@ -429,6 +429,10 @@
                         </v-icon>
                         Create Library From Field
                       </v-btn>
+                      <v-btn @click="$refs.addLibFromMfrModal.open()">
+                        <v-icon left size="17" dark>mdi-content-copy</v-icon>
+                        Create From Another Manufacturer
+                      </v-btn>
                     </div>
                   </v-card-text>
                 </v-card>
@@ -680,6 +684,10 @@
                         </v-icon>
                         Create Library From Field
                       </v-btn>
+                      <v-btn @click="$refs.addLibFromMfrModal.open()">
+                        <v-icon left size="17" dark>mdi-content-copy</v-icon>
+                        Create From Another Manufacturer
+                      </v-btn>
                     </div>
                   </v-card-text>
                 </v-card>
@@ -791,6 +799,16 @@
         }
       "
     />
+    <AddLibFromMfrModal
+      :manu="form"
+      ref="addLibFromMfrModal"
+      @libraryCreated="
+        (newLibraries) => {
+          trimmingLibraries.push(...newLibraries);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
+    />
   </v-container>
 </template>
 
@@ -804,6 +822,7 @@
   import TrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/TrimmingLibraryModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import FieldToTrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/FieldToTrimmingLibraryModal.vue';
+  import AddLibFromMfrModal from '@/components/store/admin-settings/manufacturer-options/AddLibFromMfrModal.vue';
 
   const defaultForm = Object.freeze({
     name: '',
@@ -824,6 +843,7 @@
       AddManagedFormsWithIdModal,
       ManageTemplate,
       DeleteFormModal,
+      AddLibFromMfrModal,
       ManageTryonSizes,
       DialogDisconnectPortal,
       TrimmingLibraryModal,

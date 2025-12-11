@@ -64,6 +64,9 @@
         fabricSourceName: '',
         shippingAddress: '',
         manufName: '',
+        isGroup: false,
+        ids: [],
+        specialShippingId: null,
       };
     },
     computed: {
@@ -76,9 +79,13 @@
         this.specialShipping = item;
         this.shippingAddress = item.shippingAddress;
         this.specialShippingId = item.id;
-        this.fabricSourceName = item.fabricSource.name;
         this.manufName = item.manu.name;
         this.manuId = item.manu.id;
+        this.isGroup = item.isGroup;
+        this.ids = item.ids;
+        this.fabricSourceName = this.isGroup
+          ? item.fabricSourceNames.join(', ')
+          : item.fabricSourceNames[0];
       },
       resetForm() {
         this.updatingAddress = false;
@@ -94,14 +101,23 @@
         const vm = this;
         try {
           vm.updatingAddress = true;
-          const payload = {
-            specialShippingId: vm.specialShippingId,
-            shippingAddress: vm.shippingAddress,
-          };
+          let payload;
+          if (vm.isGroup) {
+            payload = {
+              specialShippingId: vm.ids,
+              shippingAddress: vm.shippingAddress,
+            };
+          } else {
+            payload = {
+              specialShippingId: vm.ids[0],
+              shippingAddress: vm.shippingAddress,
+            };
+          }
           const resp = await vm.$http.put(
             `/fabric-sources/special-shipping`,
             payload
           );
+          this.$emit('address-updated');
           const obj = {
             message: 'Shipping address updated!',
             color: 'success',

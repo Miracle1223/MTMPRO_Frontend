@@ -69,6 +69,10 @@
           <div v-if="selectedItem === 'billing'" class="mb-10">
             <manage-billing ref="billing"></manage-billing>
           </div>
+
+          <div v-if="selectedItem === 'import_customers'" class="mb-10">
+            <import-customers ref="import_customers"></import-customers>
+          </div>
         </div>
       </v-card-text>
     </v-card>
@@ -81,6 +85,7 @@
   import ManageAccountOption from '@/components/store/admin-settings/account-options/ManageAccountOption';
   import ManageBilling from '@/components/store/account-settings/ManageBilling';
   import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
+  import ImportCustomers from '@/components/store/admin-settings/import-customers/ImportCustomers.vue';
 
   export default {
     name: 'AdminSettings',
@@ -90,6 +95,7 @@
       ManageAccountOption,
       ManageBilling,
       GeneralSettings,
+      ImportCustomers,
     },
     data() {
       return {
@@ -109,6 +115,11 @@
             icon: 'mdi-map-marker-multiple',
           },
           { title: 'Branding', value: 'account_options', icon: 'mdi-palette' },
+          {
+            title: 'Import Customers',
+            value: 'import_customers',
+            icon: 'mdi-application-import',
+          },
         ],
       };
     },
