@@ -7,17 +7,7 @@
     height="600"
     width="900"
   >
-    <v-card>
-      <v-btn
-        style="position: absolute; z-index: 1; top: 12px; right: 12px"
-        class="d-flex"
-        icon
-        small
-        @click="reset()"
-      >
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
-
+    <v-card class="pa-1">
       <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
         <v-stepper-header class="pt-2">
           <v-stepper-step step="1" :complete="formStep > 1">
@@ -29,7 +19,7 @@
           </v-stepper-step>
           <v-divider></v-divider>
           <v-stepper-step :complete="formStep > 3" step="3">
-            Duplicates
+            Import
           </v-stepper-step>
           <v-divider></v-divider>
           <v-stepper-step :complete="formStep > 4" step="4">
@@ -43,7 +33,6 @@
                 class="d-flex flex-column align-center justify-center"
                 style="height: 80%"
               >
-                <!-- Upload Area -->
                 <div
                   class="upload-box d-flex flex-column align-center justify-center text-center pa-6"
                   @drop.prevent="handleFileDrop"
@@ -52,11 +41,11 @@
                 >
                   <div>
                     Drag file here or
-                    <span class="select-link" @click.stop="triggerFileInput">
+                    <a class="underline" @click.stop="triggerFileInput">
                       select a file to upload
-                    </span>
+                    </a>
                   </div>
-                  <div class="text--secondary text-caption mt-2">
+                  <div class="caption mt-2">
                     Accepted formats .xlsx .xls .csv
                   </div>
                   <input
@@ -67,7 +56,6 @@
                     @change="handleFileSelect"
                   />
                 </div>
-                <!-- Selected file display -->
                 <div v-if="selectedFile" class="mt-3 text-body-2">
                   Selected File:
                   <strong>{{ selectedFile.name }}</strong>
@@ -75,35 +63,34 @@
                 <div class="mt-4">
                   <v-btn
                     elevation="0"
-                    href="/template/Dummy.xlsx"
+                    href="/template/Customer Import Example.xlsx"
                     download
                     class="text-none"
-                    outlined
+                    text
                   >
-                    <v-icon left>mdi-file-download</v-icon>
-                    Click here to download the recommended Excel format.
+                    <v-icon left>mdi-microsoft-excel</v-icon>
+                    Download Import Template
                   </v-btn>
                 </div>
               </v-card-text>
-              <div class="pl-6" @click.stop>
-                <v-checkbox
-                  v-model="hasHeader"
-                  label="Does your file have a Header Row?"
-                  dense
-                  hide-details
-                  class="ma-0 pa-0"
-                ></v-checkbox>
-              </div>
             </v-stepper-content>
 
             <v-stepper-content step="2" class="pa-0">
               <v-card flat height="100%" class="d-flex flex-column">
                 <v-card-text class="flex-grow-1 pa-4 overflow-hidden">
-                  <v-alert dense text type="info" class="mb-2 text-caption">
-                    Select the corresponding field for each column using the
-                    dropdowns in the table headers.
-                  </v-alert>
-
+                  <div>
+                    Select the corresponding data field for each column using
+                    the dropdowns in the table header.
+                  </div>
+                  <div @click.stop class="mt-2 mb-4">
+                    <v-checkbox
+                      v-model="hasHeader"
+                      label="Remove header row from data"
+                      dense
+                      hide-details
+                      class="ma-0 pa-0"
+                    ></v-checkbox>
+                  </div>
                   <v-data-table
                     :headers="step2Headers"
                     :items="dynamicItems"
@@ -129,32 +116,38 @@
                             "
                           >
                             <div class="d-flex flex-column">
-                              <!-- <span
-                                class="text-caption grey--text text--darken-1 font-weight-bold mb-2 text-truncate"
-                                :title="header.text"
-                              >
-                                {{ header.text }}
-                              </span> -->
-
                               <v-select
                                 v-if="selectedMappings.length > index"
                                 v-model="selectedMappings[index]"
-                                :items="mappingOptions"
+                                :items="dynamicMappingOptions(index)"
                                 outlined
                                 dense
                                 hide-details
                                 :placeholder="`Map Col ${index + 1}`"
                                 class="white"
+                                clearable
+                                item-text="text"
+                                item-value="value"
+                                :menu-props="{
+                                  offsetY: true,
+                                  contentClass: 'mapping-menu',
+                                }"
                               >
                                 <template v-slot:item="{ item, on, attrs }">
-                                  <v-list-item-content v-bind="attrs" v-on="on">
+                                  <v-divider v-if="item.divider"></v-divider>
+                                  <v-list-item-content
+                                    v-else
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :class="{ 'disabled-item': item.disabled }"
+                                  >
                                     <v-list-item-title
                                       class="d-flex align-center justify-space-between"
                                     >
-                                      {{ item }}
+                                      {{ item.text }}
                                       <v-tooltip
                                         bottom
-                                        v-if="item === 'Full Name'"
+                                        v-if="item.value === 'Full Name'"
                                       >
                                         <template
                                           v-slot:activator="{ on: tooltipOn }"
@@ -193,8 +186,9 @@
                                   outlined
                                   dense
                                   hide-details
-                                  placeholder="Phone Type"
+                                  placeholder="Phone Type (Optional)"
                                   class="white"
+                                  clearable
                                 ></v-select>
                               </div>
                             </div>
@@ -206,9 +200,9 @@
                 </v-card-text>
               </v-card>
             </v-stepper-content>
+
             <v-stepper-content step="3">
               <v-card-text>
-                <!-- Dynamic Excel Preview Table -->
                 <v-card outlined>
                   <v-card-title class="subtitle-1 font-weight-medium">
                     Preview Imported Data
@@ -394,11 +388,58 @@
   import { mapGetters } from 'vuex';
   import store from '@/store';
 
+  // Define the structure for mapping options
+  interface MappingOption {
+    text: string;
+    value: string;
+    divider?: boolean;
+    // Add a disabled property for dynamic disabling, though v-select handles it automatically
+    // when a separate array is passed. We'll use a dynamic array instead of modifying this base.
+  }
+
+  // Helper function for consistent option creation
+  const createOption = (text: string, value: string): MappingOption => ({
+    text,
+    value,
+  });
+
+  // Helper function for consistent divider creation
+  const createDivider = (): MappingOption => ({
+    divider: true,
+    text: '---', // Text is needed for item-text property
+    value: '---', // Value is needed for item-value property
+  });
+
   export default {
     props: {
       activator: String,
     },
     data() {
+      // Base array of mapping options with correct original 'value' keys, new 'text' names, and dividers.
+      const baseMappingOptions: MappingOption[] = [
+        createOption('Full Name', 'Full Name'), // Special split-logic key
+        createOption('First Name', 'First Name'),
+        createOption('Last Name', 'Last Name'),
+        createDivider(),
+        createOption('Email Address', 'Email'),
+        createOption('Primary Phone', 'Primary Phone'),
+        createOption('Secondary Phone', 'Secondary Phone'),
+        createDivider(),
+        createOption('Company', 'Company'),
+        createOption('Title', 'Title'),
+        createOption('Website URL', 'Website URL'), // Re-included as per last conversation
+        createOption('LinkedIn URL', 'LinkedIn URL'), // Re-included as per last conversation
+        createDivider(),
+        createOption('Street Address', 'Street Address'),
+        createOption('Street Address 2', 'Street Address 2'),
+        createOption('City', 'City'),
+        createOption('State / Province', 'State / Provience'), // Display: 'State / Province', Value: 'State / Provience'
+        createOption('ZIP / Postal Code', 'ZIP'), // Display: 'ZIP / Postal Code', Value: 'ZIP'
+        createDivider(),
+        createOption('Notes', 'Notes'),
+        createOption('Pronouns', 'Pronouns'),
+      ];
+
       return {
         importResults: null,
         total: null,
@@ -417,36 +458,27 @@
         skipDuplicateEmail: true,
         isImporting: false,
         phoneTypeOptions: ['Mobile', 'Work', 'Home', 'Other'],
-        mappingOptions: [
-          'City',
-          'Company',
-          'Email',
-          'First Name',
-          'Full Name',
-          'Last Name',
-          'LinkedIn URL',
-          'Notes',
-          'Primary Phone',
-          'Secondary Phone',
-          'State / Provience',
-          'Street Line 1',
-          'Street Line 2',
-          'Title',
-          'Website URL',
-          'ZIP',
-        ],
+
+        // This array now holds the full, structured list
+        mappingOptions: baseMappingOptions,
       };
     },
     mounted() {
       this.loading = false;
     },
-    // --- FIX: Watch hasHeader to update table immediately when clicked ---
     watch: {
       hasHeader() {
-        // When user toggles the checkbox, re-process the raw data
         if (this.rawExcelData.length > 0) {
           this.processTableData();
         }
+      },
+      // Watch selectedMappings to ensure the component re-renders the options when a map is changed
+      selectedMappings: {
+        handler() {
+          // This is necessary to trigger the re-evaluation of the dynamicMappingOptions computed method
+          // by referencing the data that feeds it.
+        },
+        deep: true,
       },
     },
     computed: {
@@ -459,7 +491,8 @@
         return (
           this.selectedMappings.length === this.previewData.length &&
           this.selectedMappings.every(
-            (v) => typeof v === 'string' && v.trim().length > 0
+            // Ensure no null/empty string/divider value is selected
+            (v) => typeof v === 'string' && v.trim().length > 0 && v !== '---'
           )
         );
       },
@@ -502,6 +535,33 @@
       },
     },
     methods: {
+      /**
+       * Dynamically filters and disables options based on what has been selected in *other* columns.
+       * @param currentIndex The index of the current column (v-select) being rendered.
+       */
+      dynamicMappingOptions(currentIndex: number): MappingOption[] {
+        // Collect all 'value' strings that have been selected in OTHER dropdowns
+        const selectedValues: string[] = this.selectedMappings
+          .filter((value, index) => index !== currentIndex) // Exclude the current column's selection
+          .filter((value) => value && value !== '---'); // Filter out null/empty/divider values
+
+        return this.mappingOptions.map((option) => {
+          // If it's a divider, return it as is
+          if (option.divider) {
+            return option;
+          }
+
+          // Check if this option's value is already selected elsewhere
+          const disabled = selectedValues.includes(option.value);
+
+          // Return a new object with the disabled property set, or the original if not disabled
+          return {
+            ...option,
+            disabled: disabled,
+          };
+        });
+      },
+
       init() {
         this.formStep = 1;
       },
@@ -607,29 +667,35 @@
                 Object.values(row).some((cell) => cell))
           );
 
+          // This fieldMap must contain the original keys used in your backend logic.
           const fieldMap: Record<string, string> = {
             'First Name': 'firstName',
             'Last Name': 'lastName',
             Email: 'email',
             City: 'city',
-            'State / Provience': 'state',
+            'State / Provience': 'state', // Original key
             ZIP: 'zip',
             Notes: 'notes',
             'Primary Phone': 'phonePrimary',
             'Secondary Phone': 'phoneSecondary',
             Pronouns: 'pronouns',
-            'Street Line 1': 'streetLine1',
-            'Street Line 2': 'streetLine2',
+            'Street Address': 'streetLine1',
+            'Street Address 2': 'streetLine2',
             Company: 'company',
             Title: 'title',
             'Website URL': 'websiteUrl',
             'LinkedIn URL': 'linkedinUrl',
+            // Added secondary lookups to cover the new display names that differ from the key if needed,
+            // but the `mappingOptions` array is now defined to use the correct 'value' keys.
+            'State / Province': 'state', // New display name that maps to 'state'
+            'ZIP / Postal Code': 'zip', // New display name that maps to 'zip'
           };
 
           const customers = validRows.map((row) => {
             const obj: any = {};
             this.selectedMappings.forEach((selectedField, idx) => {
-              if (!selectedField) return;
+              // Skip null, empty, or divider selections
+              if (!selectedField || selectedField === '---') return;
 
               let cellValue = null;
               if (Array.isArray(row)) {
@@ -657,6 +723,7 @@
                 }
                 return;
               }
+              // The selectedField (the 'value' from mappingOptions) should be a valid key in fieldMap
               const backendKey = fieldMap[selectedField] || selectedField;
 
               // Wrap notes field in <p>...</p>
@@ -749,7 +816,7 @@
   .upload-box {
     border: 2px dotted #aaa;
     border-radius: 6px;
-    background-color: #f5f5f5;
+    background-color: #f7f7f7;
     cursor: pointer;
     width: 100%;
     height: 100%;
@@ -770,5 +837,12 @@
   .mapping-table ::v-deep thead th {
     box-shadow: 0px 2px 4px -1px rgba(0, 0, 0, 0.1);
     z-index: 2;
+  }
+
+  /* Style for disabled list items */
+  .mapping-menu .disabled-item {
+    color: #9e9e9e !important; /* Grey text for disabled items */
+    pointer-events: none; /* Prevents clicks on the item content */
+    opacity: 0.6;
   }
 </style>

@@ -40,8 +40,8 @@
           <!-- Logic icon and menu -->
           <v-menu
             v-model="isLogicMenuOpen"
-            bottom
-            offset-y
+            right
+            offset-x
             open-delay="300"
             transition="slide-y-transition"
             max-width="728"
