@@ -99,6 +99,10 @@
         const curField = this.fields.find((i) => i.id == id);
         if (!curField) return [];
 
+        // BOOLEAN support
+        if (curField.inputType == 'BOOLEAN') {
+          return fieldOptions.slice(); // ['Yes'] / ['No']
+        }
         // Create a map for quick lookup of options by id and value
         const optionMap = new Map();
         curField.options.forEach((opt) => {
