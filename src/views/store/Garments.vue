@@ -1106,6 +1106,7 @@
       />
       <submit-prompt-modal
         ref="submitPromptModal"
+        :isLoading="isSubmitPromptModalLoading"
         @lock-confirm="submitGarment"
       ></submit-prompt-modal>
       <dialog-alert-confirm-cancelled
@@ -1464,6 +1465,7 @@
           isStockFabric: false,
         },
         resetSavedFilter: 0,
+        isSubmitPromptModalLoading: false,
       };
     },
     watch: {
@@ -2447,15 +2449,18 @@
         this.lockGarment();
       },
       async submitGarment() {
+        this.isSubmitPromptModalLoading = true;
         await this.curGarmentStatusList.selectUpdateStatus();
-        this.lockGarment();
+        await this.lockGarment();
+        this.isSubmitPromptModalLoading = false;
+        this.$refs.submitPromptModal.close();
       },
-      lockGarment() {
+      async lockGarment() {
         this.ReviewLockParam = {
           openModal: false,
           action: 'lock',
         };
-        this.openReviewLock(this.garment);
+        await this.openReviewLock(this.garment);
       },
       async fetchManufacturerFabricSources() {
         try {
