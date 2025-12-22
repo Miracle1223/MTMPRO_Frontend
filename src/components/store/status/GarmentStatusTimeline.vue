@@ -369,7 +369,12 @@
       });
     },
     computed: {
-      ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
+      ...mapGetters([
+        'storeId',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'storeStatuses',
+      ]),
     },
     methods: {
       parseCreatedBy(createdBy: string) {
@@ -478,6 +483,17 @@
                 workflowStatus.statusWorkflow = convertSpecialStatus(
                   workflowStatus.statusWorkflow
                 );
+              }
+            }
+
+            if (workflowStatus.statusId) {
+              let storeStatus = this.storeStatuses.find(
+                (x) => x.id == workflowStatus.statusId
+              );
+              if (storeStatus) {
+                workflowStatus.statusWorkflow = storeStatus.name;
+                workflowStatus.statusColor = storeStatus.color;
+                status = storeStatus;
               }
             }
 

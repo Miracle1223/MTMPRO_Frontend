@@ -1,10 +1,10 @@
 <template>
   <v-card class="pa-2" flat>
     <!-- Mfr Portal -->
-    <template v-if="manuPortal">
+    <template>
       <v-list dense class="py-0">
         <v-list-item
-          v-for="(status, i) in filteredStatuses"
+          v-for="(status, i) in storeStatuses"
           :key="i"
           @click="handleClickStatus(status)"
           class="px-0 py-0 status-list-item"
@@ -30,7 +30,7 @@
       </v-list>
     </template>
     <!-- Store Portal -->
-    <template v-else>
+    <!-- <template v-else>
       <v-list dense class="py-0">
         <v-list-item
           v-for="(status, i) in nextFiveStatuses"
@@ -61,7 +61,7 @@
       >
         Show All
       </v-btn>
-    </template>
+    </template> -->
   </v-card>
 </template>
 
@@ -117,7 +117,12 @@
     },
     mounted() {},
     computed: {
-      ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
+      ...mapGetters([
+        'storeId',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'storeStatuses',
+      ]),
       filteredStatuses() {
         return this.statuses.filter((el) => {
           return el.name !== 'Shipped';
@@ -213,6 +218,7 @@
               historyId: 0,
               statusWorkflow: statusName,
               isManufacturer: this.isManufacturer,
+              statusId: status.id,
             }
           );
           this.$emit('fetch-data', this.garmentId);

@@ -242,6 +242,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Custom Status"
+                v-model="form.isCustomStatusEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -300,6 +307,7 @@
         isMeasurementProfileEnabled: false,
         isMasterMeasurementFormEnabled: false,
         isGarmentShortcutEnabled: false,
+        isCustomStatusEnabled: false,
         isDisabled: false,
         manufacturerId: null,
       });
@@ -366,6 +374,7 @@
           this.form.isMeasurementProfileEnabled = false;
           this.form.isMasterMeasurementFormEnabled = false;
           this.form.isGarmentShortcutEnabled = false;
+          this.form.isCustomStatusEnabled = false;
           this.form.isDisabled = false;
           this.form.manufacturerId = null;
         }
@@ -454,6 +463,7 @@
               isMasterMeasurementFormEnabled:
                 vm.form.isMasterMeasurementFormEnabled,
               isGarmentShortcutEnabled: vm.form.isGarmentShortcutEnabled,
+              isCustomStatusEnabled: vm.form.isCustomStatusEnabled,
               manufacturerId: vm.form.manufacturerId,
             };
             const resp = await vm.$http.patch('/stores', formData, options);

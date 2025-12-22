@@ -5,6 +5,7 @@ import snackbar from './modules/snackbar.store';
 import measurement from './modules/measurement.store';
 import { http } from '@/plugins/http';
 import internationalUserSettings from './modules/internationalUserSettings.store';
+import { set } from 'vue/types/umd';
 
 Vue.use(Vuex);
 
@@ -43,6 +44,7 @@ export default new Vuex.Store({
     garmentsCount: 0,
     swUpdateAvailable: false,
     swRegistration: null,
+    storeStatuses: [],
   },
   mutations: {
     setSWUpdate(state, registration) {
@@ -198,6 +200,9 @@ export default new Vuex.Store({
     },
     setIsGlobal(state, isGlobal) {
       state.isGlobal = isGlobal;
+    },
+    setStoreStatuses(state, storeStatuses) {
+      state.storeStatuses = storeStatuses;
     },
   },
   actions: {
@@ -477,6 +482,27 @@ export default new Vuex.Store({
         console.error('Error', error);
       }
     },
+
+    async fetchStoreStatuses({ commit }, storeId) {
+      try {
+        const resp = await http.get(`/stores/statuses/${storeId}`);
+        const response = resp.data;
+        // Filter out hidden statuses and sort by isSystemDefined (desc) then displayOrder (asc)
+        const filteredAndSorted = response
+          .filter((status) => status.isVisible !== false)
+          .sort((a, b) => {
+            // First sort by isSystemDefined (true first)
+            if (a.isSystemDefined !== b.isSystemDefined) {
+              return b.isSystemDefined - a.isSystemDefined;
+            }
+            // Then sort by displayOrder
+            return a.displayOrder - b.displayOrder;
+          });
+        commit('setStoreStatuses', filteredAndSorted);
+      } catch (error) {
+        console.error('Error', error);
+      }
+    },
   },
   getters: {
     scrollPosition: (state) => state.scrollPosition,
@@ -493,6 +519,7 @@ export default new Vuex.Store({
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
+    isCustomStatusEnabled: (state) => state.store?.isCustomStatusEnabled,
     isFreeTier: (state) => state.store?.isFreeTier,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
@@ -548,6 +575,7 @@ export default new Vuex.Store({
     defaultCameraForMobile: (state) => state.defaultCameraForMobile,
     isApplying: (state) => state.isApplying,
     isGlobal: (state) => state.isGlobal,
+    storeStatuses: (state) => state.storeStatuses,
   },
   modules: {
     customer,

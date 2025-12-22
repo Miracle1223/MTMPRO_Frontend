@@ -1189,6 +1189,7 @@
         return true;
       });
       await this.fetchStore();
+      await this.fetchStoreStatuses(this.storeId);
       this.fetchStatuses();
       // this.fetchAllOrders();
       this.getStoreUsers();
@@ -1577,6 +1578,7 @@
         'savedFilters',
         'columnSetting',
         'hasAllStatuses',
+        'storeStatuses',
       ]),
       isPortalGarmentSelected() {
         return this.selectedGarments.some((el) => {
@@ -1913,6 +1915,7 @@
         getSavedFilters: 'getSavedFilters',
         getColumnSetting: 'getColumnSetting',
         setStore: 'setStore',
+        fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       normalDate(date) {
         if (!date) return null;
@@ -2409,6 +2412,7 @@
         obj.showName = item.showName;
         obj.storeUserFirstName = item.storeUserFirstName;
         obj.isUseFitProfiles = item.isUseFitProfiles;
+        obj.statusId = item.statusId;
       },
 
       viewForm(param) {

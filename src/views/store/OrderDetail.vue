@@ -1151,6 +1151,8 @@
         return true;
       });
       this.fetchAllDetails();
+      console.log('==========1');
+      this.fetchStoreStatuses(this.storeId);
     },
     mounted() {
       window.scroll(0, 0);
@@ -1253,6 +1255,7 @@
         handleImgUpload: 'measurement/handleImgUpload',
         getPinnedOrders: 'getPinnedOrders',
         pinOrder: 'pinOrder',
+        fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       getPronoun,
       garmentKey(e) {
