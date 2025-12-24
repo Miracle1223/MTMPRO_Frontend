@@ -132,7 +132,7 @@
 
         columns: [
           { text: 'Date', value: 'createdDate' },
-          { text: 'Rep', value: 'createdBy' },
+          // { text: 'Rep', value: 'createdBy' },
           { text: 'Order #', value: 'orderNo' },
           { text: 'Customer', value: 'customerName' },
           { text: 'Type', value: 'garmentType' },
