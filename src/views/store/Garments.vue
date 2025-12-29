@@ -611,7 +611,11 @@
             />
 
             <!-- Saved Filters -->
-            <garment-columns ref="garmentColumns" :cols="filteredShowColumns" />
+            <garment-columns
+              ref="garmentColumns"
+              :cols="filteredShowColumns"
+              @exportModal="openExportModal"
+            />
           </div>
         </v-card-text>
         <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
@@ -1114,6 +1118,12 @@
         @continue="cancelGarment"
       />
     </v-container>
+    <dialog-export-modal
+      ref="exportModal"
+      :columns="filteredShowColumns"
+      @export="handleExport"
+      @import-finished="fetchImportDetails"
+    ></dialog-export-modal>
   </div>
 </template>
 
@@ -1152,6 +1162,7 @@
   import EditTableCellDate from '@/components/editable/EditTableCellDate.vue';
   import StatusIcons from '@/components/store/status/StatusIcons.vue';
   import DialogAlertConfirmCancelled from '@/components/manufacturer/status/DialogAlertConfirmCancelled';
+  import DialogExportModal from '@/components/store/garments/DialogExportModal.vue';
 
   export default {
     mixins: [mixin, checkApp],
@@ -1165,6 +1176,7 @@
       DialogAlertConfirmCancelled,
       DialogUpdateStatus,
       ReviewAndLock,
+      DialogExportModal,
       DownloadPdfSnack,
       DialogLookup,
       DialogDatePicker,
@@ -2029,6 +2041,15 @@
         const vm = this;
         vm.dateRangeText1 = '';
         vm.dates1 = [];
+      },
+      openExportModal() {
+        this.$refs.exportModal.open();
+      },
+      handleExport(payload) {
+        // payload: { from, to, columns }
+        // For now, emit an event or call existing export routine.
+        // The actual export implementation can be added later.
+        this.$emit('export-garments', payload);
       },
       async fetchStatuses() {
         try {
