@@ -3780,7 +3780,7 @@
                   color: 'info',
                 };
               }
-              // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+              await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);
               vm.$refs.addMeasurementsModal.close();
               vm.loadingEMModal = false;
