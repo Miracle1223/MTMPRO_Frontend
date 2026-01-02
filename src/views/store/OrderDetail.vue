@@ -775,7 +775,7 @@
                 <v-card
                   flat
                   class="empty-card d-flex align-center justify-center"
-                  @click="$refs.addGarmentModal.open()"
+                  @click="openAddGarmentModal"
                   :ripple="{ class: 'primary--text text-lighten-2' }"
                   v-if="!isGarmentShortcutEnabled"
                 >
@@ -973,8 +973,10 @@
         ref="submitOrderModal"
       />
       <AddGarmentModal
+        v-if="showAddGarmentModal"
         @garments="addToGarments"
         @pinGarment="fetchPinnedGarments"
+        @close="showAddGarmentModal = false"
         ref="addGarmentModal"
         :order="order"
       />
@@ -1034,7 +1036,9 @@
   import _ from 'lodash';
   import moment from 'moment';
   import OrderCard from '@/components/store/order/GarmentCard.vue';
-  import AddGarmentModal from '@/components/store/order/DialogAddGarments.vue';
+  // Lazy load - only loads when component is first rendered
+  const AddGarmentModal = () =>
+    import('@/components/store/order/DialogAddGarments.vue');
   import AddOrderMeasurementsModal from '@/components/store/DialogAddMeasurements.vue';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
   import { mapActions, mapGetters } from 'vuex';
@@ -1122,6 +1126,7 @@
         storeLocationId: null,
         originStoreLocationId: null,
         garmentCards: [],
+        showAddGarmentModal: false,
         submitOrderData: [],
         garForMeasurement: [],
         childFields: [],
@@ -1286,11 +1291,15 @@
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
-          this.$refs.addGarmentModal.open();
+          this.openAddGarmentModal();
         }
       },
       checkMove(event) {
         return event.related.className.indexOf('not-droppable') === -1;
+      },
+      openAddGarmentModal() {
+        this.showAddGarmentModal = true;
+        // Component will auto-open when it mounts
       },
       handleAddGarmentsClicked() {
         if (this.isOlderThan30Days) {
@@ -1298,7 +1307,7 @@
             type: 'OPEN_ADD_GARMENT_MODAL',
           });
         } else {
-          this.$refs.addGarmentModal.open();
+          this.openAddGarmentModal();
         }
       },
       handleAddPinnedGarmentClicked(item) {
@@ -1313,7 +1322,7 @@
       },
       continueOldOrderWarning(params) {
         if (params.type === 'OPEN_ADD_GARMENT_MODAL') {
-          this.$refs.addGarmentModal.open();
+          this.openAddGarmentModal();
         } else if (params.type === 'ADD_PINNED_GARMENT') {
           this.handleAddGarment(params.item);
         }
