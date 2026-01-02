@@ -612,7 +612,7 @@
 
               <!--Delete Button-->
               <v-btn
-                v-if="!garmentCards.length"
+                v-if="!garmentCards.length && !loadCards"
                 :block="$vuetify.breakpoint.xs"
                 class="responsive-button error--text"
                 :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
@@ -634,6 +634,7 @@
                   isReviewProcess && isUseReviewProcess && garmentCards.length
                 "
                 :loading="loadingReviewOrderModal"
+                :disabled="loadCards"
                 :class="
                   $vuetify.breakpoint.xs &&
                   garmentCards.length &&
@@ -666,6 +667,7 @@
                     order.isOrderSubmission)
                 "
                 :loading="loadingsubmitOrderModal"
+                :disabled="loadCards"
                 @click="showIncompleteModal(2)"
                 :block="$vuetify.breakpoint.xs"
                 id="submit-garments"
@@ -696,8 +698,27 @@
       <v-container>
         <div style="padding-top: 34px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
-            <!-- Empty card -->
+            <!-- Garment Cards Loading Skeleton -->
+            <template v-if="loadCards">
+              <div class="row wrap" style="margin: -16px">
+                <v-col
+                  v-for="i in 3"
+                  :key="'skeleton-' + i"
+                  class="col-md-4 col-sm-6 col-xs-12"
+                  style="padding: 22px"
+                >
+                  <v-skeleton-loader
+                    type="card, actions"
+                    height="300"
+                    class="mx-auto"
+                  />
+                </v-col>
+              </div>
+            </template>
+
+            <!-- Actual Garment Cards -->
             <draggable
+              v-else
               v-model="garmentCards"
               class="row wrap"
               style="margin: -16px"
@@ -1596,12 +1617,16 @@
           vm.setGarForMeasurements();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message:
+              error.response?.statusText ||
+              error.message ||
+              'Failed to load garment cards',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loadCards = false;
         }
-        vm.loadCards = false;
       },
       async deleteCard(id) {
         if (id) {
@@ -1631,6 +1656,8 @@
       },
       async fetchAllDetails(isLoading = true) {
         this.setLoading(isLoading);
+
+        // Load order details first (fast)
         await this.fetchSelectedFabricSources();
         await this.fetchManufacturerFabricSources();
         await this.fetchStatuses();
@@ -1639,14 +1666,17 @@
         await this.fetchCustomerWithNoLoading({
           customerId: this.order.customer.id,
         });
-        if (shouldContinue) {
-          await this.fetchGarmentCards();
-        }
         if (this.isGarmentShortcutEnabled) {
           await this.fetchPinnedGarments();
         }
         await this.getStoreLocations();
-        this.setLoading(false);
+
+        this.setLoading(false); // Order details show NOW!
+
+        // Load garment cards after (delayed, with separate loader)
+        if (shouldContinue) {
+          await this.fetchGarmentCards();
+        }
       },
       async setAvailableMM() {
         const vm = this;
