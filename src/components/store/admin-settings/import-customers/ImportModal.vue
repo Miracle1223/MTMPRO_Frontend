@@ -520,14 +520,16 @@
         if (!this.tableRows || !this.tableRows.length) return [];
         return this.tableRows.map((row) => {
           const newRow = {};
-          Object.keys(row).forEach((key, index) => {
-            // Handle both array-based rows and object-based rows
-            newRow[`col_${key}`] = row[key];
-          });
-          // Ensure array access works for col_0, col_1...
+          // Since tableRows is now an array of arrays (or filtered strings),
+          // we map by index, which corresponds to the filtered column order.
           if (Array.isArray(row)) {
             row.forEach((val, idx) => {
               newRow[`col_${idx}`] = val;
+            });
+          } else {
+            // Fallback for object based rows if used elsewhere
+            Object.keys(row).forEach((key, index) => {
+              newRow[`col_${key}`] = row[key];
             });
           }
           return newRow;
@@ -634,18 +636,66 @@
       processTableData() {
         if (!this.rawExcelData || this.rawExcelData.length === 0) return;
 
-        if (this.hasHeader) {
-          this.previewData = this.rawExcelData[0] || [];
-          this.tableRows = this.rawExcelData.slice(1);
-        } else {
-          const maxCols = this.rawExcelData[0].length;
-          this.previewData = Array.from(
-            { length: maxCols },
-            (_, i) => `Column ${i + 1}`
-          );
-          this.tableRows = this.rawExcelData;
+        // 1. Determine the maximum number of columns across all rows to iterate safely
+        const maxCols = this.rawExcelData.reduce(
+          (max, row) => Math.max(max, row ? row.length : 0),
+          0
+        );
+
+        const validColumnIndices: number[] = [];
+
+        // 2. Iterate through every possible column to check for data
+        for (let colIdx = 0; colIdx < maxCols; colIdx++) {
+          let hasData = false;
+
+          // If hasHeader is TRUE, we skip row 0 (header) and check if rows 1...N have data.
+          // If hasHeader is FALSE, we check rows 0...N.
+          // This covers Requirement 2: if hasHeader=true, and data rows are empty, the column is hidden.
+          const startRow = this.hasHeader ? 1 : 0;
+
+          for (
+            let rowIdx = startRow;
+            rowIdx < this.rawExcelData.length;
+            rowIdx++
+          ) {
+            const cellValue =
+              this.rawExcelData[rowIdx] && this.rawExcelData[rowIdx][colIdx];
+
+            // Check if cell is non-null and not just whitespace
+            if (cellValue && String(cellValue).trim() !== '') {
+              hasData = true;
+              break; // Found data, this column is valid
+            }
+          }
+
+          if (hasData) {
+            validColumnIndices.push(colIdx);
+          }
         }
 
+        // 3. Construct previewData (headers) and tableRows (body) using ONLY valid indices
+        if (this.hasHeader) {
+          // Row 0 is the header source
+          const rawHeader = this.rawExcelData[0] || [];
+          this.previewData = validColumnIndices.map((i) => rawHeader[i]);
+
+          // Remaining rows are data
+          this.tableRows = this.rawExcelData.slice(1).map((row) => {
+            return validColumnIndices.map((i) => (row ? row[i] : ''));
+          });
+        } else {
+          // Generate generic headers
+          this.previewData = validColumnIndices.map(
+            (_, i) => `Column ${i + 1}`
+          );
+
+          // All rows are data
+          this.tableRows = this.rawExcelData.map((row) => {
+            return validColumnIndices.map((i) => (row ? row[i] : ''));
+          });
+        }
+
+        // 4. Reset mappings if the number of columns changed due to filtering
         if (this.selectedMappings.length !== this.previewData.length) {
           this.selectedMappings = Array(this.previewData.length).fill(null);
           this.phoneTypeMappings = Array(this.previewData.length).fill(null);
@@ -771,6 +821,11 @@
 
           const body = {
             importedCustomersCount: this.total,
+            skippedDuplicateNameCount:
+              resp.data.details.skippedDuplicateName?.length,
+            skippedDuplicateEmailCount:
+              resp.data.details.skippedDuplicateEmail?.length,
+            failedCount: resp.data.details.failed?.length,
             user:
               this.$auth.user['https://api.mtmpro.com/firstName'] +
               ' ' +
