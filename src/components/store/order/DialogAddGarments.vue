@@ -28,8 +28,18 @@
       </v-tabs>
     </template>
     <v-card flat class="pa-0">
+      <!-- Loading state -->
+      <template v-if="loadingForms">
+        <v-card-text class="pa-8">
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" />
+        </v-card-text>
+      </template>
       <!-- If garments are available -->
-      <template v-if="items.length !== 0">
+      <template v-else-if="items.length !== 0">
         <v-tabs-items :value="tab">
           <!-- New Garment Tab -->
           <v-tab-item value="new">
@@ -388,6 +398,7 @@
         panel: [],
         isOpen: false,
         isLoading: false,
+        loadingForms: false,
         quantity: [],
         items: [],
         duplicateGarments: [],
@@ -407,6 +418,8 @@
       this.getGarments();
       document.addEventListener('keydown', this.addToOrderKey);
       document.addEventListener('keydown', this.toggleExpandWithNumber);
+      // Auto-open when component first mounts (since we only mount when user wants to open)
+      this.open();
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.addToOrderKey);
@@ -517,6 +530,7 @@
         this.isOpen = false;
         // Close all panels
         this.expandedPanels = [];
+        this.$emit('close');
       },
       UpdateFabricURL(url) {
         const dynamicWidth = 'w_200,f_auto/';
@@ -597,6 +611,7 @@
       },
       async getGarments() {
         const vm = this;
+        vm.loadingForms = true;
         try {
           const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           const respManu = await vm.$http.get('/manufacturers');
@@ -664,10 +679,15 @@
         } catch (error) {
           console.error(error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message:
+              error.response?.statusText ||
+              error.message ||
+              'Failed to load forms',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loadingForms = false;
         }
       },
       async getDuplicateTabCards() {
