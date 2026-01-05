@@ -2961,6 +2961,7 @@
         }
       },
       async removeItem() {
+        this.loading = true;
         try {
           const resp = await this.$http.delete(`/garment/${this.garment.id}`);
           this.$emit('delete', this.garment.id);
@@ -2970,7 +2971,7 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-
+          this.loading = false;
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
