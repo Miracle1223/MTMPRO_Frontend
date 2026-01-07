@@ -362,6 +362,7 @@
         'isCalendarEnabled',
         'isPOEnabled',
         'isFreeTier',
+        'isReplicateCustomerGarment',
         'isReviewProcess',
         'isMeasurementBoundary',
         'isMasterMeasurementFormEnabled',
