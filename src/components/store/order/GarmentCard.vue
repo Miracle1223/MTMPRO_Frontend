@@ -2101,7 +2101,7 @@
         ];
       }
 
-      this.fetchFabricSourceInfo();
+      // Removed: fabric data will load on-demand when fabric button is clicked
     },
     computed: {
       ...mapGetters({
@@ -2643,12 +2643,7 @@
       },
       fabricInfoMenu(val) {
         if (val) {
-          // this.fabric.fabric_source = this.garment.fabric_source;
-          this.fabric.fabric_number = this.garment.fabric_number;
-          this.fabric.fabric_collection = this.garment.fabric_collection;
-          this.fabric.fabric_description = this.garment.fabric_description;
-          this.fabric.fabric_composition = this.garment.fabric_composition;
-          this.fabric.fabric_length = this.garment.fabric_length;
+          // Load fabric data on-demand when menu opens
           this.fetchFabricSourceInfo();
         }
       },
@@ -2961,6 +2956,7 @@
         }
       },
       async removeItem() {
+        this.loading = true;
         try {
           const resp = await this.$http.delete(`/garment/${this.garment.id}`);
           this.$emit('delete', this.garment.id);
@@ -2970,7 +2966,7 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-
+          this.loading = false;
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
@@ -3780,7 +3776,7 @@
                   color: 'info',
                 };
               }
-              // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+              await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);
               vm.$refs.addMeasurementsModal.close();
               vm.loadingEMModal = false;
