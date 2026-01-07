@@ -494,6 +494,8 @@ export default new Vuex.Store({
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
     isFreeTier: (state) => state.store?.isFreeTier,
+    isReplicateCustomerGarment: (state) =>
+      state.store?.isReplicateCustomerGarment,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     isLogicField: (state) =>

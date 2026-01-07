@@ -242,6 +242,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Replicate Customer Garment"
+                v-model="form.isReplicateCustomerGarment"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -284,6 +291,7 @@
         zip: '',
         expirationDate: '',
         isFreeTier: false,
+        isReplicateCustomerGarment: false,
         isPOEnabled: false,
         isGalleryEnabled: false,
         isLinkedEnabled: false,
@@ -350,6 +358,7 @@
           this.form.zip = '';
           this.form.expirationDate = '';
           this.form.isFreeTier = false;
+          this.form.isReplicateCustomerGarment = false;
           this.form.isPOEnabled = false;
           this.form.isGalleryEnabled = false;
           this.form.isLinkedEnabled = false;
@@ -437,6 +446,7 @@
                 ? vm.form.expirationDate
                 : null,
               isFreeTier: vm.form.isFreeTier,
+              isReplicateCustomerGarment: vm.form.isReplicateCustomerGarment,
               isPOEnabled: vm.form.isPOEnabled,
               isGalleryEnabled: vm.form.isGalleryEnabled,
               isLinkedEnabled: vm.form.isLinkedEnabled,
