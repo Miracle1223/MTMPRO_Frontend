@@ -2671,7 +2671,7 @@
         const vm = this;
         vm.loadingRLModal = true;
         try {
-          const resp = await vm.$http.post('garment/lock', payload);
+          const resp = await vm.$http.post('garment/lock-multiple', payload);
           const obj = {
             message: 'Garment locked',
             color: 'info',

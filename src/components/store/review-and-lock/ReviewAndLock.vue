@@ -2217,7 +2217,7 @@
         }
 
         //created payload
-        const payload = {
+        let payload = {
           data,
           garmentId: vm.garment.id,
           customerId: vm.ongoingCustomer.id,
@@ -2253,6 +2253,12 @@
         }
 
         //now we are calling lock api from different component and sending payload in that
+        payload = {
+          custId: this.ongoingCustomer.id,
+          storeId: this.storeId,
+          garments: [this.garment.id],
+          createdBy: this.$auth.user.picture,
+        };
         vm.$emit('done', payload);
       },
 
