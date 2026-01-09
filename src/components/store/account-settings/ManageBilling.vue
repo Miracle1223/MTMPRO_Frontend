@@ -11,7 +11,7 @@
           <v-icon size="20">mdi-close</v-icon>
         </v-btn> -->
     </v-card-title>
-    <v-card-text>
+    <!-- <v-card-text>
       <div class="text-body-2 mb-1">
         Total number of seats. {{ permittedUsers }}
       </div>
@@ -29,23 +29,23 @@
         <span v-else class="grey--text">Not enabled</span>
       </div>
     </v-card-text>
-    <v-card-text>
-      <!-- Header -->
-      <div class="d-flex justify-space-between body-2 mb-1 mt-6">
+    <v-card-text> -->
+    <!-- Header -->
+    <!-- <div class="d-flex justify-space-between body-2 mb-1 mt-6">
         <span>Usage Distribution</span>
         <span>{{ totalUsersCount }} / {{ billingTier }}</span>
-      </div>
+      </div> -->
 
-      <!-- Apex Chart -->
-      <apexchart
+    <!-- Apex Chart -->
+    <!-- <apexchart
         type="bar"
         height="100"
         :options="chartOptions"
         :series="series"
-      />
+      /> -->
 
-      <!-- Legend -->
-      <div class="mt-4">
+    <!-- Legend -->
+    <!-- <div class="mt-4">
         <div class="d-flex align-center mb-2">
           <div class="legend active mr-2"></div>
           Active Customers ({{ activeUsersCount }})
@@ -59,7 +59,7 @@
           Left ({{ freeCount }})
         </div>
       </div>
-    </v-card-text>
+    </v-card-text> -->
     <v-card-text class="pt-0">
       <p>
         Please contact support to make changes to your subscription plan and
