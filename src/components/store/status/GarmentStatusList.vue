@@ -3,30 +3,31 @@
     <!-- Mfr Portal -->
     <template>
       <v-list dense class="py-0">
-        <v-list-item
-          v-for="(status, i) in storeStatuses"
-          :key="i"
-          @click="handleClickStatus(status)"
-          class="px-0 py-0 status-list-item"
-          dark
-          :color="status.color"
-          :class="status.name == 'Issue' ? 'mt-4' : ''"
-        >
-          <v-list-item-content>
-            <v-chip
-              label
-              dark
-              :color="status.color"
-              class="pointer px-3 chip-width"
-            >
-              {{
-                (status.name || '').toLowerCase() === 'new'
-                  ? 'New'
-                  : $options.filters.status(status.name)
-              }}
-            </v-chip>
-          </v-list-item-content>
-        </v-list-item>
+        <template v-for="(status, i) in visibleStatuses">
+          <v-list-item
+            :key="`status-${i}`"
+            @click="handleClickStatus(status)"
+            class="px-0 py-0 status-list-item"
+            dark
+            :color="status.color"
+            :class="[hasDividerAfter(i) ? 'mb-3' : '']"
+          >
+            <v-list-item-content>
+              <v-chip
+                label
+                dark
+                :color="status.color"
+                class="pointer px-3 chip-width"
+              >
+                {{
+                  (status.name || '').toLowerCase() === 'new'
+                    ? 'New'
+                    : $options.filters.status(status.name)
+                }}
+              </v-chip>
+            </v-list-item-content>
+          </v-list-item>
+        </template>
       </v-list>
     </template>
     <!-- Store Portal -->
@@ -127,6 +128,20 @@
         return this.statuses.filter((el) => {
           return el.name !== 'Shipped';
         });
+      },
+      sortedStatuses() {
+        // Sort by displayOrder (dividers included)
+        const sorted = this.storeStatuses.sort(
+          (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+        );
+        return sorted;
+      },
+      visibleStatuses() {
+        // Return items for display: exclude dividers but track them for spacing
+        const visible = this.sortedStatuses.filter(
+          (status) => !status.isDivider
+        );
+        return visible;
       },
       isNegativeStatus() {
         const curStatus = (this.curGarmentStatus || '').toLowerCase();
@@ -244,6 +259,30 @@
       handleClickShowAll(e) {
         e.stopPropagation();
         this.showAll = true;
+      },
+      hasDividerAfter(index) {
+        // Check if there's a divider after this status item in the sorted list
+        const currentStatus = this.visibleStatuses[index];
+
+        if (!currentStatus) {
+          return false;
+        }
+
+        // Find the position of current status in sorted list (which includes dividers)
+        const currentStatusIndex = this.sortedStatuses.findIndex(
+          (s) => s && s.id === currentStatus.id
+        );
+
+        // Check if there's a next item and if it's a divider
+        if (
+          currentStatusIndex !== -1 &&
+          currentStatusIndex < this.sortedStatuses.length - 1
+        ) {
+          const nextItem = this.sortedStatuses[currentStatusIndex + 1];
+          return nextItem && nextItem.isDivider;
+        }
+
+        return false;
       },
       reset() {
         this.showAll = false;

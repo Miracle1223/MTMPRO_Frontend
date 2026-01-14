@@ -38,6 +38,7 @@ export async function createStatus(storeId, statusData) {
       description: statusData.description,
       isSystemDefined: false,
       displayOrder: statusData.displayOrder || 0,
+      isDivider: statusData.isDivider || false,
     };
     const response = await this.$http.post(
       `/stores/statuses/${storeId}`,
@@ -67,8 +68,9 @@ export async function updateStatus(storeId, statusData) {
       timer: statusData.timer,
       color: statusData.color,
       description: statusData.description,
-      isSystemDefined: false,
+      isSystemDefined: statusData.isSystemDefined,
       displayOrder: statusData.displayOrder,
+      isDivider: statusData.isDivider || false,
     };
     const response = await this.$http.put(
       `/stores/statuses/${storeId}`,
@@ -98,8 +100,9 @@ export async function updateStatusOrder(storeId, statusData) {
       timer: statusData.timer,
       color: statusData.color,
       description: statusData.description,
-      isSystemDefined: false,
+      isSystemDefined: statusData.isSystemDefined,
       displayOrder: statusData.displayOrder,
+      isDivider: statusData.isDivider || false,
     };
     await this.$http.patch(`/stores/statuses/${storeId}`, payload);
   } catch (error) {

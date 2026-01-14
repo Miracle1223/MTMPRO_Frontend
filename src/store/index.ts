@@ -491,11 +491,6 @@ export default new Vuex.Store({
         const filteredAndSorted = response
           .filter((status) => status.isVisible !== false)
           .sort((a, b) => {
-            // First sort by isSystemDefined (true first)
-            if (a.isSystemDefined !== b.isSystemDefined) {
-              return b.isSystemDefined - a.isSystemDefined;
-            }
-            // Then sort by displayOrder
             return a.displayOrder - b.displayOrder;
           });
         commit('setStoreStatuses', filteredAndSorted);

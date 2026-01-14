@@ -12,7 +12,7 @@
 
       <v-card-text class="pt-8">
         <!-- System Statuses -->
-        <v-subheader>System Statuses</v-subheader>
+        <!-- <v-subheader>System Statuses</v-subheader>
         <v-card width="600" class="mb-6">
           <v-list class="list-table">
             <v-list-item
@@ -38,19 +38,31 @@
               </v-list-item-content>
             </v-list-item>
           </v-list>
-        </v-card>
+        </v-card> -->
 
         <!-- Custom Statuses -->
         <v-subheader>Custom Statuses</v-subheader>
-        <v-btn
-          color="primary"
-          class="mb-6"
-          :disabled="!isCustomStatusEnabled"
-          @click="openAddDrawer"
-        >
-          <v-icon>mdi-plus</v-icon>
-          Add Status
-        </v-btn>
+        <div class="d-flex gap-3">
+          <v-btn
+            color="primary"
+            class="mb-6"
+            :disabled="!isCustomStatusEnabled"
+            @click="openAddDrawer"
+          >
+            <v-icon>mdi-plus</v-icon>
+            Add Status
+          </v-btn>
+          <v-btn
+            outlined
+            color="primary"
+            class="mb-6 ml-2"
+            :disabled="!isCustomStatusEnabled"
+            @click="addDivider"
+          >
+            <v-icon>mdi-minus</v-icon>
+            Add Divider
+          </v-btn>
+        </div>
         <v-card width="600">
           <draggable
             v-model="customStatusesForDrag"
@@ -62,64 +74,122 @@
             :ghost-class="'drag-placeholder'"
             :chosen-class="'drag-chosen'"
           >
-            <div
-              v-for="status in customStatusesForDrag"
-              :key="`cus-${status.id}`"
-              class="d-flex align-center py-3 px-4 my-1"
-              style="border-bottom: 1px solid rgba(0, 0, 0, 0.05); cursor: grab"
-            >
-              <!-- Drag Handle -->
-              <v-icon
-                color="grey"
-                class="drag-handle mr-3"
-                :class="{ 'opacity-30': !isCustomStatusEnabled }"
-                style="cursor: grab; flex-shrink: 0"
+            <template v-for="status in customStatusesForDrag">
+              <!-- Divider Item -->
+              <div
+                v-if="status.isDivider"
+                :key="`cus-divider-${status.id}`"
+                class="divider-row d-flex align-center"
               >
-                mdi-drag-vertical
-              </v-icon>
-
-              <!-- Chip -->
-              <v-chip
-                label
-                :dark="status.isVisible"
-                :color="status.isVisible ? status.color : 'bg--dark'"
-                class="mr-3"
-                style="flex-shrink: 0"
-              >
-                {{ status.name }}
-                <span v-if="!status.isVisible" class="ml-1">(Hidden)</span>
-              </v-chip>
-
-              <!-- Description + Timer -->
-              <div class="flex-grow-1 ml-3">
-                <div
-                  class="caption text--secondary"
-                  v-if="status.description"
+                <!-- Drag Handle -->
+                <v-icon
+                  color="grey lighten-1"
+                  class="drag-handle"
+                  :class="{ 'opacity-30': !isCustomStatusEnabled }"
                   style="
-                    white-space: normal;
-                    word-break: break-word;
-                    max-width: 300px;
+                    cursor: grab;
+                    flex-shrink: 0;
+                    margin-right: 16px;
+                    font-size: 18px;
                   "
                 >
-                  {{ status.description }}
-                </div>
-                <div
-                  v-if="status.isTimer"
-                  class="caption text--secondary d-flex align-center mt-1"
+                  mdi-drag-vertical
+                </v-icon>
+
+                <!-- Divider Label -->
+                <span
+                  class="divider-label text--disabled"
+                  style="flex-shrink: 0; margin-right: 16px"
                 >
-                  <v-icon size="16" color="primary" class="mr-1">
-                    mdi-timer-outline
-                  </v-icon>
-                  <span>{{ status.timer }} days</span>
-                </div>
+                  Divider
+                </span>
+
+                <!-- Divider Line -->
+                <div class="divider-line flex-grow-1"></div>
+
+                <!-- Remove Button -->
+
+                <v-btn
+                  class="ml-2"
+                  small
+                  @click="deleteStatus(status.id, status.name)"
+                  :disabled="!isCustomStatusEnabled"
+                >
+                  <v-icon left size="16">mdi-trash-can-outline</v-icon>
+                  Remove
+                </v-btn>
               </div>
 
-              <!-- Settings Button -->
-              <v-btn small @click="openEditDrawer(status)">
-                <v-icon left size="16">mdi-cog</v-icon>
-                Settings
-              </v-btn>
-            </div>
+              <!-- Regular Status Item -->
+              <div
+                v-else
+                :key="`cus-${status.id}`"
+                class="d-flex align-center py-3 px-4 my-1"
+                style="
+                  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                  cursor: grab;
+                "
+              >
+                <!-- Drag Handle -->
+                <v-icon
+                  color="grey"
+                  class="drag-handle mr-3"
+                  :class="{ 'opacity-30': !isCustomStatusEnabled }"
+                  style="cursor: grab; flex-shrink: 0"
+                >
+                  mdi-drag-vertical
+                </v-icon>
+
+                <!-- Chip -->
+                <v-chip
+                  label
+                  :dark="status.isVisible == 1"
+                  :color="status.isVisible ? status.color : 'bg--dark'"
+                  class="mr-3"
+                  style="flex-shrink: 0"
+                >
+                  {{ status.name }}
+                  <span v-if="!status.isVisible" class="ml-1">(Hidden)</span>
+                </v-chip>
+
+                <!-- Description + Timer -->
+                <div class="flex-grow-1 ml-3">
+                  <div
+                    class="caption text--secondary ml-1 mr-1"
+                    v-if="status.description && status.isSystemDefined"
+                    style="
+                      white-space: normal;
+                      word-break: break-word;
+                      max-width: 300px;
+                    "
+                  >
+                    <v-icon size="18" color="warning" class="mr-1">
+                      mdi-lightning-bolt
+                    </v-icon>
+                    {{ status.description }}
+                  </div>
+                  <div
+                    v-if="status.isTimer"
+                    class="caption text--secondary d-flex align-center mt-1"
+                  >
+                    <v-icon size="16" color="primary" class="mr-1">
+                      mdi-timer-outline
+                    </v-icon>
+                    <span>{{ status.timer }} days</span>
+                  </div>
+                </div>
+
+                <!-- Settings Button -->
+                <v-btn
+                  small
+                  @click="openEditDrawer(status)"
+                  :disabled="!isCustomStatusEnabled"
+                >
+                  <v-icon left size="16">mdi-cog</v-icon>
+                  Settings
+                </v-btn>
+              </div>
+            </template>
           </draggable>
         </v-card>
       </v-card-text>
@@ -140,23 +210,37 @@
         </v-card-title>
 
         <v-card-text>
+          <!-- Status Info Messages -->
+          <div v-if="form.isSystemDefined" class="mb-4">
+            <div>This is a default system status that can only be hidden.</div>
+          </div>
+          <div
+            v-else-if="editingStatus && editingStatus.garmentCount > 0"
+            class="mb-4"
+          >
+            <div>
+              This status is applied to
+              {{ editingStatus.garmentCount }} garment{{
+                editingStatus.garmentCount !== 1 ? 's' : ''
+              }}
+              and cannot be deleted. A status can only be deleted if it is not
+              applied to any garments.
+            </div>
+          </div>
+
           <!-- Name -->
+          <div v-if="form.isSystemDefined" class="py-3">
+            <label class="caption text--secondary">Status Name</label>
+            <div class="mt-1">{{ form.name }}</div>
+          </div>
           <v-text-field
+            v-else
             v-model="form.name"
             label="Status Name"
             required
             outlined
             dense
             @input="form.name = $event.trim()"
-          />
-
-          <!-- Visibility -->
-          <v-switch
-            v-model="form.isVisible"
-            label="Visible"
-            inset
-            dense
-            class="mt-4"
           />
 
           <!-- Timer -->
@@ -181,27 +265,30 @@
 
           <!-- Color -->
           <v-subheader class="px-0 mt-6">Status Color</v-subheader>
-          <v-color-picker
-            v-model="form.color"
-            mode="hexa"
-            flat
-            width="100%"
-            class="mt-2"
-          />
-
-          <!-- Description -->
-          <v-textarea
-            v-model="form.description"
-            label="Description (optional)"
-            outlined
-            dense
-            class="mt-4"
-            :rows="3"
-          />
+          <v-color-picker v-model="form.color" hide-inputs class="mt-2" />
         </v-card-text>
 
         <v-card-actions>
+          <!-- Remove Button - Only show if not system defined AND garment count is 0 -->
+          <v-btn
+            v-if="
+              !form.isSystemDefined &&
+              (!editingStatus || editingStatus.garmentCount == 0)
+            "
+            text
+            color="error"
+            @click="deleteStatus(editingStatus.id, form.name)"
+          >
+            <v-icon left color="error" size="18">mdi-trash-can-outline</v-icon>
+            Remove
+          </v-btn>
           <v-spacer />
+          <v-btn text @click="toggleVisibility">
+            <v-icon left size="18">
+              {{ form.isVisible ? 'mdi-eye-off' : 'mdi-eye' }}
+            </v-icon>
+            {{ form.isVisible ? 'Hide' : 'Show' }}
+          </v-btn>
           <v-btn text @click="closeDrawer">Cancel</v-btn>
           <v-btn color="primary" @click="saveStatus">Save</v-btn>
         </v-card-actions>
@@ -236,6 +323,7 @@
           color: '#1976D2',
           description: '',
           displayOrder: 0,
+          isSystemDefined: false,
         },
         loading: false,
       };
@@ -251,27 +339,12 @@
         'isCustomStatusEnabled',
       ]),
 
-      systemStatuses() {
-        return this.statuses
-          .filter((s) => s.isSystemDefined)
-          .sort((a, b) => a.displayOrder - b.displayOrder);
-      },
-
-      customStatuses() {
-        return this.statuses
-          .filter((s) => !s.isSystemDefined)
-          .sort((a, b) => a.displayOrder - b.displayOrder);
-      },
-
       customStatusesForDrag: {
         get() {
-          return this.customStatuses;
+          return this.statuses;
         },
         set(newOrder) {
-          newOrder.forEach((status, index) => {
-            status.displayOrder = index;
-          });
-          this.statuses = [...this.statuses];
+          this.statuses = newOrder;
         },
       },
     },
@@ -309,6 +382,10 @@
       },
 
       openEditDrawer(status) {
+        // Prevent editing dividers
+        if (status.isDivider) {
+          return;
+        }
         this.editingStatus = status;
         this.form = {
           name: status.name,
@@ -318,6 +395,7 @@
           color: status.color || '#1976D2',
           description: status.description || '',
           displayOrder: status.displayOrder,
+          isSystemDefined: status.isSystemDefined || false,
         };
         this.drawerOpen = true;
       },
@@ -332,8 +410,38 @@
           color: '#1976D2',
           description: '',
           displayOrder: this.customStatuses.length,
+          isSystemDefined: false,
         };
         this.drawerOpen = true;
+      },
+
+      async addDivider() {
+        this.loading = true;
+        try {
+          const newDivider = await this.createStatus(this.storeId, {
+            name: 'Divider',
+            isDivider: true,
+            isVisible: true,
+            isTimer: false,
+            timer: 0,
+            color: '',
+            description: '',
+            isSystemDefined: false,
+            displayOrder: this.statuses.length,
+          });
+          await this.loadStatuses();
+          this.$root.openSnackbar({
+            message: 'Divider added',
+            color: 'success',
+          });
+        } catch (error) {
+          this.$root.openSnackbar({
+            message: error.response?.data?.message || 'Failed to add divider',
+            color: 'error',
+          });
+        } finally {
+          this.loading = false;
+        }
       },
 
       closeDrawer() {
@@ -341,6 +449,33 @@
         this.editingStatus = null;
       },
 
+      toggleVisibility() {
+        this.form.isVisible = !this.form.isVisible;
+      },
+
+      async deleteStatus(id, name) {
+        this.loading = true;
+        try {
+          // Call the API to delete the status
+          await this.$http.delete(`/stores/statuses/${this.storeId}/${id}`);
+
+          this.$root.openSnackbar({
+            message: `'${this.form.name}' deleted`,
+            color: 'info',
+          });
+
+          this.closeDrawer();
+          await this.loadStatuses();
+        } catch (error) {
+          console.error(error);
+          this.$root.openSnackbar({
+            message: error.response?.data?.message || 'Failed to delete status',
+            color: 'error',
+          });
+        } finally {
+          this.loading = false;
+        }
+      },
       async saveStatus() {
         if (!this.form.name.trim()) {
           this.$root.openSnackbar({
@@ -408,17 +543,29 @@
 
       async onDragEnd(event) {
         // Only sync order if there are custom statuses
-        if (this.customStatuses.length > 0) {
+        if (this.statuses.length > 0) {
           try {
-            this.customStatuses.forEach((status, index) => {
-              this.updateStatusOrder(this.storeId, status);
+            // Update displayOrder for each status based on new position
+            this.statuses.forEach((status, index) => {
+              status.displayOrder = index;
+            });
+
+            // Send all updates to the API
+            const updatePromises = this.statuses.map((status) =>
+              this.updateStatusOrder(this.storeId, status)
+            );
+            await Promise.all(updatePromises);
+
+            this.$root.openSnackbar({
+              message: 'Status order updated',
+              color: 'success',
             });
           } catch (error) {
             this.$root.openSnackbar({
               message: 'Failed to update status order',
               color: 'error',
             });
-            // Revert UI? Optional
+            // Revert UI by reloading
             await this.loadStatuses();
           }
         }
@@ -459,5 +606,31 @@
   /* Hover effect */
   div[dusk='custom-status-row'] {
     transition: background-color 0.2s ease;
+  }
+
+  /* Divider Row Styles */
+  .divider-row {
+    padding: 12px 16px;
+    background-color: transparent;
+    border: none;
+    margin: 6px 0;
+    min-height: 40px;
+    cursor: grab;
+  }
+
+  .divider-row:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  .divider-label {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .divider-line {
+    height: 1px;
+    background: linear-gradient(to right, #ccc, #999, #ccc);
+    min-width: 50px;
   }
 </style>
