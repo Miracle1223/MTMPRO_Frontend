@@ -17,7 +17,7 @@
     right: -122px;
     top: 16px;
 
-    .v-btn>.v-btn__content {
+    .v-btn > .v-btn__content {
       flex-direction: column;
     }
   }
@@ -88,7 +88,6 @@
 
 // hides the plus icon on item being dragged
 .sortable-drag {
-
   .add-field-target,
   .add-field-show {
     opacity: 0;
@@ -220,14 +219,16 @@
   border-radius: 0;
   box-shadow: none !important;
   border: none !important;
-  background: linear-gradient(135deg,
-      #ddd 7.14%,
-      #fcfcfc 7.14%,
-      #fcfcfc 50%,
-      #ddd 50%,
-      #ddd 57.14%,
-      #fcfcfc 57.14%,
-      #fcfcfc 100%) !important;
+  background: linear-gradient(
+    135deg,
+    #ddd 7.14%,
+    #fcfcfc 7.14%,
+    #fcfcfc 50%,
+    #ddd 50%,
+    #ddd 57.14%,
+    #fcfcfc 57.14%,
+    #fcfcfc 100%
+  ) !important;
   background-size: 9.9px 9.9px !important;
 
   * {
@@ -293,16 +294,35 @@
 }
 
 .sub-field {
-  margin: 0 0 42px 0;
+  margin: 0 0 20px 0;
+  border-radius: 6px !important;
+  &.overflow-hidden {
+    overflow: hidden !important;
+  }
+  box-shadow:
+    rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
+    rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
+
+  .sub-field-text {
+    border-top: none !important;
+    &.hide-border-bottom {
+      border-bottom: none !important;
+    }
+  }
 
   .formBuilderSection {
+    // background: linear-gradient(
+    //   0deg,
+    //   var(--v-formBuilderSection-base) 50%,
+    //   rgba(76, 95, 112, 1) 100%
+    // );
+
     .sub-field-buttons {
       visibility: hidden;
     }
 
     &:hover {
       ::v-deep() {
-
         .sub-field-drag,
         .sub-field-buttons {
           visibility: visible;

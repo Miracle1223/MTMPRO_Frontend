@@ -1,7 +1,9 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title class="pb-1">Add Managed Forms</v-card-title>
+      <v-card-title class="pb-1">
+        Add {{ orderFormType === 3 ? 'Preloaded Custom' : 'Managed' }} Forms
+      </v-card-title>
 
       <v-row class="garmentlist d-block px-2 mt-2">
         <v-col
@@ -53,7 +55,6 @@
 </template>
 
 <script lang="ts">
-  import { openSupportSite } from '@/utils/supportSite.js';
   import { mapGetters } from 'vuex';
   import Axios from 'axios';
   import { formInputRules } from '@/utils/utils.js';
@@ -64,6 +65,7 @@
       existingforms: {
         type: Array,
       },
+      orderFormType: Number,
     },
     data() {
       return {
@@ -82,7 +84,6 @@
       ...mapGetters(['storeId']),
     },
     methods: {
-      openSupportSite,
       open() {
         this.dialog = true;
       },
@@ -105,7 +106,12 @@
 
         vm.creating = true;
         try {
-          const resp = await vm.$http.post('/forms', data);
+          let resp;
+          if (vm.orderFormType == 3) {
+            resp = await vm.$http.post('/forms/preloadCustom', data);
+          } else {
+            resp = await vm.$http.post('/forms', data);
+          }
           vm.$emit('newForm', resp.data);
           vm.creating = false;
           vm.reset();

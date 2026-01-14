@@ -2,23 +2,12 @@
   <v-card flat>
     <v-card-title class="headline pb-2">Manufacturer Settings</v-card-title>
     <v-card-text>
-      Access each manufacturers' settings to customize options, order forms,
-      fabric setup, and order submissions.
+      Add manufacturers and garments, and customize order forms, fabric setup,
+      and order submission preferences.
+      <!-- <help-link path="knowledge-base/how-secure-is-my-password/"></help-link> -->
     </v-card-text>
     <div class="px-6">
       <div class="d-flex align-start">
-        <v-btn
-          id="new-form"
-          color="primary"
-          :dark="isFreeTier ? activeManufacturers.length < 2 : true"
-          @click="$refs.createModal.open()"
-          :block="$vuetify.breakpoint.xs"
-          :disabled="isFreeTier && activeManufacturers.length >= 2"
-          class="mt-3 mb-6"
-        >
-          <v-icon left size="16" dark>mdi-plus</v-icon>
-          Add Manufacturer
-        </v-btn>
         <div
           v-if="isFreeTier && activeManufacturers.length >= 2"
           class="ml-4 mt-3 d-flex align-center"
@@ -35,17 +24,18 @@
           </v-card-text>
         </div>
       </div>
-      <v-tabs v-model="activeTab" color="primary">
-        <v-tab>
-          <!-- <v-icon color="success" size="8" class="mr-2">mdi-circle</v-icon> -->
-          Active
-        </v-tab>
+      <v-tabs
+        v-model="activeTab"
+        color="primary"
+        v-if="inactiveManufacturers.length > 0"
+      >
+        <v-tab>Active</v-tab>
         <v-tab>Inactive</v-tab>
       </v-tabs>
     </div>
     <v-tabs-items v-model="activeTab">
       <v-tab-item>
-        <v-card-text class="pt-0">
+        <v-card-text class="pt-2">
           <v-data-table
             :headers="headers"
             :items="activeManufacturers"
@@ -55,44 +45,78 @@
             no-data-text="No active manufacturers found."
             :mobile-breakpoint="200"
             hide-default-footer
+            style="max-width: 700px"
           >
-            <template v-slot:item.customizable="{ item }">
+            <!-- <template v-slot:item.customizable="{ item }">
               <div>
                 <v-icon v-if="item.hasManagedForms" size="16" color="grey ">
                   mdi-lock-outline
                 </v-icon>
                 {{ item.hasManagedForms ? 'Preset' : 'Customizable' }}
               </div>
-            </template>
+            </template> -->
             <template v-slot:[`item.action`]="{ item }">
-              <!-- Edit Form Shortcut -->
               <v-menu
                 offset-y
                 transition="slide-y-transition"
                 close-delay="200"
               >
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    v-bind="attrs"
-                    v-on="on"
-                    small
-                    text
-                    id="edit-forms"
-                    :disabled="item.hasManagedForms"
-                    class="mr-2 primary--text"
-                    @click="searchGarmentType = ''"
-                  >
-                    <v-icon
-                      size="17"
-                      left
-                      color="primary"
-                      v-if="!item.hasManagedForms"
-                      class="dropdown-carat"
+                  <template v-if="item.hasManagedForms">
+                    <v-tooltip bottom>
+                      <template
+                        v-slot:activator="{ on: tipOn, attrs: tipAttrs }"
+                      >
+                        <span
+                          v-bind="tipAttrs"
+                          v-on="tipOn"
+                          style="display: inline-block"
+                        >
+                          <v-btn
+                            v-bind="attrs"
+                            v-on="on"
+                            small
+                            id="edit-forms"
+                            :disabled="item.hasManagedForms"
+                            class="mr-2 primary--text"
+                            @click="searchGarmentType = ''"
+                          >
+                            <v-icon
+                              size="17"
+                              left
+                              color="primary"
+                              class="dropdown-carat"
+                            >
+                              mdi-menu-down
+                            </v-icon>
+                            Edit Forms
+                          </v-btn>
+                        </span>
+                      </template>
+                      <span>Forms cannot be edited</span>
+                    </v-tooltip>
+                  </template>
+                  <template v-else>
+                    <v-btn
+                      v-bind="attrs"
+                      v-on="on"
+                      small
+                      id="edit-forms"
+                      :disabled="item.hasManagedForms"
+                      class="mr-2 primary--text"
+                      @click="searchGarmentType = ''"
                     >
-                      mdi-menu-down
-                    </v-icon>
-                    Edit Forms
-                  </v-btn>
+                      <v-icon
+                        size="17"
+                        left
+                        color="primary"
+                        class="dropdown-carat"
+                      >
+                        mdi-menu-down
+                      </v-icon>
+                      Edit Forms
+                    </v-btn>
+                  </template>
                 </template>
                 <template v-if="!item.hasManagedForms">
                   <form autocomplete="off">
@@ -108,6 +132,7 @@
                       placeholder="Search"
                     ></v-text-field>
                   </form>
+                  <v-divider v-if="item.garmentTypes.length > 5"></v-divider>
                   <v-list
                     dense
                     :class="
@@ -127,21 +152,31 @@
                   </v-list>
                 </template>
               </v-menu>
-              <!-- Manage Button -->
+
               <v-btn
                 small
-                elevation="1"
+                color="primary"
                 id="manage-manufacturer"
                 @click="manageManu(item)"
               >
                 <v-icon size="13" left>mdi-cog</v-icon>
-                Manage
+                Settings
               </v-btn>
             </template>
           </v-data-table>
+          <!-- Add more button -->
+          <v-btn
+            id="new-form"
+            @click="$refs.createModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            class="mt-4"
+          >
+            <v-icon left size="16">mdi-plus</v-icon>
+            Add More Manufacturers
+          </v-btn>
         </v-card-text>
       </v-tab-item>
-
+      <!-- Inactive Manufacturers -->
       <v-tab-item>
         <v-card-text class="pt-0">
           <v-data-table
@@ -273,9 +308,9 @@
         manufacturers: null,
         headers: [
           { text: 'Manufacturer', value: 'name' },
-          { text: 'Custom Name', value: 'showName' },
-          { text: 'Order Forms', value: 'customizable', sortable: false },
-          { value: 'action', align: 'right', sortable: false },
+          { text: 'Display Name', value: 'showName' },
+          // { text: 'Order Forms', value: 'customizable', sortable: false },
+          { value: 'action', align: 'right', sortable: false, width: '220px' },
         ],
         activeTab: 0,
         search: '',
@@ -293,10 +328,27 @@
     computed: {
       ...mapGetters(['storeId', 'isOpenModalInSettings', 'isFreeTier']),
       activeManufacturers() {
-        return this.manufacturers?.filter((manu) => manu.active) || [];
+        const active = this.manufacturers?.filter((manu) => manu.active) || [];
+        // Sort active manufacturers alphabetically
+        return active.sort((a, b) => {
+          const nameA = a.name.toUpperCase();
+          const nameB = b.name.toUpperCase();
+          if (nameA < nameB) return -1;
+          if (nameA > nameB) return 1;
+          return 0;
+        });
       },
       inactiveManufacturers() {
-        return this.manufacturers?.filter((manu) => !manu.active) || [];
+        const inactive =
+          this.manufacturers?.filter((manu) => !manu.active) || [];
+        // Sort inactive manufacturers alphabetically
+        return inactive.sort((a, b) => {
+          const nameA = a.name.toUpperCase();
+          const nameB = b.name.toUpperCase();
+          if (nameA < nameB) return -1;
+          if (nameA > nameB) return 1;
+          return 0;
+        });
       },
     },
     async mounted() {

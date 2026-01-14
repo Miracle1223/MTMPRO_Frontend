@@ -749,7 +749,6 @@
       };
     },
     props: {
-      publishStatusItemsOptions: Array,
       manu: {
         type: Object,
         default: () => {},
@@ -776,9 +775,20 @@
         if (item && item.id) {
           this.editing = true;
           this.field = _.cloneDeep(item);
-          if (item.options[0] && item.options[0]?.image) {
-            this.gallery = true;
-          }
+          const hasGalleryOption = item.options?.some(
+            (opt) => opt.image && opt.image.trim() !== ''
+          );
+          this.gallery = !!hasGalleryOption;
+          const validSizes = ['xs', 'sm', 'md', 'lg'];
+          const extra = item.extra?.trim();
+          this.gallerySize = extra
+            ? validSizes.find((size) =>
+                extra
+                  .split(',')
+                  .map((s) => s.trim())
+                  .includes(size)
+              ) || 'md'
+            : 'md';
         }
         this.dialog = true;
         this.showOptionTypes = true;
@@ -964,6 +974,7 @@
         };
         vm.loading = true;
         this.field;
+        this.field.extra = this.gallerySize;
         try {
           for (const opt of vm.field.options) {
             if (opt.image instanceof File) {

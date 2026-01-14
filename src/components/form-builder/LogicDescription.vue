@@ -15,6 +15,7 @@
       </div>
       <div style="line-height: 2.2; margin-top: -8px">
         {{ logicObj.isVisible ? 'Hide' : 'Show' }} if
+
         <div
           v-for="(item, index) in logicObj.option"
           :key="index"
@@ -32,24 +33,30 @@
                 : ''
             }}
           </span>
-          <span
-            v-for="(option, index) in getSelectedOptions(
+
+          <template
+            v-for="(option, optIndex) in getSelectedOptions(
               item.fieldId,
               item.fieldOptions
             )"
-            :key="index"
           >
-            <v-chip small outlined style="margin: -2px 4px 0 0">
-              {{ option }}
-            </v-chip>
-            <!-- 'or' between multiple options -->
-            <span
-              v-if="index < item.fieldOptions.length - 1"
-              style="margin-right: 4px"
-            >
-              or
+            <span :key="optIndex">
+              <v-chip small outlined style="margin: -2px 4px 0 0">
+                {{ option }}
+              </v-chip>
+
+              <span
+                v-if="
+                  optIndex <
+                  getSelectedOptions(item.fieldId, item.fieldOptions).length - 1
+                "
+                style="margin-right: 4px"
+              >
+                or
+              </span>
             </span>
-          </span>
+          </template>
+
           <div
             v-if="index < logicObj.option.length - 1"
             class="text-center d-flex align-center"
@@ -92,14 +99,18 @@
         const curField = this.fields.find((i) => i.id == id);
         if (!curField) return [];
 
+        // BOOLEAN support
+        if (curField.inputType == 'BOOLEAN') {
+          return fieldOptions.slice(); // ['Yes'] / ['No']
+        }
         // Create a map for quick lookup of options by id and value
         const optionMap = new Map();
         curField.options.forEach((opt) => {
           optionMap.set(opt.id, opt.value);
-          optionMap.set(opt.value, opt.value);
+          optionMap.set(opt.value, opt.value); // Handle case where option is stored by value
         });
 
-        // Return in the same order as fieldOptions
+        // Return in the same order as fieldOptions, but only if they exist in the map
         return fieldOptions
           .filter((opt) => optionMap.has(opt))
           .map((opt) => optionMap.get(opt));

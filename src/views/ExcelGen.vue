@@ -93,6 +93,7 @@
         defaultProfileFields: [],
         forms: [],
         customerMeasurementSections: [],
+        trimmingLibraries: [],
       };
     },
     created() {
@@ -1593,6 +1594,58 @@
             return `${month}/${day}/${shortYear}`;
         }
       },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
+      },
+      async getTrimmingLibraries() {
+        const vm = this;
+        let payload;
+        payload = {
+          manufacturerId: vm.manufacturerData?.manuId,
+        };
+
+        if (vm.store) {
+          payload.storeId = vm.store?.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       async fetchGarmentCards() {
         this.fabricRotate = null;
         this.fabricRotate2 = null;
@@ -1610,9 +1663,19 @@
           vm.manufacturerData = resp.data.manufacturerData;
           vm.fabricSources = resp.data.fabricSources;
           vm.customerProfiles = resp.data.customerProfiles;
+          await vm.getTrimmingLibraries();
           await vm.fitFabricImage(vm.fabricImage);
           await vm.fitFabricImage2(vm.garment.fabric_image2);
           await vm.fitFabricImage3(vm.garment.fabric_image3);
+          vm.lockedData = vm.lockedData.map((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = vm.expandTrimmingLibraries(
+                field.options,
+                vm.trimmingLibraries
+              );
+            }
+            return field;
+          });
           vm.defaultProfileFields = resp.data.defaultProfileFields.map(
             (item) => {
               const inputType = item.field.inputType;
@@ -1973,6 +2036,13 @@
         return output;
       },
       UpdateCustomerURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth =
           'w_500,q_50,f_auto,e_auto_color,e_sharpen,e_blur_faces:500/';
         const position = url.indexOf('upload/') + 7;
@@ -1984,6 +2054,13 @@
         return output;
       },
       UpdateFabricURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [
@@ -2656,12 +2733,12 @@
                       title += ` (${item.measurementType})`;
                     }
 
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += ` (Skin+)`;
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += ` (Skin+)`;
+                    // }
 
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
@@ -2715,21 +2792,23 @@
                           }
                         });
                       } else {
-                        item.selectedItem.forEach((it, index1) => {
-                          if (it.isWriteInContentField) {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
+                        if (item.selectedItem) {
+                          item.selectedItem.forEach((it, index1) => {
+                            if (it.isWriteInContentField) {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += it.writeInContent + '\n';
+                            } else {
+                              value += it.value;
+                              if (it.mfCode) {
+                                value += ` (${it.mfCode})`;
+                              }
+                              value += '\n';
                             }
-                            value += it.writeInContent + '\n';
-                          } else {
-                            value += it.value;
-                            if (it.mfCode) {
-                              value += ` (${it.mfCode})`;
-                            }
-                            value += '\n';
-                          }
-                        });
+                          });
+                        }
                       }
                     }
                     //allowance
@@ -2862,12 +2941,12 @@
                     ) {
                       title += ` (${item.measurementType})`;
                     }
-                    if (
-                      this.showMeasurementType &&
-                      item.inputType === 'NUMERIC_ALLOWANCE'
-                    ) {
-                      title += '\nSkin+';
-                    }
+                    // if (
+                    //   this.showMeasurementType &&
+                    //   item.inputType === 'NUMERIC_ALLOWANCE'
+                    // ) {
+                    //   title += '\nSkin+';
+                    // }
                     if (item.name && item.mfCode) {
                       title += ` (${item.mfCode})`;
                     }
@@ -2944,15 +3023,18 @@
                             }
                           });
                         } else {
-                          item.selectedItem.forEach((it, index1) => {
-                            if (it.isWriteInContentField) {
-                              value +=
-                                it.value + ' ' + it.mfCode ||
-                                '' + ' ' + it.writeInContent + '\n';
-                            } else {
-                              value += it.value + ' ' + it.mfCode || '' + '\n';
-                            }
-                          });
+                          if (item.selectedItem) {
+                            item.selectedItem.forEach((it, index1) => {
+                              if (it.isWriteInContentField) {
+                                value +=
+                                  it.value + ' ' + it.mfCode ||
+                                  '' + ' ' + it.writeInContent + '\n';
+                              } else {
+                                value +=
+                                  it.value + ' ' + it.mfCode || '' + '\n';
+                              }
+                            });
+                          }
                         }
                       }
                     } else if (item.inputType == 'NUMERIC_ALLOWANCE') {
@@ -3151,12 +3233,12 @@
                           title += ` (${item.measurementType})`;
                         }
 
-                        if (
-                          this.showMeasurementType &&
-                          item.inputType === 'NUMERIC_ALLOWANCE'
-                        ) {
-                          title += ` (Skin+)`;
-                        }
+                        // if (
+                        //   this.showMeasurementType &&
+                        //   item.inputType === 'NUMERIC_ALLOWANCE'
+                        // ) {
+                        //   title += ` (Skin+)`;
+                        // }
 
                         if (item.name && item.mfCode) {
                           title += ` (${item.mfCode})`;
@@ -3210,21 +3292,23 @@
                               }
                             });
                           } else {
-                            item.selectedItem.forEach((it, index1) => {
-                              if (it.isWriteInContentField) {
-                                value += it.value;
-                                if (it.mfCode) {
-                                  value += ` (${it.mfCode})`;
+                            if (item.selectedItem) {
+                              item.selectedItem.forEach((it, index1) => {
+                                if (it.isWriteInContentField) {
+                                  value += it.value;
+                                  if (it.mfCode) {
+                                    value += ` (${it.mfCode})`;
+                                  }
+                                  value += it.writeInContent + '\n';
+                                } else {
+                                  value += it.value;
+                                  if (it.mfCode) {
+                                    value += ` (${it.mfCode})`;
+                                  }
+                                  value += '\n';
                                 }
-                                value += it.writeInContent + '\n';
-                              } else {
-                                value += it.value;
-                                if (it.mfCode) {
-                                  value += ` (${it.mfCode})`;
-                                }
-                                value += '\n';
-                              }
-                            });
+                              });
+                            }
                           }
                         }
                         //allowance
@@ -3367,12 +3451,12 @@
                         ) {
                           title += ` (${item.measurementType})`;
                         }
-                        if (
-                          this.showMeasurementType &&
-                          item.inputType === 'NUMERIC_ALLOWANCE'
-                        ) {
-                          title += '\n Skin+';
-                        }
+                        // if (
+                        //   this.showMeasurementType &&
+                        //   item.inputType === 'NUMERIC_ALLOWANCE'
+                        // ) {
+                        //   title += '\n Skin+';
+                        // }
                         if (item.name && item.mfCode) {
                           title += ` (${item.mfCode})`;
                         }
@@ -3453,16 +3537,18 @@
                                 }
                               });
                             } else {
-                              item.selectedItem.forEach((it, index1) => {
-                                if (it.isWriteInContentField) {
-                                  value +=
-                                    it.value + ' ' + it.mfCode ||
-                                    '' + ' ' + it.writeInContent + '\n';
-                                } else {
-                                  value +=
-                                    it.value + ' ' + it.mfCode || '' + '\n';
-                                }
-                              });
+                              if (item.selectedItem) {
+                                item.selectedItem.forEach((it, index1) => {
+                                  if (it.isWriteInContentField) {
+                                    value +=
+                                      it.value + ' ' + it.mfCode ||
+                                      '' + ' ' + it.writeInContent + '\n';
+                                  } else {
+                                    value +=
+                                      it.value + ' ' + it.mfCode || '' + '\n';
+                                  }
+                                });
+                              }
                             }
                           }
                         } else if (item.inputType == 'NUMERIC_ALLOWANCE') {

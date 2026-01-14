@@ -589,7 +589,7 @@
                     >
                       <template v-if="item.isWriteInContentField">
                         <div class="write-in-value">
-                          {{ item.value.value }}:
+                          {{ item.value?.value }}:
                         </div>
                         <div
                           v-show="item.item && item.item.mfCode"
@@ -1018,7 +1018,7 @@
                       </template>
                       <span v-else-if="hasLastLockedField(item)">
                         <div class="highlighted-field">
-                          {{ item.value.value }}
+                          {{ item.value?.value }}
                         </div>
                         <div
                           v-if="item.value && item.value.mfCode"
@@ -1038,7 +1038,7 @@
                         </div>
                       </span>
                       <span v-else>
-                        <span>{{ item.value.value }}</span>
+                        <span>{{ item.value?.value }}</span>
                         <span
                           v-if="item.value && item.value.mfCode"
                           class="mfCode"
@@ -1553,7 +1553,6 @@
 
       <v-row v-for="(parentArray, indx) in structureComposite" :key="indx">
         <!-- COMPOSITE Design -->
-
         <v-col class="col-12 col-sm-7 col-md-7">
           <div v-for="(garmentType, i) in parentArray.design" :key="i">
             <v-row>
@@ -1564,7 +1563,6 @@
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
               </v-col>
-
               <v-col
                 class="col-12 col-sm-6 col-md-6 pt-0 pb-1"
                 v-for="(cf, key) in garmentType.childField"
@@ -1603,7 +1601,7 @@
                       >
                         <template v-if="item.isWriteInContentField">
                           <div class="write-in-value">
-                            {{ item.value.value }}:
+                            {{ item.value?.value }}:
                           </div>
                           <div
                             v-show="item.value && item.value.mfCode"
@@ -2048,7 +2046,7 @@
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
-                            {{ item.value.value }}
+                            {{ item.value?.value }}
                           </div>
 
                           <div
@@ -2080,7 +2078,7 @@
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
-                            {{ item.value.value }}
+                            {{ item.value?.value }}
                           </div>
                           <div
                             v-if="item.value && item.value.mfCode"
@@ -2722,6 +2720,7 @@
         defaultProfileFields: [],
         forms: [],
         customerMeasurementSections: [],
+        trimmingLibraries: [],
       };
     },
     created() {
@@ -3115,10 +3114,12 @@
           ((this.garment.form && this.garment.form.compositeGarmentType) ||
             this.garment.garmentType === 'composite')
         ) {
+          debugger;
           const UDT = this.lockedData.filter(
             (el) =>
               el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
           );
+          console.log('==========>', UDT);
           UDT.forEach((el) => {
             if (
               el.inputType === 'MULTI_SELECT' &&
@@ -4218,6 +4219,58 @@
           }
         }
       },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
+      },
+      async getTrimmingLibraries() {
+        const vm = this;
+        let payload;
+        payload = {
+          manufacturerId: vm.manufacturerData?.manuId,
+        };
+
+        if (vm.store) {
+          payload.storeId = vm.store?.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       async fetchGarmentCards() {
         this.fabricRotate = null;
         this.fabricRotate2 = null;
@@ -4235,9 +4288,19 @@
           vm.manufacturerData = resp.data.manufacturerData;
           vm.fabricSources = resp.data.fabricSources;
           vm.customerProfiles = resp.data.customerProfiles;
+          await vm.getTrimmingLibraries();
           await vm.fitFabricImage(vm.fabricImage);
           await vm.fitFabricImage2(vm.garment.fabric_image2);
           await vm.fitFabricImage3(vm.garment.fabric_image3);
+          vm.lockedData = vm.lockedData.map((field) => {
+            if (Array.isArray(field.options)) {
+              field.options = vm.expandTrimmingLibraries(
+                field.options,
+                vm.trimmingLibraries
+              );
+            }
+            return field;
+          });
           vm.defaultProfileFields = resp.data.defaultProfileFields.map(
             (item) => {
               const inputType = item.field.inputType;
@@ -4478,7 +4541,6 @@
             }
           }
         } catch (error) {
-          console.error('error', error);
           const obj = {
             message: `${error.response?.statusText}`,
             color: 'error',
@@ -4595,6 +4657,13 @@
         return output;
       },
       UpdateCustomerURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth =
           'w_500,q_50,f_auto,e_auto_color,e_sharpen,e_blur_faces:500/';
         const position = url.indexOf('upload/') + 7;
@@ -4606,6 +4675,13 @@
         return output;
       },
       UpdateFabricURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [
@@ -4823,9 +4899,7 @@
 
         try {
           sections = JSON.parse(form.toggleSection);
-        } catch (error) {
-          console.error('getActiveSectionId =>', form.toggleSection);
-        }
+        } catch (error) {}
         const activeSection = sections.find((el) => el.selected);
         if (activeSection) {
           return activeSection.id;

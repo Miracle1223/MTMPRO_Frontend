@@ -726,7 +726,7 @@
               findGarmentmatch[0].form.push(...topFieldsData.form);
             }
             const tryonSizeField = this.tryonSizeFields.find(
-              (ele) => ele.garmentTypeId == el.parentGarmentType.id
+              (ele) => ele.garmentTypeId == el.parentGarmentType?.id
             );
             if (tryonSizeField && findGarmentmatch[0]?.form) {
               const lockedTryonSizeField =
@@ -2489,6 +2489,14 @@
         this.disableLock = !this.disableLock;
       },
       UpdateURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
+
         const dynamicWidth = 'w_500,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [
@@ -2500,6 +2508,9 @@
       },
       UpdateFabricURL(url) {
         if (!url) {
+          return '';
+        }
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
           return '';
         }
         if (url.includes('f_auto,q_auto')) {
@@ -2624,6 +2635,7 @@
           );
           vm.isShowConversions = resp.data.bShowConversion;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',

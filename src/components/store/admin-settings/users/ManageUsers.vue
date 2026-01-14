@@ -56,7 +56,7 @@
       </div>
       <v-tabs v-model="tabIndex">
         <v-tab :value="0">Active Users</v-tab>
-        <v-tab :value="1">Disabled Users</v-tab>
+        <v-tab :value="1">Inactive Users</v-tab>
       </v-tabs>
       <v-data-table
         :headers="headers"
@@ -130,13 +130,13 @@
           {{ item.firstName }} {{ item.lastName }}
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn small elevation="1" @click="resendInvitation(item)">
+          <v-btn small @click="resendInvitation(item)" class="mr-2">
             <v-icon size="13" left>mdi-send</v-icon>
             Resend Invite
           </v-btn>
-          <v-btn small elevation="1" @click="cancelInvitation(item)">
+          <v-btn small @click="cancelInvitation(item)">
             <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
-            <v-icon size="13" left>mdi-timer-cancel-outline</v-icon>
+            <v-icon size="13" left>mdi-cancel</v-icon>
             Cancel Invite
           </v-btn>
         </template>

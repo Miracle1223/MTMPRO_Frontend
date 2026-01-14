@@ -133,7 +133,7 @@
           class="error--text"
         >
           <v-icon left color="error">mdi-account-cancel-outline</v-icon>
-          Disable User
+          Deactivate User
         </v-btn>
       </v-card-text>
     </v-sheet>
@@ -270,12 +270,13 @@
           vm.$emit('updateData');
         }, 5000);
       },
-      async deactivateUser() {
+      async deactivateUser(settings) {
         const vm = this;
         try {
           vm.isDeactivating = true;
           const resp = await vm.$http.put(
-            `/stores/users/deactivate/${vm.data.id}`
+            `/stores/users/deactivate/${vm.data.id}`,
+            settings
           );
           const obj = {
             message: `The user has deactivated.`,

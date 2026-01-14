@@ -2217,7 +2217,7 @@
         }
 
         //created payload
-        const payload = {
+        let payload = {
           data,
           garmentId: vm.garment.id,
           customerId: vm.ongoingCustomer.id,
@@ -2253,6 +2253,12 @@
         }
 
         //now we are calling lock api from different component and sending payload in that
+        payload = {
+          custId: this.ongoingCustomer.id,
+          storeId: this.storeId,
+          garments: [this.garment.id],
+          createdBy: this.$auth.user.picture,
+        };
         vm.$emit('done', payload);
       },
 
@@ -2387,6 +2393,13 @@
         this.disableLock = !this.disableLock;
       },
       UpdateURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth = 'w_500,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [
@@ -2400,6 +2413,11 @@
         if (!url) {
           return '';
         }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
+
         if (url.includes('f_auto,q_auto')) {
           return url;
         }

@@ -11,6 +11,55 @@
           <v-icon size="20">mdi-close</v-icon>
         </v-btn> -->
     </v-card-title>
+    <!-- <v-card-text>
+      <div class="text-body-2 mb-1">
+        Total number of seats. {{ permittedUsers }}
+      </div>
+      <div class="text-body-2 mb-1">
+        Total number of available seats. {{ remainUsers }}
+      </div>
+      <div class="text-body-2 mb-1">
+        Total number of active users. {{ users.length }}
+      </div>
+      <div class="text-body-2">
+        Total number of locations.
+        <span v-if="isMultiStoreEnabled">
+          {{ permittedLocations }}
+        </span>
+        <span v-else class="grey--text">Not enabled</span>
+      </div>
+    </v-card-text>
+    <v-card-text> -->
+    <!-- Header -->
+    <!-- <div class="d-flex justify-space-between body-2 mb-1 mt-6">
+        <span>Usage Distribution</span>
+        <span>{{ totalUsersCount }} / {{ billingTier }}</span>
+      </div> -->
+
+    <!-- Apex Chart -->
+    <!-- <apexchart
+        type="bar"
+        height="100"
+        :options="chartOptions"
+        :series="series"
+      /> -->
+
+    <!-- Legend -->
+    <!-- <div class="mt-4">
+        <div class="d-flex align-center mb-2">
+          <div class="legend active mr-2"></div>
+          Active Customers ({{ activeUsersCount }})
+        </div>
+        <div class="d-flex align-center mb-2">
+          <div class="legend inactive mr-2"></div>
+          Inactive Customers ({{ inActiveUsersCount }})
+        </div>
+        <div class="d-flex align-center">
+          <div class="legend free mr-2"></div>
+          Left ({{ freeCount }})
+        </div>
+      </div>
+    </v-card-text> -->
     <v-card-text class="pt-0">
       <p>
         Please contact support to make changes to your subscription plan and
@@ -39,15 +88,220 @@
 </template>
 
 <script>
+  import { mapGetters } from 'vuex';
+
   export default {
     data() {
-      return {};
+      return {
+        users: [],
+        activeUsersCount: 0,
+        inActiveUsersCount: 0,
+        totalUsersCount: 0,
+      };
+    },
+    mounted() {
+      this.getStoreUsers();
+      this.getBarData();
+    },
+    computed: {
+      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      permittedUsers() {
+        return this.store?.permittedUsers || 0;
+      },
+      remainUsers() {
+        return this.permittedUsers - this.users.length;
+      },
+      permittedLocations() {
+        return this.store?.permittedLocations || 0;
+      },
+      billingTier() {
+        const total = this.totalUsersCount || 0;
+        return total === 0 ? 1000 : Math.ceil(total / 1000) * 1000;
+      },
+
+      freeCount() {
+        return this.billingTier - this.totalUsersCount;
+      },
+
+      series() {
+        return [
+          {
+            name: 'Active',
+            data: [this.activeUsersCount],
+          },
+          {
+            name: 'Inactive',
+            data: [this.inActiveUsersCount],
+          },
+          {
+            name: 'Left',
+            data: [this.freeCount],
+          },
+        ];
+      },
+
+      chartOptions() {
+        return {
+          chart: {
+            stacked: true,
+            stackType: 'normal',
+            toolbar: { show: true },
+          },
+
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              barHeight: '70%',
+              dataLabels: {
+                position: 'center',
+              },
+            },
+          },
+
+          xaxis: {
+            max: this.billingTier,
+            labels: { show: false },
+            axisBorder: { show: false },
+            axisTicks: { show: false },
+          },
+
+          yaxis: { show: false },
+
+          grid: { show: false },
+
+          legend: { show: false },
+
+          tooltip: {
+            x: {
+              show: false,
+            },
+            y: {
+              formatter: (val) => `${val} customers`,
+            },
+          },
+
+          colors: ['#1bd902', '#a14040', '#a69797'],
+
+          fill: {
+            type: 'solid',
+          },
+
+          stroke: {
+            width: 1,
+            colors: ['#333'],
+          },
+
+          dataLabels: {
+            enabled: true,
+            formatter: (val) => (val > 0 ? val : ''),
+            style: {
+              colors: ['#fff'],
+              fontSize: '12px',
+              fontWeight: 600,
+            },
+          },
+        };
+      },
     },
     methods: {
       launchPortal(url) {
         window.open(url, '_blank', 'noreferrer');
         this.close();
       },
+      async getBarData() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/customers/users/${vm.storeId}`);
+          vm.activeUsersCount = resp.data.active;
+          vm.inActiveUsersCount = resp.data.inactive;
+          vm.totalUsersCount = resp.data.total;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/users/${vm.storeId}?includeDisabledUsers=true`
+          );
+          let filteredData = [];
+
+          resp.data.forEach((el) => {
+            let obj = {};
+            obj['name'] =
+              el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['firstName'] = el.user_metadata.firstName;
+            obj['lastName'] = el.user_metadata.lastName;
+            obj['email'] = el.email;
+            obj['id'] = el.user_id;
+            obj['avatar'] = el.picture;
+            obj['noAvatar'] = el.user_metadata.firstName
+              .substring(0, 2)
+              .toUpperCase();
+            obj['type'] = '';
+            if (
+              el.app_metadata.roles &&
+              (el.app_metadata.roles[0] === 'mtmproStoreAdmin' ||
+                el.app_metadata.roles[0] === 'mtmproGlobalAdmin')
+            ) {
+              obj.type = 'Admin';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreOwner'
+            ) {
+              obj.type = 'Owner';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreUser'
+            ) {
+              obj.type = 'Associate';
+            } else {
+              obj.type = 'Other';
+            }
+            obj['isActive'] =
+              obj.type !== 'Associate' ? true : el.isActive ? true : false;
+            obj.isOrderSubmission = el.isOrderSubmission;
+            obj.hasFullAccess = el.hasFullAccess;
+            obj.blocked = el.blocked ? true : false;
+            filteredData.push(obj);
+          });
+
+          vm.users = filteredData.filter((el) => !el.blocked);
+          vm.diabledUsers = filteredData.filter((el) => el.blocked);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
   };
 </script>
+
+<style scoped>
+  /* Main Bar Container */
+  .legend {
+    width: 22px;
+    height: 14px;
+    border: 1px solid #333;
+  }
+
+  .legend.active {
+    background: #1bd902;
+  }
+
+  .legend.inactive {
+    background: #a14040;
+  }
+
+  .legend.free {
+    background: #a69797;
+  }
+</style>

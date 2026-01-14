@@ -41,6 +41,11 @@
               :disabled="manufacturer.isSetByGlobalAdmin"
               :readonly="manufacturer.isSetByGlobalAdmin"
               v-model="manufacturer.fixedMail"
+              @input.native="
+                manufacturer.fixedMail = ($event.target.value || '')
+                  .replace(/\s+/g, '')
+                  .trim()
+              "
               placeholder="Recipient Email"
               v-on:keydown.enter.prevent
               :rules="[rules.email]"
@@ -81,11 +86,17 @@
                 outlined
                 v-on:keydown.enter.prevent
                 v-model="email.email"
+                @input.native="
+                  email.email = ($event.target.value || '')
+                    .replace(/\s+/g, '')
+                    .trim()
+                "
                 class="mt-n1 primary--text"
                 placeholder="Recipient Email"
                 :rules="[rules.email]"
                 style="max-width: 250px"
-              ></v-text-field>
+              />
+
               <v-btn
                 class="mt-1 ml-2"
                 icon

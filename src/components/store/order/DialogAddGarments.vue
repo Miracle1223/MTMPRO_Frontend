@@ -24,12 +24,28 @@
           </v-icon>
           Reorder
         </v-tab>
+        <v-tab href="#replicate" class="px-2" id="replicate">
+          <v-icon class="mr-2" style="margin-top: -2px" size="19">
+            mdi-file-import
+          </v-icon>
+          Replicate
+        </v-tab>
         <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
       </v-tabs>
     </template>
     <v-card flat class="pa-0">
+      <!-- Loading state -->
+      <template v-if="loadingForms">
+        <v-card-text class="pa-8">
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+          <v-skeleton-loader type="list-item-avatar" />
+        </v-card-text>
+      </template>
       <!-- If garments are available -->
-      <template v-if="items.length !== 0">
+      <template v-else-if="items.length !== 0">
         <v-tabs-items :value="tab">
           <!-- New Garment Tab -->
           <v-tab-item value="new">
@@ -106,11 +122,7 @@
                           <v-btn
                             small
                             icon
-                            @click="
-                              manu.quantity > 0
-                                ? (manu.quantity--, selectedItems--)
-                                : null
-                            "
+                            @click="manu.quantity > 0 ? manu.quantity-- : null"
                             :disabled="
                               manu.quantity === 0 || manu.quantity == null
                             "
@@ -122,7 +134,7 @@
                             icon
                             class="ml-2"
                             :disabled="isFreeTier && selectedItems === addLimit"
-                            @click="manu.quantity++, selectedItems++"
+                            @click="manu.quantity++"
                           >
                             <v-icon size="20">mdi-plus</v-icon>
                           </v-btn>
@@ -179,11 +191,7 @@
                           <v-btn
                             small
                             icon
-                            @click="
-                              manu.quantity > 0
-                                ? (manu.quantity--, selectedItems--)
-                                : null
-                            "
+                            @click="manu.quantity > 0 ? manu.quantity-- : null"
                             :disabled="
                               manu.quantity === 0 || manu.quantity == null
                             "
@@ -194,7 +202,7 @@
                             small
                             icon
                             class="ml-2"
-                            @click="manu.quantity++, selectedItems++"
+                            @click="manu.quantity++"
                           >
                             <v-icon size="20">mdi-plus</v-icon>
                           </v-btn>
@@ -275,9 +283,7 @@
                               <v-btn
                                 small
                                 @click="
-                                  manu.quantity > 0
-                                    ? (manu.quantity--, selectedItems--)
-                                    : null
+                                  manu.quantity > 0 ? manu.quantity-- : null
                                 "
                                 icon
                                 :disabled="
@@ -290,9 +296,9 @@
                               </v-btn>
                               <v-btn
                                 small
-                                @click="manu.quantity++, selectedItems++"
+                                @click="manu.quantity++"
                                 icon
-                                :disabled="manu.isDisabled"
+                                :disabled="manu.isDisabled || isAddLimitReached"
                                 class="ml-2"
                               >
                                 <v-icon size="20">mdi-plus</v-icon>
@@ -325,6 +331,34 @@
                 copied directly onto this order.
               </v-card-text>
             </template>
+          </v-tab-item>
+
+          <!-- Replicate Tab -->
+          <v-tab-item value="replicate">
+            <v-card-text class="pt-7 pl-8 pr-4">
+              <!-- Free tier  -->
+              <template v-if="!isReplicateCustomerGarment">
+                <div class="text-center py-10">
+                  <v-icon size="48" color="grey lighten-1">
+                    mdi-lock-outline
+                  </v-icon>
+
+                  <div class="mt-4 text-h6">Premium feature</div>
+
+                  <div class="mt-2 text--secondary">
+                    Upgrade to Premium to access garment replication.
+                  </div>
+                </div>
+              </template>
+              <template v-else>
+                <dialog-replicate
+                  ref="replicateTab"
+                  :order="order"
+                  :isAddLimitReached="isAddLimitReached"
+                  @update-replicate-garments="replicateGarments = $event"
+                />
+              </template>
+            </v-card-text>
           </v-tab-item>
         </v-tabs-items>
       </template>
@@ -378,6 +412,8 @@
 <script lang="ts">
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
+  import DialogReplicate from './DialogReplicate.vue';
+  import DateSpan from '@/components/utility/DateSpan.vue';
   export default {
     props: {
       activator: String,
@@ -388,12 +424,13 @@
         panel: [],
         isOpen: false,
         isLoading: false,
+        loadingForms: false,
         quantity: [],
         items: [],
         duplicateGarments: [],
-        selectedItems: 0,
+        replicateGarments: [],
         manufacturers: null,
-        tab: null,
+        tab: 'new',
         expandedPanels: [],
         sortOptions: [
           { label: 'by garment type', value: 'garment-type' },
@@ -407,6 +444,8 @@
       this.getGarments();
       document.addEventListener('keydown', this.addToOrderKey);
       document.addEventListener('keydown', this.toggleExpandWithNumber);
+      // Auto-open when component first mounts (since we only mount when user wants to open)
+      this.open();
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.addToOrderKey);
@@ -418,10 +457,14 @@
         'isGarmentShortcutEnabled',
         'ongoingCustomer',
         'isFreeTier',
+        'isReplicateCustomerGarment',
         'garmentsCount',
       ]),
       addLimit() {
         return 10 - this.garmentsCount;
+      },
+      isAddLimitReached() {
+        return this.isFreeTier && this.selectedItems >= this.addLimit;
       },
       disableAddButton() {
         if (this.selectedItems === 0) {
@@ -429,6 +472,28 @@
         } else {
           return false;
         }
+      },
+      selectedItems() {
+        let total = 0;
+
+        // Tab 1: New
+        this.items.forEach((i) => {
+          total += Number(i.quantity || 0);
+        });
+
+        // Tab 2: Duplicate
+        this.duplicateGarments.forEach((g) => {
+          g.manufacturer.forEach((m) => {
+            total += Number(m.quantity || 0);
+          });
+        });
+
+        // Tab 3: Replicate
+        this.replicateGarments.forEach((r) => {
+          total += Number(r.quantity || 0);
+        });
+
+        return total;
       },
       itemsByGarmentType() {
         const retItems = [];
@@ -473,6 +538,10 @@
         return retItems;
       },
     },
+    components: {
+      DialogReplicate,
+      DateSpan,
+    },
     methods: {
       isExpanded(index) {
         return this.expandedPanels.includes(index);
@@ -501,22 +570,37 @@
           this.addToOrder();
         }
       },
+      resetDrawerState() {
+        this.tab = 'new';
+        this.expandedPanels = [];
+        this.panel = [];
+        if (this.items && this.items.length) {
+          this.items.forEach((item) => {
+            item.quantity = 0;
+          });
+        }
+        if (this.duplicateGarments?.length) {
+          this.duplicateGarments.forEach((group) => {
+            group.manufacturer.forEach((manu) => {
+              manu.quantity = 0;
+            });
+          });
+        }
+        this.replicateGarments = [];
+
+        this.$refs.replicateTab?.resetAllQuantities();
+
+        this.isOpen = false;
+      },
       open() {
+        this.tab = 'new';
         this.isOpen = true;
         this.getDuplicateTabCards();
       },
       closeModal() {
-        // reset quantity
-        if (this.items && this.items.length) {
-          this.items.forEach((element) => {
-            element.quantity = 0;
-          });
-        }
         this.selectedItems = 0;
-        this.panel = [];
-        this.isOpen = false;
-        // Close all panels
-        this.expandedPanels = [];
+        this.resetDrawerState();
+        this.$emit('close');
       },
       UpdateFabricURL(url) {
         const dynamicWidth = 'w_200,f_auto/';
@@ -597,6 +681,7 @@
       },
       async getGarments() {
         const vm = this;
+        vm.loadingForms = true;
         try {
           const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           const respManu = await vm.$http.get('/manufacturers');
@@ -664,10 +749,15 @@
         } catch (error) {
           console.error(error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message:
+              error.response?.statusText ||
+              error.message ||
+              'Failed to load forms',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loadingForms = false;
         }
       },
       async getDuplicateTabCards() {
@@ -818,6 +908,27 @@
             ) {
               const obj = {
                 message: resp.data,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          }
+
+          if (vm.replicateGarments && vm.replicateGarments.length > 0) {
+            const repPayload = {
+              data: vm.replicateGarments,
+              orderId: vm.order.id,
+            };
+            const repResp = await vm.$http.post(
+              '/garment/replicate/multiple',
+              repPayload
+            );
+            if (
+              repResp.data ===
+              'Some duplicate garments could not be added to this order'
+            ) {
+              const obj = {
+                message: repResp.data,
                 color: 'error',
               };
               vm.$root.openSnackbar(obj);

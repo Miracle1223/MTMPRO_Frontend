@@ -1,5 +1,8 @@
 <template>
-  <v-card :id="garment.id" class="mx-auto mx-2 garment-card">
+  <v-card
+    :id="garment.id"
+    class="mx-auto mx-2 garment-card hover-card-outline panel-shadow"
+  >
     <!-- hover-card-outline garment-card -->
     <v-img
       height="72px"
@@ -626,6 +629,7 @@
       </v-img>
     </div>
     <!-- Toolbar Icon Menu -->
+    <v-divider style="border-color: rgba(0, 0, 0, 0.08)"></v-divider>
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
@@ -642,8 +646,8 @@
           min-width="300"
           width="300"
           nudge-top="96"
+          transition="slide-y-reverse-transition"
         >
-          <!--           transition="slide-y-reverse-transition" -->
           <template v-slot:activator="{ on: onMenu }">
             <v-tooltip bottom nudge-top="4">
               <template v-slot:activator="{ on: onTooltip }">
@@ -1482,7 +1486,7 @@
                   </v-list-item> -->
             <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
               <v-list-item-icon class="mr-2">
-                <v-icon size="18">mdi-tray-arrow-down</v-icon>
+                <v-icon size="18">mdi-file-document-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Download PDF</v-list-item-title>
             </v-list-item>
@@ -1492,6 +1496,7 @@
               </v-list-item-icon>
               <v-list-item-title>Download Excel</v-list-item-title>
             </v-list-item>
+            <v-divider class="my-1"></v-divider>
             <v-list-item
               @click="$refs.lockPromptModal.open()"
               :disabled="garment.garmentStatus === 'locked'"
@@ -1541,10 +1546,11 @@
         </v-menu>
       </div>
     </v-card-text>
+
     <!-- CARD HEADER -->
     <!--Manufacturer Name and Garment Number-->
-    <v-card-text class="py-0 d-flex flex-row align-center">
-      <span v-if="garment.form && garment.form.manufacturer" class="explainer">
+    <v-card-text class="py-0 d-flex flex-row align-center caption">
+      <span v-if="garment.form && garment.form.manufacturer">
         {{ garment.form.manufacturer.showName }}
       </span>
       <span
@@ -1560,7 +1566,7 @@
         <span class="text-sep" v-if="garment.garmentNumber">·</span>
       </v-fade-transition>
       <v-slide-y-reverse-transition>
-        <div v-if="garment.garmentNumber" class="explainer">
+        <div v-if="garment.garmentNumber">
           {{ garment.garmentNumber }}
         </div>
       </v-slide-y-reverse-transition>
@@ -1783,6 +1789,7 @@
       :customerName="customerName"
       :templates="templates"
       :fabricSources="fabricSourcesForGarment"
+      :trimmingLibraries="trimmingLibraries"
       @close="close"
       ref="editDesign"
     />
@@ -1798,6 +1805,7 @@
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
       :activeProfileIds="activeProfileIds"
+      :trimmingLibraries="trimmingLibraries"
       @linked-applied="updateChildFields"
       @replace-fields="
         $emit('updateActiveProfileIds', garment.id);
@@ -1836,6 +1844,7 @@
     />
     <submit-prompt-modal
       ref="submitPromptModal"
+      :isLoading="isSubmitPromptModalLoading"
       @lock-confirm="submitGarment"
     ></submit-prompt-modal>
     <dialog-alert-confirm-cancelled
@@ -2040,9 +2049,11 @@
           isStockFabric: false,
         },
         curStatusRef: null,
+        trimmingLibraries: [],
         mBookendTop: _.cloneDeep(mBookendTop),
         isPreviewLoading: false,
         // mBookendBottom: _.cloneDeep(mBookendBottom),
+        isSubmitPromptModalLoading: false,
       };
     },
     mounted() {
@@ -2090,7 +2101,7 @@
         ];
       }
 
-      this.fetchFabricSourceInfo();
+      // Removed: fabric data will load on-demand when fabric button is clicked
     },
     computed: {
       ...mapGetters({
@@ -2307,6 +2318,9 @@
           : this.garment.manufacturerId;
       },
       isPortalLockedGarment() {
+        if (!this.garmentInfoData['garment_number'] || !this.garmentnumber) {
+          return false;
+        }
         if (this.garment.garmentStatus !== 'locked') {
           return false;
         }
@@ -2629,12 +2643,7 @@
       },
       fabricInfoMenu(val) {
         if (val) {
-          // this.fabric.fabric_source = this.garment.fabric_source;
-          this.fabric.fabric_number = this.garment.fabric_number;
-          this.fabric.fabric_collection = this.garment.fabric_collection;
-          this.fabric.fabric_description = this.garment.fabric_description;
-          this.fabric.fabric_composition = this.garment.fabric_composition;
-          this.fabric.fabric_length = this.garment.fabric_length;
+          // Load fabric data on-demand when menu opens
           this.fetchFabricSourceInfo();
         }
       },
@@ -2838,6 +2847,7 @@
           const obj = { message: 'Order info updated', color: 'success' };
           this.$root.openSnackbar(obj);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -2937,6 +2947,7 @@
           this.closeFabricInfo();
           this.$emit('updateCard');
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -2945,6 +2956,7 @@
         }
       },
       async removeItem() {
+        this.loading = true;
         try {
           const resp = await this.$http.delete(`/garment/${this.garment.id}`);
           this.$emit('delete', this.garment.id);
@@ -2954,10 +2966,11 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-
+          this.loading = false;
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3022,6 +3035,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3038,6 +3052,7 @@
           );
           return resp.data;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3051,6 +3066,7 @@
         vm.loadingEDModal = true;
         vm.styleLoading = true;
         try {
+          vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
           vm.fetchTemplates(item.form.manufacturer);
           const gtfs = await vm.getGTFS();
           this.gtfsData = gtfs;
@@ -3094,6 +3110,10 @@
                       mapel.inputType === 'SINGLE_SELECT' &&
                       gtfsel.value
                     ) {
+                      mapel.options = this.expandTrimmingLibraries(
+                        mapel.options,
+                        this.trimmingLibraries
+                      );
                       const gtfselArray = gtfsel.value.split('->');
                       let selectedArray = [];
                       mapel.options.forEach((optionsel, i) => {
@@ -3184,6 +3204,10 @@
                         mapel['selected'] = selectedArray;
                         parseWriteInContentForMultiSelect(mapel, gtfsel);
                       } else if (mapel.inputType === 'SINGLE_SELECT') {
+                        mapel.options = this.expandTrimmingLibraries(
+                          mapel.options,
+                          this.trimmingLibraries
+                        );
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
                         mapel.options.forEach((optionsel, i) => {
@@ -3252,6 +3276,36 @@
       close() {
         this.$emit('closeEditDesign');
       },
+      async getTrimmingLibraries(params) {
+        const vm = this;
+        let payload;
+        if (vm.garment?.form && vm.garment?.form?.manufacturer) {
+          payload = {
+            manufacturerId: vm.garment.form.manufacturer.id,
+          };
+        } else if (
+          this.garment.garmentStatus === 'locked' &&
+          this.garment.lockedData
+        ) {
+          payload = {
+            manufacturerId: vm.garment?.manufacturerId,
+          };
+        }
+
+        if (!params) {
+          payload.storeId = vm.storeId;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       handleEditMeasurementsPrompt(item) {
         this.openEMModal(this.garment, item);
       },
@@ -3279,6 +3333,7 @@
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3474,6 +3529,7 @@
           try {
             const resp = await vm.$http.post('measurement/master/solo', param);
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -3720,12 +3776,13 @@
                   color: 'info',
                 };
               }
-              // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+              await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);
               vm.$refs.addMeasurementsModal.close();
               vm.loadingEMModal = false;
             }
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -3759,6 +3816,7 @@
             );
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3779,6 +3837,7 @@
             );
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -3789,6 +3848,7 @@
       async openEMModal(item, emFor, bLinked) {
         const vm = this;
         vm.measureLoading = true;
+        vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
         const gtfs = await vm.getGTFS();
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fetchMeasurementTemplates(item.form.manufacturer);
@@ -3828,14 +3888,23 @@
                     ele.gtfsId = item.gtfs.id;
                     parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === 'SINGLE_SELECT') {
+                    item.field.options = this.expandTrimmingLibraries(
+                      item.field.options,
+                      this.trimmingLibraries
+                    );
                     ele.selected = vm.setValueSingleselectID(item);
                     ele.gtfsId = item.gtfs.id;
                     ele.writeInContent = item.gtfs.writeInContent;
                     if (typeof ele.selected === 'number' && ele.selected >= 0) {
                       const selectedOption = ele.options.find(
-                        (option) => option.id === ele.selected
+                        (option) =>
+                          option.id === ele.selected ||
+                          option.displayOrder === ele.selected
                       );
-                      selectedOption.writeInContent = item.gtfs.writeInContent;
+                      if (item.gtfs.writeInContent && selectedOption) {
+                        selectedOption.writeInContent =
+                          item.gtfs.writeInContent;
+                      }
                     }
                   } else if (inputType === 'TRIMMING_LIBRARY') {
                     ele.selected = vm.setValueTrimmingLibrarySelectID(item);
@@ -3960,6 +4029,10 @@
                       ele.selected = vm.setValueMultiselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'SINGLE_SELECT') {
+                      item.field.options = this.expandTrimmingLibraries(
+                        item.field.options,
+                        this.trimmingLibraries
+                      );
                       ele.selected = vm.setValueSingleselectID(item);
                       ele.gtfsId = item.gtfs.id;
                     } else if (inputType === 'TRIMMING_LIBRARY') {
@@ -4046,6 +4119,7 @@
             }
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4087,6 +4161,7 @@
           );
           this.updateCustomerToStore(resp);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4110,17 +4185,20 @@
         this.openReviewLock(param);
       },
       async submitGarment() {
+        this.isSubmitPromptModalLoading = true;
         if (this.curStatusRef) {
           await this.curStatusRef.selectUpdateStatus();
-          this.lockGarment();
+          await this.lockGarment();
         }
+        this.isSubmitPromptModalLoading = false;
+        this.$refs.submitPromptModal.close();
       },
-      lockGarment() {
+      async lockGarment() {
         this.ReviewLockParam = {
           openModal: false,
           action: 'lock',
         };
-        this.openReviewLock(this.garment);
+        await this.openReviewLock(this.garment);
       },
       closeDownloadModal() {
         this.$refs.downloadPdfSnack.close();
@@ -4154,6 +4232,7 @@
             );
             vm.garmentInfoData = resp.data;
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${
                 error.response?.statusText ?? 'Something went wrong'
@@ -4200,6 +4279,7 @@
             return;
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4253,6 +4333,37 @@
       },
       fetchData() {
         this.$emit('updateCard');
+      },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({
+                ...libOpt,
+              });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
       },
       async fetchFabricSourceInfo() {
         const vm = this;
@@ -4337,6 +4448,7 @@
             this.thirdFabric = false;
           }
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response?.statusText ?? 'Something went wrong'}`,
             color: 'error',
@@ -4429,6 +4541,13 @@
         );
       },
       updateFabricURL(url) {
+        if (!url) {
+          return '';
+        }
+
+        if (url.indexOf('http://res.cloudinary.com/') == -1) {
+          return '';
+        }
         const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
         const position = url.indexOf('upload/') + 7;
         const output = [
@@ -4542,19 +4661,15 @@
       align-content: center;
     }
   }
-  .garment-card {
-    transition-duration: 800ms !important;
-  }
   .v-card.garment-card::v-deep {
-    transition: 0.1s outline ease;
     // outline: thin solid rgba(0, 0, 0, 0.058);
     box-shadow: //default shadow for card
       rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
       rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
-    &:hover {
-      outline: thin solid rgba(0, 0, 0, 0.3);
-    }
+    // &:hover {
+    //   outline: thin solid rgba(0, 0, 0, 0.3);
+    // }
     > .v-card__text.mfr-number {
       color: rgba(0, 0, 0, 0.46) !important;
     }

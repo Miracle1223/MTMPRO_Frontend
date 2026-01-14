@@ -195,35 +195,45 @@ const isVisibleFieldForForm = (isLogicField, field, fields) => {
   if (obj.option.length === 0) {
     return true;
   }
-  let lastRes = true;
-  const res = obj.option.map((opt) => {
-    let resp;
+  const individualConditionResults = obj.option.map((opt) => {
     const curField = fields.find((f) => f.id == opt.fieldId);
+    let bConditionMatchedValue = false;
+
     if (curField) {
-      const bCondition = checkConditionForForm(curField, opt);
-      if (bCondition) {
-        resp =
-          opt.isChosen === 1 || opt.isChosen === 3
-            ? !obj.isVisible
-            : obj.isVisible;
-      } else {
-        resp =
-          opt.isChosen === 1 || opt.isChosen === 3
-            ? obj.isVisible
-            : !obj.isVisible;
-      }
+      bConditionMatchedValue = checkConditionForForm(curField, opt);
     }
-    let result = opt.relation ? resp && lastRes : resp;
-    lastRes = resp;
-    return {
-      result,
-      relation: opt.relation,
-    };
+    // `conditionMet` is true if the "is" or "is not" requirement is satisfied.
+    return opt.isChosen === 1 || opt.isChosen === 3
+      ? bConditionMatchedValue
+      : !bConditionMatchedValue;
   });
-  const filteredRes = res.filter((opt, index, arr) => {
-    return !(opt.relation === false && arr[index + 1]?.relation === true);
-  });
-  return filteredRes.some((res) => res.result);
+
+  if (individualConditionResults.length === 0) {
+    return true; // No conditions, so default visibility (which is true here)
+  }
+
+  // Combine the individual condition results using AND/OR logic with correct precedence.
+  // Initialize with the result of the first condition.
+  let combinedConditionsResult = false;
+  let currentAndGroupResult = individualConditionResults[0]; // Holds result of the current AND chain
+
+  // Iterate through the options starting from the second one to apply relations.
+  for (let i = 1; i < obj.option.length; i++) {
+    const relation = obj.option[i].relation; // `true` for AND, `false` for OR.
+    const currentConditionTruth = individualConditionResults[i];
+
+    if (relation === true) {
+      currentAndGroupResult = currentAndGroupResult && currentConditionTruth;
+    } else {
+      combinedConditionsResult =
+        combinedConditionsResult || currentAndGroupResult;
+      currentAndGroupResult = currentConditionTruth;
+    }
+  }
+
+  combinedConditionsResult = combinedConditionsResult || currentAndGroupResult;
+
+  return obj.isVisible ? !combinedConditionsResult : combinedConditionsResult;
 };
 
 const generateLogicString = function ({ isVisible, isAlwaysVisible, option }) {

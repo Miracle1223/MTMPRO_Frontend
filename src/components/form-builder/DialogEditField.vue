@@ -20,26 +20,48 @@
       <v-slide-y-reverse-transition hide-on-leave>
         <div v-if="showInputTypes" class="px-2 pb-7" style="position: relative">
           <v-btn
-            @click="showInputTypes = !showInputTypes"
+            @click="handleCloseButton"
             style="position: absolute; right: 10px; top: 6px; z-index: 999"
             icon
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
+          <div class="pl-3 pt-4 mb-n4">
+            <v-text-field
+              v-model="inputTypeSearch"
+              prepend-inner-icon="mdi-magnify"
+              placeholder="Search"
+              outlined
+              hide-details
+              class="mb-4"
+              clearable
+              @click:clear="clearInputTypeSearch"
+              @input="onInputTypeSearch"
+              autocomplete="off"
+              style="max-width: 250px"
+            />
+          </div>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
               @change="handleClickInputType"
             >
-              <div v-for="(inputType, i) in inputTypes" :key="i">
+              <div
+                v-for="(inputType, i) in menuInputTypes"
+                :key="
+                  inputType.separator
+                    ? `sep-${inputType.name}-${i}`
+                    : inputType.type
+                "
+              >
                 <template v-if="inputType.separator">
                   <v-card-subtitle class="caps pt-8 pl-0 pr-0 pb-2">
                     {{ inputType.name }}
                   </v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable class="pl-2 py-1">
+                  <v-list-item class="pl-2 py-1" selectable>
                     <v-list-item-icon
                       class="pl-2 pr-1 align-self-start"
                       style="margin-top: 13px !important"
@@ -520,7 +542,7 @@
                   class="mt-3"
                   v-if="(isLogicEnabled && field.logic) || hasLogic"
                 >
-                  <v-card-title class="px-0">Logic</v-card-title>
+                  <v-card-title class="px-0 mb-2">Logic</v-card-title>
                   <template v-if="field.logic">
                     <LogicDescription :logicObj="logicObj" :fields="fields" />
                     <div class="mt-4">
@@ -705,7 +727,9 @@
                         field.inputType === 'MULTI_SELECT'
                       "
                     >
-                      <v-card-title class="px-0">Manage Options</v-card-title>
+                      <v-card-title class="px-0 mb-2">
+                        Manage Options
+                      </v-card-title>
                       <!-- Gallery Option -->
                       <v-row>
                         <v-col class="col-4">
@@ -813,7 +837,9 @@
                       parentGarInfo.manufacturer.name.search(/trands/i) >= 0
                     "
                   >
-                    <v-card-title class="px-0">Trands Options</v-card-title>
+                    <v-card-title class="px-0 mb-2">
+                      Trands Options
+                    </v-card-title>
                     <v-switch
                       class="ma-0"
                       color="primary"
@@ -848,17 +874,21 @@
                 </div>
                 <!-- Trimming Library -->
                 <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                  <v-card-title class="px-0 mb-2">
+                    Selected Library
+                  </v-card-title>
                   <v-select
-                    :items="trimmingLibraries"
+                    :items="sortedTrimmingLibraries"
                     item-text="name"
                     item-value="id"
                     v-model="selectedLibraryId"
-                    label="Select Library"
-                    dense
+                    label="Trimming Library"
                     no-data-text="No libraries available"
+                    :error="hasError"
+                    :error-messages="errorMessages"
                   ></v-select>
                 </div>
-                <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
+                <!-- <div v-if="field.inputType == 'TRIMMING_LIBRARY'">
                   <v-card
                     outlined
                     class="custom-scroll"
@@ -889,19 +919,7 @@
                               :key="i"
                               class="d-flex align-center field form-item pr-2"
                             >
-                              <!-- Checkbox -->
-                              <v-list-item-action class="mr-2">
-                                <v-checkbox
-                                  :input-value="
-                                    selectedOptionIds.includes(opt.id)
-                                  "
-                                  @change="toggleSelection(opt.id)"
-                                  hide-details
-                                  dense
-                                ></v-checkbox>
-                              </v-list-item-action>
-
-                              <!-- Option Image -->
+                  
                               <div
                                 v-if="
                                   $vuetify.breakpoint.smAndUp &&
@@ -929,7 +947,7 @@
                                 </v-avatar>
                               </div>
 
-                              <!-- Option Name + Description -->
+                  
                               <v-list-item-content>
                                 <v-list-item-title>
                                   <div
@@ -1007,7 +1025,7 @@
                       </div>
                     </v-fade-transition>
                   </v-card>
-                </div>
+                </div> -->
               </v-card-text>
             </template>
 
@@ -1027,7 +1045,7 @@
                     <v-card-title class="px-0">Add New Item</v-card-title>
                     <v-list class="padded mx-0">
                       <v-list-item
-                        v-for="item in itemTypes"
+                        v-for="item in filteredItemTypes"
                         :key="item.id"
                         style="min-height: 60px; height: 60px"
                         selectable
@@ -1060,7 +1078,7 @@
                         <v-select
                           v-model="option.itemType"
                           @change="handleChangeItemType"
-                          :items="itemTypes"
+                          :items="filteredItemTypes"
                           label="Item Type"
                           hide-details
                           item-value="value"
@@ -1070,6 +1088,8 @@
                               ? 'mdi-text-shadow'
                               : option.itemType == 'WRITE_IN'
                               ? 'mdi-form-textbox'
+                              : option.itemType == 'TRIMMING_LIBRARY'
+                              ? 'mdi-bookshelf'
                               : option.itemType == 'SELECT'
                               ? 'mdi-checkbox-marked-outline'
                               : ''
@@ -1128,7 +1148,10 @@
                         </v-radio-group>
                       </v-col>
                       <!-- Draft Status -->
-                      <v-col class="col-12 col-md-12">
+                      <v-col
+                        class="col-12 col-md-12"
+                        v-if="option.itemType !== 'TRIMMING_LIBRARY'"
+                      >
                         <v-select
                           v-model="option.status"
                           class="item-status-select"
@@ -1174,7 +1197,10 @@
                         </v-select>
                       </v-col>
                       <!-- Option Name -->
-                      <v-col class="col-12 col-md-7">
+                      <v-col
+                        class="col-12 col-md-7"
+                        v-if="option.itemType !== 'TRIMMING_LIBRARY'"
+                      >
                         <form autocomplete="off">
                           <v-text-field
                             @keydown.enter.prevent
@@ -1197,8 +1223,27 @@
                           ></v-text-field>
                         </form>
                       </v-col>
+                      <v-col
+                        class="col-12 col-md-12"
+                        v-if="option.itemType == 'TRIMMING_LIBRARY'"
+                      >
+                        <v-select
+                          :items="sortedTrimmingLibraries"
+                          item-text="name"
+                          item-value="id"
+                          v-model="appendLibraryId"
+                          label="Trimming Library"
+                          no-data-text="No libraries available"
+                          :error="hasError"
+                          :error-messages="errorMessages"
+                          :item-disabled="disableLibrary"
+                        ></v-select>
+                      </v-col>
                       <!-- mfCode for Options-->
-                      <v-col class="col-12 col-md-5">
+                      <v-col
+                        class="col-12 col-md-5"
+                        v-if="option.itemType !== 'TRIMMING_LIBRARY'"
+                      >
                         <form autocomplete="off">
                           <v-tooltip slot="append" bottom max-width="200">
                             <template v-slot:activator="{ on }">
@@ -1378,8 +1423,11 @@
                       primary
                       color="primary"
                       :disabled="
-                        !option.name ||
+                        (option.itemType !== 'TRIMMING_LIBRARY' &&
+                          !option.name) ||
                         !option.itemType ||
+                        (option.itemType === 'TRIMMING_LIBRARY' &&
+                          !appendLibraryId) ||
                         (option.hasDescription && isDescriptionEmpty)
                       "
                       @click="addOption"
@@ -1493,7 +1541,15 @@
                                 />
                               </template>
                               <template v-else>
-                                <v-icon color="rgba(0,0,0,.1)" size="28">
+                                <v-icon
+                                  v-if="opt.itemType == 'TRIMMING_LIBRARY'"
+                                  color="grey"
+                                  size="28"
+                                >
+                                  mdi-bookshelf
+                                </v-icon>
+
+                                <v-icon v-else color="rgba(0,0,0,.1)" size="28">
                                   mdi-image-off-outline
                                 </v-icon>
                               </template>
@@ -1515,13 +1571,34 @@
                                       opt.itemType === 'SELECT',
                                   }"
                                 >
-                                  <div class="item-name">{{ opt.value }}</div>
+                                  <div class="item-name">
+                                    <!-- Trimming Library name formatting -->
+                                    <template
+                                      v-if="opt.itemType === 'TRIMMING_LIBRARY'"
+                                    >
+                                      Trimming Library : {{ opt.value }}
+                                    </template>
+
+                                    <!-- Normal items -->
+                                    <template v-else>
+                                      {{ opt.value }}
+                                    </template>
+                                  </div>
                                   <div
                                     v-if="opt.mfCode"
                                     class="caption"
                                     style="margin-top: 1px; margin-bottom: -3px"
                                   >
                                     {{ opt.mfCode }}
+                                  </div>
+                                  <div
+                                    v-else-if="
+                                      opt.itemType === 'TRIMMING_LIBRARY'
+                                    "
+                                    class="caption"
+                                    style="margin-top: 1px; margin-bottom: -3px"
+                                  >
+                                    {{ opt.optionsCount }} Items
                                   </div>
                                 </div>
                                 <item-list-chip
@@ -1582,7 +1659,12 @@
                             }"
                             v-if="$vuetify.breakpoint.smAndUp"
                           >
-                            <v-btn class="mr-2" @click="editOption(opt)" small>
+                            <v-btn
+                              v-if="opt.itemType !== 'TRIMMING_LIBRARY'"
+                              class="mr-2"
+                              @click="editOption(opt)"
+                              small
+                            >
                               <v-icon left size="14">mdi-pencil</v-icon>
                               Edit
                             </v-btn>
@@ -1700,6 +1782,7 @@
     History,
   } from 'tiptap-vuetify';
   import ItemListChip from './ItemListChip.vue';
+  import { createField } from '@/utils/apiService';
 
   export default {
     components: {
@@ -1733,6 +1816,7 @@
     filters,
     data() {
       return {
+        inputTypeSearch: '',
         publishStatusOptions: [
           { text: 'Published', value: 'published', color: 'success' },
           { text: 'Draft', value: 'draft', color: 'draft' },
@@ -1794,17 +1878,18 @@
             icon: 'mdi-checkbox-outline',
           },
           {
+            name: 'Trimming Library',
+            type: 'TRIMMING_LIBRARY',
+            hint: 'Displays selectable options from a trimming library',
+            icon: 'mdi-bookshelf',
+          },
+          {
             name: 'Fixed Value',
             type: 'FIXED_VALUE',
             hint: 'Displays a fixed value that cannot be edited',
             icon: 'mdi-pencil-lock-outline',
           },
-          {
-            name: 'Trimming Library',
-            type: 'TRIMMING_LIBRARY',
-            hint: 'Displays a trimming library that can be used to select a trimming option',
-            icon: 'mdi-library',
-          },
+
           { separator: true, name: 'Text Fields' },
           {
             name: 'Text',
@@ -1875,6 +1960,13 @@
               'An option that opens a text box to fill in a custom value',
             value: 'WRITE_IN',
           },
+          {
+            text: 'Trimming Library',
+            icon: 'mdi-bookshelf',
+            caption: 'Seamlessly adds a trimming library to the list',
+            value: 'TRIMMING_LIBRARY',
+            requiresSingleSelect: true,
+          },
         ],
         curInputTypeIndex: 1,
         option: {
@@ -1903,8 +1995,9 @@
         editLogicFields: [],
         trimmingLibraries: [],
         selectedLibraryId: null,
-        selectedOptionIds: [],
+        appendLibraryId: null,
         search: '',
+        toDisableLibrary: [],
       };
     },
     mounted() {
@@ -1974,10 +2067,77 @@
         isGalleryEnabled: 'isGalleryEnabled',
         // isLogicField: "isLogicField",
       }),
+
+      selectableInputTypes() {
+        return this.menuInputTypes.filter((item) => !item.separator);
+      },
+      menuInputTypes() {
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        // If no query, return original list untouched
+        if (!q) return this.inputTypes;
+
+        // 1) Group items into sections: { sep, items[] }
+        const sections = [];
+        let current = { sep: null as any, items: [] as any[] };
+
+        for (const it of this.inputTypes) {
+          if (it.separator) {
+            // start a new section
+            if (current.sep || current.items.length) sections.push(current);
+            current = { sep: it, items: [] };
+          } else {
+            current.items.push(it);
+          }
+        }
+        // push last group
+        if (current.sep || current.items.length) sections.push(current);
+
+        // 2) Filter items within each section, keep section only if it has matches
+        const out: any[] = [];
+        for (const s of sections) {
+          const filteredItems = s.items.filter((it) => {
+            const hay = `${it.name || ''} ${it.hint || ''} ${
+              it.type || ''
+            }`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (filteredItems.length) {
+            if (s.sep) out.push(s.sep); // push the header ONCE
+            out.push(...filteredItems); // push matching items under it
+          }
+        }
+
+        return out;
+      },
+      filteredItemTypes() {
+        return this.itemTypes.filter((item) => {
+          if (
+            item.requiresSingleSelect &&
+            this.field.inputType !== 'SINGLE_SELECT'
+          ) {
+            return false;
+          }
+          return true;
+        });
+      },
       selectedLibrary() {
         return (
           this.trimmingLibraries.find(
             (lib) => lib.id === this.selectedLibraryId
+          ) || null
+        );
+      },
+      sortedTrimmingLibraries() {
+        if (!this.trimmingLibraries) return [];
+
+        return [...this.trimmingLibraries].sort((a, b) => {
+          return a.name.localeCompare(b.name);
+        });
+      },
+      appendLibrary() {
+        return (
+          this.trimmingLibraries.find(
+            (lib) => lib.id === this.appendLibraryId
           ) || null
         );
       },
@@ -2038,7 +2198,15 @@
         return obj;
       },
       filteredInputTypes() {
-        return this.inputTypes.filter((el) => el.type);
+        const list = this.inputTypes.filter((el) => el.type); // drop separators
+        const q = (this.inputTypeSearch || '').trim().toLowerCase();
+        if (!q) return list;
+        return list.filter((el) => {
+          const name = (el.name || '').toLowerCase();
+          const hint = (el.hint || '').toLowerCase();
+          const type = (el.type || '').toLowerCase();
+          return name.includes(q) || hint.includes(q) || type.includes(q);
+        });
       },
       filteredFields() {
         return this.field.isTopField ? this.topFields : this.fields;
@@ -2072,6 +2240,38 @@
       },
     },
     methods: {
+      handleCloseButton() {
+        const hasName = !!(
+          this.field &&
+          this.field.name &&
+          this.field.name.trim()
+        );
+        const hasType = !!(this.field && this.field.inputType);
+
+        if (!hasName && !hasType) {
+          this.showInputTypes = false;
+          this.cancel(); // or: this.isOpen = false;
+        } else {
+          // Something is filled => just hide the input type menu
+          this.showInputTypes = false;
+        }
+      },
+      onInputTypeSearch() {
+        const len = this.filteredInputTypes.length;
+        if (!len) {
+          this.curInputTypeIndex = undefined;
+          return;
+        }
+        if (this.curInputTypeIndex == null || this.curInputTypeIndex >= len) {
+          this.curInputTypeIndex = 0;
+        }
+      },
+      clearInputTypeSearch() {
+        this.inputTypeSearch = '';
+        // optional: reset selection to first item
+        if (this.filteredInputTypes.length) this.curInputTypeIndex = 0;
+      },
+
       removeLogic() {
         this.field.logic = '';
         this.isLogicEnabled = false;
@@ -2121,51 +2321,53 @@
         this.option.itemType = val;
       },
       handleClickInputType(newIndex) {
-        const oldIndex = this.filteredInputTypes.findIndex(
-          (el) => el.type == this.field.inputType
-        );
-        if (oldIndex === newIndex) {
-          // Close the modal and prevent further actions if the same item is clicked
-          this.showInputTypes = false;
-          return;
+        if (newIndex == null) {
+          if (this.field.inputType) {
+            const typeToRevertTo = this.field.inputType;
+            const indexToRevertTo = this.selectableInputTypes.findIndex(
+              (item) => item.type === typeToRevertTo
+            );
+            if (indexToRevertTo !== -1) {
+              this.$nextTick(() => {
+                this.curInputTypeIndex = indexToRevertTo;
+              });
+            }
+            this.showInputTypes = false;
+          }
+        }
+        if (newIndex == null || !this.filteredInputTypes.length) return;
+
+        this.curInputTypeIndex = newIndex;
+
+        const inputType = this.filteredInputTypes[newIndex]?.type;
+        if (!inputType) return;
+
+        // Reset flags only when switching to types that don't support them
+        const typesWithInstructions = [
+          'SINGLE_SELECT',
+          'MULTI_SELECT',
+          'ALPHA_NUM',
+          'TEXT',
+          'NUMERIC',
+        ];
+        if (!typesWithInstructions.includes(inputType)) {
+          this.isShowHint = false;
+        }
+        if (
+          this.field.required &&
+          (inputType === 'SECTION' ||
+            inputType === 'FIXED_VALUE' ||
+            inputType === 'BOOLEAN')
+        ) {
+          this.field.required = false;
+          this.field.isHideEmpty = false;
         }
 
-        if (isNotNullish(newIndex)) {
-          this.curInputTypeIndex = newIndex; // Update the selected index
-          const inputType = this.filteredInputTypes[newIndex].type;
+        // Apply the selection immediately
+        this.field.inputType = inputType;
 
-          // Check if the new input type supports instructions
-          const typesWithInstructions = [
-            'SINGLE_SELECT',
-            'MULTI_SELECT',
-            'ALPHA_NUM',
-            'TEXT',
-            'NUMERIC',
-          ];
-
-          if (typesWithInstructions.includes(inputType)) {
-            // If switching to a type that supports instructions, retain isShowHint
-            // or leave it unchanged
-            // No action needed, let `isShowHint` stay as it is
-          } else {
-            // If switching to a type that doesn't support instructions, reset isShowHint
-            this.isShowHint = false;
-          }
-
-          // Handle special behavior for fields that should reset required and isHideEmpty
-          if (
-            this.field.required &&
-            (inputType === 'SECTION' ||
-              inputType === 'FIXED_VALUE' ||
-              inputType === 'BOOLEAN')
-          ) {
-            this.field.required = false;
-            this.field.isHideEmpty = false;
-          }
-
-          // Close the modal after selection
-          this.showInputTypes = false;
-        }
+        // Close the chooser
+        this.showInputTypes = false;
       },
       updateCharLimit(val) {
         if (String(val)?.includes('e+')) {
@@ -2193,7 +2395,7 @@
           this.toggleAddItemMode(true);
         } else return;
       },
-      open(field, isGlobalEdit) {
+      async open(field, isGlobalEdit) {
         // if (isGlobalEdit != 2) {
         //   let path = this.$route.path + "/field";
         //   if (this.$route.query.tab) {
@@ -2201,14 +2403,34 @@
         //   }
         //   this.$router.push(path);
         // }
+        if (!this.isMMField) {
+          await this.getTrimmingLibraries();
+        }
         this.parseExtraField(field);
         if (field.id) {
           this.editing = true;
           if (field.inputType === 'TRIMMING_LIBRARY') {
             this.selectedLibraryId = field.selectedLibraryId;
-            this.selectedOptionIds = field.libraryOptions
-              ? field.libraryOptions.map((opt) => opt.id)
-              : [];
+          }
+          if (field.inputType == 'SINGLE_SELECT') {
+            this.toDisableLibrary = field.options
+              .map((o) => o.appendLibraryId)
+              .filter((id) => id !== null);
+
+            const libraryMap = this.trimmingLibraries.reduce((acc, lib) => {
+              acc[lib.id] = lib.options.length;
+              return acc;
+            }, {});
+
+            field.options = field.options.map((opt) => {
+              if (opt.appendLibraryId) {
+                return {
+                  ...opt,
+                  optionsCount: libraryMap[opt.appendLibraryId] || 0,
+                };
+              }
+              return opt;
+            });
           }
         }
         if (this.editing && !isGlobalEdit && field.isGlobal) {
@@ -2227,18 +2449,17 @@
         } else {
           this.field = Object.assign({}, field);
         }
-        this.getTrimmingLibraries();
 
         this.addItemMode = false;
         this.isShowCharLimit = !!field.charLimit;
         // this.showOptionTypes = true;
         this.isOpen = true;
       },
-      openForSave(field) {
+      async openForSave(field) {
         this.parseExtraField(field);
         this.field = Object.assign({}, field);
         // this.isOpen = true;
-        this.save(true);
+        await this.save(true);
       },
       onFieldFocus() {
         this.isInputFieldFocused = true;
@@ -2252,13 +2473,20 @@
           event.preventDefault(); // Prevent the Enter key from adding an item
           return;
         }
-        if (this.option.name === '' || !this.option.itemType) {
+        if (
+          (this.option.name === '' &&
+            this.option.itemType !== 'TRIMMING_LIBRARY') ||
+          !this.option.itemType
+        ) {
           return;
         }
         let newField = {
           itemType: this.option.itemType,
           writeInContent: this.option.writeInContent,
-          value: this.option.name,
+          value:
+            this.option.itemType == 'TRIMMING_LIBRARY'
+              ? this.appendLibrary.name
+              : this.option.name,
           mfCode: this.option.mfCode,
           image: this.option.image,
           image_url: '',
@@ -2266,6 +2494,11 @@
           description: this.option.description,
           status: this.option.status,
         };
+        if (newField.itemType == 'TRIMMING_LIBRARY') {
+          newField['appendLibraryId'] = this.appendLibraryId;
+          newField['optionsCount'] = this.appendLibrary?.options.length;
+          this.toDisableLibrary.push(this.appendLibraryId);
+        }
         if (newField.image) {
           const fr = new FileReader();
           fr.onload = () => {
@@ -2292,7 +2525,10 @@
         this.option.image_url = null;
         this.option.hasDescription = false;
         this.option.description = '';
-        this.$refs.optionName.focus();
+        this.appendLibraryId = null;
+        if (this.option.itemType !== 'TRIMMING_LIBRARY') {
+          this.$refs.optionName.focus();
+        }
       },
       editOption(param) {
         this.$refs.optionModal.open(param);
@@ -2308,6 +2544,12 @@
         // }
       },
       removeOption(i) {
+        const opt = this.field.options[i];
+        if (opt?.itemType == 'TRIMMING_LIBRARY') {
+          this.toDisableLibrary = this.toDisableLibrary.filter(
+            (op) => op != opt.appendLibraryId
+          );
+        }
         this.field.options.splice(i, 1);
       },
       async save(bCopy = false, bSaveTemplate = false) {
@@ -2326,6 +2568,18 @@
           vm.hasError = false;
           vm.errorMessages = '';
         }
+        // Validate trimming library selected
+        if (
+          vm.field.inputType === 'TRIMMING_LIBRARY' &&
+          vm.selectedLibraryId == null
+        ) {
+          vm.errorMessages = 'Please select a trimming library';
+          vm.hasError = true;
+          return;
+        } else {
+          vm.hasError = false;
+          vm.errorMessages = '';
+        }
         vm.loading = true;
         try {
           for (const opt of vm.field.options) {
@@ -2335,6 +2589,9 @@
                 opt.image = resp.imgUrl;
                 opt.image_url = '';
               }
+            }
+            if (opt.itemType == 'TRIMMING_LIBRARY') {
+              delete opt.optionsCount;
             }
           }
         } catch (err) {
@@ -2370,7 +2627,6 @@
               : null;
           }
           if (vm.field.inputType === 'TRIMMING_LIBRARY') {
-            vm.field.libraryOptionIds = vm.selectedOptionIds;
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
@@ -2387,6 +2643,7 @@
             };
             vm.$root.openSnackbar(obj);
           } catch (error) {
+            console.error(error);
             const obj = {
               message: `${error.response.statusText}`,
               color: 'error',
@@ -2419,11 +2676,10 @@
             vm.field.parentGarmentTypeId = null;
           }
           if (vm.field.inputType === 'TRIMMING_LIBRARY') {
-            vm.field.libraryOptionIds = vm.selectedOptionIds;
             vm.field.selectedLibraryId = vm.selectedLibraryId;
           }
           try {
-            const resp = await vm.$http.post('/field', vm.field, options);
+            const resp = await createField(vm.field, this.isMMField);
             const data = resp.data;
             if (vm.field.subSection) {
               let cloneFields = _.cloneDeep(vm.fields);
@@ -2431,6 +2687,10 @@
                 (el) => el.id === vm.field.parentSectionId
               );
               if (fieldParendEl) {
+                fieldParendEl.parentGarmentTypeId =
+                  fieldParendEl.parentGarmentType
+                    ? fieldParendEl.parentGarmentType.id
+                    : null;
                 let warpSectionEl = JSON.parse(fieldParendEl.wrapSection);
                 warpSectionEl.splice(vm.field.sortOrder, 0, data.id);
                 warpSectionEl = JSON.stringify(warpSectionEl);
@@ -2452,8 +2712,17 @@
             vm.$root.openSnackbar(obj);
             vm.$emit('fieldCreated', data);
           } catch (error) {
+            console.error(error);
+            let message = 'Something went wrong';
+
+            if (error.response && error.response.statusText) {
+              message = error.response.statusText;
+            } else if (error.message) {
+              message = error.message;
+            }
+
             const obj = {
-              message: `${error.response.statusText}`,
+              message,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -2472,22 +2741,25 @@
         // this.field = null;
       },
       resetModal() {
-        this.option = {
-          itemType: '',
-          writeInContent: '',
-          name: '',
-          mfCode: '',
-          image: null,
-          hasDescription: false,
-          description: '',
-        };
+        this.appendLibraryId = null;
+        (this.toDisableLibrary = []),
+          (this.option = {
+            itemType: '',
+            writeInContent: '',
+            name: '',
+            mfCode: '',
+            image: null,
+            hasDescription: false,
+            description: '',
+          });
         (this.trimmingLibraries = []),
           (this.selectedLibraryId = null),
-          (this.selectedOptionIds = []),
           (this.isOpen = false);
         this.editing = false;
         this.isLogicEnabled = false;
         this.field.inputType = null;
+        this.errorMessages = '';
+        this.hasError = false;
       },
       async handleImgUpload(imagetobeuploaded) {
         const vm = this;
@@ -2533,14 +2805,17 @@
           this.field.hint = '';
         }
         let gallery = this.gallery ? 'gallery' : 'list';
+        let size = this.gallerySize;
         if (
           this.selectedLibrary &&
           this.selectedLibrary?.options &&
-          this.selectedLibrary?.options[0].image
+          this.selectedLibrary.options.some((opt) => opt.image)
         ) {
           gallery = 'gallery';
+          size = this.selectedLibrary?.extra?.trim()
+            ? this.selectedLibrary.extra
+            : 'md';
         }
-        const size = this.gallerySize;
         const display = this.isDisplaySearch ? 'display' : 'none';
         const showHint = this.isShowHint ? 'display' : 'none';
 
@@ -2686,6 +2961,9 @@
           this.$refs.editLogicModal.open(this.field);
         });
       },
+      disableLibrary(item) {
+        return this.toDisableLibrary.includes(item.id);
+      },
       checkMeasurementSections() {
         try {
           return (
@@ -2717,20 +2995,6 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
-        }
-      },
-      getSelectedOptions() {
-        if (!this.selectedLibrary) return [];
-        return this.selectedLibrary.options.filter((opt) =>
-          this.selectedOptionIds.includes(opt.id)
-        );
-      },
-      toggleSelection(id) {
-        const idx = this.selectedOptionIds.indexOf(id);
-        if (idx === -1) {
-          this.selectedOptionIds.push(id);
-        } else {
-          this.selectedOptionIds.splice(idx, 1);
         }
       },
     },

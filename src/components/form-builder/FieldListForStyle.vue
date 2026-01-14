@@ -108,9 +108,16 @@
     <v-card class="mt-6 mb-12">
       <v-card-title>Style Form</v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
-        This form automatically includes fabric information and style photos,
-        which are not displayed here. The fabric options can be edited in the
-        Manufacturer Settings.
+        <div class="d-flex flex-row align-start">
+          <!-- <v-icon size="17" color="grey" style="margin: 4px 6px 0 0">
+            mdi-information-outline
+          </v-icon> -->
+          <div>
+            This form automatically includes fabric information and style
+            photos, which are not displayed here. The fabric options can be
+            edited in the Manufacturer Settings.
+          </div>
+        </div>
       </v-card-subtitle>
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
@@ -212,8 +219,16 @@
                   :hoverAddField.sync="hoverAddField"
                 />
               </div>
+              <!-- Section Field -->
               <div v-else>
-                <v-card tile flat class="sub-field">
+                <v-card
+                  tile
+                  flat
+                  class="sub-field"
+                  :class="{
+                    'overflow-hidden': !sectionsCollapseIndex[field.id],
+                  }"
+                >
                   <v-toolbar dense color="formBuilderSection">
                     <div class="d-flex align-center">
                       <v-icon
@@ -316,7 +331,12 @@
                       </v-tooltip>
                     </div>
                   </v-toolbar>
-                  <v-card-text class="sub-field-text">
+                  <v-card-text
+                    class="sub-field-text"
+                    :class="{
+                      'hide-border-bottom': !sectionsCollapseIndex[field.id],
+                    }"
+                  >
                     <div v-if="sectionsCollapseIndex[field.id]">
                       <AddItemBetween
                         v-if="!isSelectMultipleFieldsActive"
@@ -739,6 +759,9 @@
             (el) => el.id === this.addFieldAfterInSection.id
           );
           if (fieldEl) {
+            fieldEl.parentGarmentTypeId = fieldEl.parentGarmentType
+              ? fieldEl.parentGarmentType.id
+              : null;
             const arrayEl = JSON.parse(fieldEl.wrapSection);
             arrayEl.splice(field.sortOrder - 1, 0, field.id);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
@@ -883,6 +906,9 @@
           },
         };
         try {
+          payload.parentGarmentTypeId = payload.parentGarmentType
+            ? payload.parentGarmentType.id
+            : null;
           await this.$http.put('/field/' + payload.id, payload, options);
           this.$nextTick(() => {
             this.updateDragSortOrder();

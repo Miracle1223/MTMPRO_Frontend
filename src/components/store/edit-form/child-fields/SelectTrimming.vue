@@ -572,10 +572,18 @@
         );
       },
       parseExtraField(field) {
-        const arr = (field.extra || '').split(',');
-        this.galleryView = arr[0] === 'gallery';
-        this.gallerySize = arr[1] || 'md';
-        // this.hint = arr[2] == "display";
+        if (field.extra.includes(',')) {
+          const arr = field.extra.split(',');
+          this.gallerySize = arr[1] || 'md';
+        } else {
+          this.gallerySize = field.extra || 'md';
+        }
+        if (field?.libraryOptions && Array.isArray(field?.libraryOptions)) {
+          const hasGalleryOption = field?.libraryOptions.some(
+            (opt) => opt.image && opt.image.trim() !== ''
+          );
+          this.galleryView = !!hasGalleryOption;
+        }
       },
       select(op, event) {
         if (event instanceof KeyboardEvent) {

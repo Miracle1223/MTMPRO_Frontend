@@ -10,6 +10,10 @@
     content-class="saved-filter-menu-content"
   >
     <template v-slot:activator="{ on, attrs }">
+      <v-btn @click="openExport" class="ml-4">
+        <v-icon left>mdi-export</v-icon>
+        Export
+      </v-btn>
       <v-btn class="ml-auto" v-bind="attrs" v-on="on">
         <v-icon left>mdi-table</v-icon>
         Columns
@@ -117,6 +121,10 @@
         // to match the new columns state, so "no changes" is now the new baseline.
         this.originalColumns = _.cloneDeep(this.columns);
         this.isMenuOpen = false;
+      },
+
+      openExport() {
+        this.$emit('exportModal');
       },
 
       handleClickShow(e) {

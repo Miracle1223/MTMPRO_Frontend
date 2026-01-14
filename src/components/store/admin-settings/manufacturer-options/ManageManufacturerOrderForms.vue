@@ -1,6 +1,7 @@
 <template>
   <div>
-    <v-card flat class="mt-8">
+    <v-card flat class="mt-2">
+      <v-card-title class="pb-4">Order Forms</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
           <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
@@ -51,7 +52,7 @@
                       Visibility
                     </v-card-title>
                     <v-card-text class="px-0">
-                      Show or hide this garment type in MTMPRO on new orders.
+                      Show or hide this garment type on new orders.
                     </v-card-text>
                   </v-col>
                   <v-col>
@@ -111,6 +112,21 @@
                     </v-card-text>
                   </v-col>
                   <v-col>
+                    <!-- Show last edited info if available -->
+                    <div v-if="item.lastEditedBy" class="mb-4 explainer">
+                      <v-icon size="19" class="mr-1" style="margin-top: -1px">
+                        mdi-history
+                      </v-icon>
+                      <template v-if="parseLastEdited(item.lastEditedBy)">
+                        <span>Last edited by</span>
+                        <span>
+                          {{ parseLastEdited(item.lastEditedBy).user }} on
+                        </span>
+                        <DateSpan
+                          :date="parseLastEdited(item.lastEditedBy).date"
+                        />
+                      </template>
+                    </div>
                     <v-btn
                       v-if="item.garmentType"
                       @click.stop="
@@ -372,8 +388,6 @@
         </v-card> -->
         <div class="mt-5" v-if="!manu.hasManagedForms">
           <v-btn
-            depressed
-            class="primary--text"
             id="new-form"
             @click="$refs.createModal.open()"
             :block="$vuetify.breakpoint.xs"
@@ -383,16 +397,25 @@
           </v-btn>
         </div>
       </v-card-text>
+      <v-divider class="ml-6 mb-5"></v-divider>
+
       <!-- Trimming libraries -->
-      <v-card elevation="0">
-        <v-card-title>Trimming Libraries</v-card-title>
-        <v-card-text>
+
+      <v-card-title class="pb-2">Trimming Libraries</v-card-title>
+      <v-card-text class="pt-0">
+        Trimming libraries provide a way to manage and standardize trimming
+        options across your garments. Once created, trimming libraries can be
+        added to your order forms using the form builder.
+      </v-card-text>
+      <v-card-text>
+        <v-card width="600" outlined class="pa-5 mb-3">
           <v-data-table
+            hide-default-header
             :headers="trimmingHeaders"
             :items="trimmingLibraries"
             hide-default-footer
             :items-per-page="-1"
-            no-data-text="No trimming libraries exist"
+            no-data-text="No trimming libraries. Click 'Add Library' to create one."
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-btn small elevation="1" @click="editTrimmingLibrary(item)">
@@ -410,21 +433,25 @@
               </v-btn>
             </template>
           </v-data-table>
+        </v-card>
 
-          <div class="mt-5">
-            <v-btn
-              depressed
-              class="primary--text"
-              id="new-form"
-              @click="$refs.trimmingLibraryModal.open()"
-            >
-              <v-icon left size="17" dark>mdi-plus</v-icon>
-              Add Library
-            </v-btn>
-          </div>
-        </v-card-text>
-      </v-card>
+        <div class="mt-5 d-flex" style="gap: 8px">
+          <v-btn id="new-form" @click="$refs.trimmingLibraryModal.open()">
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Library
+          </v-btn>
+          <v-btn @click="$refs.fieldToTrimmingLibraryModal.open()">
+            <v-icon left size="17" dark>mdi-content-duplicate</v-icon>
+            Create Library From Field
+          </v-btn>
+          <v-btn @click="$refs.addLibFromMfrModal.open()">
+            <v-icon left size="17" dark>mdi-content-copy</v-icon>
+            Create From Another Manufacturer
+          </v-btn>
+        </div>
+      </v-card-text>
 
+      <v-divider class="ml-6 mt-4 mb-4"></v-divider>
       <!-- Try-on Fitting -->
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
@@ -646,12 +673,18 @@
       ref="mt"
       :showManuCode="showManuCode"
       @closed="$router.push('/settings?tab=manufacturers')"
+      @formUpdated="updateFormInTable"
     />
 
     <trimming-library-modal
       ref="trimmingLibraryModal"
       :manu="manu"
-      @libraryCreated="(newLibrary) => trimmingLibraries.push(newLibrary)"
+      @libraryCreated="
+        (newLibrary) => {
+          trimmingLibraries.push(newLibrary);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
       @libraryUpdated="(updatedLibrary) => updateLibrary(updatedLibrary)"
     ></trimming-library-modal>
 
@@ -660,6 +693,26 @@
       :isLoading="loadingRemove"
       :item="'library'"
       @remove="removeItem"
+    />
+    <FieldToTrimmingLibraryModal
+      :manu="manu"
+      ref="fieldToTrimmingLibraryModal"
+      @libraryCreated="
+        (newLibrary) => {
+          trimmingLibraries.push(newLibrary);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
+    />
+    <AddLibFromMfrModal
+      :manu="manu"
+      ref="addLibFromMfrModal"
+      @libraryCreated="
+        (newLibraries) => {
+          trimmingLibraries.push(...newLibraries);
+          trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
+        }
+      "
     />
   </div>
 </template>
@@ -672,6 +725,9 @@
   import { getOptions } from '@/utils/utils';
   import TrimmingLibraryModal from './TrimmingLibraryModal.vue';
   import DialogDeleteItem from '../../DialogDeleteItem.vue';
+  import DateSpan from '@/components/utility/DateSpan.vue';
+  import FieldToTrimmingLibraryModal from './FieldToTrimmingLibraryModal.vue';
+  import AddLibFromMfrModal from './AddLibFromMfrModal.vue';
 
   export default {
     components: {
@@ -680,6 +736,9 @@
       DeleteFormModal,
       TrimmingLibraryModal,
       DialogDeleteItem,
+      DateSpan,
+      FieldToTrimmingLibraryModal,
+      AddLibFromMfrModal,
     },
     props: {
       manu: {
@@ -1048,6 +1107,9 @@
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
+          vm.trimmingLibraries = resp.data.sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -1065,6 +1127,7 @@
         );
         if (index !== -1) {
           this.trimmingLibraries.splice(index, 1, library);
+          this.trimmingLibraries.sort((a, b) => a.name.localeCompare(b.name));
         }
       },
       openDeleteDialog(item) {
@@ -1095,6 +1158,21 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        }
+      },
+      parseLastEdited(lastEditedBy) {
+        if (!lastEditedBy) return null;
+        const [user, dateStr] = lastEditedBy.split('|');
+        if (!user || !dateStr) return null;
+        return { user, date: dateStr };
+      },
+      updateFormInTable(updatedForm) {
+        const index = this.formsfortable.findIndex(
+          (f) => f.id === updatedForm.id
+        );
+        if (index !== -1) {
+          // Replace the old form with the new updated one
+          this.$set(this.formsfortable, index, updatedForm);
         }
       },
     },

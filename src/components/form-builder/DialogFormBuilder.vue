@@ -154,6 +154,7 @@
         :fields="fields"
         :previewMode="previewMode"
         :active-field="activeField"
+        :trimmingLibraries="trimmingLibraries"
         @closePreviewMode="closePreviewMode"
         ref="editDesign"
       />
@@ -163,6 +164,7 @@
         :garment="garment"
         :previewMode="previewMode"
         :active-field="activeField"
+        :trimmingLibraries="trimmingLibraries"
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
@@ -227,6 +229,8 @@
         hideFieldHint: false,
         prevGt: null,
         prevItem: null,
+        trimmingLibraries: [],
+        savedScrollPosition: 0,
       };
     },
 
@@ -299,7 +303,8 @@
         // Add logic here to allow document scroll again
         document.body.style.overflow = '';
       },
-      selectFieldInPreviewMode(field = null) {
+      async selectFieldInPreviewMode(field = null) {
+        await this.getTrimmingLibraries();
         this.activePreviewMode(field);
       },
       close() {
@@ -453,7 +458,28 @@
         }
         vm.savingData = false;
       },
-      saveAndExit() {
+      async saveAndExit() {
+        const vm = this;
+        if (vm.prevItem?.id) {
+          let payload = {
+            formId: vm.prevItem?.id,
+            lastEditedBy:
+              vm.$auth.user['https://api.mtmpro.com/firstName'] +
+              ' ' +
+              vm.$auth.user['https://api.mtmpro.com/lastName'],
+          };
+          try {
+            const res = await vm.$http.post('/forms/lastEditedBy/', payload);
+            // emit updated form back to parent
+            this.$emit('formUpdated', res.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
         // this.save();
         setTimeout(() => {
           this.tab = 0;
@@ -462,6 +488,10 @@
       },
       async dfMeasurement(field) {
         const res = await this.deleteFormField(field.id);
+        if (!res) {
+          this.$refs.mfcMeasurement.deleteMeasurementField(false, field);
+          return;
+        }
         if (res) {
           if (field.isTopField) {
             this.topFields = this.topFields.filter((f) => f.id !== field.id);
@@ -484,13 +514,14 @@
                 }
               });
             } else {
-              this.sectionFields = this.sectionFields.filter(
-                (f) => f.id !== field.id
-              );
+              const updatedSectionFields = _.cloneDeep(
+                this.sectionFields
+              ).filter((f) => f.id !== field.id);
+              this.sectionFields = updatedSectionFields;
             }
           }
         }
-        this.$refs.mfcMeasurement.resetRemovePrompt();
+        this.$refs.mfcMeasurement.deleteMeasurementField(true, field);
       },
       async dfDesign(field) {
         let res;
@@ -533,6 +564,9 @@
             (el) => el.id === parentId
           );
           if (fieldEl) {
+            fieldEl.parentGarmentTypeId = fieldEl.parentGarmentType
+              ? fieldEl.parentGarmentType.id
+              : null;
             let arrayEl = JSON.parse(fieldEl.wrapSection);
             arrayEl = arrayEl.filter((el) => el !== fieldId);
             fieldEl.wrapSection = JSON.stringify(arrayEl);
@@ -684,7 +718,15 @@
       publishAll() {
         this.$refs.publishAll.open();
       },
-      activePreviewMode(field = null) {
+      async activePreviewMode(field = null) {
+        const scrollContainer = document.querySelector('.overflow-scroll');
+        if (scrollContainer) {
+          this.savedScrollPosition = scrollContainer.scrollTop;
+        } else {
+          this.savedScrollPosition = 0;
+        }
+        await this.getTrimmingLibraries();
+        await this.$nextTick();
         const vm = this;
         vm.activeField = field;
         vm.previewMode = true;
@@ -772,9 +814,35 @@
           }
         }
       },
+      async getTrimmingLibraries() {
+        const vm = this;
+        const payload = {
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+        };
+
+        if (vm.parentGarInfo.store) {
+          payload.storeId = vm.parentGarInfo.store.id;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       closePreviewMode() {
         this.previewMode = false;
         this.activeField = null;
+        this.$nextTick(() => {
+          const scrollContainer = document.querySelector('.overflow-scroll');
+          if (scrollContainer) {
+            scrollContainer.scrollTop = this.savedScrollPosition;
+          }
+        });
         // this.fetchFields();
       },
       fetchFields() {

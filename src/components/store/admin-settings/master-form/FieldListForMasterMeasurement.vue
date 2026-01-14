@@ -747,7 +747,7 @@
         }
 
         this.updateDragSortOrder();
-        // this.$emit('updateSortOrder', field);
+        //this.$emit('updateSortOrder', field);
         this.addFieldAfter = null;
       },
       openDeleteDialog(field) {
@@ -805,11 +805,11 @@
         this.$refs.fieldModal.open(field, 2);
       },
       updateDragSortOrder() {
-        this.allFields.forEach((el, index) => {
+        const vm = this;
+        vm.allFields.forEach((el, index) => {
           if (el.isSection) {
             this.handleSectionSortOrderChange(index + 1);
-          }
-          {
+          } else {
             el.sectionId = null;
           }
           el.sortOrder = index + 1;
@@ -817,7 +817,7 @@
         const updatedMainFields = this.allFields.filter((el) => !el.isSection);
 
         this.$emit('updateMainFields', updatedMainFields);
-        this.$emit('updatedSortOrder');
+        this.$emit('updatedSortOrder', this.allFields);
       },
       async applyMeasurementField(fieldId) {
         const vm = this;
@@ -1002,6 +1002,7 @@
         }
       },
       async handleUpdateSectionOrder() {
+        debugger;
         const vm = this;
         try {
           vm.isDeleting = true;
@@ -1054,7 +1055,7 @@
           ...this.curSectionFields
         );
 
-        this.$emit('updatedSortOrder');
+        this.$emit('updatedSortOrder', this.sectionFields);
       },
       addSectionFieldInbetween(val) {
         if (!this.sectionId) {

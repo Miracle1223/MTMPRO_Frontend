@@ -50,6 +50,7 @@
 </template>
 <script lang="ts">
   import { mapGetters } from 'vuex';
+  import { createSectionField } from '@/utils/apiService';
 
   export default {
     props: {
@@ -99,14 +100,9 @@
 
         const selectedIds = this.selectedFields.map((item) => item.id);
         this.field.wrapSection = JSON.stringify(selectedIds);
-        const options = {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        };
 
         try {
-          const resp = await this.$http.post('/field', this.field, options);
+          const resp = await createSectionField(this.field);
           const obj = {
             message: 'Field created',
             color: 'info',
@@ -114,8 +110,16 @@
           this.$root.openSnackbar(obj);
           this.$emit('fieldCreated', resp.data);
         } catch (error) {
+          let message = 'Something went wrong';
+
+          if (error.response && error.response.statusText) {
+            message = error.response.statusText;
+          } else if (error.message) {
+            message = error.message; // For your custom error
+          }
+
           const obj = {
-            message: `${error.response.statusText}`,
+            message,
             color: 'error',
           };
           this.$root.openSnackbar(obj);

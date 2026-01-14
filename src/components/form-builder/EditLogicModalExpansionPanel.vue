@@ -32,7 +32,7 @@
           <transition-group name="slide-x-transition" tag="div">
             <div
               v-for="(opt, index) in getSelectedOptions(item.fieldId)"
-              :key="`${index}-${opt}`"
+              :key="`${item.fieldId}-${opt}`"
               class="d-inline-block ml-1"
             >
               <item-list-chip :name="opt" />
@@ -129,7 +129,9 @@
                     v-for="(option, index) in getFieldOptions(item.fieldId)"
                     :key="index"
                     :value="
-                      item.fieldOptions.includes(option.value)
+                      option.id === undefined || option.id === null
+                        ? option.value
+                        : item.fieldOptions.includes(option.value)
                         ? option.value
                         : option.id
                     "
@@ -224,6 +226,7 @@
         return this.fields.find((field) => field.id === id)?.name || '';
       },
       getFieldOptions(id) {
+        console.log(this.item);
         const curField = this.curFields.find((i) => i.id == id);
         return curField
           ? curField.inputType == 'BOOLEAN'
@@ -234,6 +237,11 @@
       getSelectedOptions(id) {
         const curField = this.curFields.find((i) => i.id == id);
         if (!curField) return [];
+
+        //  BOOLEAN handling
+        if (curField.inputType == 'BOOLEAN') {
+          return this.item.fieldOptions.slice(); // ['Yes'] / ['No']
+        }
 
         return this.item.fieldOptions
           .map((fieldOpt) => {
