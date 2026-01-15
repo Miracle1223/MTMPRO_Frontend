@@ -1,221 +1,222 @@
 <template>
-  <div class="replicate-tab-container">
-    <!-- SECTION 1: SEARCH STATE -->
-    <div v-if="!selectedCustomer" class="search-section">
-      <v-text-field
-        v-model="searchQuery"
-        label="Search customers"
-        prepend-inner-icon="mdi-magnify"
-        outlined
-        rounded
-        dense
-        background-color="#f3f0f5"
-        hide-details
-        class="customer-search-bar mb-4"
-        :loading="loadingCustomers"
-      ></v-text-field>
+  <v-card flat class="replicate-tab-container">
+    <v-card-text class="pa-0">
+      <!-- SECTION 1: SEARCH STATE -->
+      <div v-if="!selectedCustomer" class="search-section">
+        <div class="mb-4">
+          Replicate a garment from any customer's order history, using the
+          current customer's measurements.
+        </div>
 
-      <!-- Placeholder if empty -->
-      <div
-        v-if="!searchQuery"
-        class="placeholder-text text-center grey--text mt-4"
-      >
-        <span class="caption">Start typing to find a customer...</span>
-      </div>
+        <v-text-field
+          v-model="searchQuery"
+          placeholder="Search Customers"
+          prepend-inner-icon="mdi-magnify"
+          outlined
+          hide-details
+          class="mb-4"
+          :loading="loadingCustomers"
+          autofocus
+        ></v-text-field>
 
-      <!-- Search Results List -->
-      <v-card v-else-if="filteredCustomers.length > 0" flat>
-        <v-list two-line>
-          <template v-for="(customer, index) in filteredCustomers">
-            <v-list-item :key="customer.id" @click="selectCustomer(customer)">
-              <v-list-item-avatar>
-                <div class="text-center">
-                  <v-avatar
-                    size="34"
-                    style="filter: brightness(1.04) saturate(0.8)"
-                    v-if="customer.profilePicUrl"
-                    class="optimize-img"
-                  >
-                    <img :src="updateAvatarURL(customer.profilePicUrl)" />
-                  </v-avatar>
-                  <v-icon v-else size="42" color="grey lighten-3">
-                    mdi-account-circle
-                  </v-icon>
-                </div>
-              </v-list-item-avatar>
-
-              <v-list-item-content>
-                <v-list-item-title class="font-weight-medium">
-                  {{ customer.firstName }} {{ customer.lastName }}
-                </v-list-item-title>
-              </v-list-item-content>
-
-              <v-list-item-action>
-                <v-icon small>mdi-chevron-right</v-icon>
-              </v-list-item-action>
-            </v-list-item>
-            <v-divider
-              v-if="index < filteredCustomers.length - 1"
-              :key="`div-${index}`"
-            ></v-divider>
-          </template>
-        </v-list>
-      </v-card>
-
-      <!-- No Results State -->
-      <div
-        v-else-if="searchQuery && !loadingCustomers"
-        class="text-center mt-4"
-      >
-        <span class="grey--text">No customers found.</span>
-      </div>
-    </div>
-
-    <div v-else class="details-section">
-      <!-- Navigation & Header -->
-      <div class="d-flex align-start mb-4">
-        <v-btn
-          icon
-          color="primary"
-          @click="clearSelection"
-          class="mr-2 align-start"
+        <!-- Placeholder if empty -->
+        <!-- <div
+          v-if="!searchQuery"
+          class="placeholder-text text-center grey--text mt-4"
         >
-          <v-icon>mdi-chevron-left</v-icon>
-        </v-btn>
-        <span class="primary--text cursor-pointer" @click="clearSelection">
-          Back to customer search
-        </span>
-      </div>
+          <span class="caption">Start typing to find a customer...</span>
+        </div> -->
 
-      <!-- Customer Profile Header -->
-      <div class="d-flex align-center mb-6 pl-2">
-        <v-avatar
-          size="34"
-          style="filter: brightness(1.04) saturate(0.8)"
-          v-if="selectedCustomer.profilePicUrl"
-          class="optimize-img mr-3"
+        <!-- Search Results List -->
+        <v-card v-if="filteredCustomers.length > 0" flat>
+          <v-list>
+            <template v-for="(customer, index) in filteredCustomers">
+              <v-list-item :key="customer.id" @click="selectCustomer(customer)">
+                <v-list-item-avatar>
+                  <div class="text-center">
+                    <v-avatar
+                      size="34"
+                      style="filter: brightness(1.04) saturate(0.8)"
+                      v-if="customer.profilePicUrl"
+                      class="optimize-img"
+                    >
+                      <img :src="updateAvatarURL(customer.profilePicUrl)" />
+                    </v-avatar>
+                    <v-icon v-else size="42" color="grey lighten-3">
+                      mdi-account-circle
+                    </v-icon>
+                  </div>
+                </v-list-item-avatar>
+
+                <v-list-item-content>
+                  <v-list-item-title class="font-weight-medium">
+                    {{ customer.firstName }} {{ customer.lastName }}
+                  </v-list-item-title>
+                </v-list-item-content>
+
+                <v-list-item-action>
+                  <v-icon small>mdi-chevron-right</v-icon>
+                </v-list-item-action>
+              </v-list-item>
+              <v-divider
+                v-if="index < filteredCustomers.length - 1"
+                :key="`div-${index}`"
+              ></v-divider>
+            </template>
+          </v-list>
+        </v-card>
+
+        <!-- No Results State -->
+        <div
+          v-else-if="searchQuery && !loadingCustomers"
+          class="text-center mt-4"
         >
-          <img :src="updateAvatarURL(selectedCustomer.profilePicUrl)" />
-        </v-avatar>
-        <v-icon v-else size="42" color="grey lighten-3">
-          mdi-account-circle
-        </v-icon>
-        <div class="d-flex flex-column">
-          <span>
-            {{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}
-          </span>
+          <span class="grey--text">No customers found.</span>
         </div>
       </div>
 
-      <div v-if="loadingHistory" class="d-flex flex-column align-center mt-5">
-        <v-progress-circular
-          indeterminate
-          color="primary"
-        ></v-progress-circular>
-        <span class="mt-5">Just a moment...</span>
-      </div>
+      <div v-else class="details-section">
+        <!-- Navigation & Header -->
+        <div class="d-flex align-start mb-4">
+          <div class="primary--text cursor-pointer" @click="clearSelection">
+            <a>
+              <v-icon>mdi-chevron-left</v-icon>
+              Back to customer search
+            </a>
+          </div>
+        </div>
 
-      <div v-else>
-        <v-expansion-panels focusable multiple>
-          <v-expansion-panel
-            v-for="(item, index) in customerHistory"
-            :key="index"
+        <!-- Customer Profile Header -->
+        <div class="d-flex align-center mb-6 pl-2">
+          <v-avatar
+            size="34"
+            style="filter: brightness(1.04) saturate(0.8)"
+            v-if="selectedCustomer.profilePicUrl"
+            class="optimize-img mr-3"
           >
-            <v-expansion-panel-header>
-              <span class="font-weight-regular">
-                {{ item.garmentTypeName }}
-              </span>
-            </v-expansion-panel-header>
+            <img :src="updateAvatarURL(selectedCustomer.profilePicUrl)" />
+          </v-avatar>
+          <v-icon v-else size="38" color="grey lighten-3" class="mr-2">
+            mdi-account-circle
+          </v-icon>
+          <div class="d-flex flex-column">
+            <span>
+              {{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}
+            </span>
+          </div>
+        </div>
 
-            <v-expansion-panel-content class="dup-panel">
-              <div
-                class="d-flex justify-space-between dup-row"
-                v-for="(manu, manuIndex) in item.manufacturer"
-                :key="manuIndex"
-              >
-                <v-avatar
-                  v-if="manu.garmentImage"
-                  tile
-                  size="74"
-                  color="grey"
-                  class="swatch"
+        <div v-if="loadingHistory" class="d-flex flex-column align-center mt-8">
+          <v-progress-circular
+            indeterminate
+            width="2"
+            color="grey lighten-1"
+          ></v-progress-circular>
+          <span class="mt-3 caption">Just a moment...</span>
+        </div>
+
+        <div v-else>
+          <v-expansion-panels focusable multiple>
+            <v-expansion-panel
+              v-for="(item, index) in customerHistory"
+              :key="index"
+            >
+              <v-expansion-panel-header>
+                <span class="font-weight-regular">
+                  {{ item.garmentTypeName }}
+                </span>
+              </v-expansion-panel-header>
+
+              <v-expansion-panel-content class="dup-panel">
+                <div
+                  class="d-flex justify-space-between dup-row"
+                  v-for="(manu, manuIndex) in item.manufacturer"
+                  :key="manuIndex"
                 >
-                  <img
-                    :src="UpdateFabricURL(manu.garmentImage)"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-                <v-avatar
-                  v-else
-                  tile
-                  size="75"
-                  color="grey lighten-4"
-                ></v-avatar>
-                <div class="dup-row-right">
-                  <div class="d-flex justify-space-between dup-row-content">
-                    <div class="d-flex align-center">
-                      <div class="pl-3">
-                        <div>
-                          <date-span :date="manu.createdDate" />
+                  <v-avatar
+                    v-if="manu.garmentImage"
+                    tile
+                    size="74"
+                    color="grey"
+                    class="swatch"
+                  >
+                    <img
+                      :src="UpdateFabricURL(manu.garmentImage)"
+                      class="img-optimize"
+                    />
+                  </v-avatar>
+                  <v-avatar
+                    v-else
+                    tile
+                    size="75"
+                    color="grey lighten-4"
+                  ></v-avatar>
+                  <div class="dup-row-right">
+                    <div class="d-flex justify-space-between dup-row-content">
+                      <div class="d-flex align-center">
+                        <div class="pl-3">
+                          <div>
+                            <date-span :date="manu.createdDate" />
+                          </div>
+                          <v-card-text class="pa-0">
+                            <div class="div-overflow">
+                              {{ manu.manufacturer }}
+                            </div>
+                            <div class="div-overflow">
+                              {{ manu.garmentNumber }}
+                            </div>
+                          </v-card-text>
                         </div>
-                        <v-card-text class="pa-0">
-                          <div class="div-overflow">
-                            {{ manu.manufacturer }}
-                          </div>
-                          <div class="div-overflow">
-                            {{ manu.garmentNumber }}
-                          </div>
-                        </v-card-text>
+                      </div>
+                      <div class="d-flex align-center ml-auto pr-6">
+                        <v-btn
+                          small
+                          @click="updateQuantity(manu, -1)"
+                          icon
+                          :disabled="
+                            manu.quantity === 0 ||
+                            manu.quantity == null ||
+                            manu.isDisabled
+                          "
+                        >
+                          <v-icon size="20">mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn
+                          small
+                          @click="updateQuantity(manu, 1)"
+                          icon
+                          :disabled="manu.isDisabled || isAddLimitReached"
+                          class="ml-2"
+                        >
+                          <v-icon size="20">mdi-plus</v-icon>
+                        </v-btn>
+                        <input
+                          v-model="manu.quantity"
+                          class="custom-text-field ml-3 text-center"
+                          type="text"
+                          :disabled="manu.isDisabled"
+                        />
                       </div>
                     </div>
-                    <div class="d-flex align-center ml-auto pr-6">
-                      <v-btn
-                        small
-                        @click="updateQuantity(manu, -1)"
-                        icon
-                        :disabled="
-                          manu.quantity === 0 ||
-                          manu.quantity == null ||
-                          manu.isDisabled
-                        "
-                      >
-                        <v-icon size="20">mdi-minus</v-icon>
-                      </v-btn>
-                      <v-btn
-                        small
-                        @click="updateQuantity(manu, 1)"
-                        icon
-                        :disabled="manu.isDisabled || isAddLimitReached"
-                        class="ml-2"
-                      >
-                        <v-icon size="20">mdi-plus</v-icon>
-                      </v-btn>
-                      <input
-                        v-model="manu.quantity"
-                        class="custom-text-field ml-3 text-center"
-                        type="text"
-                        :disabled="manu.isDisabled"
-                      />
-                    </div>
+                    <span v-if="manu.isDisabled" class="pl-3 text--secondary">
+                      This garment type has been disabled
+                    </span>
                   </div>
-                  <span v-if="manu.isDisabled" class="pl-3 text--secondary">
-                    This garment type has been disabled
-                  </span>
                 </div>
-              </div>
-            </v-expansion-panel-content>
-          </v-expansion-panel>
-        </v-expansion-panels>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
 
-        <div
-          v-if="Object.keys(customerHistory).length === 0"
-          class="text-center grey--text mt-5"
-        >
-          No order history found for this customer.
+          <div
+            v-if="Object.keys(customerHistory).length === 0"
+            class="text-center grey--text mt-5"
+          >
+            No order history found for this customer.
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </v-card-text>
+  </v-card>
 </template>
 
 <script>
@@ -452,10 +453,6 @@
   .replicate-tab-container {
     max-width: 600px;
     margin: 0 auto;
-  }
-
-  .customer-search-bar {
-    border-radius: 8px;
   }
 
   .cursor-pointer {

@@ -14,19 +14,19 @@
         <v-tab href="#new" class="px-2">
           <!-- <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon> -->
           <v-icon size="18" class="mr-2" style="margin-top: -3px">
-            mdi-star-four-points-outline
+            mdi-creation
           </v-icon>
           New
         </v-tab>
         <v-tab href="#duplicate" class="px-2" id="reorder">
           <v-icon class="mr-2" style="margin-top: -2px" size="19">
-            mdi-share-all-outline
+            mdi-reload
           </v-icon>
           Reorder
         </v-tab>
         <v-tab href="#replicate" class="px-2" id="replicate">
           <v-icon class="mr-2" style="margin-top: -2px" size="19">
-            mdi-file-import
+            mdi-account-sync-outline
           </v-icon>
           Replicate
         </v-tab>
