@@ -1,11 +1,11 @@
 <template>
   <v-chip
-    v-if="item.statuses && !isPortalSubmittedGarment(item)"
+    v-if="getGarmentStatus() && !isPortalSubmittedGarment(item)"
     class="px-0 status-chip"
     dark
     small
     label
-    :color="item.statuses.color"
+    :color="getGarmentStatus().color"
   >
     <v-menu
       offset-y
@@ -38,9 +38,9 @@
             )
           "
         >
-          {{ item.statuses.name | status }}
+          {{ getGarmentStatus().name | status }}
           <div
-            :style="'background:' + item.statuses.color"
+            :style="'background:' + getGarmentStatus().color"
             class="status-hover-icon pl-2 pr-2"
           >
             <v-icon dark size="17">mdi-history</v-icon>
@@ -100,6 +100,7 @@
 </template>
 
 <script lang="ts">
+  import { mapActions, mapGetters } from 'vuex';
   import {
     invalidStatus,
     orderStatuses,
@@ -195,6 +196,18 @@
             this.$refs['garmentStatusList'].reset();
         }
       },
+      getGarmentStatus() {
+        if (this.item.statusId) {
+          return this.storeStatuses.find(
+            (status) => status.id === this.item.statusId
+          );
+        } else {
+          return this.item.statuses;
+        }
+      },
+    },
+    computed: {
+      ...mapGetters(['storeStatuses']),
     },
   };
 </script>
