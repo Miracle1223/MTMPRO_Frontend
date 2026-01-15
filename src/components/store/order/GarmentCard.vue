@@ -4381,6 +4381,12 @@
               this.fabric.fabric_source = first.id;
             }
             this.fabric.fabric_unit = first.fabric_unit;
+            this.fabric.fabric_image = first.fabric_image;
+            this.fabric.fabric_collection = first.fabric_collection;
+            this.fabric.fabric_number = first.fabric_number;
+            this.fabric.fabric_description = first.fabric_description;
+            this.fabric.fabric_composition = first.fabric_composition;
+            this.fabric.fabric_length = first.fabric_length;
             this.fabric.fabric_target_unit = first.fabric_target_unit;
             this.fabric.isStockFabric = first.isStockFabric;
           } else {
