@@ -3,7 +3,7 @@
     <v-card-text class="pa-0 pb-4">
       <!-- Premier Ad -->
       <template v-if="isReplicateCustomerGarment">
-        <v-card dark class="panel-shadow premier-banner-background">
+        <v-card dark class="panel-shadow premier-banner-background px-1 pb-1">
           <v-card-title class="white--text">
             Garment Replication
             <v-icon size="20" color="white" class="ml-auto">
@@ -15,7 +15,7 @@
               Replicate a garment from any customer's order history, using the
               current customer's measurements.
             </div>
-            <help-link theme="ad" />
+            <help-link theme="ad" path="123" />
 
             <div class="mt-4">
               This feature is available on the
