@@ -335,29 +335,17 @@
 
           <!-- Replicate Tab -->
           <v-tab-item value="replicate">
-            <v-card-text class="pt-7 pl-8 pr-4">
-              <!-- Free tier  -->
-              <template v-if="!isReplicateCustomerGarment">
-                <div class="text-center py-10">
-                  <v-icon size="48" color="grey lighten-1">
-                    mdi-lock-outline
-                  </v-icon>
+            <v-card-text class="pt-4 pl-8 pr-4">
+              <!-- feature not avail -->
 
-                  <div class="mt-4 text-h6">Premium feature</div>
+              <!-- feature avail -->
 
-                  <div class="mt-2 text--secondary">
-                    Upgrade to Premium to access garment replication.
-                  </div>
-                </div>
-              </template>
-              <template v-else>
-                <dialog-replicate
-                  ref="replicateTab"
-                  :order="order"
-                  :isAddLimitReached="isAddLimitReached"
-                  @update-replicate-garments="replicateGarments = $event"
-                />
-              </template>
+              <dialog-replicate
+                ref="replicateTab"
+                :order="order"
+                :isAddLimitReached="isAddLimitReached"
+                @update-replicate-garments="replicateGarments = $event"
+              />
             </v-card-text>
           </v-tab-item>
         </v-tabs-items>
@@ -457,7 +445,6 @@
         'isGarmentShortcutEnabled',
         'ongoingCustomer',
         'isFreeTier',
-        'isReplicateCustomerGarment',
         'garmentsCount',
       ]),
       addLimit() {
