@@ -7,7 +7,28 @@
     app
     temporary
   >
-    <!-- Show tabs only if available -->
+    <!-- If no garments are available -->
+    <template v-if="items.length === 0">
+      <v-card-text
+        class="mt-6 ml-4 notice-error error--text"
+        style="max-width: fit-content"
+      >
+        There are no garments to display. You must first add a manufacturer and
+        garments in the settings before they can be added to an order.
+      </v-card-text>
+    </template>
+
+    <!-- Loading state -->
+    <template v-if="loadingForms">
+      <v-card-text class="pa-8">
+        <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+        <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+        <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+        <v-skeleton-loader type="list-item-avatar" class="mb-4" />
+        <v-skeleton-loader type="list-item-avatar" />
+      </v-card-text>
+    </template>
+    <!-- Show tabs only if garments are available -->
     <template v-slot:prepend v-if="items.length !== 0">
       <!-- Tabs -->
       <v-tabs v-model="tab" fixed-tabs>
@@ -31,195 +52,192 @@
           Replicate
         </v-tab>
         <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
-      </v-tabs>
-    </template>
-    <v-card flat class="pa-0">
-      <!-- Loading state -->
-      <template v-if="loadingForms">
-        <v-card-text class="pa-8">
-          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
-          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
-          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
-          <v-skeleton-loader type="list-item-avatar" class="mb-4" />
-          <v-skeleton-loader type="list-item-avatar" />
-        </v-card-text>
-      </template>
-      <!-- If garments are available -->
-      <template v-else-if="items.length !== 0">
+
+        <!-- If garments are available -->
+
         <v-tabs-items :value="tab">
           <!-- New Garment Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-0 pl-8 pr-4">
-              <div class="d-flex justify-end mb-2">
-                <v-menu offset-y left>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn text small v-bind="attrs" v-on="on">
-                      <v-icon size="19" left>mdi-sort-ascending</v-icon>
-                      Sort
-                    </v-btn>
-                  </template>
-                  <v-list class="padded">
-                    <v-list-item
-                      v-for="(item, index) in sortOptions"
+            <v-card flat>
+              <v-card-text>
+                <div class="d-flex justify-end mb-2">
+                  <v-menu offset-y left>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-btn text small v-bind="attrs" v-on="on">
+                        <v-icon size="19" left>mdi-sort-ascending</v-icon>
+                        Sort
+                      </v-btn>
+                    </template>
+                    <v-list class="padded">
+                      <v-list-item
+                        v-for="(item, index) in sortOptions"
+                        :key="index"
+                        class="mx-0 pl-2"
+                        @click="updateSortByOption(item.value)"
+                      >
+                        <v-list-item-icon
+                          v-if="sortBy === item.value"
+                          class="my-0 align-self-center"
+                        >
+                          <v-icon v-text="'mdi-check'"></v-icon>
+                        </v-list-item-icon>
+                        <div
+                          v-else
+                          style="margin-right: 14px; width: 19px"
+                        ></div>
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            {{ item.label }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </v-menu>
+                </div>
+                <!-- Expansion Panels -->
+                <v-expansion-panels v-model="expandedPanels" focusable multiple>
+                  <template v-if="sortBy === 'garment-type'">
+                    <v-expansion-panel
+                      v-for="(item, index) in itemsByGarmentType"
                       :key="index"
-                      class="mx-0 pl-2"
-                      @click="updateSortByOption(item.value)"
                     >
-                      <v-list-item-icon
-                        v-if="sortBy === item.value"
-                        class="my-0 align-self-center"
-                      >
-                        <v-icon v-text="'mdi-check'"></v-icon>
-                      </v-list-item-icon>
-                      <div v-else style="margin-right: 14px; width: 19px"></div>
-                      <v-list-item-content>
-                        <v-list-item-title>{{ item.label }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </div>
-              <!-- Expansion Panels -->
-              <v-expansion-panels v-model="expandedPanels" focusable multiple>
-                <template v-if="sortBy === 'garment-type'">
-                  <v-expansion-panel
-                    v-for="(item, index) in itemsByGarmentType"
-                    :key="index"
-                  >
-                    <v-expansion-panel-header @click="togglePanel(item)">
-                      <div>
-                        <span>{{ item.garmentType }}</span>
-                      </div>
-                    </v-expansion-panel-header>
-
-                    <v-expansion-panel-content class="mx-0 manf-panel">
-                      <!-- Mfr List -->
-                      <div
-                        v-for="(manu, manuIndex) in item.manufacturer"
-                        :key="manuIndex"
-                        class="d-flex align-center pl-3 pr-5 py-1 manf-row"
-                      >
-                        <template v-if="isGarmentShortcutEnabled">
-                          <v-btn
-                            small
-                            icon
-                            :loading="manu.isPinLoading"
-                            :disabled="manu.isPinLoading"
-                            @click="handleChangePinStatus(manu, index)"
-                            class="mr-3"
-                          >
-                            <v-icon size="18">
-                              {{
-                                manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
-                              }}
-                            </v-icon>
-                          </v-btn>
-                        </template>
-                        <div class="d-flex align-center">
-                          {{ manu.manufacturer }}
+                      <v-expansion-panel-header @click="togglePanel(item)">
+                        <div>
+                          <span>{{ item.garmentType }}</span>
                         </div>
-                        <div class="d-flex align-center ml-auto">
-                          <v-btn
-                            small
-                            icon
-                            @click="manu.quantity > 0 ? manu.quantity-- : null"
-                            :disabled="
-                              manu.quantity === 0 || manu.quantity == null
-                            "
-                          >
-                            <v-icon size="20">mdi-minus</v-icon>
-                          </v-btn>
-                          <v-btn
-                            small
-                            icon
-                            class="ml-2"
-                            :disabled="isFreeTier && selectedItems === addLimit"
-                            @click="manu.quantity++"
-                          >
-                            <v-icon size="20">mdi-plus</v-icon>
-                          </v-btn>
-
-                          <input
-                            style=""
-                            class="custom-text-field ml-3 text-center grey--text text--darken-4"
-                            v-model="manu.quantity"
-                            type="text"
-                          />
+                      </v-expansion-panel-header>
+                      <v-expansion-panel-content class="mx-0 manf-panel">
+                        <!-- Mfr List -->
+                        <div
+                          v-for="(manu, manuIndex) in item.manufacturer"
+                          :key="manuIndex"
+                          class="d-flex align-center pl-3 pr-5 py-1 manf-row"
+                        >
+                          <template v-if="isGarmentShortcutEnabled">
+                            <v-btn
+                              small
+                              icon
+                              :loading="manu.isPinLoading"
+                              :disabled="manu.isPinLoading"
+                              @click="handleChangePinStatus(manu, index)"
+                              class="mr-3"
+                            >
+                              <v-icon size="18">
+                                {{
+                                  manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
+                                }}
+                              </v-icon>
+                            </v-btn>
+                          </template>
+                          <div class="d-flex align-center">
+                            {{ manu.manufacturer }}
+                          </div>
+                          <div class="d-flex align-center ml-auto">
+                            <v-btn
+                              small
+                              icon
+                              @click="
+                                manu.quantity > 0 ? manu.quantity-- : null
+                              "
+                              :disabled="
+                                manu.quantity === 0 || manu.quantity == null
+                              "
+                            >
+                              <v-icon size="20">mdi-minus</v-icon>
+                            </v-btn>
+                            <v-btn
+                              small
+                              icon
+                              class="ml-2"
+                              :disabled="
+                                isFreeTier && selectedItems === addLimit
+                              "
+                              @click="manu.quantity++"
+                            >
+                              <v-icon size="20">mdi-plus</v-icon>
+                            </v-btn>
+                            <input
+                              style=""
+                              class="custom-text-field ml-3 text-center grey--text text--darken-4"
+                              v-model="manu.quantity"
+                              type="text"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </v-expansion-panel-content>
-                  </v-expansion-panel>
-                </template>
-                <template v-else>
-                  <v-expansion-panel
-                    v-for="(item, index) in itemsByManufacturer"
-                    :key="index"
-                  >
-                    <v-expansion-panel-header @click="togglePanel(item)">
-                      <div>
-                        <span>{{ item.manufacturer }}</span>
-                      </div>
-                    </v-expansion-panel-header>
-
-                    <v-expansion-panel-content class="mx-0 manf-panel">
-                      <!-- Mfr List -->
-                      <div
-                        v-for="(manu, manuIndex) in item.items"
-                        :key="manuIndex"
-                        class="d-flex align-center pl-3 pr-5 py-1 manf-row"
-                      >
-                        <template v-if="isGarmentShortcutEnabled">
-                          <v-btn
-                            small
-                            icon
-                            :loading="manu.isPinLoading"
-                            :disabled="manu.isPinLoading"
-                            @click="handleChangePinStatus(manu, index)"
-                            class="mr-3"
-                          >
-                            <v-icon size="17">
-                              {{
-                                manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
-                              }}
-                            </v-icon>
-                          </v-btn>
-                        </template>
-                        <div class="d-flex align-center">
-                          {{ manu.garmentType }}
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </template>
+                  <template v-else>
+                    <v-expansion-panel
+                      v-for="(item, index) in itemsByManufacturer"
+                      :key="index"
+                    >
+                      <v-expansion-panel-header @click="togglePanel(item)">
+                        <div>
+                          <span>{{ item.manufacturer }}</span>
                         </div>
-                        <div class="d-flex align-center ml-auto">
-                          <v-btn
-                            small
-                            icon
-                            @click="manu.quantity > 0 ? manu.quantity-- : null"
-                            :disabled="
-                              manu.quantity === 0 || manu.quantity == null
-                            "
-                          >
-                            <v-icon size="20">mdi-minus</v-icon>
-                          </v-btn>
-                          <v-btn
-                            small
-                            icon
-                            class="ml-2"
-                            @click="manu.quantity++"
-                          >
-                            <v-icon size="20">mdi-plus</v-icon>
-                          </v-btn>
-
-                          <input
-                            style=""
-                            class="custom-text-field ml-3 text-center grey--text text--darken-4"
-                            v-model="manu.quantity"
-                            type="text"
-                          />
+                      </v-expansion-panel-header>
+                      <v-expansion-panel-content class="mx-0 manf-panel">
+                        <!-- Mfr List -->
+                        <div
+                          v-for="(manu, manuIndex) in item.items"
+                          :key="manuIndex"
+                          class="d-flex align-center pl-3 pr-5 py-1 manf-row"
+                        >
+                          <template v-if="isGarmentShortcutEnabled">
+                            <v-btn
+                              small
+                              icon
+                              :loading="manu.isPinLoading"
+                              :disabled="manu.isPinLoading"
+                              @click="handleChangePinStatus(manu, index)"
+                              class="mr-3"
+                            >
+                              <v-icon size="17">
+                                {{
+                                  manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
+                                }}
+                              </v-icon>
+                            </v-btn>
+                          </template>
+                          <div class="d-flex align-center">
+                            {{ manu.garmentType }}
+                          </div>
+                          <div class="d-flex align-center ml-auto">
+                            <v-btn
+                              small
+                              icon
+                              @click="
+                                manu.quantity > 0 ? manu.quantity-- : null
+                              "
+                              :disabled="
+                                manu.quantity === 0 || manu.quantity == null
+                              "
+                            >
+                              <v-icon size="20">mdi-minus</v-icon>
+                            </v-btn>
+                            <v-btn
+                              small
+                              icon
+                              class="ml-2"
+                              @click="manu.quantity++"
+                            >
+                              <v-icon size="20">mdi-plus</v-icon>
+                            </v-btn>
+                            <input
+                              style=""
+                              class="custom-text-field ml-3 text-center grey--text text--darken-4"
+                              v-model="manu.quantity"
+                              type="text"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </v-expansion-panel-content>
-                  </v-expansion-panel>
-                </template>
-              </v-expansion-panels>
-            </v-card-text>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </template>
+                </v-expansion-panels>
+              </v-card-text>
+            </v-card>
           </v-tab-item>
 
           <!-- Reorder Tab -->
@@ -336,32 +354,18 @@
           <!-- Replicate Tab -->
           <v-tab-item value="replicate">
             <v-card-text class="pt-4 pl-8 pr-4">
-              <!-- feature not avail -->
-
-              <!-- feature avail -->
-
               <dialog-replicate
                 ref="replicateTab"
                 :order="order"
                 :isAddLimitReached="isAddLimitReached"
                 @update-replicate-garments="replicateGarments = $event"
+                :isReplicateCustomerGarment="isReplicateCustomerGarment"
               />
             </v-card-text>
           </v-tab-item>
         </v-tabs-items>
-      </template>
-      <!-- Else if no garments are available -->
-      <template v-else>
-        <v-card-text
-          class="mt-6 ml-4 notice-error error--text"
-          style="max-width: fit-content"
-        >
-          There are no garments to display. You must first add a manufacturer
-          and garments in the settings before they can be added to an order.
-        </v-card-text>
-      </template>
-    </v-card>
-
+      </v-tabs>
+    </template>
     <template v-slot:append>
       <v-sheet
         class="w-100 py-2"
@@ -446,6 +450,7 @@
         'ongoingCustomer',
         'isFreeTier',
         'garmentsCount',
+        'isReplicateCustomerGarment',
       ]),
       addLimit() {
         return 10 - this.garmentsCount;
@@ -980,6 +985,13 @@
     .v-slide-group__content {
       margin-left: 0;
     }
+    .v-tabs-bar {
+      margin-bottom: 0;
+    }
+  }
+  // keeps tab content from rolling up (shrinking) on transition
+  ::v-deep .v-window__container {
+    min-height: calc(100vh - 200px);
   }
 
   .manf-panel::v-deep {

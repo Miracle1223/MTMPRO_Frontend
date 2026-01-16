@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-text class="pa-0 pb-4">
       <!-- Premier Ad -->
-      <template v-if="isReplicateCustomerGarment">
+      <div v-show="isReplicateCustomerGarment">
         <v-card dark class="panel-shadow premier-banner-background px-1 pb-1">
           <v-card-title class="white--text">
             Garment Replication
@@ -12,8 +12,8 @@
           </v-card-title>
           <v-card-text class="white--text">
             <div style="color: rgba(255, 255, 255, 0.7)">
-              Replicate a garment from any customer's order history, using the
-              current customer's measurements.
+              Instantly replicate a garment and fabric from any customer's order
+              history, using the current customer's measurements.
             </div>
             <help-link theme="ad" path="123" />
 
@@ -30,7 +30,7 @@
               color="white"
               block
               class="primary--text text--darken-1 font-weight-bold"
-              href="/pricing"
+              href="/account?tab=billing"
               target="_blank"
             >
               View Features & Pricing
@@ -40,8 +40,8 @@
             </v-btn>
           </v-card-actions>
         </v-card>
-      </template>
-      <template v-else>
+      </div>
+      <div v-show="!isReplicateCustomerGarment">
         <!-- SECTION 1: SEARCH STATE -->
         <div v-if="!selectedCustomer" class="search-section">
           <div class="mb-4">
@@ -262,13 +262,12 @@
             </div>
           </div>
         </div>
-      </template>
+      </div>
     </v-card-text>
   </v-card>
 </template>
 
 <script>
-  import HelpLink from '@/components/help/HelpLink.vue';
   import DateSpan from '@/components/utility/DateSpan.vue';
   import { mapGetters } from 'vuex';
 
@@ -283,6 +282,10 @@
         type: Boolean,
         required: true,
       },
+      isReplicateCustomerGarment: {
+        type: Boolean,
+        required: false,
+      },
     },
     data() {
       return {
@@ -295,7 +298,7 @@
       };
     },
     computed: {
-      ...mapGetters(['storeId', 'isReplicateCustomerGarment']),
+      ...mapGetters(['storeId']),
       filteredCustomers() {
         if (!this.searchQuery) return [];
 
