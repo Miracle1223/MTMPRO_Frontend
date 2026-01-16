@@ -131,7 +131,8 @@
       },
       sortedStatuses() {
         // Sort by displayOrder (dividers included)
-        const sorted = this.storeStatuses.sort(
+        // Create a copy to avoid mutating Vuex store state
+        const sorted = [...this.storeStatuses].sort(
           (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
         );
         return sorted;
