@@ -1,6 +1,10 @@
 <template>
-  <v-card flat>
-    <v-card-text class="pa-0 pb-4">
+  <v-card
+    flat
+    style="max-height: calc(100vh - 118px)"
+    class="scrollable custom-scroll"
+  >
+    <v-card-text class="px-8 pt-8">
       <!-- Premier Ad -->
       <div v-show="isReplicateCustomerGarment">
         <v-card dark class="panel-shadow premier-banner-background px-1 pb-1">
