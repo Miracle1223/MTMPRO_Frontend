@@ -2,7 +2,7 @@
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
-    width="465"
+    width="500"
     class="elevation-10"
     app
     temporary
@@ -312,7 +312,7 @@
                                     <date-span :date="manu.createdDate" />
                                   </div>
                                   <!-- prettier-ignore -->
-                                  <div class="d-flex align-center caption" >{{ manu.manufacturer }}<span class="text-sep">·</span>{{ manu.garmentNumber }}
+                                  <div class="d-flex align-center caption reorder-subtext">{{ manu.manufacturer }}<span class="text-sep">·</span>{{ manu.garmentNumber }}
                                     </div>
                                   <div class="caption">
                                     {{ manu.fabricSource }}
@@ -345,11 +345,15 @@
                                   <input
                                     v-model="manu.quantity"
                                     class="custom-text-field"
-                                    :disabled="manu.isDisabled"
+                                    :class="{
+                                      'grey--text text--lighten-1':
+                                        manu.isDisabled,
+                                    }"
                                     flat
                                     solo
                                     hide-details
                                     dense
+                                    readonly
                                   />
                                   <v-btn
                                     small
@@ -811,7 +815,7 @@
               obj['manufacturer'] = ele.form.manufacturer.name;
               obj['manufacturer'] = ele.form.manufacturer.name;
               obj['isDisabled'] = ele.form.isDisabled;
-              obj['fabricSource'] = ele.fabricSource; //add
+              obj['fabricSource'] = ele.fabricSource;
               obj['fabricNumber'] = ele.fabricNumber;
               data.push(obj);
             }
@@ -832,7 +836,7 @@
                 createdDate: item.createdDate,
                 manufacturer: item.manufacturer,
                 isDisabled: item.isDisabled,
-                fabricSource: item.fabricSource, // Add this
+                fabricSource: item.fabricSource,
                 fabricNumber: item.fabricNumber,
                 quantity: 0,
               });
@@ -846,7 +850,7 @@
                     createdDate: item.createdDate,
                     manufacturer: item.manufacturer,
                     isDisabled: item.isDisabled,
-                    fabricSource: item.fabricSource, // Add this
+                    fabricSource: item.fabricSource,
                     fabricNumber: item.fabricNumber,
                     quantity: 0,
                   },
@@ -857,6 +861,8 @@
               delete item.garmentImage;
               delete item.createdDate;
               delete item.isDisabled;
+              delete item.fabricSource;
+              delete item.fabricNumber;
               output.push(item);
             }
           });
@@ -993,28 +999,10 @@
   };
 </script>
 <style scoped lang="scss">
-  @-moz-keyframes spin {
-    100% {
-      -moz-transform: rotate(360deg);
-    }
+  ::v-deep .reorder-subtext {
+    margin-top: -2px;
   }
 
-  @-webkit-keyframes spin {
-    100% {
-      -webkit-transform: rotate(360deg);
-    }
-  }
-
-  @keyframes spin {
-    100% {
-      -webkit-transform: rotate(360deg);
-      transform: rotate(360deg);
-    }
-  }
-
-  // .v-expansion-panel--active:not(:first-child) {
-  //   margin-bottom: 1px !important;
-  // }
   .v-chip.v-size--x-small.keyboard-hint::v-deep {
     color: white;
 
@@ -1146,5 +1134,8 @@
       border-bottom-left-radius: 6px !important;
       border-bottom-right-radius: 6px !important;
     }
+  }
+  nav::v-deep .v-navigation-drawer__content {
+    overflow-y: auto !important;
   }
 </style>
