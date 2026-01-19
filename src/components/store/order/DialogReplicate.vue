@@ -6,7 +6,7 @@
   >
     <v-card-text class="px-8 pt-8">
       <!-- Premier Ad -->
-      <div v-show="isReplicateCustomerGarment">
+      <div v-show="!isReplicateCustomerGarment">
         <v-card dark class="panel-shadow premier-banner-background px-1 pb-1">
           <v-card-title class="white--text">
             Garment Replication
@@ -45,7 +45,7 @@
           </v-card-actions>
         </v-card>
       </div>
-      <div v-show="!isReplicateCustomerGarment">
+      <div v-show="isReplicateCustomerGarment">
         <!-- SECTION 1: SEARCH STATE -->
         <div v-if="!selectedCustomer" class="search-section">
           <div class="mb-4">
@@ -79,8 +79,9 @@
                 <v-list-item
                   :key="customer.id"
                   @click="selectCustomer(customer)"
+                  selectable
                 >
-                  <v-list-item-avatar>
+                  <v-list-item-avatar class="my-1">
                     <div class="text-center">
                       <v-avatar
                         size="34"
