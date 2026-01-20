@@ -1,16 +1,86 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2">
-      Account Billing
-      <!-- <v-btn
-          small
-          icon
-          style="position: absolute; right: 20px; top: 16px"
-          @click="close"
-        >
-          <v-icon size="20">mdi-close</v-icon>
-        </v-btn> -->
-    </v-card-title>
+    <v-card-title class="pb-2">Account Billing</v-card-title>
+    <v-card-text>
+      <v-card>
+        <v-card-title>Plan Details</v-card-title>
+        <v-card-text>
+          <div>
+            Plan:
+            <b>Business</b>
+          </div>
+          <div class="text-body-2 mb-1">
+            Total number of seats. {{ permittedUsers }}
+          </div>
+          <!-- <div class="text-body-2 mb-1">
+            Total number of active users. {{ users.length }}
+          </div> -->
+          <div class="text-body-2 mb-1">
+            Multi-location services: {{ isMultiStoreEnabled }}
+          </div>
+          <div class="text-body-2">
+            Total number of locations.
+            <span v-if="isMultiStoreEnabled">
+              {{ permittedLocations }}
+            </span>
+            <span v-else class="grey--text">Not enabled</span>
+          </div>
+          <div>total: $375</div>
+          <div>Next billing date on [date formatted]</div>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn class="primary">Update Subscription</v-btn>
+        </v-card-actions>
+      </v-card>
+      <v-card>
+        <v-card-title>Billing Contact</v-card-title>
+        <v-card-text>
+          <div>Billing Contact</div>
+          <div>Email Address</div>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn class="primary">Update Subscription</v-btn>
+        </v-card-actions>
+      </v-card>
+      <v-card>
+        <v-card-title>Payment Methods</v-card-title>
+        <v-card-text>
+          <div>secured by stripe</div>
+          <v-row>
+            <v-col cols="12" md="4">
+              <v-card flat style="height: 100px; background-color: black">
+                Add card
+              </v-card>
+            </v-col>
+            <v-col cols="12" md="4">
+              <v-card flat style="height: 100px; border: 2px dashed grey">
+                Add card
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
+      <v-card>
+        <v-card-title>Billing History</v-card-title>
+        <v-card-text>
+          <v-list>
+            <v-list-item>
+              <v-list-item-content>
+                <v-list-item-title>Invoice #001</v-list-item-title>
+                <v-list-item-subtitle>Date: 01/01/2024</v-list-item-subtitle>
+              </v-list-item-content>
+              <v-list-item-content class="text-right">
+                <v-list-item-title>$125.00</v-list-item-title>
+                <v-list-item-subtitle>Status: Paid</v-list-item-subtitle>
+              </v-list-item-content>
+              <v-list-action>
+                <v-btn text small>Download</v-btn>
+              </v-list-action>
+            </v-list-item>
+          </v-list>
+        </v-card-text>
+      </v-card>
+    </v-card-text>
     <!-- <v-card-text>
       <div class="text-body-2 mb-1">
         Total number of seats. {{ permittedUsers }}
@@ -107,9 +177,6 @@
       ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
       permittedUsers() {
         return this.store?.permittedUsers || 0;
-      },
-      remainUsers() {
-        return this.permittedUsers - this.users.length;
       },
       permittedLocations() {
         return this.store?.permittedLocations || 0;
