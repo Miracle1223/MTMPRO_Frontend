@@ -32,6 +32,7 @@
           Replicate
         </v-tab>
       </v-tabs>
+      <v-divider></v-divider>
       <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
 
       <!-- If garments are available -->

@@ -58,10 +58,15 @@
             placeholder="Search Customers"
             prepend-inner-icon="mdi-magnify"
             outlined
-            hide-details
             class="mb-4"
             :loading="loadingCustomers"
             autofocus
+            :hint="
+              searchQuery.length && searchQuery.length < 3
+                ? 'Type 3 characters to search'
+                : ''
+            "
+            :hide-details="searchQuery.length >= 3"
           ></v-text-field>
 
           <!-- Placeholder if empty -->
@@ -111,9 +116,12 @@
             </v-list>
           </v-card>
 
-          <!-- No Results State -->
           <div
-            v-else-if="searchQuery && !loadingCustomers"
+            v-else-if="
+              searchQuery.length >= 3 &&
+              !loadingCustomers &&
+              filteredCustomers.length === 0
+            "
             class="text-center mt-4"
           >
             <span class="grey--text">No customers found.</span>
@@ -131,7 +139,7 @@
 
           <!-- Customer Profile Header -->
           <v-card outlined class="px-4 py-2 mb-6" style="border-radius: 6px">
-            <div class="caption mb-1">Viewing garments from</div>
+            <div class="caption mb-1">Viewing garments for</div>
             <div class="d-flex align-center">
               <v-avatar
                 size="34"
