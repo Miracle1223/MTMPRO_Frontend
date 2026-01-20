@@ -1,5 +1,14 @@
 <template>
   <div>
+    <!-- Timer Modal -->
+    <add-timer-modal
+      ref="timerModal"
+      :timers="form.timers || []"
+      @timer-added="onTimerAdded"
+      @modal-opened="timerModalOpen = true"
+      @modal-closed="onTimerModalClosed"
+    />
+
     <v-card flat>
       <v-card-title class="headline pb-2">Garment Statuses</v-card-title>
       <v-card-text class="pb-3">
@@ -176,13 +185,29 @@
                       {{ status.description }}
                     </div>
                     <div
-                      v-if="status.isTimer"
+                      v-if="status.isGlobalTimer"
                       class="caption text--secondary d-flex align-center mt-1"
                     >
                       <v-icon size="16" color="primary" class="mr-1">
                         mdi-timer-outline
                       </v-icon>
-                      <span>{{ status.timer }} days</span>
+                      <span>All Garments - {{ status.timer }} days</span>
+                    </div>
+                    <div
+                      v-else-if="status.timers && status.timers.length > 0"
+                      class="caption text--secondary d-flex align-center mt-1"
+                    >
+                      <v-icon size="16" color="primary" class="mr-1">
+                        mdi-timer-outline
+                      </v-icon>
+                      <span>
+                        {{ status.timers.length }} timer{{
+                          status.timers.length !== 1 ? 's' : ''
+                        }}
+                      </span>
+                      <span v-if="status.timers.length > 0" class="ml-1">
+                        - {{ status.timer }} days
+                      </span>
                     </div>
                   </div>
 
@@ -205,10 +230,11 @@
 
     <!-- Settings Drawer -->
     <v-navigation-drawer
-      v-model="drawerOpen"
+      v-model="drawerVisible"
       app
       right
       temporary
+      persistent
       width="400"
       class="pa-4"
     >
@@ -235,25 +261,85 @@
             @input="form.name = $event.trim()"
           />
 
-          <!-- Timer -->
-          <v-switch
-            v-model="form.isTimer"
-            label="Calendar Timer"
-            inset
-            dense
-            class="mt-4"
-          />
-          <v-text-field
-            v-if="form.isTimer"
-            v-model.number="form.timer"
-            type="number"
-            label="Timer Duration (days)"
-            min="1"
+          <!-- Timer Section -->
+          <v-subheader class="px-0 mt-6 mb-3">Timer Configuration</v-subheader>
+
+          <!-- Display global timer message -->
+          <v-card
+            v-if="form.isGlobalTimer"
+            flat
             outlined
-            dense
-            class="mt-2"
-            hide-details
-          />
+            class="mb-4 pa-3 bg-lighten"
+          >
+            <div class="d-flex align-center justify-space-between">
+              <div class="flex-grow-1">
+                <div class="caption">
+                  <span class="font-weight-medium">
+                    All Garments - {{ form.timer }} days
+                  </span>
+                </div>
+              </div>
+              <v-btn
+                small
+                text
+                icon
+                color="error"
+                @click="clearGlobalTimer()"
+                :disabled="loading"
+              >
+                <v-icon size="18">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </v-card>
+
+          <!-- Display existing timers -->
+          <v-card
+            v-else-if="form.timers && form.timers.length > 0"
+            flat
+            outlined
+            class="mb-4 pa-3 bg-lighten"
+          >
+            <div class="d-flex align-center justify-space-between mb-3">
+              <span class="font-weight-medium">Active Timers:</span>
+            </div>
+            <div
+              v-for="(timer, index) in form.timers"
+              :key="`timer-${timer.id || index}`"
+              class="d-flex align-center justify-space-between py-2 border-top"
+            >
+              <div class="flex-grow-1">
+                <div class="caption">
+                  <span class="font-weight-medium">
+                    {{ getTimerScopeLabel(timer) }}
+                  </span>
+                  <span class="text--secondary ml-2">
+                    {{ form.timer }} days
+                  </span>
+                </div>
+              </div>
+              <v-btn
+                small
+                text
+                icon
+                color="error"
+                @click="deleteTimer(index)"
+                :disabled="loading"
+              >
+                <v-icon size="18">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </v-card>
+
+          <v-btn
+            outlined
+            color="primary"
+            small
+            @click="openTimerModal()"
+            :disabled="!form.name.trim()"
+          >
+            <v-icon left size="16">mdi-plus</v-icon>
+            Add Timer
+          </v-btn>
 
           <!-- Color -->
           <v-subheader class="px-0 mt-6">Status Color</v-subheader>
@@ -313,6 +399,7 @@
   import { filters } from '@/utils/filters';
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
+  import AddTimerModal from './status/AddTimerModal.vue';
   // Import status service
   import * as statusService from '@/plugins/statusService';
 
@@ -320,22 +407,26 @@
     name: 'ManageStatus',
     components: {
       draggable,
+      AddTimerModal,
     },
     filters,
     data() {
       return {
         statuses: [],
-        drawerOpen: false,
+        drawerVisible: false,
+        timerModalOpen: false,
         editingStatus: null,
         form: {
           name: '',
           isVisible: true,
           isTimer: false,
+          isGlobalTimer: false,
           timer: 5,
           color: '#1976D2',
           description: '',
           displayOrder: 0,
           isSystemDefined: false,
+          timers: [],
         },
         loading: false,
         dragActive: false,
@@ -391,32 +482,97 @@
           return;
         }
         this.editingStatus = status;
+        // Initialize form with status data
         this.form = {
           name: status.name,
           isVisible: status.isVisible,
           isTimer: status.isTimer,
+          isGlobalTimer: status.isGlobalTimer || false,
           timer: status.timer || 5,
           color: status.color || '#1976D2',
           description: status.description || '',
           displayOrder: status.displayOrder,
           isSystemDefined: status.isSystemDefined || false,
+          timers: (status.timers || []).map((timer) => ({
+            ...timer,
+            statusId: status.id,
+          })),
         };
-        this.drawerOpen = true;
+        this.drawerVisible = true;
       },
 
+      getTimerScopeLabel(timer) {
+        // Determine scope based on which IDs are set
+        if (!timer.manufacturerId && !timer.garmentTypeId) {
+          return 'All garments';
+        } else if (timer.manufacturerId && !timer.garmentTypeId) {
+          return timer.manufacturerName || 'Unknown Manufacturer';
+        } else if (!timer.manufacturerId && timer.garmentTypeId) {
+          return timer.garmentTypeName || 'Unknown Garment Type';
+        } else {
+          // Both set
+          return `${timer.manufacturerName || 'Unknown'} - ${
+            timer.garmentTypeName || 'Unknown'
+          }`;
+        }
+      },
+
+      deleteTimer(timerIndex) {
+        if (!confirm('Are you sure you want to delete this timer?')) {
+          return;
+        }
+        // Remove timer from local array
+        this.form.timers.splice(timerIndex, 1);
+      },
+
+      clearGlobalTimer() {
+        if (!confirm('Are you sure you want to remove the global timer?')) {
+          return;
+        }
+        this.form.isGlobalTimer = false;
+        this.form.timer = 5;
+      },
+
+      onTimerAdded(timerData) {
+        // Handle isGlobalTimer
+        if (timerData.isGlobalTimer) {
+          this.form.isGlobalTimer = true;
+          this.form.isTimer = true;
+          this.form.timer = timerData.timerDays;
+          // Clear specific timers array when setting global timer
+          this.form.timers = [];
+        } else {
+          // Handle specific timers
+          this.form.isGlobalTimer = false;
+          this.form.isTimer = true;
+          // Initialize timers array if it doesn't exist
+          if (!this.form.timers) {
+            this.form.timers = [];
+          }
+          // Add statusId to the new timer so it knows which status it belongs to
+          // If creating new status, statusId will be set after status is saved
+          const timerWithStatusId = {
+            ...timerData,
+            statusId: this.editingStatus ? this.editingStatus.id : null, // null for new status, will be set on save
+          };
+          this.form.timers.push(timerWithStatusId);
+        }
+      },
       openAddDrawer() {
         this.editingStatus = null;
         this.form = {
           name: '',
           isVisible: true,
           isTimer: false,
+          isGlobalTimer: false,
           timer: 5,
           color: '#1976D2',
           description: '',
-          displayOrder: this.customStatuses.length,
+          displayOrder: 0,
           isSystemDefined: false,
+          timers: [], // Initialize empty timers array for new status
         };
-        this.drawerOpen = true;
+        this.drawerVisible = true;
       },
 
       async addDivider() {
@@ -449,8 +605,22 @@
       },
 
       closeDrawer() {
-        this.drawerOpen = false;
+        console.log('============closeDrawer');
+        this.drawerVisible = false;
         this.editingStatus = null;
+      },
+
+      openTimerModal() {
+        // Hide drawer temporarily while showing timer modal
+        this.drawerVisible = false;
+        // Open the timer modal
+        this.$refs.timerModal.open();
+      },
+
+      onTimerModalClosed() {
+        // When timer modal closes, restore the drawer
+        this.timerModalOpen = false;
+        this.drawerVisible = true;
       },
 
       toggleVisibility() {
@@ -500,15 +670,17 @@
         this.loading = true;
         try {
           if (this.editingStatus) {
-            // Update existing
+            // Update existing status with all changes including timers
             const updatedStatus = await this.updateStatus(this.storeId, {
               ...this.editingStatus,
               name: this.form.name,
               isVisible: this.form.isVisible,
               isTimer: this.form.isTimer,
+              isGlobalTimer: this.form.isGlobalTimer,
               timer: this.form.timer,
               color: this.form.color,
               description: this.form.description,
+              timers: this.form.timers || [], // Include timers in batch update
             });
             Object.assign(this.editingStatus, updatedStatus);
             this.$root.openSnackbar({
@@ -516,16 +688,18 @@
               color: 'info',
             });
           } else {
-            // Create new
+            // Create new status with timers
             const newStatus = await this.createStatus(this.storeId, {
               name: this.form.name.trim(),
               isVisible: this.form.isVisible,
               isTimer: this.form.isTimer,
+              isGlobalTimer: this.form.isGlobalTimer,
               timer: this.form.timer,
               color: this.form.color,
               description: this.form.description,
               isSystemDefined: false,
               displayOrder: this.form.displayOrder,
+              timers: this.form.timers || [], // Include timers in batch update for new status
             });
             this.statuses.push(newStatus);
             this.$root.openSnackbar({
