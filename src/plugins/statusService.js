@@ -23,7 +23,7 @@ export async function fetchStatuses(storeId) {
 /**
  * Create a new custom status
  * @param {number} storeId
- * @param {Object} statusData - { name, isVisible, isTimer, timer, color, description }
+ * @param {Object} statusData - { name, isVisible, isTimer, isGlobalTimer, timer, color, description, timers }
  * @returns {Promise<Object>}
  */
 export async function createStatus(storeId, statusData) {
@@ -33,6 +33,7 @@ export async function createStatus(storeId, statusData) {
       name: statusData.name,
       isVisible: statusData.isVisible,
       isTimer: statusData.isTimer,
+      isGlobalTimer: statusData.isGlobalTimer || false,
       timer: statusData.timer,
       color: statusData.color,
       description: statusData.description,
@@ -40,6 +41,19 @@ export async function createStatus(storeId, statusData) {
       displayOrder: statusData.displayOrder || 0,
       isDivider: statusData.isDivider || false,
     };
+
+    // Add timers array if not a global timer
+    if (
+      !statusData.isGlobalTimer &&
+      statusData.timers &&
+      statusData.timers.length > 0
+    ) {
+      payload.timers = statusData.timers.map((timer) => ({
+        manufacturerId: timer.manufacturerId,
+        garmentTypeId: timer.garmentTypeId,
+      }));
+    }
+
     const response = await this.$http.post(
       `/stores/statuses/${storeId}`,
       payload
@@ -54,7 +68,7 @@ export async function createStatus(storeId, statusData) {
 /**
  * Update an existing status
  * @param {number} storeId
- * @param {Object} statusData - Must include `id`
+ * @param {Object} statusData - Must include `id`, supports isGlobalTimer, timers
  * @returns {Promise<Object>}
  */
 export async function updateStatus(storeId, statusData) {
@@ -65,6 +79,7 @@ export async function updateStatus(storeId, statusData) {
       name: statusData.name,
       isVisible: statusData.isVisible,
       isTimer: statusData.isTimer,
+      isGlobalTimer: statusData.isGlobalTimer || false,
       timer: statusData.timer,
       color: statusData.color,
       description: statusData.description,
@@ -72,6 +87,19 @@ export async function updateStatus(storeId, statusData) {
       displayOrder: statusData.displayOrder,
       isDivider: statusData.isDivider || false,
     };
+
+    // Add timers array if not a global timer
+    if (
+      !statusData.isGlobalTimer &&
+      statusData.timers &&
+      statusData.timers.length > 0
+    ) {
+      payload.timers = statusData.timers.map((timer) => ({
+        manufacturerId: timer.manufacturerId,
+        garmentTypeId: timer.garmentTypeId,
+      }));
+    }
+
     const response = await this.$http.put(
       `/stores/statuses/${storeId}`,
       payload
@@ -97,6 +125,7 @@ export async function updateStatusOrder(storeId, statusData) {
       name: statusData.name,
       isVisible: statusData.isVisible,
       isTimer: statusData.isTimer,
+      isGlobalTimer: statusData.isGlobalTimer || false,
       timer: statusData.timer,
       color: statusData.color,
       description: statusData.description,
@@ -104,6 +133,19 @@ export async function updateStatusOrder(storeId, statusData) {
       displayOrder: statusData.displayOrder,
       isDivider: statusData.isDivider || false,
     };
+
+    // Add timers array if not a global timer
+    if (
+      !statusData.isGlobalTimer &&
+      statusData.timers &&
+      statusData.timers.length > 0
+    ) {
+      payload.timers = statusData.timers.map((timer) => ({
+        manufacturerId: timer.manufacturerId,
+        garmentTypeId: timer.garmentTypeId,
+      }));
+    }
+
     await this.$http.patch(`/stores/statuses/${storeId}`, payload);
   } catch (error) {
     console.error('Failed to update status order:', error);
