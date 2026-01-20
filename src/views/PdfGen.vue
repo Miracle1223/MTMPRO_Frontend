@@ -3114,7 +3114,6 @@
           ((this.garment.form && this.garment.form.compositeGarmentType) ||
             this.garment.garmentType === 'composite')
         ) {
-          debugger;
           const UDT = this.lockedData.filter(
             (el) =>
               el.type === 'DESIGN_OPTION' && el.inputType !== 'WRAP_SECTION'
