@@ -1,5 +1,14 @@
 <template>
   <div>
+    <!-- Timer Modal -->
+    <add-timer-modal
+      ref="timerModal"
+      :timers="form.timers || []"
+      @timer-added="onTimerAdded"
+      @modal-opened="timerModalOpen = true"
+      @modal-closed="onTimerModalClosed"
+    />
+
     <v-card flat>
       <v-card-title class="headline pb-2">Garment Statuses</v-card-title>
       <v-card-text class="pb-3">
@@ -65,131 +74,155 @@
         </div>
         <v-card width="600">
           <draggable
-            v-model="customStatusesForDrag"
+            :list="statuses"
             :disabled="!isCustomStatusEnabled"
             handle=".drag-handle"
             class="pa-0"
-            @end="onDragEnd"
+            animation="200"
+            @start="dragActive = true"
+            @end="
+              dragActive = false;
+              onDragEnd();
+            "
+            @change="updateStatusOrderOnChange"
             :clone="cloneItem"
             :ghost-class="'drag-placeholder'"
             :chosen-class="'drag-chosen'"
           >
-            <template v-for="status in customStatusesForDrag">
-              <!-- Divider Item -->
-              <div
-                v-if="status.isDivider"
-                :key="`cus-divider-${status.id}`"
-                class="divider-row d-flex align-center"
-              >
-                <!-- Drag Handle -->
-                <v-icon
-                  color="grey lighten-1"
-                  class="drag-handle"
-                  :class="{ 'opacity-30': !isCustomStatusEnabled }"
-                  style="
-                    cursor: grab;
-                    flex-shrink: 0;
-                    margin-right: 16px;
-                    font-size: 18px;
-                  "
+            <transition-group name="status" tag="div">
+              <div v-for="status in statuses" :key="status.id">
+                <!-- Divider Item -->
+                <div
+                  v-if="status.isDivider"
+                  class="divider-row d-flex align-center"
                 >
-                  mdi-drag-vertical
-                </v-icon>
-
-                <!-- Divider Label -->
-                <span
-                  class="divider-label text--disabled"
-                  style="flex-shrink: 0; margin-right: 16px"
-                >
-                  Divider
-                </span>
-
-                <!-- Divider Line -->
-                <div class="divider-line flex-grow-1"></div>
-
-                <!-- Remove Button -->
-
-                <v-btn
-                  class="ml-2"
-                  small
-                  @click="deleteStatus(status.id, status.name)"
-                  :disabled="!isCustomStatusEnabled"
-                >
-                  <v-icon left size="16">mdi-trash-can-outline</v-icon>
-                  Remove
-                </v-btn>
-              </div>
-
-              <!-- Regular Status Item -->
-              <div
-                v-else
-                :key="`cus-${status.id}`"
-                class="d-flex align-center py-3 px-4 my-1"
-                style="
-                  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-                  cursor: grab;
-                "
-              >
-                <!-- Drag Handle -->
-                <v-icon
-                  color="grey"
-                  class="drag-handle mr-3"
-                  :class="{ 'opacity-30': !isCustomStatusEnabled }"
-                  style="cursor: grab; flex-shrink: 0"
-                >
-                  mdi-drag-vertical
-                </v-icon>
-
-                <!-- Chip -->
-                <v-chip
-                  label
-                  :dark="status.isVisible == 1"
-                  :color="status.isVisible ? status.color : 'bg--dark'"
-                  class="mr-3"
-                  style="flex-shrink: 0"
-                >
-                  {{ status.name }}
-                  <span v-if="!status.isVisible" class="ml-1">(Hidden)</span>
-                </v-chip>
-
-                <!-- Description + Timer -->
-                <div class="flex-grow-1 ml-3">
-                  <div
-                    class="caption text--secondary ml-1 mr-1"
-                    v-if="status.description && status.isSystemDefined"
+                  <!-- Drag Handle -->
+                  <v-icon
+                    color="grey lighten-1"
+                    class="drag-handle"
+                    :class="{ 'opacity-30': !isCustomStatusEnabled }"
                     style="
-                      white-space: normal;
-                      word-break: break-word;
-                      max-width: 300px;
+                      cursor: grab;
+                      flex-shrink: 0;
+                      margin-right: 16px;
+                      font-size: 18px;
                     "
                   >
-                    <v-icon size="18" color="warning" class="mr-1">
-                      mdi-lightning-bolt
-                    </v-icon>
-                    {{ status.description }}
-                  </div>
-                  <div
-                    v-if="status.isTimer"
-                    class="caption text--secondary d-flex align-center mt-1"
+                    mdi-drag-vertical
+                  </v-icon>
+
+                  <!-- Divider Label -->
+                  <span
+                    class="divider-label text--disabled"
+                    style="flex-shrink: 0; margin-right: 16px"
                   >
-                    <v-icon size="16" color="primary" class="mr-1">
-                      mdi-timer-outline
-                    </v-icon>
-                    <span>{{ status.timer }} days</span>
-                  </div>
+                    Divider
+                  </span>
+
+                  <!-- Divider Line -->
+                  <div class="divider-line flex-grow-1"></div>
+
+                  <!-- Remove Button -->
+
+                  <v-btn
+                    class="ml-2"
+                    small
+                    @click="deleteStatus(status.id, status.name)"
+                    :disabled="!isCustomStatusEnabled"
+                  >
+                    <v-icon left size="16">mdi-trash-can-outline</v-icon>
+                    Remove
+                  </v-btn>
                 </div>
 
-                <!-- Settings Button -->
-                <v-btn
-                  small
-                  @click="openEditDrawer(status)"
-                  :disabled="!isCustomStatusEnabled"
+                <!-- Regular Status Item -->
+                <div
+                  v-else
+                  class="status-item d-flex align-center py-3 px-4 my-1"
+                  :class="{ 'drag-active': dragActive }"
+                  style="
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                    cursor: grab;
+                    transition: all 0.2s ease;
+                  "
                 >
-                  <v-icon left size="16">mdi-cog</v-icon>
-                  Settings
-                </v-btn>
+                  <!-- Drag Handle -->
+                  <v-icon
+                    color="grey"
+                    class="drag-handle mr-3"
+                    :class="{ 'opacity-30': !isCustomStatusEnabled }"
+                    style="cursor: grab; flex-shrink: 0"
+                  >
+                    mdi-drag-vertical
+                  </v-icon>
+
+                  <!-- Chip -->
+                  <v-chip
+                    label
+                    :dark="status.isVisible == 1"
+                    :color="status.isVisible ? status.color : 'bg--dark'"
+                    class="mr-3"
+                    style="flex-shrink: 0"
+                  >
+                    {{ status.name }}
+                    <span v-if="!status.isVisible" class="ml-1">(Hidden)</span>
+                  </v-chip>
+
+                  <!-- Description + Timer -->
+                  <div class="flex-grow-1 ml-3">
+                    <div
+                      class="caption text--secondary ml-1 mr-1"
+                      v-if="status.description && status.isSystemDefined"
+                      style="
+                        white-space: normal;
+                        word-break: break-word;
+                        max-width: 300px;
+                      "
+                    >
+                      <v-icon size="18" color="warning" class="mr-1">
+                        mdi-lightning-bolt
+                      </v-icon>
+                      {{ status.description }}
+                    </div>
+                    <div
+                      v-if="status.isGlobalTimer"
+                      class="caption text--secondary d-flex align-center mt-1"
+                    >
+                      <v-icon size="16" color="primary" class="mr-1">
+                        mdi-timer-outline
+                      </v-icon>
+                      <span>All Garments - {{ status.timer }} days</span>
+                    </div>
+                    <div
+                      v-else-if="status.timers && status.timers.length > 0"
+                      class="caption text--secondary d-flex align-center mt-1"
+                    >
+                      <v-icon size="16" color="primary" class="mr-1">
+                        mdi-timer-outline
+                      </v-icon>
+                      <span>
+                        {{ status.timers.length }} timer{{
+                          status.timers.length !== 1 ? 's' : ''
+                        }}
+                      </span>
+                      <span v-if="status.timers.length > 0" class="ml-1">
+                        - {{ status.timer }} days
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Settings Button -->
+                  <v-btn
+                    small
+                    @click="openEditDrawer(status)"
+                    :disabled="!isCustomStatusEnabled"
+                  >
+                    <v-icon left size="16">mdi-cog</v-icon>
+                    Settings
+                  </v-btn>
+                </div>
               </div>
-            </template>
+            </transition-group>
           </draggable>
         </v-card>
       </v-card-text>
@@ -197,10 +230,11 @@
 
     <!-- Settings Drawer -->
     <v-navigation-drawer
-      v-model="drawerOpen"
+      v-model="drawerVisible"
       app
       right
       temporary
+      persistent
       width="400"
       class="pa-4"
     >
@@ -212,56 +246,100 @@
         <v-card-text>
           <!-- Status Info Messages -->
           <div v-if="form.isSystemDefined" class="mb-4">
-            <div>This is a default system status that can only be hidden.</div>
-          </div>
-          <div
-            v-else-if="editingStatus && editingStatus.garmentCount > 0"
-            class="mb-4"
-          >
             <div>
-              This status is applied to
-              {{ editingStatus.garmentCount }} garment{{
-                editingStatus.garmentCount !== 1 ? 's' : ''
-              }}
-              and cannot be deleted. A status can only be deleted if it is not
-              applied to any garments.
+              This name cannot be edited because this is a system status.
             </div>
           </div>
-
           <!-- Name -->
-          <div v-if="form.isSystemDefined" class="py-3">
-            <label class="caption text--secondary">Status Name</label>
-            <div class="mt-1">{{ form.name }}</div>
-          </div>
           <v-text-field
-            v-else
             v-model="form.name"
             label="Status Name"
             required
             outlined
             dense
+            :disabled="form.isSystemDefined"
             @input="form.name = $event.trim()"
           />
 
-          <!-- Timer -->
-          <v-switch
-            v-model="form.isTimer"
-            label="Calendar Timer"
-            inset
-            dense
-            class="mt-4"
-          />
-          <v-text-field
-            v-if="form.isTimer"
-            v-model.number="form.timer"
-            type="number"
-            label="Timer Duration (days)"
-            min="1"
+          <!-- Timer Section -->
+          <v-subheader class="px-0 mt-6 mb-3">Timer Configuration</v-subheader>
+
+          <!-- Display global timer message -->
+          <v-card
+            v-if="form.isGlobalTimer"
+            flat
             outlined
-            dense
-            class="mt-2"
-            hide-details
-          />
+            class="mb-4 pa-3 bg-lighten"
+          >
+            <div class="d-flex align-center justify-space-between">
+              <div class="flex-grow-1">
+                <div class="caption">
+                  <span class="font-weight-medium">
+                    All Garments - {{ form.timer }} days
+                  </span>
+                </div>
+              </div>
+              <v-btn
+                small
+                text
+                icon
+                color="error"
+                @click="clearGlobalTimer()"
+                :disabled="loading"
+              >
+                <v-icon size="18">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </v-card>
+
+          <!-- Display existing timers -->
+          <v-card
+            v-else-if="form.timers && form.timers.length > 0"
+            flat
+            outlined
+            class="mb-4 pa-3 bg-lighten"
+          >
+            <div class="d-flex align-center justify-space-between mb-3">
+              <span class="font-weight-medium">Active Timers:</span>
+            </div>
+            <div
+              v-for="(timer, index) in form.timers"
+              :key="`timer-${timer.id || index}`"
+              class="d-flex align-center justify-space-between py-2 border-top"
+            >
+              <div class="flex-grow-1">
+                <div class="caption">
+                  <span class="font-weight-medium">
+                    {{ getTimerScopeLabel(timer) }}
+                  </span>
+                  <span class="text--secondary ml-2">
+                    {{ form.timer }} days
+                  </span>
+                </div>
+              </div>
+              <v-btn
+                small
+                text
+                icon
+                color="error"
+                @click="deleteTimer(index)"
+                :disabled="loading"
+              >
+                <v-icon size="18">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </v-card>
+
+          <v-btn
+            outlined
+            color="primary"
+            small
+            @click="openTimerModal()"
+            :disabled="!form.name.trim()"
+          >
+            <v-icon left size="16">mdi-plus</v-icon>
+            Add Timer
+          </v-btn>
 
           <!-- Color -->
           <v-subheader class="px-0 mt-6">Status Color</v-subheader>
@@ -271,13 +349,13 @@
         <v-card-actions>
           <!-- Remove Button - Only show if not system defined AND garment count is 0 -->
           <v-btn
-            v-if="
-              !form.isSystemDefined &&
-              (!editingStatus || editingStatus.garmentCount == 0)
-            "
             text
             color="error"
             @click="deleteStatus(editingStatus.id, form.name)"
+            :disabled="
+              form.isSystemDefined ||
+              (editingStatus && editingStatus.garmentCount > 0)
+            "
           >
             <v-icon left color="error" size="18">mdi-trash-can-outline</v-icon>
             Remove
@@ -292,6 +370,26 @@
           <v-btn text @click="closeDrawer">Cancel</v-btn>
           <v-btn color="primary" @click="saveStatus">Save</v-btn>
         </v-card-actions>
+        <v-card-text>
+          <div v-if="form.isSystemDefined" class="mb-4">
+            <div>
+              This status cannot be deleted because it is a system status.
+            </div>
+          </div>
+          <div
+            v-else-if="editingStatus && editingStatus.garmentCount > 0"
+            class="mb-4"
+          >
+            <div>
+              This status is applied to
+              {{ editingStatus.garmentCount }} garment{{
+                editingStatus.garmentCount !== 1 ? 's' : ''
+              }}
+              and cannot be deleted. A status can only be deleted if it is not
+              applied to any garments.
+            </div>
+          </div>
+        </v-card-text>
       </v-card>
     </v-navigation-drawer>
   </div>
@@ -301,6 +399,7 @@
   import { filters } from '@/utils/filters';
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
+  import AddTimerModal from './status/AddTimerModal.vue';
   // Import status service
   import * as statusService from '@/plugins/statusService';
 
@@ -308,24 +407,29 @@
     name: 'ManageStatus',
     components: {
       draggable,
+      AddTimerModal,
     },
     filters,
     data() {
       return {
         statuses: [],
-        drawerOpen: false,
+        drawerVisible: false,
+        timerModalOpen: false,
         editingStatus: null,
         form: {
           name: '',
           isVisible: true,
           isTimer: false,
+          isGlobalTimer: false,
           timer: 5,
           color: '#1976D2',
           description: '',
           displayOrder: 0,
           isSystemDefined: false,
+          timers: [],
         },
         loading: false,
+        dragActive: false,
       };
     },
     computed: {
@@ -338,15 +442,6 @@
         'isAutoUpdateFabricPO',
         'isCustomStatusEnabled',
       ]),
-
-      customStatusesForDrag: {
-        get() {
-          return this.statuses;
-        },
-        set(newOrder) {
-          this.statuses = newOrder;
-        },
-      },
     },
     async created() {
       await this.loadStatuses();
@@ -387,32 +482,97 @@
           return;
         }
         this.editingStatus = status;
+        // Initialize form with status data
         this.form = {
           name: status.name,
           isVisible: status.isVisible,
           isTimer: status.isTimer,
+          isGlobalTimer: status.isGlobalTimer || false,
           timer: status.timer || 5,
           color: status.color || '#1976D2',
           description: status.description || '',
           displayOrder: status.displayOrder,
           isSystemDefined: status.isSystemDefined || false,
+          timers: (status.timers || []).map((timer) => ({
+            ...timer,
+            statusId: status.id,
+          })),
         };
-        this.drawerOpen = true;
+        this.drawerVisible = true;
       },
 
+      getTimerScopeLabel(timer) {
+        // Determine scope based on which IDs are set
+        if (!timer.manufacturerId && !timer.garmentTypeId) {
+          return 'All garments';
+        } else if (timer.manufacturerId && !timer.garmentTypeId) {
+          return timer.manufacturerName || 'Unknown Manufacturer';
+        } else if (!timer.manufacturerId && timer.garmentTypeId) {
+          return timer.garmentTypeName || 'Unknown Garment Type';
+        } else {
+          // Both set
+          return `${timer.manufacturerName || 'Unknown'} - ${
+            timer.garmentTypeName || 'Unknown'
+          }`;
+        }
+      },
+
+      deleteTimer(timerIndex) {
+        if (!confirm('Are you sure you want to delete this timer?')) {
+          return;
+        }
+        // Remove timer from local array
+        this.form.timers.splice(timerIndex, 1);
+      },
+
+      clearGlobalTimer() {
+        if (!confirm('Are you sure you want to remove the global timer?')) {
+          return;
+        }
+        this.form.isGlobalTimer = false;
+        this.form.timer = 5;
+      },
+
+      onTimerAdded(timerData) {
+        // Handle isGlobalTimer
+        if (timerData.isGlobalTimer) {
+          this.form.isGlobalTimer = true;
+          this.form.isTimer = true;
+          this.form.timer = timerData.timerDays;
+          // Clear specific timers array when setting global timer
+          this.form.timers = [];
+        } else {
+          // Handle specific timers
+          this.form.isGlobalTimer = false;
+          this.form.isTimer = true;
+          // Initialize timers array if it doesn't exist
+          if (!this.form.timers) {
+            this.form.timers = [];
+          }
+          // Add statusId to the new timer so it knows which status it belongs to
+          // If creating new status, statusId will be set after status is saved
+          const timerWithStatusId = {
+            ...timerData,
+            statusId: this.editingStatus ? this.editingStatus.id : null, // null for new status, will be set on save
+          };
+          this.form.timers.push(timerWithStatusId);
+        }
+      },
       openAddDrawer() {
         this.editingStatus = null;
         this.form = {
           name: '',
           isVisible: true,
           isTimer: false,
+          isGlobalTimer: false,
           timer: 5,
           color: '#1976D2',
           description: '',
-          displayOrder: this.customStatuses.length,
+          displayOrder: 0,
           isSystemDefined: false,
+          timers: [], // Initialize empty timers array for new status
         };
-        this.drawerOpen = true;
+        this.drawerVisible = true;
       },
 
       async addDivider() {
@@ -445,8 +605,22 @@
       },
 
       closeDrawer() {
-        this.drawerOpen = false;
+        console.log('============closeDrawer');
+        this.drawerVisible = false;
         this.editingStatus = null;
+      },
+
+      openTimerModal() {
+        // Hide drawer temporarily while showing timer modal
+        this.drawerVisible = false;
+        // Open the timer modal
+        this.$refs.timerModal.open();
+      },
+
+      onTimerModalClosed() {
+        // When timer modal closes, restore the drawer
+        this.timerModalOpen = false;
+        this.drawerVisible = true;
       },
 
       toggleVisibility() {
@@ -496,15 +670,17 @@
         this.loading = true;
         try {
           if (this.editingStatus) {
-            // Update existing
+            // Update existing status with all changes including timers
             const updatedStatus = await this.updateStatus(this.storeId, {
               ...this.editingStatus,
               name: this.form.name,
               isVisible: this.form.isVisible,
               isTimer: this.form.isTimer,
+              isGlobalTimer: this.form.isGlobalTimer,
               timer: this.form.timer,
               color: this.form.color,
               description: this.form.description,
+              timers: this.form.timers || [], // Include timers in batch update
             });
             Object.assign(this.editingStatus, updatedStatus);
             this.$root.openSnackbar({
@@ -512,16 +688,18 @@
               color: 'info',
             });
           } else {
-            // Create new
+            // Create new status with timers
             const newStatus = await this.createStatus(this.storeId, {
               name: this.form.name.trim(),
               isVisible: this.form.isVisible,
               isTimer: this.form.isTimer,
+              isGlobalTimer: this.form.isGlobalTimer,
               timer: this.form.timer,
               color: this.form.color,
               description: this.form.description,
               isSystemDefined: false,
               displayOrder: this.form.displayOrder,
+              timers: this.form.timers || [], // Include timers in batch update for new status
             });
             this.statuses.push(newStatus);
             this.$root.openSnackbar({
@@ -541,15 +719,17 @@
         }
       },
 
-      async onDragEnd(event) {
+      updateStatusOrderOnChange() {
+        // Update displayOrder for each status based on current position
+        this.statuses.forEach((status, index) => {
+          status.displayOrder = index;
+        });
+      },
+
+      async onDragEnd() {
         // Only sync order if there are custom statuses
         if (this.statuses.length > 0) {
           try {
-            // Update displayOrder for each status based on new position
-            this.statuses.forEach((status, index) => {
-              status.displayOrder = index;
-            });
-
             // Send all updates to the API
             const updatePromises = this.statuses.map((status) =>
               this.updateStatusOrder(this.storeId, status)
@@ -586,26 +766,46 @@
 
   /* Drag placeholder: gray striped */
   .drag-placeholder {
-    background: repeating-linear-gradient(
-      45deg,
-      #f0f0f0,
-      #f0f0f0 10px,
-      #e0e0e0 10px,
-      #e0e0e0 20px
+    background: linear-gradient(
+      135deg,
+      #ddd 7.14%,
+      #fcfcfc 7.14%,
+      #fcfcfc 50%,
+      #ddd 50%,
+      #ddd 57.14%,
+      #fcfcfc 57.14%,
+      #fcfcfc 100%
     ) !important;
-    border: 2px dashed #ccc !important;
-    opacity: 0.8 !important;
+    background-size: 9.9px 9.9px !important;
+    opacity: 1 !important;
     box-shadow: none !important;
+    border: none !important;
   }
 
-  /* Original item while dragging */
+  /* Item being dragged - with shadow effect */
   .drag-chosen {
-    opacity: 0.5 !important;
+    opacity: 1 !important;
+    background-color: #fff !important;
+    border-radius: 4px;
+    z-index: 999;
+    -webkit-box-shadow:
+      0 0 0 2px #1976d2,
+      rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
+      rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
+    box-shadow:
+      0 0 0 2px #1976d2,
+      rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
+      rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
   }
 
   /* Hover effect */
   div[dusk='custom-status-row'] {
     transition: background-color 0.2s ease;
+  }
+
+  /* Status item during drag */
+  .status-item.drag-active {
+    background-color: rgba(0, 0, 0, 0.02);
   }
 
   /* Divider Row Styles */
@@ -632,5 +832,21 @@
     height: 1px;
     background: linear-gradient(to right, #ccc, #999, #ccc);
     min-width: 50px;
+  }
+
+  /* Transition animations for smooth reordering */
+  .status-enter-active,
+  .status-leave-active {
+    transition: all 0.3s ease;
+  }
+
+  .status-enter,
+  .status-leave-to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  .status-move {
+    transition: transform 0.3s ease;
   }
 </style>
