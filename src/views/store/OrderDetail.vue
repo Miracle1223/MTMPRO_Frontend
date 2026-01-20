@@ -2603,7 +2603,7 @@
 
             obj['garmentImage'] = el.garmentImage;
             obj['garmentStatus'] = el.garmentStatus;
-            obj['needBy'] = el.expected_by;
+            obj['needBy'] = el.retNeedByDate;
             obj['priority'] = el.priority;
             obj['action'] = false;
             obj['action_po'] = false;
