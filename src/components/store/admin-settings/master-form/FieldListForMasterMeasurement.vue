@@ -1002,7 +1002,6 @@
         }
       },
       async handleUpdateSectionOrder() {
-        debugger;
         const vm = this;
         try {
           vm.isDeleting = true;
