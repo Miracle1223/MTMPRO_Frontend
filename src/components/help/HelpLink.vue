@@ -1,17 +1,22 @@
 <template>
   <div class="d-inline-block">
     <a
-      href="#"
       @click.prevent="siteGateLink(path)"
-      :title="title || text"
-      :aria-label="title || text"
       class="underline hover-links"
+      :class="theme === 'ad' ? 'ad-link-color' : ''"
       rel="noopener"
     >
       <span v-if="text">Learn more about {{ text }}</span>
       <span v-else>Learn more</span>
     </a>
-    <v-icon size="15" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+    <v-icon
+      size="15"
+      color="grey"
+      style="margin-left: 6px"
+      :class="theme === 'ad' ? 'ad-icon-color' : ''"
+    >
+      mdi-open-in-new
+    </v-icon>
   </div>
 </template>
 
@@ -28,7 +33,9 @@
       },
       text: {
         type: String,
-        default: 'this',
+      },
+      theme: {
+        type: String,
       },
       title: {
         type: String,
@@ -42,4 +49,11 @@
   };
 </script>
 
-<style scoped></style>
+<style scoped>
+  .ad-link-color {
+    color: #78c2d9 !important;
+  }
+  .ad-icon-color {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+</style>
