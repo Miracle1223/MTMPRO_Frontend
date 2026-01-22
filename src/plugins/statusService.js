@@ -152,3 +152,24 @@ export async function updateStatusOrder(storeId, statusData) {
     throw error;
   }
 }
+
+/**
+ * Batch update display order for multiple statuses - OPTIMIZED
+ * Sends only id and displayOrder to minimize payload size
+ * @param {number} storeId
+ * @param {Array} orderUpdates - Array of { id, displayOrder }
+ * @returns {Promise<void>}
+ */
+export async function updateStatusOrderBatch(storeId, orderUpdates) {
+  try {
+    const payload = {
+      storeId,
+      updates: orderUpdates,
+    };
+
+    await this.$http.patch(`/stores/statuses/${storeId}/batch-order`, payload);
+  } catch (error) {
+    console.error('Failed to batch update status order:', error);
+    throw error;
+  }
+}

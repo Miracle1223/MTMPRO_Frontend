@@ -72,22 +72,23 @@
             Add Divider
           </v-btn>
         </div>
-        <v-card width="600">
+        <v-card width="600" class="status-list-container">
           <draggable
             :list="statuses"
             :disabled="!isCustomStatusEnabled"
             handle=".drag-handle"
-            class="pa-0"
+            class="pa-0 status-drag-list"
+            :class="{ 'drag-cursor': dragActive }"
             animation="200"
+            v-bind="{ animation: 200, scroll: true }"
+            force-fallback="true"
+            move-class=""
             @start="dragActive = true"
             @end="
               dragActive = false;
+              updateStatusOrderOnChange();
               onDragEnd();
             "
-            @change="updateStatusOrderOnChange"
-            :clone="cloneItem"
-            :ghost-class="'drag-placeholder'"
-            :chosen-class="'drag-chosen'"
           >
             <transition-group name="status" tag="div">
               <div v-for="status in statuses" :key="status.id">
@@ -98,14 +99,14 @@
                 >
                   <!-- Drag Handle -->
                   <v-icon
-                    color="grey lighten-1"
-                    class="drag-handle"
+                    color="grey"
+                    class="drag-handle handle-move"
                     :class="{ 'opacity-30': !isCustomStatusEnabled }"
                     style="
-                      cursor: grab;
                       flex-shrink: 0;
                       margin-right: 16px;
                       font-size: 18px;
+                      transition: color 200ms ease;
                     "
                   >
                     mdi-drag-vertical
@@ -138,20 +139,15 @@
                 <!-- Regular Status Item -->
                 <div
                   v-else
-                  class="status-item d-flex align-center py-3 px-4 my-1"
+                  class="status-item d-flex align-center"
                   :class="{ 'drag-active': dragActive }"
-                  style="
-                    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-                    cursor: grab;
-                    transition: all 0.2s ease;
-                  "
                 >
                   <!-- Drag Handle -->
                   <v-icon
                     color="grey"
-                    class="drag-handle mr-3"
+                    class="drag-handle handle-move mr-3"
                     :class="{ 'opacity-30': !isCustomStatusEnabled }"
-                    style="cursor: grab; flex-shrink: 0"
+                    style="flex-shrink: 0; transition: color 200ms ease"
                   >
                     mdi-drag-vertical
                   </v-icon>
@@ -171,18 +167,25 @@
                   <!-- Description + Timer -->
                   <div class="flex-grow-1 ml-3">
                     <div
-                      class="caption text--secondary ml-1 mr-1"
-                      v-if="status.description && status.isSystemDefined"
+                      v-if="status.isSystemDefined"
+                      class="caption text--secondary ml-1 mr-1 d-flex align-center"
                       style="
                         white-space: normal;
                         word-break: break-word;
                         max-width: 300px;
                       "
                     >
-                      <v-icon size="18" color="warning" class="mr-1">
+                      <v-icon
+                        size="18"
+                        color="warning"
+                        class="mr-1"
+                        style="flex-shrink: 0"
+                      >
                         mdi-lightning-bolt
                       </v-icon>
-                      {{ status.description }}
+                      <span v-if="status.description">
+                        {{ status.description }}
+                      </span>
                     </div>
                     <div
                       v-if="status.isGlobalTimer"
@@ -461,6 +464,14 @@
         return statusService.updateStatusOrder.call(this, storeId, data);
       },
 
+      updateStatusOrderBatch(storeId, orderUpdates) {
+        return statusService.updateStatusOrderBatch.call(
+          this,
+          storeId,
+          orderUpdates
+        );
+      },
+
       async loadStatuses() {
         try {
           this.statuses = await this.fetchStatuses(this.storeId);
@@ -730,11 +741,14 @@
         // Only sync order if there are custom statuses
         if (this.statuses.length > 0) {
           try {
-            // Send all updates to the API
-            const updatePromises = this.statuses.map((status) =>
-              this.updateStatusOrder(this.storeId, status)
-            );
-            await Promise.all(updatePromises);
+            // Create a lean payload with only id and displayOrder
+            const statusOrderUpdates = this.statuses.map((status) => ({
+              id: status.id,
+              displayOrder: status.displayOrder,
+            }));
+
+            // Send batch update with minimal data
+            await this.updateStatusOrderBatch(this.storeId, statusOrderUpdates);
 
             this.$root.openSnackbar({
               message: 'Status order updated',
@@ -755,17 +769,30 @@
 </script>
 
 <style scoped lang="scss">
-  .list-table {
+  .status-list-container {
     border-radius: 8px;
     overflow: hidden;
   }
 
-  .opacity-30 {
-    opacity: 0.3 !important;
+  .status-drag-list {
+    cursor: grab;
+    transition: cursor 0.2s ease;
   }
 
-  /* Drag placeholder: gray striped */
-  .drag-placeholder {
+  .status-drag-list.drag-cursor {
+    cursor: ns-resize !important;
+  }
+
+  /* List container cursor feedback - FormBuilder pattern */
+  .v-list.drag-cursor {
+    cursor: ns-resize !important;
+  }
+
+  /* Drag placeholder: gray striped pattern - EXACT match from FormBuilder */
+  .sortable-ghost {
+    border-radius: 0;
+    box-shadow: none !important;
+    border: none !important;
     background: linear-gradient(
       135deg,
       #ddd 7.14%,
@@ -777,76 +804,174 @@
       #fcfcfc 100%
     ) !important;
     background-size: 9.9px 9.9px !important;
-    opacity: 1 !important;
-    box-shadow: none !important;
-    border: none !important;
+
+    /* Hide all children content in placeholder */
+    * {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
   }
 
-  /* Item being dragged - with shadow effect */
-  .drag-chosen {
+  /* Item being dragged - EXACT match from FormBuilder */
+  .sortable-chosen::v-deep {
     opacity: 1 !important;
     background-color: #fff !important;
     border-radius: 4px;
     z-index: 999;
     -webkit-box-shadow:
-      0 0 0 2px #1976d2,
+      0 0 0 2px var(--v-primary-base),
       rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
       rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
     box-shadow:
-      0 0 0 2px #1976d2,
+      0 0 0 2px var(--v-primary-base),
       rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
       rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
+
+    /* Hide other interactive elements, keep handle visible */
+    .v-btn {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .handle-move {
+      opacity: 1 !important;
+      visibility: visible;
+      color: black !important;
+    }
+
+    /* Maintain chip visibility during drag */
+    .v-chip {
+      opacity: 1 !important;
+    }
   }
 
-  /* Hover effect */
-  div[dusk='custom-status-row'] {
-    transition: background-color 0.2s ease;
+  /* Handle hover effect - EXACT behavior from FormBuilder */
+  .handle-move {
+    cursor: ns-resize;
+    -moz-cursor: ns-resize;
+    -webkit-cursor: ns-resize;
+    transition: none;
+    visibility: hidden;
+    flex-shrink: 0;
+
+    &:hover {
+      color: black !important;
+    }
   }
 
-  /* Status item during drag */
-  .status-item.drag-active {
-    background-color: rgba(0, 0, 0, 0.02);
+  /* Show handle on item hover - FormBuilder pattern with visibility toggle */
+  .status-item:hover .handle-move,
+  .divider-row:hover .handle-move {
+    visibility: visible;
+    color: grey !important;
   }
 
-  /* Divider Row Styles */
+  /* Handle visibility in disabled state */
+  .handle-move.opacity-30 {
+    opacity: 0.3 !important;
+  }
+
+  /* Status item - FormBuilder card styling */
+  .status-item {
+    padding: 12px 16px;
+    min-height: 48px;
+    height: auto;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    cursor: grab;
+    border-radius: 0;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    &.drag-active {
+      background: rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  /* Hide elements during drag - FormBuilder pattern */
+  .sortable-drag {
+    .v-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* Divider Row Styles - FormBuilder pattern */
   .divider-row {
     padding: 12px 16px;
     background-color: transparent;
     border: none;
     margin: 6px 0;
-    min-height: 40px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
     cursor: grab;
-  }
+    transition: all 200ms ease;
 
-  .divider-row:hover {
-    background-color: rgba(0, 0, 0, 0.02);
+    &:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
   }
 
   .divider-label {
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.5px;
+    color: rgba(0, 0, 0, 0.54);
   }
 
   .divider-line {
     height: 1px;
-    background: linear-gradient(to right, #ccc, #999, #ccc);
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.08),
+      rgba(0, 0, 0, 0.16),
+      rgba(0, 0, 0, 0.08)
+    );
     min-width: 50px;
   }
 
-  /* Transition animations for smooth reordering */
-  .status-enter-active,
-  .status-leave-active {
-    transition: all 0.3s ease;
+  /* Transition animations - EXACT match from FormBuilder */
+  .status-enter-active {
+    transition: all 1.5s ease;
+    transition-delay: 0.1s;
   }
 
-  .status-enter,
+  .status-leave-active {
+    transition: none;
+  }
+
+  .status-enter {
+    opacity: 1;
+    background-color: var(--v-primary-base);
+  }
+
+  /* Keep the existing timing from .status-enter-active */
+  .status-enter-active .status-item {
+    transition: background-color 1.5s ease;
+    transition-delay: 0.1s;
+  }
+
+  /* Start new rows with a filled background on the actual card row */
+  .status-enter .status-item {
+    background-color: var(--v-primary-base);
+  }
+
+  /* Fade back to the normal card color (white) - FormBuilder pattern */
+  .status-enter-to .status-item {
+    background-color: #fff !important;
+  }
+
+  .status-enter-to {
+    opacity: 1;
+    background-color: transparent;
+  }
+
   .status-leave-to {
     opacity: 0;
-    transform: translateX(-20px);
-  }
-
-  .status-move {
-    transition: transform 0.3s ease;
+    transform: scaleY(0);
+    transform-origin: top;
   }
 </style>
