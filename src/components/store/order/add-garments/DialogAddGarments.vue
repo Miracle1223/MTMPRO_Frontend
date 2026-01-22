@@ -398,7 +398,7 @@
 
         <!-- Replicate Tab -->
         <v-tab-item value="replicate">
-          <dialog-replicate
+          <replicate-garments
             ref="replicateTab"
             :order="order"
             :isAddLimitReached="isAddLimitReached"
@@ -442,7 +442,7 @@
 <script lang="ts">
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
-  import DialogReplicate from './DialogReplicate.vue';
+  import ReplicateGarments from './ReplicateGarments.vue';
   import DateSpan from '@/components/utility/DateSpan.vue';
   export default {
     props: {
@@ -569,7 +569,7 @@
       },
     },
     components: {
-      DialogReplicate,
+      ReplicateGarments,
       DateSpan,
     },
     methods: {
