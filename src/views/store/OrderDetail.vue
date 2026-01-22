@@ -1137,6 +1137,7 @@
         hardreload: true,
         linearLoading: 0,
         loadCards: false,
+        isInitialLoad: true,
         isFocused: false,
         lockedData: {
           garmentTypeName: null,
@@ -1513,7 +1514,6 @@
       },
       async fetchOrders() {
         const vm = this;
-        vm.loadCards = true;
         // const orderId = parseInt(localStorage.getItem("orderId"));
         try {
           const resp = await vm.$http.get(
@@ -1536,7 +1536,6 @@
           vm.orderId = vm.order.id;
           vm.notes = vm.order.note;
           vm.saleType = vm.order.saleType || 'Standard';
-          vm.loadCards = false;
           return true;
         } catch (error) {
           const obj = {
@@ -1544,7 +1543,6 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
-          vm.loadCards = false;
           return false;
         }
       },
@@ -1567,7 +1565,10 @@
       },
       async fetchGarmentCards() {
         const vm = this;
-        vm.loadCards = true;
+        // Only show skeleton loader on initial load
+        if (vm.isInitialLoad) {
+          vm.loadCards = true;
+        }
         try {
           await vm.fetchMeasurementSavedData();
           const resp = await vm.$http.get(
@@ -1638,33 +1639,24 @@
           vm.$root.openSnackbar(obj);
         } finally {
           vm.loadCards = false;
+          vm.isInitialLoad = false;
         }
       },
       async deleteCard(id) {
         if (id) {
-          this.loadCards = true;
           await this.fetchGarmentCards();
         }
-        this.loadCards = false;
       },
       async addToGarments(items) {
         const vm = this;
         if (items) {
-          this.loadCards = true;
           await this.fetchGarmentCards();
         }
         this.fetchGarmentsCount(vm.storeId);
-        this.loadCards = false;
       },
       async updateCard(isLoading = true) {
-        if (isLoading) {
-          this.loadCards = true;
-        }
         await this.fetchGarmentCards(isLoading);
         this.fetchGarmentsCount(this.storeId);
-        if (isLoading) {
-          this.loadCards = false;
-        }
       },
       async fetchAllDetails(isLoading = true) {
         this.setLoading(isLoading);
@@ -2498,9 +2490,7 @@
           vm.loadingEMModal = false;
           vm.closeEMModal();
         }
-        this.loadCards = true;
         await this.fetchGarmentCards();
-        this.loadCards = false;
       },
       async removeItem() {
         const vm = this;

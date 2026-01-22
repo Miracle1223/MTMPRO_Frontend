@@ -261,8 +261,9 @@
       selectedManufacturerId(newVal) {
         // Reset garment types when manufacturer changes
         this.selectedGarmentTypeIds = [];
-        if (newVal && this.garmentTypesByManufacturer[newVal]) {
-          this.availableGarmentTypes = this.garmentTypesByManufacturer[newVal];
+        if (newVal) {
+          // Fetch garment types for this specific manufacturer
+          this.fetchGarmentTypes(newVal);
         } else {
           this.availableGarmentTypes = [];
         }
@@ -311,25 +312,11 @@
         if (this.timerScope === 'specific' && this.manufacturers.length === 0) {
           this.loading = true;
           try {
-            // Fetch manufacturers
+            // Fetch only manufacturers - don't fetch garment types yet
             const respManufacturers = await this.$http.get(
               `/manufacturers?storeId=${this.storeId}`
             );
             this.manufacturers = respManufacturers.data;
-
-            // Fetch garment types for each manufacturer
-            this.garmentTypesByManufacturer = {};
-            for (const manufacturer of this.manufacturers) {
-              try {
-                const respGarments = await this.$http.get(
-                  `/garment-types?manufacturerId=${manufacturer.id}`
-                );
-                this.garmentTypesByManufacturer[manufacturer.id] =
-                  respGarments.data;
-              } catch (error) {
-                this.garmentTypesByManufacturer[manufacturer.id] = [];
-              }
-            }
           } catch (error) {
             const obj = {
               message: `${
@@ -341,6 +328,30 @@
           } finally {
             this.loading = false;
           }
+        }
+      },
+
+      async fetchGarmentTypes(manufacturerId) {
+        // Fetch garment types for a specific manufacturer
+        if (!manufacturerId) return;
+
+        this.loading = true;
+        try {
+          const respGarments = await this.$http.get(
+            `/garment-types?manufacturerId=${manufacturerId}`
+          );
+          this.availableGarmentTypes = respGarments.data;
+        } catch (error) {
+          this.availableGarmentTypes = [];
+          const obj = {
+            message: `${
+              error.response?.statusText || 'Failed to load garment types'
+            }`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        } finally {
+          this.loading = false;
         }
       },
 
