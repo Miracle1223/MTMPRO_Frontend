@@ -973,7 +973,6 @@
         ref="submitOrderModal"
       />
       <AddGarmentModal
-        v-if="showAddGarmentModal"
         @garments="addToGarments"
         @pinGarment="fetchPinnedGarments"
         @close="showAddGarmentModal = false"
@@ -1303,6 +1302,7 @@
       },
       openAddGarmentModal() {
         this.showAddGarmentModal = true;
+        this.$refs.addGarmentModal.open();
         // Component will auto-open when it mounts
       },
       handleAddGarmentsClicked() {
