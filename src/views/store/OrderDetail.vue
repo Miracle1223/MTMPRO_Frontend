@@ -1038,7 +1038,7 @@
   import OrderCard from '@/components/store/order/GarmentCard.vue';
   // Lazy load - only loads when component is first rendered
   const AddGarmentModal = () =>
-    import('@/components/store/order/DialogAddGarments.vue');
+    import('@/components/store/order/add-garments/DialogAddGarments.vue');
   import AddOrderMeasurementsModal from '@/components/store/DialogAddMeasurements.vue';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
   import { mapActions, mapGetters } from 'vuex';
