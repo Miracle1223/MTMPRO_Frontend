@@ -51,6 +51,7 @@ export async function createStatus(storeId, statusData) {
       payload.timers = statusData.timers.map((timer) => ({
         manufacturerId: timer.manufacturerId,
         garmentTypeId: timer.garmentTypeId,
+        timer: timer.timer, // Include individual timer duration
       }));
     }
 
@@ -97,6 +98,7 @@ export async function updateStatus(storeId, statusData) {
       payload.timers = statusData.timers.map((timer) => ({
         manufacturerId: timer.manufacturerId,
         garmentTypeId: timer.garmentTypeId,
+        timer: timer.timer, // Include individual timer duration
       }));
     }
 

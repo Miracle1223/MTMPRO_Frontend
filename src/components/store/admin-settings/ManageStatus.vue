@@ -208,9 +208,6 @@
                           status.timers.length !== 1 ? 's' : ''
                         }}
                       </span>
-                      <span v-if="status.timers.length > 0" class="ml-1">
-                        - {{ status.timer }} days
-                      </span>
                     </div>
                   </div>
 
@@ -316,7 +313,7 @@
                     {{ getTimerScopeLabel(timer) }}
                   </span>
                   <span class="text--secondary ml-2">
-                    {{ form.timer }} days
+                    {{ timer.timer }} days
                   </span>
                 </div>
               </div>
@@ -529,17 +526,10 @@
       },
 
       deleteTimer(timerIndex) {
-        if (!confirm('Are you sure you want to delete this timer?')) {
-          return;
-        }
-        // Remove timer from local array
         this.form.timers.splice(timerIndex, 1);
       },
 
       clearGlobalTimer() {
-        if (!confirm('Are you sure you want to remove the global timer?')) {
-          return;
-        }
         this.form.isGlobalTimer = false;
         this.form.timer = 5;
       },
@@ -560,10 +550,11 @@
           if (!this.form.timers) {
             this.form.timers = [];
           }
-          // Add statusId to the new timer so it knows which status it belongs to
-          // If creating new status, statusId will be set after status is saved
+          // Add timer duration and statusId to the new timer
+          // Each specific timer has its own duration (timerDays)
           const timerWithStatusId = {
             ...timerData,
+            timer: timerData.timerDays, // Include the timer duration for this specific timer
             statusId: this.editingStatus ? this.editingStatus.id : null, // null for new status, will be set on save
           };
           this.form.timers.push(timerWithStatusId);
