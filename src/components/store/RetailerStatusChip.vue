@@ -10,7 +10,7 @@
     <v-menu
       offset-y
       eager
-      content-class="elevation-2"
+      content-class="elevation-3"
       transition="slide-y-transition"
       nudge-left="8"
       @input="(v) => handleMenuOpen(v, item.id)"
