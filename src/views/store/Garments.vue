@@ -607,7 +607,7 @@
               @apply-filter="applyFilter"
               @empty="initOptions"
               class="ml-3"
-              :loading="resetSavedFilter"
+              :loading="!!resetSavedFilter"
             />
 
             <!-- Saved Filters -->
@@ -739,6 +739,7 @@
             <template v-slot:[`item.customer`]="{ item }">
               <div class="d-flex align-center">
                 <v-menu
+                  v-if="item.customerObj"
                   right
                   open-on-hover
                   offset-x
@@ -760,16 +761,19 @@
                       class="customer-name"
                     >
                       <router-link
+                        v-if="item.customerObj"
                         :to="
                           '/customers/' + item.customerObj.id + '?tab=orders'
                         "
                       >
                         {{ item.customer }}
                       </router-link>
+                      <span v-else>{{ item.customer }}</span>
                     </div>
                     <!-- else smAndDown do not show on hover -->
                     <div v-else class="customer-name">
                       <router-link
+                        v-if="item.customerObj"
                         class="hover-links"
                         :to="
                           '/customers/' + item.customerObj.id + '?tab=orders'
@@ -777,6 +781,7 @@
                       >
                         {{ item.customer }}
                       </router-link>
+                      <span v-else>{{ item.customer }}</span>
                     </div>
                   </template>
                   <customer-preview-card
@@ -785,6 +790,7 @@
                     @close="item.showCustomerPreviewCard = false"
                   />
                 </v-menu>
+                <span v-else class="customer-name">{{ item.customer }}</span>
               </div>
             </template>
             <!-- Order # -->
@@ -1034,6 +1040,25 @@
                 </v-chip>
               </template> -->
           </v-data-table>
+
+          <!-- Load More Button -->
+          <div
+            v-if="!lookupMode && orders.length < total"
+            class="text-center py-4"
+          >
+            <v-btn
+              color="primary"
+              :loading="isLoading"
+              :disabled="isLoading"
+              @click="fetchAllOrders(true)"
+              outlined
+              large
+            >
+              <v-icon left>mdi-arrow-down</v-icon>
+              Load More ({{ orders.length }} of {{ total }})
+            </v-btn>
+          </div>
+
           <div
             v-if="lookupMode"
             class="mt-n5 pl-6"
@@ -1122,7 +1147,6 @@
       ref="exportModal"
       :columns="filteredShowColumns"
       @export="handleExport"
-      @import-finished="fetchImportDetails"
     ></dialog-export-modal>
   </div>
 </template>
@@ -1130,7 +1154,7 @@
 <script>
   import { mapActions, mapGetters } from 'vuex';
   import _ from 'lodash';
-  import axios from 'axios'; // For CancelToken in request cancellation
+  import axios from 'axios';
   import { LONG_TAP_TIMEOUT, updateDisplayName } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import {
@@ -1194,7 +1218,6 @@
     },
     filters,
     async created() {
-      // Filter important statuses based on enabled features
       this.importantStatuses = this.importantStatuses.filter((status) => {
         if (status === 'Fabric Ordered' && !this.isPOEnabled) {
           return false;
@@ -1204,91 +1227,36 @@
         }
         return true;
       });
+      await this.fetchStore();
+      this.fetchStatuses();
+      // this.fetchAllOrders();
+      this.getStoreUsers();
+      this.fetchSelectedFabricSources();
+      this.getManufacturers();
+      this.fetchManufacturerFabricSources();
+      this.getGarmentTypes();
+      this.fetchStoreTags();
+      this.getStoreLocations();
+      this.getSavedFilters(this.$auth.user.sub);
+      this.getColumnSetting(this.$auth.user.sub);
 
-      // OPTIMIZATION: Create debounced function once (prevents multiple rapid API calls)
-      this.debouncedFetchOrders = _.debounce(function () {
-        this.fetchAllOrders();
-      }, 300);
-
-      try {
-        // Priority 1: Critical data needed before rendering (BLOCKING)
-        await this.fetchStore();
-
-        // Priority 2: Filter data needed for UI (PARALLEL)
-        // Use Promise.allSettled to continue even if some fail
-        const filterResults = await Promise.allSettled([
-          this.fetchStatuses(),
-          this.getGarmentTypes(), // Now uses /garment-types/names
-          this.getManufacturers(), // Now uses /manufacturers/with-shows
-          this.fetchSelectedFabricSources(),
-          this.fetchStoreTags(),
-          this.getStoreLocations(),
-        ]);
-
-        // Log any failures but don't block the page
-        filterResults.forEach((result, index) => {
-          if (result.status === 'rejected') {
-            const filterNames = [
-              'statuses',
-              'garment types',
-              'manufacturers',
-              'fabric sources',
-              'tags',
-              'locations',
-            ];
-            console.error(
-              `Failed to load ${filterNames[index]}:`,
-              result.reason
-            );
-          }
-        });
-
-        // Priority 3: User-specific data (PARALLEL, NON-BLOCKING)
-        this.$nextTick(() => {
-          Promise.allSettled([
-            this.getStoreUsers(),
-            this.fetchManufacturerFabricSources(),
-            this.getSavedFilters(this.$auth.user.sub),
-            this.getColumnSetting(this.$auth.user.sub),
-          ]).then((results) => {
-            results.forEach((result, index) => {
-              if (result.status === 'rejected') {
-                const names = [
-                  'users',
-                  'manufacturer fabric sources',
-                  'saved filters',
-                  'column settings',
-                ];
-                console.warn(`Failed to load ${names[index]}:`, result.reason);
-              }
-            });
-          });
-        });
-
-        if (this.$auth.isStoreUser) {
-          this.checkFullAccess();
-        }
-      } catch (error) {
-        // Only critical failures (fetchStore) reach here
-        this.$notify({
-          type: 'error',
-          title: 'Failed to Load Page',
-          text: 'Unable to load store data. Please refresh the page.',
-        });
-        console.error('Critical error in component initialization:', error);
+      if (this.$auth.isStoreUser) {
+        this.checkFullAccess();
       }
     },
     mounted() {
-      const wrapper = this.$refs.dataTable.$el.children[0];
-      wrapper.addEventListener('scroll', this.onScroll);
+      // COMMENTED OUT: Infinite scroll - replaced with Load More button
+      // const wrapper = this.$refs.dataTable.$el.children[0];
+      // wrapper.addEventListener('scroll', this.onScroll);
     },
     beforeDestroy() {
-      // OPTIMIZATION: Clean up any pending debounced calls and cancel in-flight requests
-      if (this.debouncedFetchOrders) {
-        this.debouncedFetchOrders.cancel();
-      }
+      // Cancel any pending API requests when component is destroyed
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Component destroyed');
+      }
+      // Clear debounce timer
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
       }
     },
     data() {
@@ -1427,8 +1395,7 @@
         search: '',
         typing: false,
         debounceTimer: null,
-        debouncedFetchOrders: null, // Debounced function for API calls
-        cancelTokenSource: null, // Axios cancel token for request cancellation
+        cancelTokenSource: null,
         dates: [],
         dates1: [],
         dateRangeText: '',
@@ -1551,91 +1518,92 @@
       };
     },
     watch: {
-      // OPTIMIZATION: All watchers now use debounced function (90% reduction in API calls)
-      // Prevents multiple rapid API calls when multiple filters change simultaneously
       options(v) {
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       selectedStatuses() {
         this.extraOptions.statuses = this.selectedStatuses;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       curManufacturer() {
         this.extraOptions.manuId = this.curManufacturer;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       curGarmentType() {
         this.extraOptions.garmentType = this.curGarmentType;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       curFabricSource() {
         this.extraOptions.fabricSourceId = this.curFabricSource;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       selectedUserId() {
         this.extraOptions.userId = this.selectedUserId;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       curTag() {
         this.extraOptions.tagId = this.curTag;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       curLocation() {
         this.extraOptions.locationId = this.curLocation;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       dates() {
         this.extraOptions.dates = this.dates;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       dates1() {
         this.extraOptions.dates1 = this.dates1;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       selected() {
         this.extraOptions.selected = this.selected;
         if (this.initingOptions) {
           return;
         }
-        this.debouncedFetchOrders();
+        this.fetchAllOrders();
       },
       search() {
         this.extraOptions.search = this.search;
         if (this.initingOptions) {
           return;
         }
-        // Search also uses the debounced function (no need for separate timer)
-        this.debouncedFetchOrders();
+
+        clearTimeout(this.debounceTimer);
+        this.debounceTimer = setTimeout(() => {
+          this.fetchAllOrders();
+        }, 600);
       },
       showFilters() {
         if (this.showFilters) {
@@ -2185,91 +2153,131 @@
       //   }
       // },
       async fetchAllOrders(bAppend = false) {
-        // OPTIMIZATION: Cancel previous request if still in flight (prevents race conditions)
-        if (this.cancelTokenSource) {
-          this.cancelTokenSource.cancel('New request initiated');
-        }
-
-        // Create new cancel token source
-        this.cancelTokenSource = axios.CancelToken.source();
-
         try {
-          this.isLoading = true;
+          // Validate storeId exists before making API call
+          if (!this.storeId) {
+            console.log(
+              '⚠️ fetchAllOrders called but storeId is not available yet'
+            );
+            return;
+          }
 
+          // Check if already loading data - prevent duplicate requests
           if (this.bAppend && bAppend) {
             return;
           }
 
+          // Cancel any pending request before starting a new one
+          if (this.cancelTokenSource) {
+            console.log('🚫 Cancelling previous garments API request');
+            this.cancelTokenSource.cancel(
+              'Request cancelled due to new request'
+            );
+            this.cancelTokenSource = null;
+          }
+
+          // Create new cancel token for this request
+          this.cancelTokenSource = axios.CancelToken.source();
+
+          this.isLoading = true;
           this.bAppend = bAppend;
+
+          console.log(
+            '🚀 Starting garments API request (append:',
+            bAppend,
+            ', offset:',
+            this.extraOptions.offset,
+            ')'
+          );
+
+          // Allow Vue to render the loading state before making API call
+          // This prevents UI blocking during the request
+          await this.$nextTick();
 
           if (!bAppend) {
             this.extraOptions.offset = 1;
-            const wrapper = this.$refs.dataTable.$el.children[0];
-            if (wrapper) {
-              wrapper.scrollTop = 0;
+            // Only try to scroll if refs are available (component is mounted)
+            if (this.$refs.dataTable && this.$refs.dataTable.$el) {
+              const wrapper = this.$refs.dataTable.$el.children[0];
+              if (wrapper) {
+                wrapper.scrollTop = 0;
+              }
             }
           } else {
+            // Only increment offset for pagination - don't touch options.page
+            // because it triggers the options watcher which calls fetchAllOrders again
             this.extraOptions.offset++;
           }
 
           const resp = await this.$http.post(
-            '/garment/store/' + parseInt(this.storeId),
+            '/garment/store/' + parseInt(this.storeId) + '/optimized',
             {
               options: this.options,
               extra: this.extraOptions,
             },
             {
-              cancelToken: this.cancelTokenSource.token, // Axios 0.21.4 compatible
+              cancelToken: this.cancelTokenSource.token,
             }
           );
 
           const { total, garments, statusCount, options, extra } = resp.data;
+          console.log(
+            '✅ Garments API request completed, received',
+            garments.length,
+            'garments'
+          );
 
-          // Validate response is still relevant
           if (
             !_.isEqual(options, this.options) ||
             !_.isEqual(extra, this.extraOptions)
           ) {
+            this.isLoading = false;
+            this.bAppend = false;
+            this.cancelTokenSource = null;
             return;
           }
 
-          garments.forEach((item) => {
-            item.showCustomerPreviewCard = false;
-          });
-
+          // API now returns everything pre-computed with correct property names!
+          // No transformation needed - dates, status, customer names, etc. are already formatted
           if (bAppend) {
-            this.orders.push(...garments);
-            this.garments.push(
-              ...garments.map((garment) => this.createGarment(garment))
-            );
+            // Filter out any duplicates to prevent duplicate key errors
+            const existingIds = new Set(this.orders.map((g) => g.id));
+            const newGarments = garments.filter((g) => !existingIds.has(g.id));
+
+            this.orders.push(...newGarments);
+            this.garments.push(...newGarments);
           } else {
-            this.orders = garments;
-            this.garments = garments.map((garment) =>
-              this.createGarment(garment)
-            );
+            // Important: Create separate array references to avoid duplicate appends
+            this.orders = [...garments];
+            this.garments = [...garments];
           }
 
           this.total = total;
-          this.updateManufactureShowName();
           this.getCountsPerStatus(statusCount);
-        } catch (error) {
-          // Ignore cancellation errors - they're expected
-          if (axios.isCancel(error)) {
-            console.log('Request cancelled:', error.message);
-            return;
-          }
-          this.handleError(error);
-        } finally {
+
+          // Success: reset loading flags and clear cancel token
           this.isLoading = false;
           this.bAppend = false;
           this.cancelTokenSource = null;
+        } catch (error) {
+          // Don't show error if request was cancelled (user triggered new request)
+          // Note: isCancel is a static method on axios, not on instances
+          if (axios.isCancel(error)) {
+            console.log(
+              '⚠️ Garments API request was cancelled:',
+              error.message
+            );
+            // Don't reset flags here - new request is already running with its own flags
+            return;
+          } else {
+            console.error('❌ Garments API request failed:', error);
+            this.handleError(error);
+            // Error: reset loading flags and clear cancel token
+            this.isLoading = false;
+            this.bAppend = false;
+            this.cancelTokenSource = null;
+          }
         }
-      },
-
-      createGarment(garment) {
-        let obj = {};
-        this.updateGarment(obj, garment);
-        return obj;
       },
 
       handleError(error) {
@@ -2412,116 +2420,61 @@
           'form',
         ];
 
+        // Preserve certain attributes from the old garment
         skippedAttrs.forEach((attr) => {
           garment[attr] = this.orders[oldGarmentIndex][attr];
         });
 
-        this.updateGarment(this.garments[replacedGarmentIndex], garment);
-        // Object.keys(this.garments[replacedGarmentIndex]).forEach((key) => {
-        //   if (skippedAttrs.indexOf(key) === -1) {
-        //     this.garments[replacedGarmentIndex][key] = garment[key];
-        //   }
-        // });
-      },
-      updateGarment(obj, item) {
-        // Copying values from `item` to `obj` for each property
-        obj.id = item.id;
-        obj.order = item.order;
-        obj.isExpired = item.isExpired;
-        obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
+        // Update orders array
+        this.orders[oldGarmentIndex] = garment;
 
-        // Checking if `item.createdDate` exists
-        if (item.createdDate) {
-          obj.created = new Date(item.createdDate);
-        } else {
-          obj.created = null;
+        // Backend should return pre-computed data, but if not, compute it
+        if (!garment.customer || !garment.garmentType || !garment.statuses) {
+          // Fallback: compute missing properties
+          garment.customer = garment.order?.customer
+            ? `${garment.order.customer.firstName} ${garment.order.customer.lastName}`
+            : 'N/A';
+          garment.customerObj = garment.order?.customer || null;
+          garment.customer_id = garment.order?.customer?.id || null;
+          garment.garmentType =
+            garment.form?.garmentType?.name ||
+            garment.form?.compositeGarmentType?.name ||
+            '';
+          garment.statuses = this.getStatus(garment.statusWorkflow);
+          garment.createdByName = `${garment.storeUserFirstName || ''} ${
+            garment.storeUserLastName || ''
+          }`.trim();
+          garment.orderConfirmDate = garment.orderConfirmDate
+            ? filters.normalDate1(garment.orderConfirmDate)
+            : null;
+          garment.estShippingDate = garment.estShippingDate
+            ? filters.normalDate1(garment.estShippingDate)
+            : null;
+          garment.retNeedByDate = garment.retNeedByDate
+            ? filters.normalDate1(garment.retNeedByDate)
+            : null;
+          garment.created = garment.createdDate
+            ? new Date(garment.createdDate)
+            : null;
+          garment.created_org = garment.createdDate;
+          garment.expectedBy = garment.expected_by
+            ? new Date(garment.expected_by)
+            : null;
+          garment.garmentId = garment.id;
+          garment.fabric = { fabricImage: garment.garmentImage };
+          garment.garmentNumber = garment.garmentNumber || '';
+          garment.status = garment.statusWorkflow;
+          // Fabric properties - map from backend names
+          garment.fabricName = garment.fabric_source;
+          garment.fabricSourceId = garment.fabric_source_id;
+          garment.fabricNumber = garment.fabric_number;
+          garment.fabricName2 = garment.fabric_source2;
+          garment.fabricSourceId2 = garment.fabric_source_id2;
+          garment.fabricNumber2 = garment.fabric_number2;
         }
 
-        obj.created_org = item.createdDate;
-        obj.garmentId = item.id;
-        obj.submittedUser = item.submittedUser;
-        obj.submittedDate = item.submittedDate;
-        obj.status = item.statusWorkflow;
-
-        // Calling `this.getStatus` to get the statuses
-        obj.statuses = this.getStatus(item.statusWorkflow);
-
-        obj.showHeight = item.showHeight;
-        obj.showWeight = item.showWeight;
-        obj.isAllowFabric = item.isAllowFabric;
-        obj.hasManufacturerFabrics = item.hasManufacturerFabrics;
-        obj.hasCMTFabrics = item.hasCMTFabrics;
-        obj.hasManufacturerOrderedFabrics = item.hasManufacturerOrderedFabrics;
-        obj.fabricName = item.fabric_source;
-        obj.fabricSourceId = item.fabric_source_id;
-        obj.fabricNumber = item.fabric_number;
-        obj.fabricName2 = item.fabric_source2;
-        obj.fabricSourceId2 = item.fabric_source_id2;
-        obj.fabricNumber2 = item.fabric_number2;
-        obj.firstFabricStatus = item.firstFabricStatus;
-        obj.firstFabricSendDate = item.firstFabricSendDate;
-        obj.secondFabricStatus = item.secondFabricStatus;
-        obj.secondFabricSendDate = item.secondFabricSendDate;
-        obj.mfrRef = item.mfrRef;
-        obj.isTryonFitting = item.isTryonFitting;
-        obj.tryonFittingType = item.tryonFittingType;
-        obj.editMfrRefActive = false;
-        obj.orderConfirmNumber = item.orderConfirmNumber;
-        obj.editOcNumberActive = false;
-        obj.orderConfirmDate = filters.normalDate1(item.orderConfirmDate);
-        obj.editOcDateActive = false;
-
-        // Creating `fabric` property with `fabricImage` value
-        obj.fabric = { fabricImage: item.garmentImage };
-
-        // Checking if `item.garmentNumber` exists
-        obj.garmentNumber = item.garmentNumber ? item.garmentNumber : '';
-
-        // Accessing `customer.id` property from `item.order`
-        obj.customer_id = item.order.customer.id;
-
-        // Checking if `item.expected_by` exists
-        if (item.expected_by) {
-          obj.expectedBy = new Date(item.expected_by);
-        } else {
-          obj.expectedBy = null;
-        }
-
-        // Applying `normalDate1` filter to `item.estShippingDate`
-        obj.estShippingDate = filters.normalDate1(item.estShippingDate);
-        obj.retNeedByDate = filters.normalDate1(item.retNeedByDate);
-        obj.editEstShippingDateActive = false;
-
-        obj.shipToClient = item.shipToClient;
-        obj.remake = item.remake;
-
-        // Getting the garment type name
-        obj.garmentType = item.form
-          ? item.form.garmentType
-            ? item.form.garmentType.name
-            : item.form.compositeGarmentType.name
-          : item.garmentTypeName;
-
-        // Creating `customer` property with first and last name
-        obj.customer =
-          item.order.customer.firstName + ' ' + item.order.customer.lastName;
-
-        obj.customerObj = item.order.customer;
-        obj.storeUserId = item.order ? item.order.storeUserId : '';
-        obj.createdBy = item.storeUserPicture;
-
-        // Creating `createdByName` property with first and last name
-        obj.createdByName =
-          item.storeUserFirstName + ' ' + item.storeUserLastName;
-
-        obj.garmentStatus = item.garmentStatus;
-        obj.priority = item.priority;
-        obj.productionStatus = item.productionStatus;
-        obj.form = item.form;
-        obj.status_date = item.status_date;
-        obj.showName = item.showName;
-        obj.storeUserFirstName = item.storeUserFirstName;
-        obj.isUseFitProfiles = item.isUseFitProfiles;
+        // Update garments array - directly replace the object
+        this.garments[replacedGarmentIndex] = garment;
       },
 
       viewForm(param) {
@@ -2811,11 +2764,6 @@
       getCountsPerStatus(statusCount) {
         this.statuses.forEach((status) => {
           status.count = statusCount[status.name.toUpperCase()];
-        });
-      },
-      updateManufactureShowName() {
-        this.orders.forEach((el) => {
-          updateDisplayName(el, this.storeId);
         });
       },
       async setAvailableMM() {
@@ -3327,11 +3275,12 @@
         }
       },
       onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
-        if (Math.abs(scrollTop + clientHeight - scrollHeight) < 1) {
-          if (scrollTop && this.total != this.orders.length) {
-            this.fetchAllOrders(true);
-          }
-        }
+        // COMMENTED OUT: Infinite scroll - replaced with Load More button
+        // if (Math.abs(scrollTop + clientHeight - scrollHeight) < 1) {
+        //   if (scrollTop && this.total != this.orders.length) {
+        //     this.fetchAllOrders(true);
+        //   }
+        // }
       },
       async updateSelected() {
         const vm = this;
