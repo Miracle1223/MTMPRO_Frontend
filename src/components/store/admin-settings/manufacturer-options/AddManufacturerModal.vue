@@ -9,7 +9,7 @@
   >
     <!-- content-class="dialog-height" -->
     <!-- width="1200" -->
-    <v-card>
+    <v-card class="dialog-card">
       <!-- height="640" -->
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
@@ -840,7 +840,40 @@
           </v-stepper-items>
         </div>
       </v-stepper>
-      <v-card-actions class="absolute pb-6" style="bottom: 0">
+
+      <!-- Loader Overlay -->
+      <div
+        v-if="addingManufacturer"
+        class="dialog-loader-overlay d-flex flex-column align-center justify-center"
+      >
+        <div class="custom-loader-container mb-8">
+          <div class="loader-ring outer-ring"></div>
+          <div class="loader-ring middle-ring"></div>
+          <div class="loader-circle"></div>
+          <div class="loader-center-icon">
+            <v-icon size="32" color="primary">mdi-factory</v-icon>
+          </div>
+        </div>
+
+        <div class="loader-dots mb-6">
+          <span class="dot dot-1"></span>
+          <span class="dot dot-2"></span>
+          <span class="dot dot-3"></span>
+        </div>
+
+        <div class="body-1 font-weight-medium text-center">
+          Hang tight — we're adding your manufacturer
+        </div>
+        <div class="body-2 grey--text mt-2 text-center">
+          This will only take a moment.
+        </div>
+      </div>
+
+      <v-card-actions
+        v-if="!addingManufacturer"
+        class="absolute pb-6"
+        style="bottom: 0"
+      >
         <div v-if="formStep === 1">
           <v-btn
             color="primary"
@@ -1806,5 +1839,146 @@
     // .v-input__slot {
     //   background: white;
     // }
+  }
+  .dialog-card {
+    position: relative;
+  }
+  .dialog-loader-overlay {
+    position: absolute;
+    inset: 0;
+    background: white;
+    z-index: 10;
+  }
+
+  .custom-loader-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loader-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 3px solid transparent;
+
+    &.outer-ring {
+      width: 100px;
+      height: 100px;
+      border-top-color: #4b6e9e;
+      border-right-color: #4b6e9e;
+      animation: spinOuter 3s linear infinite;
+    }
+
+    &.middle-ring {
+      width: 70px;
+      height: 70px;
+      border-bottom-color: #7a9cc6;
+      border-left-color: #7a9cc6;
+      animation: spinMiddle 2.5s linear infinite reverse;
+    }
+  }
+
+  .loader-circle {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(
+      135deg,
+      rgba(75, 110, 158, 0.3) 0%,
+      rgba(75, 110, 158, 0.1) 100%
+    );
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .loader-center-icon {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .loader-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4b6e9e;
+      animation: dotBounce 1.4s infinite ease-in-out both;
+
+      &.dot-1 {
+        animation-delay: -0.32s;
+      }
+
+      &.dot-2 {
+        animation-delay: -0.16s;
+      }
+
+      &.dot-3 {
+        animation-delay: 0s;
+      }
+    }
+  }
+
+  @keyframes spinOuter {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spinMiddle {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(0.95);
+      opacity: 0.7;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 1;
+    }
+  }
+
+  @keyframes bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes dotBounce {
+    0%,
+    80%,
+    100% {
+      transform: scale(0) translateY(0);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
 </style>

@@ -555,8 +555,8 @@ a.v-list-item {
   //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
   //   rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
   box-shadow:
-    rgba(0, 0, 0, 0.1) 0px 10px 15px -3px,
-    rgba(0, 0, 0, 0.05) 0px 4px 6px -2px !important;
+    rgba(0, 0, 0, 0.16) 0px 10px 15px -3px,
+    rgba(0, 0, 0, 0.08) 0px 4px 6px -2px !important;
 }
 
 //top swatch for fabric avatar display
@@ -907,7 +907,7 @@ nav.v-navigation-drawer {
 
 // asion Panels
 .v-expansion-panel-header {
-  font-size: 0.9rem !important;
+  font-size: $card-text-font-size !important;
 
   &:not(.v-expansion-panel-header--active):hover {
     background: $hover-row-background-color;
@@ -921,7 +921,12 @@ nav.v-navigation-drawer {
 }
 
 .v-expansion-panel-header .v-icon.v-icon {
-  font-size: 19px;
+  font-size: 18px;
+  transition: transform 0.3s ease;
+  transform: rotate(180deg) !important;
+}
+.v-expansion-panel-header.v-expansion-panel-header--active .v-icon.v-icon {
+  transform: rotate(0deg) !important;
 }
 
 .v-expansion-panel-header:not(.v-expansion-panel-header--active)
@@ -944,10 +949,10 @@ nav.v-navigation-drawer {
   }
 }
 
-.v-expansion-panel--active:not(:first-child),
-.v-expansion-panel--active + .v-expansion-panel {
-  margin-top: 24px !important;
-}
+// .v-expansion-panel--active:not(:first-child),
+// .v-expansion-panel--active + .v-expansion-panel {
+//   margin-top: 24px !important;
+// }
 
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(
     .v-expansion-panels--tile
@@ -1030,81 +1035,80 @@ nav.v-navigation-drawer {
       margin-bottom: -2px;
     }
   }
+}
+// custom animation
+.v-tabs-items {
+  > .v-window__container > .v-window-item {
+    &.v-window-x-transition-enter-active,
+    &.v-window-x-reverse-transition-enter-active,
+    &.v-window-x-reverse-transition-leave-active,
+    &.v-window-x-transition-leave-active {
+      animation-duration: 0.36s;
+      animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
+      animation-fill-mode: forwards;
+    }
 
-  // custom animation
-  > .v-tabs-items {
-    > .v-window__container > .v-window-item {
-      &.v-window-x-transition-enter-active,
-      &.v-window-x-reverse-transition-enter-active,
-      &.v-window-x-reverse-transition-leave-active,
-      &.v-window-x-transition-leave-active {
-        animation-duration: 0.36s;
-        animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
-        animation-fill-mode: forwards;
+    &.v-window-x-transition-enter-active {
+      animation-name: slideInL;
+    }
+
+    &.v-window-x-reverse-transition-enter-active {
+      animation-name: slideInR;
+    }
+
+    &.v-window-x-reverse-transition-leave-active {
+      animation-name: slideOutR;
+    }
+
+    &.v-window-x-transition-leave-active {
+      animation-name: slideOutL;
+    }
+
+    @keyframes slideInL {
+      from {
+        transform: translateX(70px);
+        opacity: 0;
       }
 
-      &.v-window-x-transition-enter-active {
-        animation-name: slideInL;
+      to {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideInR {
+      from {
+        transform: translateX(-70px);
+        opacity: 0;
       }
 
-      &.v-window-x-reverse-transition-enter-active {
-        animation-name: slideInR;
+      to {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOutL {
+      from {
+        transform: translateX(0px);
+        opacity: 1;
       }
 
-      &.v-window-x-reverse-transition-leave-active {
-        animation-name: slideOutR;
+      to {
+        transform: translateX(-50px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideOutR {
+      from {
+        transform: translateX(0px);
+        opacity: 1;
       }
 
-      &.v-window-x-transition-leave-active {
-        animation-name: slideOutL;
-      }
-
-      @keyframes slideInL {
-        from {
-          transform: translateX(70px);
-          opacity: 0;
-        }
-
-        to {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-      }
-
-      @keyframes slideInR {
-        from {
-          transform: translateX(-70px);
-          opacity: 0;
-        }
-
-        to {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-      }
-
-      @keyframes slideOutL {
-        from {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-
-        to {
-          transform: translateX(-50px);
-          opacity: 0;
-        }
-      }
-
-      @keyframes slideOutR {
-        from {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-
-        to {
-          transform: translateX(50px);
-          opacity: 0;
-        }
+      to {
+        transform: translateX(50px);
+        opacity: 0;
       }
     }
   }

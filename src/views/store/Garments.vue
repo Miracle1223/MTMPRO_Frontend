@@ -1227,21 +1227,79 @@
         }
         return true;
       });
-      await this.fetchStore();
-      this.fetchStatuses();
-      // this.fetchAllOrders();
-      this.getStoreUsers();
-      this.fetchSelectedFabricSources();
-      this.getManufacturers();
-      this.fetchManufacturerFabricSources();
-      this.getGarmentTypes();
-      this.fetchStoreTags();
-      this.getStoreLocations();
-      this.getSavedFilters(this.$auth.user.sub);
-      this.getColumnSetting(this.$auth.user.sub);
 
-      if (this.$auth.isStoreUser) {
-        this.checkFullAccess();
+      // OPTIMIZATION: Create debounced function once (prevents multiple rapid API calls)
+      this.debouncedFetchOrders = _.debounce(function () {
+        this.fetchAllOrders();
+      }, 300);
+
+      try {
+        // Priority 1: Critical data needed before rendering (BLOCKING)
+        await this.fetchStore();
+        await this.fetchStoreStatuses(this.storeId);
+
+        // Priority 2: Filter data needed for UI (PARALLEL)
+        // Use Promise.allSettled to continue even if some fail
+        const filterResults = await Promise.allSettled([
+          this.fetchStatuses(),
+          this.getGarmentTypes(), // Now uses /garment-types/names
+          this.getManufacturers(), // Now uses /manufacturers/with-shows
+          this.fetchSelectedFabricSources(),
+          this.fetchStoreTags(),
+          this.getStoreLocations(),
+        ]);
+
+        // Log any failures but don't block the page
+        filterResults.forEach((result, index) => {
+          if (result.status === 'rejected') {
+            const filterNames = [
+              'statuses',
+              'garment types',
+              'manufacturers',
+              'fabric sources',
+              'tags',
+              'locations',
+            ];
+            console.error(
+              `Failed to load ${filterNames[index]}:`,
+              result.reason
+            );
+          }
+        });
+
+        // Priority 3: User-specific data (PARALLEL, NON-BLOCKING)
+        this.$nextTick(() => {
+          Promise.allSettled([
+            this.getStoreUsers(),
+            this.fetchManufacturerFabricSources(),
+            this.getSavedFilters(this.$auth.user.sub),
+            this.getColumnSetting(this.$auth.user.sub),
+          ]).then((results) => {
+            results.forEach((result, index) => {
+              if (result.status === 'rejected') {
+                const names = [
+                  'users',
+                  'manufacturer fabric sources',
+                  'saved filters',
+                  'column settings',
+                ];
+                console.warn(`Failed to load ${names[index]}:`, result.reason);
+              }
+            });
+          });
+        });
+
+        if (this.$auth.isStoreUser) {
+          this.checkFullAccess();
+        }
+      } catch (error) {
+        // Only critical failures (fetchStore) reach here
+        this.$notify({
+          type: 'error',
+          title: 'Failed to Load Page',
+          text: 'Unable to load store data. Please refresh the page.',
+        });
+        console.error('Critical error in component initialization:', error);
       }
     },
     mounted() {
@@ -1630,6 +1688,7 @@
         'savedFilters',
         'columnSetting',
         'hasAllStatuses',
+        'storeStatuses',
       ]),
       isPortalGarmentSelected() {
         return this.selectedGarments.some((el) => {
@@ -1967,6 +2026,7 @@
         getSavedFilters: 'getSavedFilters',
         getColumnSetting: 'getColumnSetting',
         setStore: 'setStore',
+        fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       normalDate(date) {
         if (!date) return null;
@@ -2156,9 +2216,6 @@
         try {
           // Validate storeId exists before making API call
           if (!this.storeId) {
-            console.log(
-              '⚠️ fetchAllOrders called but storeId is not available yet'
-            );
             return;
           }
 
@@ -2169,7 +2226,6 @@
 
           // Cancel any pending request before starting a new one
           if (this.cancelTokenSource) {
-            console.log('🚫 Cancelling previous garments API request');
             this.cancelTokenSource.cancel(
               'Request cancelled due to new request'
             );
@@ -2181,14 +2237,6 @@
 
           this.isLoading = true;
           this.bAppend = bAppend;
-
-          console.log(
-            '🚀 Starting garments API request (append:',
-            bAppend,
-            ', offset:',
-            this.extraOptions.offset,
-            ')'
-          );
 
           // Allow Vue to render the loading state before making API call
           // This prevents UI blocking during the request
@@ -2221,11 +2269,6 @@
           );
 
           const { total, garments, statusCount, options, extra } = resp.data;
-          console.log(
-            '✅ Garments API request completed, received',
-            garments.length,
-            'garments'
-          );
 
           if (
             !_.isEqual(options, this.options) ||
@@ -2263,14 +2306,9 @@
           // Don't show error if request was cancelled (user triggered new request)
           // Note: isCancel is a static method on axios, not on instances
           if (axios.isCancel(error)) {
-            console.log(
-              '⚠️ Garments API request was cancelled:',
-              error.message
-            );
             // Don't reset flags here - new request is already running with its own flags
             return;
           } else {
-            console.error('❌ Garments API request failed:', error);
             this.handleError(error);
             // Error: reset loading flags and clear cancel token
             this.isLoading = false;
