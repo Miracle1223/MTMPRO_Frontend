@@ -10,14 +10,17 @@
             class="px-0 py-0 status-list-item"
             dark
             :color="status.color"
-            :class="[hasDividerAfter(i) ? 'mb-3' : '']"
+            :class="[
+              hasDividerAfter(i) ? 'mb-3 last-before-divider' : '',
+              hasDividerBefore(i) ? 'next-after-divider' : '',
+            ]"
           >
             <v-list-item-content>
               <v-chip
                 label
                 dark
                 :color="status.color"
-                class="pointer px-3 chip-width"
+                class="pointer px-3 status-list-chip"
               >
                 {{
                   (status.name || '').toLowerCase() === 'new'
@@ -285,6 +288,23 @@
 
         return false;
       },
+      hasDividerBefore(index) {
+        const currentStatus = this.visibleStatuses[index];
+        if (!currentStatus) return false;
+
+        // Find the position of current status in sorted list
+        const currentStatusIndex = this.sortedStatuses.findIndex(
+          (s) => s && s.id === currentStatus.id
+        );
+
+        // Check if the previous item in the master list is a divider
+        if (currentStatusIndex > 0) {
+          const prevItem = this.sortedStatuses[currentStatusIndex - 1];
+          return prevItem && prevItem.isDivider;
+        }
+
+        return false;
+      },
       reset() {
         this.showAll = false;
       },
@@ -292,16 +312,41 @@
   };
 </script>
 <style scoped lang="scss">
-  .chip-width {
-    min-width: 145px;
-  }
-
   .v-list-item__content::v-deep {
     padding: 0 !important;
   }
   .v-list.v-list--dense .v-list-item.status-list-item::v-deep {
-    min-height: 32px;
+    min-height: 30px;
     height: auto;
+
+    .status-list-chip:after {
+      content: '';
+      width: 100%;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      position: absolute;
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.38);
+    }
+    // border-bottom: 1px solid rgba(255, 255, 255, 0.5;
+
+    .status-list-chip {
+      min-width: 150px;
+      border-radius: 0 !important;
+      cursor: pointer;
+    }
+
+    &:first-of-type .status-list-chip,
+    &.next-after-divider .status-list-chip {
+      border-top-left-radius: $border-radius-root !important;
+      border-top-right-radius: $border-radius-root !important;
+    }
+    &:last-of-type .status-list-chip,
+    &.last-before-divider .status-list-chip {
+      border-bottom-left-radius: $border-radius-root !important;
+      border-bottom-right-radius: $border-radius-root !important;
+    }
   }
   .theme--dark.v-chip:hover::before {
     opacity: 0.2;

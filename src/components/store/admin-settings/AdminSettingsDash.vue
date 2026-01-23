@@ -27,7 +27,7 @@
             md="6"
           >
             <v-card
-              class="light-shadow hover-card-outline h-100"
+              class="hover-card-outline h-100"
               @click="navigateTo(card.path)"
             >
               <v-card-text>

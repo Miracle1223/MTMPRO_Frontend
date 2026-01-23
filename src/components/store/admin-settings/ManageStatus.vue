@@ -18,37 +18,7 @@
         Statuses without special functionality can be disabled, so you only use
         what you need.
       </v-card-text>
-
-      <v-card-text class="pt-8">
-        <!-- System Statuses -->
-        <!-- <v-subheader>System Statuses</v-subheader>
-        <v-card width="600" class="mb-6">
-          <v-list class="list-table">
-            <v-list-item
-              v-for="status in systemStatuses"
-              :key="`sys-${status.id}`"
-              class="py-8 px-6"
-            >
-              <v-list-item-action>
-                <v-icon color="grey lighten-1">mdi-drag-horizontal</v-icon>
-              </v-list-item-action>
-              <v-list-item-content style="max-width: 160px">
-                <v-chip label dark :color="status.color">
-                  {{ status.name }}
-                </v-chip>
-              </v-list-item-content>
-              <v-list-item-content class="ml-5 py-0">
-                <div class="caption d-flex align-center">
-                  <v-icon size="18" color="warning" class="mr-2">
-                    mdi-lightning-bolt
-                  </v-icon>
-                  {{ status.description }}
-                </div>
-              </v-list-item-content>
-            </v-list-item>
-          </v-list>
-        </v-card> -->
-
+      <v-card-text>
         <!-- Custom Statuses -->
         <div class="d-flex gap-3">
           <v-btn
@@ -216,7 +186,7 @@
                     @click="openEditDrawer(status)"
                     :disabled="!isCustomStatusEnabled"
                   >
-                    <v-icon left size="16">mdi-cog</v-icon>
+                    <v-icon left size="15">mdi-cog</v-icon>
                     Settings
                   </v-btn>
                 </div>
