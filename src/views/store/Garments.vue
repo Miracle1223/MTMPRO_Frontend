@@ -992,16 +992,17 @@
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>
-                        List All Garments in this Order
+                        List Garments in Order
                       </v-list-item-title>
                     </v-list-item>
+                    <v-divider class="my-1"></v-divider>
                     <v-list-item @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-eye-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Preview PDF</v-list-item-title>
                     </v-list-item>
-
+                    <v-divider class="my-1"></v-divider>
                     <v-list-item @click="downloadPdf(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
