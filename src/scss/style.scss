@@ -1282,8 +1282,11 @@ nav.v-navigation-drawer {
 
 //status chip
 .v-chip.status-chip {
-  height: 26px !important;
-  // box-shadow: rgba(33, 35, 38, 0.6) 0px 5px 4px -6px !important;
+  height: 28px !important;
+  border-radius: 5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.004rem !important;
+  // box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 6px -2px !important;
 
   &:hover::before {
     display: none;

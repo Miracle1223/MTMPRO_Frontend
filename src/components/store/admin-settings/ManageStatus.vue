@@ -50,7 +50,6 @@
         </v-card> -->
 
         <!-- Custom Statuses -->
-        <v-subheader>Custom Statuses</v-subheader>
         <div class="d-flex gap-3">
           <v-btn
             color="primary"
@@ -58,7 +57,7 @@
             :disabled="!isCustomStatusEnabled"
             @click="openAddDrawer"
           >
-            <v-icon>mdi-plus</v-icon>
+            <v-icon size="17" left>mdi-plus</v-icon>
             Add Status
           </v-btn>
           <v-btn
@@ -68,11 +67,11 @@
             :disabled="!isCustomStatusEnabled"
             @click="addDivider"
           >
-            <v-icon>mdi-minus</v-icon>
+            <v-icon size="17" left>mdi-plus</v-icon>
             Add Divider
           </v-btn>
         </div>
-        <v-card width="600" class="status-list-container">
+        <v-card max-width="650" class="status-list-container">
           <draggable
             :list="statuses"
             :disabled="!isCustomStatusEnabled"
@@ -95,30 +94,20 @@
                 <!-- Divider Item -->
                 <div
                   v-if="status.isDivider"
-                  class="divider-row d-flex align-center"
+                  class="status-item d-flex align-center"
                 >
                   <!-- Drag Handle -->
                   <v-icon
                     color="grey"
                     class="drag-handle handle-move"
                     :class="{ 'opacity-30': !isCustomStatusEnabled }"
-                    style="
-                      flex-shrink: 0;
-                      margin-right: 16px;
-                      font-size: 18px;
-                      transition: color 200ms ease;
-                    "
+                    style="flex-shrink: 0; margin-right: 16px"
                   >
                     mdi-drag-vertical
                   </v-icon>
 
                   <!-- Divider Label -->
-                  <span
-                    class="divider-label text--disabled"
-                    style="flex-shrink: 0; margin-right: 16px"
-                  >
-                    Divider
-                  </span>
+                  <!-- <span class="caption text--disabled mr-2"></span> -->
 
                   <!-- Divider Line -->
                   <div class="divider-line flex-grow-1"></div>
@@ -126,12 +115,14 @@
                   <!-- Remove Button -->
 
                   <v-btn
-                    class="ml-2"
+                    class="ml-2 error--text"
                     small
                     @click="deleteStatus(status.id, status.name)"
                     :disabled="!isCustomStatusEnabled"
                   >
-                    <v-icon left size="16">mdi-trash-can-outline</v-icon>
+                    <v-icon left color="error" size="16">
+                      mdi-trash-can-outline
+                    </v-icon>
                     Remove
                   </v-btn>
                 </div>
@@ -157,18 +148,22 @@
                     label
                     :dark="status.isVisible == 1"
                     :color="status.isVisible ? status.color : 'bg--dark'"
-                    class="mr-3"
+                    class="mr-3 status-chip"
                     style="flex-shrink: 0"
+                    :disabled="!status.isVisible"
                   >
                     {{ status.name }}
-                    <span v-if="!status.isVisible" class="ml-1">(Hidden)</span>
+
+                    <v-icon size="17" v-if="!status.isVisible" class="ml-2">
+                      mdi-eye-off
+                    </v-icon>
                   </v-chip>
 
                   <!-- Description + Timer -->
                   <div class="flex-grow-1 ml-3">
                     <div
                       v-if="status.isSystemDefined"
-                      class="caption text--secondary ml-1 mr-1 d-flex align-center"
+                      class="caption mr-1 d-flex align-center"
                       style="
                         white-space: normal;
                         word-break: break-word;
@@ -176,7 +171,7 @@
                       "
                     >
                       <v-icon
-                        size="18"
+                        size="16"
                         color="warning"
                         class="mr-1"
                         style="flex-shrink: 0"
@@ -184,12 +179,15 @@
                         mdi-lightning-bolt
                       </v-icon>
                       <span v-if="status.description">
-                        {{ status.description }}
+                        <!-- {{ status.description }} -->
                       </span>
+                      <span>System Status</span>
                     </div>
+                    <!-- Timers -->
                     <div
                       v-if="status.isGlobalTimer"
-                      class="caption text--secondary d-flex align-center mt-1"
+                      class="caption d-flex align-center"
+                      style="margin-top: 2px"
                     >
                       <v-icon size="16" color="primary" class="mr-1">
                         mdi-timer-outline
@@ -198,7 +196,8 @@
                     </div>
                     <div
                       v-else-if="status.timers && status.timers.length > 0"
-                      class="caption text--secondary d-flex align-center mt-1"
+                      class="caption d-flex align-center mt-1"
+                      style="margin-top: 2px"
                     >
                       <v-icon size="16" color="primary" class="mr-1">
                         mdi-timer-outline
@@ -742,7 +741,7 @@
             await this.updateStatusOrderBatch(this.storeId, statusOrderUpdates);
 
             this.$root.openSnackbar({
-              message: 'Status order updated',
+              message: 'Status sequence updated',
               color: 'success',
             });
           } catch (error) {
@@ -760,13 +759,16 @@
 </script>
 
 <style scoped lang="scss">
+  .status-chip {
+    min-width: 150px;
+    height: 30px !important;
+  }
   .status-list-container {
-    border-radius: 8px;
-    overflow: hidden;
+    border-radius: 6px;
+    overflow: visible;
   }
 
   .status-drag-list {
-    cursor: grab;
     transition: cursor 0.2s ease;
   }
 
@@ -843,7 +845,6 @@
     -moz-cursor: ns-resize;
     -webkit-cursor: ns-resize;
     transition: none;
-    visibility: hidden;
     flex-shrink: 0;
 
     &:hover {
@@ -852,8 +853,7 @@
   }
 
   /* Show handle on item hover - FormBuilder pattern with visibility toggle */
-  .status-item:hover .handle-move,
-  .divider-row:hover .handle-move {
+  .handle-move {
     visibility: visible;
     color: grey !important;
   }
@@ -869,16 +869,15 @@
     min-height: 48px;
     height: auto;
     border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-    cursor: grab;
     border-radius: 0;
 
-    &:hover {
-      background: rgba(0, 0, 0, 0.03);
-    }
+    // &:hover {
+    //   background: rgba(0, 0, 0, 0.03);
+    // }
 
-    &.drag-active {
-      background: rgba(0, 0, 0, 0.05);
-    }
+    // &.drag-active {
+    //   background: rgba(0, 0, 0, 0.05);
+    // }
   }
 
   /* Hide elements during drag - FormBuilder pattern */
@@ -889,80 +888,8 @@
     }
   }
 
-  /* Divider Row Styles - FormBuilder pattern */
-  .divider-row {
-    padding: 12px 16px;
-    background-color: transparent;
-    border: none;
-    margin: 6px 0;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    cursor: grab;
-    transition: all 200ms ease;
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.03);
-    }
-  }
-
-  .divider-label {
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    color: rgba(0, 0, 0, 0.54);
-  }
-
   .divider-line {
     height: 1px;
-    background: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0.08),
-      rgba(0, 0, 0, 0.16),
-      rgba(0, 0, 0, 0.08)
-    );
-    min-width: 50px;
-  }
-
-  /* Transition animations - EXACT match from FormBuilder */
-  .status-enter-active {
-    transition: all 1.5s ease;
-    transition-delay: 0.1s;
-  }
-
-  .status-leave-active {
-    transition: none;
-  }
-
-  .status-enter {
-    opacity: 1;
-    background-color: var(--v-primary-base);
-  }
-
-  /* Keep the existing timing from .status-enter-active */
-  .status-enter-active .status-item {
-    transition: background-color 1.5s ease;
-    transition-delay: 0.1s;
-  }
-
-  /* Start new rows with a filled background on the actual card row */
-  .status-enter .status-item {
-    background-color: var(--v-primary-base);
-  }
-
-  /* Fade back to the normal card color (white) - FormBuilder pattern */
-  .status-enter-to .status-item {
-    background-color: #fff !important;
-  }
-
-  .status-enter-to {
-    opacity: 1;
-    background-color: transparent;
-  }
-
-  .status-leave-to {
-    opacity: 0;
-    transform: scaleY(0);
-    transform-origin: top;
+    background: rgba(0, 0, 0, 0.2);
   }
 </style>
