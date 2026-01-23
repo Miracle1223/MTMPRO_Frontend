@@ -8,12 +8,9 @@
     temporary
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <!-- Show tabs only if garments are available -->
     <template v-slot:prepend>
-      <!-- Tabs -->
       <v-tabs v-model="tab" fixed-tabs>
         <v-tab href="#new" class="px-2">
-          <!-- <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon> -->
           <v-icon size="18" class="mr-2" style="margin-top: -3px">
             mdi-creation
           </v-icon>
@@ -33,12 +30,8 @@
         </v-tab>
       </v-tabs>
       <v-divider></v-divider>
-      <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
-
-      <!-- If garments are available -->
 
       <v-tabs-items :value="tab">
-        <!-- New Garment Tab -->
         <v-tab-item value="new">
           <v-card
             flat
@@ -46,7 +39,6 @@
             class="scrollable custom-scroll"
           >
             <v-card-text class="px-8 pt-2">
-              <!-- Loading state -->
               <template v-if="loadingForms">
                 <div class="mt-2">
                   <v-skeleton-loader type="list-item" height="40" />
@@ -56,7 +48,6 @@
                   <v-skeleton-loader type="list-item" height="40" />
                 </div>
               </template>
-              <!-- If no garments are available -->
               <template v-else-if="items.length === 0 && !loadingForms">
                 <v-card-text
                   class="mt-6 ml-4 notice-error error--text"
@@ -102,7 +93,6 @@
                     </v-list>
                   </v-menu>
                 </div>
-                <!-- Expansion Panels -->
                 <v-expansion-panels v-model="expandedPanels" multiple>
                   <template v-if="sortBy === 'garment-type'">
                     <v-expansion-panel
@@ -117,11 +107,10 @@
                         </span>
                       </v-expansion-panel-header>
                       <v-expansion-panel-content class="mx-0 manf-panel">
-                        <!-- Mfr List -->
                         <div
                           v-for="(manu, manuIndex) in item.manufacturer"
                           :key="manuIndex"
-                          class="d-flex align-center pl-3 pr-5 py-1 manf-row"
+                          class="d-flex align-center manf-row"
                         >
                           <template v-if="isGarmentShortcutEnabled">
                             <v-btn
@@ -132,7 +121,7 @@
                               @click="handleChangePinStatus(manu, index)"
                               class="mr-3"
                             >
-                              <v-icon size="18">
+                              <v-icon size="17">
                                 {{
                                   manu.isPinned ? 'mdi-pin' : 'mdi-pin-outline'
                                 }}
@@ -142,36 +131,38 @@
                           <div class="d-flex align-center">
                             {{ manu.manufacturer }}
                           </div>
-                          <div class="d-flex align-center ml-auto">
-                            <v-btn
-                              small
-                              icon
-                              @click="
-                                manu.quantity > 0 ? manu.quantity-- : null
-                              "
-                              :disabled="
-                                manu.quantity === 0 || manu.quantity == null
-                              "
-                            >
-                              <v-icon size="20">mdi-minus</v-icon>
-                            </v-btn>
-                            <v-btn
-                              small
-                              icon
-                              class="ml-2"
-                              :disabled="
-                                isFreeTier && selectedItems === addLimit
-                              "
-                              @click="manu.quantity++"
-                            >
-                              <v-icon size="20">mdi-plus</v-icon>
-                            </v-btn>
-                            <input
-                              style=""
-                              class="custom-text-field ml-3 text-center grey--text text--darken-4"
-                              v-model="manu.quantity"
-                              type="text"
-                            />
+                          <div class="ml-auto">
+                            <div class="d-flex align-center cart-qty">
+                              <v-btn
+                                @click="
+                                  manu.quantity > 0 ? manu.quantity-- : null
+                                "
+                                :disabled="
+                                  manu.quantity === 0 || manu.quantity == null
+                                "
+                                small
+                                icon
+                              >
+                                <v-icon size="20">mdi-minus</v-icon>
+                              </v-btn>
+                              <input
+                                v-model="manu.quantity"
+                                class="custom-text-field"
+                                flat
+                                solo
+                                hide-details
+                                dense
+                                readonly
+                              />
+                              <v-btn
+                                small
+                                @click="manu.quantity++"
+                                icon
+                                class="ml-2"
+                              >
+                                <v-icon size="20">mdi-plus</v-icon>
+                              </v-btn>
+                            </div>
                           </div>
                         </div>
                       </v-expansion-panel-content>
@@ -190,7 +181,6 @@
                         </span>
                       </v-expansion-panel-header>
                       <v-expansion-panel-content class="mx-0 manf-panel">
-                        <!-- Mfr List -->
                         <div
                           v-for="(manu, manuIndex) in item.items"
                           :key="manuIndex"
@@ -258,147 +248,21 @@
           </v-card>
         </v-tab-item>
 
-        <!-- Reorder Tab -->
         <v-tab-item value="duplicate">
-          <v-card
-            flat
-            style="max-height: calc(100vh - 118px); overflow-y: auto"
-            class="scrollable custom-scroll"
-          >
-            <v-card-text class="px-8 pt-8">
-              <template v-if="duplicateGarments.length">
-                <v-expansion-panels focusable multiple>
-                  <v-expansion-panel
-                    v-for="(item, index) in duplicateGarments"
-                    :key="index"
-                  >
-                    <v-expansion-panel-header v-slot="{ open }">
-                      <span :class="{ 'font-weight-bold': open }">
-                        {{ item.garmentTypeName }}
-                      </span>
-                    </v-expansion-panel-header>
-                    <v-expansion-panel-content class="dup-panel">
-                      <v-card
-                        flat
-                        class="dup-row"
-                        v-for="(manu, manuIndex) in item.manufacturer"
-                        :key="manuIndex"
-                      >
-                        <div class="d-flex">
-                          <v-avatar
-                            v-if="manu.garmentImage"
-                            tile
-                            size="74"
-                            color="grey"
-                            class="swatch"
-                          >
-                            <img
-                              :src="UpdateFabricURL(manu.garmentImage)"
-                              class="img-optimize"
-                            />
-                          </v-avatar>
-                          <v-avatar
-                            v-else
-                            tile
-                            size="75"
-                            color="grey lighten-4"
-                          ></v-avatar>
-                          <div class="dup-row-right">
-                            <div
-                              class="d-flex justify-space-between dup-row-content"
-                            >
-                              <div class="d-flex align-center">
-                                <div class="pl-3">
-                                  <div>
-                                    <date-span :date="manu.createdDate" />
-                                  </div>
-                                  <!-- prettier-ignore -->
-                                  <div class="d-flex align-center caption reorder-subtext">{{ manu.manufacturer }}<span class="text-sep">·</span>{{ manu.garmentNumber }}
-                                    </div>
-                                  <div class="caption">
-                                    {{ manu.fabricSource }}
-                                    {{ manu.fabricNumber }}
-                                  </div>
-                                  <!-- <div>
-                                      <v-checkbox
-                                        label="Copy fabric"
-                                        dense
-                                      ></v-checkbox>
-                                    </div> -->
-                                </div>
-                              </div>
-                              <div class="d-flex align-center ml-auto">
-                                <div class="d-flex align-center cart-qty">
-                                  <v-btn
-                                    small
-                                    @click="
-                                      manu.quantity > 0 ? manu.quantity-- : null
-                                    "
-                                    icon
-                                    :disabled="
-                                      manu.quantity === 0 ||
-                                      manu.quantity == null ||
-                                      manu.isDisabled
-                                    "
-                                  >
-                                    <v-icon size="20">mdi-minus</v-icon>
-                                  </v-btn>
-                                  <input
-                                    v-model="manu.quantity"
-                                    class="custom-text-field"
-                                    :class="{
-                                      'grey--text text--lighten-1':
-                                        manu.isDisabled,
-                                    }"
-                                    flat
-                                    solo
-                                    hide-details
-                                    dense
-                                    readonly
-                                  />
-                                  <v-btn
-                                    small
-                                    @click="manu.quantity++"
-                                    icon
-                                    :disabled="
-                                      manu.isDisabled || isAddLimitReached
-                                    "
-                                    class="ml-2"
-                                  >
-                                    <v-icon size="20">mdi-plus</v-icon>
-                                  </v-btn>
-                                </div>
-                              </div>
-                            </div>
-                            <!-- Disabled notice FIX -->
-                          </div>
-                        </div>
-                        <div
-                          class="notice-info notice-info-text explainer px-2 py-2 disabled-notice"
-                          v-if="manu.isDisabled"
-                        >
-                          This garment type has been disabled and can't be added
-                          to orders.
-                        </div>
-                      </v-card>
-                    </v-expansion-panel-content>
-                  </v-expansion-panel>
-                </v-expansion-panels>
-              </template>
-              <template v-else>
-                <div class="mt-2">
-                  This customer has no previous orders. When previous orders are
-                  available, the garments will be displayed here, and can be
-                  copied directly onto this order.
-                </div>
-              </template>
-            </v-card-text>
-          </v-card>
+          <reorder-garments
+            v-if="lazyLoadTabs.duplicate"
+            ref="reorderTab"
+            :order="order"
+            :store-id="storeId"
+            :ongoing-customer="ongoingCustomer"
+            :is-add-limit-reached="isAddLimitReached"
+            @update-reorder-garments="reorderGarments = $event"
+          />
         </v-tab-item>
 
-        <!-- Replicate Tab -->
         <v-tab-item value="replicate">
           <replicate-garments
+            v-if="lazyLoadTabs.replicate"
             ref="replicateTab"
             :order="order"
             :isAddLimitReached="isAddLimitReached"
@@ -443,11 +307,16 @@
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
   import ReplicateGarments from './ReplicateGarments.vue';
-  import DateSpan from '@/components/utility/DateSpan.vue';
+  import ReorderGarments from './ReorderGarments.vue';
+
   export default {
     props: {
       activator: String,
       order: Object,
+    },
+    components: {
+      ReplicateGarments,
+      ReorderGarments,
     },
     data() {
       return {
@@ -457,7 +326,8 @@
         loadingForms: false,
         quantity: [],
         items: [],
-        duplicateGarments: [],
+        // These now hold the selected items passed from children
+        reorderGarments: [],
         replicateGarments: [],
         manufacturers: null,
         tab: 'new',
@@ -467,6 +337,11 @@
           { label: 'Make', value: 'manufacturer' },
         ],
         sortBy: 'garment-type',
+        // Flags to control lazy loading of heavy components
+        lazyLoadTabs: {
+          duplicate: false,
+          replicate: false,
+        },
       };
     },
     mounted() {
@@ -474,12 +349,24 @@
       this.getGarments();
       document.addEventListener('keydown', this.addToOrderKey);
       document.addEventListener('keydown', this.toggleExpandWithNumber);
-      // Auto-open when component first mounts (since we only mount when user wants to open)
-      this.open();
+      // Auto-open
+      setTimeout(() => {
+        this.open();
+      }, 10);
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.addToOrderKey);
       document.addEventListener('keydown', this.toggleExpandWithNumber);
+    },
+    watch: {
+      // Lazy load tab contents only when first accessed
+      tab(val) {
+        if (val === 'duplicate') {
+          this.lazyLoadTabs.duplicate = true;
+        } else if (val === 'replicate') {
+          this.lazyLoadTabs.replicate = true;
+        }
+      },
     },
     computed: {
       ...mapGetters([
@@ -497,11 +384,7 @@
         return this.isFreeTier && this.selectedItems >= this.addLimit;
       },
       disableAddButton() {
-        if (this.selectedItems === 0) {
-          return true;
-        } else {
-          return false;
-        }
+        return this.selectedItems === 0;
       },
       selectedItems() {
         let total = 0;
@@ -511,14 +394,12 @@
           total += Number(i.quantity || 0);
         });
 
-        // Tab 2: Duplicate
-        this.duplicateGarments.forEach((g) => {
-          g.manufacturer.forEach((m) => {
-            total += Number(m.quantity || 0);
-          });
+        // Tab 2: Duplicate/Reorder (sum of quantities from child event)
+        this.reorderGarments.forEach((r) => {
+          total += Number(r.quantity || 0);
         });
 
-        // Tab 3: Replicate
+        // Tab 3: Replicate (sum of quantities from child event)
         this.replicateGarments.forEach((r) => {
           total += Number(r.quantity || 0);
         });
@@ -568,10 +449,6 @@
         return retItems;
       },
     },
-    components: {
-      ReplicateGarments,
-      DateSpan,
-    },
     methods: {
       isExpanded(index) {
         return this.expandedPanels.includes(index);
@@ -579,14 +456,13 @@
       togglePanel(index) {
         const currentIndex = this.expandedPanels.indexOf(index);
         if (currentIndex !== -1) {
-          this.expandedPanels.splice(currentIndex, 1); // Remove index to close
+          this.expandedPanels.splice(currentIndex, 1);
         } else {
-          this.expandedPanels.push(index); // Add index to expand
+          this.expandedPanels.push(index);
         }
       },
       toggleExpandWithNumber(event) {
         const keyNumber = Number(event.key);
-        // Determine which list is currently being displayed
         const currentGroups =
           this.sortBy === 'garment-type'
             ? this.itemsByGarmentType
@@ -595,7 +471,7 @@
         if (
           !isNaN(keyNumber) &&
           keyNumber >= 1 &&
-          keyNumber <= currentGroups.length // Check against group length
+          keyNumber <= currentGroups.length
         ) {
           this.togglePanel(keyNumber - 1);
         }
@@ -610,43 +486,34 @@
         this.tab = 'new';
         this.expandedPanels = [];
         this.panel = [];
+
+        // Reset local New Items
         if (this.items && this.items.length) {
           this.items.forEach((item) => {
             item.quantity = 0;
           });
         }
-        if (this.duplicateGarments?.length) {
-          this.duplicateGarments.forEach((group) => {
-            group.manufacturer.forEach((manu) => {
-              manu.quantity = 0;
-            });
-          });
-        }
+
+        // Reset Child State
+        this.reorderGarments = [];
         this.replicateGarments = [];
 
-        this.$refs.replicateTab?.resetAllQuantities();
+        if (this.$refs.reorderTab) this.$refs.reorderTab.resetAllQuantities();
+        if (this.$refs.replicateTab)
+          this.$refs.replicateTab.resetAllQuantities();
 
         this.isOpen = false;
+
+        // Optional: Reset lazy load state if you want them to refresh every time dialog opens
+        // this.lazyLoadTabs = { duplicate: false, replicate: false };
       },
       open() {
         this.tab = 'new';
         this.isOpen = true;
-        this.getDuplicateTabCards();
       },
       closeModal() {
-        // this.selectedItems = 0;
         this.resetDrawerState();
         this.$emit('close');
-      },
-      UpdateFabricURL(url) {
-        const dynamicWidth = 'w_200,f_auto/';
-        const position = url.indexOf('upload/') + 7;
-        const output = [
-          url.slice(0, position),
-          dynamicWidth,
-          url.slice(position),
-        ].join('');
-        return output;
       },
       async handleChangePinStatus(item, index) {
         const vm = this;
@@ -705,8 +572,6 @@
           await vm.$http.post(`/stores/garment-sort-by/${vm.$auth.user.sub}`, {
             garmentSortBy: sortBy,
           });
-
-          // vm.$root.openSnackbar({ message: 'Sorting updated' });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -796,153 +661,44 @@
           vm.loadingForms = false;
         }
       },
-      async getDuplicateTabCards() {
-        const vm = this;
-        try {
-          const respo = await vm.$http.get(
-            `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
-          );
-          let data = [];
-          respo.data.forEach((ele) => {
-            let obj = {};
-            if (ele.form) {
-              obj['id'] = ele.id;
-              obj['garmentTypeName'] = ele.form.garmentType
-                ? ele.form.garmentType.name
-                : ele.form.compositeGarmentType.name;
-              obj['garmentNumber'] = ele.garmentNumber;
-              obj['garmentImage'] = ele.garmentImage;
-              obj['createdDate'] = ele.createdDate;
-              obj['manufacturer'] = ele.form.manufacturer.name;
-              obj['manufacturer'] = ele.form.manufacturer.name;
-              obj['isDisabled'] = ele.form.isDisabled;
-              obj['fabricSource'] = ele.fabricSource;
-              obj['fabricNumber'] = ele.fabricNumber;
-              data.push(obj);
-            }
-          });
-          let output = [];
-          data.forEach(function (item) {
-            let existing = output.filter(function (v, i) {
-              return v.garmentTypeName == item.garmentTypeName;
-            });
-            if (existing.length) {
-              let existingIndex = output.indexOf(existing[0]);
-              output[existingIndex].manufacturer = output[
-                existingIndex
-              ].manufacturer.concat({
-                id: item.id,
-                garmentNumber: item.garmentNumber,
-                garmentImage: item.garmentImage,
-                createdDate: item.createdDate,
-                manufacturer: item.manufacturer,
-                isDisabled: item.isDisabled,
-                fabricSource: item.fabricSource,
-                fabricNumber: item.fabricNumber,
-                quantity: 0,
-              });
-            } else {
-              if (typeof item.manufacturer == 'string') {
-                item.manufacturer = [
-                  {
-                    id: item.id,
-                    garmentNumber: item.garmentNumber,
-                    garmentImage: item.garmentImage,
-                    createdDate: item.createdDate,
-                    manufacturer: item.manufacturer,
-                    isDisabled: item.isDisabled,
-                    fabricSource: item.fabricSource,
-                    fabricNumber: item.fabricNumber,
-                    quantity: 0,
-                  },
-                ];
-              }
-              delete item.id;
-              delete item.garmentNumber;
-              delete item.garmentImage;
-              delete item.createdDate;
-              delete item.isDisabled;
-              delete item.fabricSource;
-              delete item.fabricNumber;
-              output.push(item);
-            }
-          });
-          output.forEach((el) => {
-            el.manufacturer = el.manufacturer.sort((a, b) => {
-              {
-                if (a.createdDate < b.createdDate) {
-                  return 1;
-                }
-                if (a.createdDate > b.createdDate) {
-                  return -1;
-                }
-                if (a.manufacturer < b.manufacturer) {
-                  return -1;
-                }
-                if (a.manufacturer > b.manufacturer) {
-                  return 1;
-                }
-                return 0;
-              }
-            });
-          });
-          output.sort(function (a, b) {
-            if (a.garmentTypeName < b.garmentTypeName) {
-              return -1;
-            }
-            if (a.garmentTypeName > b.garmentTypeName) {
-              return 1;
-            }
-            return 0;
-          });
-          vm.duplicateGarments = output;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-        }
-      },
       async addToOrder() {
         const vm = this;
         vm.isLoading = true;
+
         let formItems = [];
-        let duplicateItems = [];
         let arr_quantity = [];
         let arr_formId = [];
         let FormObj = {};
+
+        // Prepare Standard "New" Items
         FormObj['orderId'] = vm.order.id;
         FormObj['priority'] = 'STANDARD';
         FormObj['status'] = 'NEW';
         FormObj['customId'] = vm.order.customId;
         FormObj['storeId'] = vm.storeId;
         FormObj['createdBy'] = vm.$auth.user.picture;
+
         vm.items.forEach((item) => {
           if (item.quantity) {
             arr_quantity.push(item.quantity);
             arr_formId.push(item.formId);
           }
+        });
+
+        if (arr_quantity.length) {
           FormObj['quantity'] = arr_quantity;
           FormObj['garmentFormId'] = arr_formId;
-        });
-        formItems.push(FormObj);
-        vm.duplicateGarments.forEach((item) => {
-          item.manufacturer.forEach((element) => {
-            let DuplicateObj = { garmentId: '', quantity: 0 };
-            if (element.quantity) {
-              DuplicateObj.garmentId = element.id;
-              DuplicateObj.quantity = element.quantity;
-              duplicateItems.push(DuplicateObj);
-            }
-          });
-        });
-        const payload = {
-          data: duplicateItems,
-          orderId: vm.order.id,
-        };
+          formItems.push(FormObj);
+        }
+
         try {
-          if (duplicateItems && duplicateItems.length && vm.order) {
+          // Process Reorder (Duplicate) Items
+          // vm.reorderGarments comes from event emit now
+          if (vm.reorderGarments && vm.reorderGarments.length > 0) {
+            const payload = {
+              data: vm.reorderGarments,
+              orderId: vm.order.id,
+            };
             const resp = await vm.$http.post(
               '/garment/duplicate/multiple',
               payload
@@ -951,14 +707,14 @@
               resp.data ===
               'Some duplicate garments could not be added to this order'
             ) {
-              const obj = {
+              vm.$root.openSnackbar({
                 message: resp.data,
                 color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              });
             }
           }
 
+          // Process Replicate Items
           if (vm.replicateGarments && vm.replicateGarments.length > 0) {
             const repPayload = {
               data: vm.replicateGarments,
@@ -972,26 +728,33 @@
               repResp.data ===
               'Some duplicate garments could not be added to this order'
             ) {
-              const obj = {
+              vm.$root.openSnackbar({
                 message: repResp.data,
                 color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              });
             }
           }
 
-          if (formItems[0].quantity && formItems[0].quantity.length) {
+          // Process New Items
+          if (
+            formItems.length &&
+            formItems[0].quantity &&
+            formItems[0].quantity.length
+          ) {
             await vm.$http.post('/garment', formItems[0]);
           }
+
           vm.$emit('garments', true);
-          vm.isLoading = false;
           vm.closeModal();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${
+              error.response ? error.response.statusText : error.message
+            }`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        } finally {
           vm.isLoading = false;
         }
       },
@@ -1000,10 +763,6 @@
   };
 </script>
 <style scoped lang="scss">
-  ::v-deep .reorder-subtext {
-    margin-top: -2px;
-  }
-
   .v-chip.v-size--x-small.keyboard-hint::v-deep {
     color: white;
 
@@ -1046,25 +805,6 @@
       &:not(:last-of-type) {
         border-bottom: 1px solid #eee;
       }
-    }
-  }
-
-  .dup-panel::v-deep {
-    .dup-row:not(:first-of-type) {
-      border-top: 1px solid #eee;
-    }
-
-    .dup-row-right {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      .dup-row-content {
-        flex-grow: 1;
-      }
-    }
-
-    .v-expansion-panel-content__wrap {
-      padding: 0;
     }
   }
 
@@ -1119,21 +859,6 @@
       width: 8px;
       min-height: 20px;
       margin-left: 8px;
-      // background: #d3d3d33d;
-      // border-radius: 3px;
-      // border: 1px solid rgba(0, 0, 0, 0.05);
-
-      // &:focus {
-      //   outline: none;
-      // }
-    }
-  }
-  .disabled-notice {
-    border-radius: 0 !important;
-    width: 100%;
-    &:last-of-type {
-      border-bottom-left-radius: 6px !important;
-      border-bottom-right-radius: 6px !important;
     }
   }
   nav::v-deep .v-navigation-drawer__content {
