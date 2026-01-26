@@ -13,10 +13,19 @@
       <v-card-title class="headline pb-2">Garment Statuses</v-card-title>
       <v-card-text class="pb-3">
         Every garment in MTMPRO can be managed using statuses, which indicate
-        where the garment is in the production cycle. Some statuses have
-        automation or special functionality to help track garments more easily.
-        Statuses without special functionality can be disabled, so you only use
-        what you need.
+        where the garment is in the production lifecycle.
+        <b>System Statuses</b>
+        have automation or special functionality built in to help track garments
+        more easily in MTMPRO.
+        <b>Dividers</b>
+        can be added to visually break up your list.&nbsp;
+        <help-link to="123" content="statuses"></help-link>
+        <v-card-text>
+          <div>Custom Statuses</div>
+          Customize statuses to match your production workflow. Rename, reorder,
+          and color-code any status, or create custom ones from scratch. Add
+          dividers to organize your status list.
+        </v-card-text>
       </v-card-text>
       <v-card-text>
         <!-- Custom Statuses -->
@@ -82,17 +91,26 @@
 
                   <!-- Remove Button -->
 
-                  <v-btn
-                    class="ml-2 error--text"
-                    small
-                    @click="deleteStatus(status.id, status.name)"
-                    :disabled="!isCustomStatusEnabled"
-                  >
-                    <v-icon left color="error" size="16">
-                      mdi-trash-can-outline
-                    </v-icon>
-                    Remove
-                  </v-btn>
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                      <div class="ml-2">
+                        <v-btn
+                          class="error--text"
+                          small
+                          icon
+                          @click="deleteStatus(status.id, status.name)"
+                          :disabled="!isCustomStatusEnabled"
+                          v-bind="attrs"
+                          v-on="on"
+                        >
+                          <v-icon color="error" size="16">
+                            mdi-trash-can-outline
+                          </v-icon>
+                        </v-btn>
+                      </div>
+                    </template>
+                    Delete Divider
+                  </v-tooltip>
                 </div>
 
                 <!-- Regular Status Item -->
@@ -202,106 +220,93 @@
       right
       temporary
       persistent
-      width="450"
+      width="500"
       class="elevation-10"
     >
       <v-card flat>
-        <v-card-title class="headline pb-2">
+        <!-- <v-card-title class="headline pb-2">
           {{ editingStatus ? 'Manage Status' : 'Add Status' }}
-        </v-card-title>
-        <v-card-text
-          class="pt-0 pb-4"
-          v-if="
-            form.isSystemDefined ||
-            (editingStatus && editingStatus.garmentCount > 0)
-          "
-        >
-          <!-- Status Info Messages -->
-          <div v-if="form.isSystemDefined" class="d-flex align-start">
-            <v-icon size="16" color="warning" class="mr-1 mt-1">
-              mdi-lightning-bolt
-            </v-icon>
-            <div class="explainer">
-              This is a System Status with special functionality, and cannot be
-              renamed or deleted.
-            </div>
-          </div>
-          <div
-            v-else-if="editingStatus && editingStatus.garmentCount > 0"
-            class="d-flex align-start"
-          >
-            <v-icon size="17" color="error" class="mr-2 mt-1">mdi-alert</v-icon>
-            <div class="explainer">
-              This status is currently applied to
-              {{ editingStatus.garmentCount }} garment{{
-                editingStatus.garmentCount !== 1 ? 's' : ''
-              }}. The status must be removed from all garments before it can be
-              deleted.
-            </div>
-          </div>
-        </v-card-text>
-        <v-divider
-          v-if="
-            form.isSystemDefined ||
-            (editingStatus && editingStatus.garmentCount > 0)
-          "
-        ></v-divider>
-        <v-card-text>
+        </v-card-title> -->
+        <v-card-text class="pt-0 mb-8">
+          <v-card-title class="px-0">Status Name</v-card-title>
           <!-- Name -->
           <v-text-field
             v-model="form.name"
-            label="Status Name"
             required
             hide-details
             outlined
             :disabled="form.isSystemDefined"
             @input="form.name = $event.trim()"
-            class="mb-4 mt-4"
+            class="mb-4"
+            :autofocus="!editingStatus"
           />
+          <!-- Status Info Messages -->
+          <div v-if="form.isSystemDefined" class="d-flex align-start mb-4">
+            <v-icon size="18" color="warning" class="mr-1 mt-1">
+              mdi-lightning-bolt
+            </v-icon>
+            <div>System Statuses cannot be renamed or deleted</div>
+          </div>
 
           <!-- Timer Section -->
-          <v-card-title class="px-0">Timers</v-card-title>
+          <div class="d-flex align-end justify-space-between">
+            <v-card-title class="px-0">Timers</v-card-title>
+            <help-link path="123" content="timers" class="pb-3" />
+          </div>
           <!-- Display global timer message -->
           <v-card v-if="form.isGlobalTimer" outlined class="mb-4 pa-3">
-            <div class="d-flex align-center justify-space-between">
-              <div class="flex-grow-1">
-                <div class="caption">
-                  <span class="font-weight-medium">
-                    All Garments - {{ form.timer }} days
-                  </span>
-                </div>
-              </div>
-              <v-btn
-                small
-                text
-                icon
-                color="error"
-                @click="clearGlobalTimer()"
-                :disabled="loading"
-              >
-                <v-icon size="18">mdi-trash-can-outline</v-icon>
-              </v-btn>
-            </div>
+            <v-list class="py-0 list-table">
+              <v-list-item class="d-flex align-center justify-space-between">
+                <v-list-item-content>All Garment</v-list-item-content>
+
+                <v-list-item-content>{{ form.timer }} days</v-list-item-content>
+                <v-list-item-action>
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-btn
+                        small
+                        icon
+                        color="error"
+                        @click="clearGlobalTimer()"
+                        :disabled="loading"
+                        v-bind="attrs"
+                        v-on="on"
+                      >
+                        <v-icon size="15" color="error">
+                          mdi-trash-can-outline
+                        </v-icon>
+                      </v-btn>
+                    </template>
+                    Remove Timer
+                  </v-tooltip>
+                </v-list-item-action>
+              </v-list-item>
+            </v-list>
           </v-card>
 
           <!-- Display existing timers -->
           <v-card
             v-else-if="form.timers && form.timers.length > 0"
             outlined
-            class="mb-4 py-3 px-1"
+            class="mb-4 py-2 px-4"
           >
-            <v-list class="py-0" dense>
+            <v-list class="py-0 list-table">
               <v-list-item
                 v-for="(timer, index) in form.timers"
                 :key="`timer-${timer.id || index}`"
-                class="d-flex align-center justify-space-between py-2 border-top"
+                class="d-flex align-center justify-space-between"
               >
                 <v-list-item-content>
-                  {{ getTimerScopeLabel(timer) }}
+                  <div class="caption">
+                    {{ getTimerScope(timer).manufacturer }}
+                  </div>
+                  <div style="margin-top: -2px">
+                    {{ getTimerScope(timer).garmentType }}
+                  </div>
                 </v-list-item-content>
 
                 <v-list-item-content>
-                  <span class="ml-2">{{ timer.timer }} days</span>
+                  {{ timer.timer }} days
                 </v-list-item-content>
 
                 <v-list-item-action>
@@ -328,28 +333,63 @@
             </v-list>
           </v-card>
 
-          <v-btn
-            @click="openTimerModal()"
-            :disabled="!form.name.trim()"
-            outlined
-            color="primary"
-          >
-            <v-icon left size="16">mdi-plus</v-icon>
+          <v-btn @click="openTimerModal()">
+            <v-icon left size="16">mdi-clock-plus-outline</v-icon>
             Add Timer
           </v-btn>
 
           <!-- Color -->
           <v-card-title class="px-0 mt-6">Status Color</v-card-title>
-          <v-color-picker v-model="form.color" hide-inputs class="mt-2" />
+          <v-color-picker
+            v-model="form.color"
+            hide-inputs
+            class="mt-2 fixed-width-picker"
+            width="436"
+          />
         </v-card-text>
-
-        <v-switch
-          v-model="form.isVisible"
-          label="Hide this status from the status list"
-          inset
-          class="mt-0"
-          dense
-        />
+        <v-divider></v-divider>
+        <v-card-text>
+          <!-- Status Activation -->
+          <div>
+            <v-switch
+              v-model="form.isVisible"
+              label="Active"
+              inset
+              color="success"
+              class="mt-0 mb-2"
+              dense
+              hide-details
+            />
+            <div>
+              Making this status inactive will hide it from your status list
+            </div>
+          </div>
+          <!-- Applied to garments warning -->
+          <v-card-text
+            v-if="
+              editingStatus &&
+              editingStatus.garmentCount > 0 &&
+              !form.isSystemDefined
+            "
+            class="d-flex align-start mb-4 notice-error error--text mt-6 px-4"
+          >
+            <v-icon
+              size="18"
+              color="error"
+              class="mr-2"
+              style="margin-top: 6px"
+            >
+              mdi-alert
+            </v-icon>
+            <div>
+              This status is currently applied to
+              {{ editingStatus.garmentCount }} garment{{
+                editingStatus.garmentCount !== 1 ? 's' : ''
+              }}. The status must be removed from all garments before it can be
+              deleted.
+            </div>
+          </v-card-text>
+        </v-card-text>
       </v-card>
       <template v-slot:append v-if="!showInputTypes">
         <v-sheet
@@ -360,7 +400,13 @@
           <v-card-actions
             :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex px-6'"
           >
-            <v-btn color="primary" @click="saveStatus">Save</v-btn>
+            <v-btn
+              color="primary"
+              @click="saveStatus"
+              :disabled="!form.name.trim()"
+            >
+              Save
+            </v-btn>
             <v-btn text @click="closeDrawer">Cancel</v-btn>
             <v-spacer />
             <!-- Remove Button - Only show if not system defined AND garment count is 0 -->
@@ -370,10 +416,11 @@
               @click="deleteStatus(editingStatus.id, form.name)"
               :disabled="
                 form.isSystemDefined ||
-                (editingStatus && editingStatus.garmentCount > 0)
+                (editingStatus && editingStatus.garmentCount > 0) ||
+                !editingStatus
               "
             >
-              <v-icon left color="error" size="18">
+              <v-icon left color="error" size="17">
                 mdi-trash-can-outline
               </v-icon>
               Delete Status
@@ -499,20 +546,37 @@
         this.drawerVisible = true;
       },
 
-      getTimerScopeLabel(timer) {
-        // Determine scope based on which IDs are set
+      // Determine scope based on which IDs are set
+      getTimerScope(timer) {
+        // Case 1: All Garments
         if (!timer.manufacturerId && !timer.garmentTypeId) {
-          return 'All garments';
-        } else if (timer.manufacturerId && !timer.garmentTypeId) {
-          return timer.manufacturerName || 'Unknown Manufacturer';
-        } else if (!timer.manufacturerId && timer.garmentTypeId) {
-          return timer.garmentTypeName || 'Unknown Garment Type';
-        } else {
-          // Both set
-          return `${timer.manufacturerName || 'Unknown'} - ${
-            timer.garmentTypeName || 'Unknown'
-          }`;
+          return {
+            manufacturer: 'All garments',
+            garmentType: '',
+          };
         }
+
+        // Case 2: Manufacturer Only
+        if (timer.manufacturerId && !timer.garmentTypeId) {
+          return {
+            manufacturer: timer.manufacturerName || 'Unknown Manufacturer',
+            garmentType: '',
+          };
+        }
+
+        // Case 3: Garment Type Only
+        if (!timer.manufacturerId && timer.garmentTypeId) {
+          return {
+            manufacturer: timer.garmentTypeName || 'Unknown Garment Type',
+            garmentType: '',
+          };
+        }
+
+        // Case 4: Both Set
+        return {
+          manufacturer: timer.manufacturerName || 'Unknown',
+          garmentType: timer.garmentTypeName || 'Unknown',
+        };
       },
 
       deleteTimer(timerIndex) {
@@ -882,5 +946,47 @@
   .divider-line {
     height: 1px;
     background: rgba(0, 0, 0, 0.2);
+  }
+  .list-table .v-list-item {
+    height: 48px;
+    min-height: 48px;
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+  /* 1. Target the main container and kill the 300px limit */
+  .fixed-width-picker {
+    width: 436px !important;
+    max-width: none !important; /* This is the missing piece from your screenshot */
+  }
+
+  /* 2. Force the internal canvas container to match */
+  .fixed-width-picker::v-deep {
+    .v-color-picker__canvas {
+      max-width: none !important;
+      width: 436px !important;
+      border-radius: $border-radius-root !important;
+      canvas {
+        width: 436px !important;
+      }
+    }
+    .v-color-picker__dot {
+      height: 26px;
+      width: 100px;
+      border-radius: 6px;
+      position: relative;
+      &::after {
+        content: 'Example';
+        color: white;
+        height: 100%;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 24px;
+      }
+    }
+    .v-color-picker__controls {
+      padding: 16px 0 0 0;
+    }
   }
 </style>
