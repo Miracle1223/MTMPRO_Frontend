@@ -5,28 +5,60 @@
       <v-card>
         <v-card-title>Plan Details</v-card-title>
         <v-card-text>
-          <div>
-            Plan:
-            <b>Business</b>
-          </div>
-          <div class="text-body-2 mb-1">
-            Total number of seats. {{ permittedUsers }}
-          </div>
-          <!-- <div class="text-body-2 mb-1">
-            Total number of active users. {{ users.length }}
-          </div> -->
-          <div class="text-body-2 mb-1">
-            Multi-location services: {{ isMultiStoreEnabled }}
-          </div>
-          <div class="text-body-2">
-            Total number of locations.
-            <span v-if="isMultiStoreEnabled">
-              {{ permittedLocations }}
-            </span>
-            <span v-else class="grey--text">Not enabled</span>
-          </div>
-          <div>total: $375</div>
-          <div>Next billing date on [date formatted]</div>
+          <v-list class="list-table" width="400">
+            <v-list-item>
+              <v-list-item-content>
+                <b>Plan</b>
+              </v-list-item-content>
+              <v-list-item-content>Business</v-list-item-content>
+            </v-list-item>
+            <v-list-item>
+              <v-list-item-content>
+                <b>Paid Seats</b>
+              </v-list-item-content>
+              <v-list-item-content>{{ permittedUsers }}</v-list-item-content>
+            </v-list-item>
+            <v-list-item>
+              <v-list-item-content>
+                <b>Multi-Location</b>
+              </v-list-item-content>
+              <v-list-item-content>
+                {{ isMultiStoreEnabled }}
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item>
+              <v-list-item-content>
+                <div><b>Paid Locations</b></div>
+                <div>If multi-location enabled</div>
+              </v-list-item-content>
+              <v-list-item-content>
+                {{ permittedLocations }}
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item>
+              <v-list-item-content>
+                <b>Fabric Add-On</b>
+              </v-list-item-content>
+              <v-list-item-content>
+                Included with plan / Enabled
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item>
+              <v-list-item-content>
+                <b>Active Customers</b>
+              </v-list-item-content>
+              <v-list-item-content>
+                {{ activeUsersCount }}/{{ totalUsersCount }}
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+
+          <v-card flat color="#f9f9f9" width="400">
+            <v-card-text>
+              <h3>Total: $375</h3>
+              <div>Next billing date on [date formatted]</div>
+            </v-card-text>
+          </v-card>
         </v-card-text>
         <v-card-actions>
           <v-btn class="primary">Update Subscription</v-btn>
@@ -98,27 +130,28 @@
         </span>
         <span v-else class="grey--text">Not enabled</span>
       </div>
-    </v-card-text>
-    <v-card-text> -->
-    <!-- Header -->
-    <!-- <div class="d-flex justify-space-between body-2 mb-1 mt-6">
+    </v-card-text> -->
+    <v-card-text>
+      <!-- Header -->
+      <div class="d-flex justify-space-between body-2 mb-1 mt-6">
         <span>Usage Distribution</span>
         <span>{{ totalUsersCount }} / {{ billingTier }}</span>
-      </div> -->
+      </div>
 
-    <!-- Apex Chart -->
-    <!-- <apexchart
+      <!-- Apex Chart -->
+      <apexchart
         type="bar"
         height="100"
         :options="chartOptions"
         :series="series"
-      /> -->
+      />
 
-    <!-- Legend -->
-    <!-- <div class="mt-4">
+      <!-- Legend -->
+      <div class="mt-4">
         <div class="d-flex align-center mb-2">
           <div class="legend active mr-2"></div>
-          Active Customers ({{ activeUsersCount }})
+          <div>Active Customers {{ activeUsersCount }}</div>
+          <div>Total Customers {{ totalUsersCount }}</div>
         </div>
         <div class="d-flex align-center mb-2">
           <div class="legend inactive mr-2"></div>
@@ -129,7 +162,7 @@
           Left ({{ freeCount }})
         </div>
       </div>
-    </v-card-text> -->
+    </v-card-text>
     <v-card-text class="pt-0">
       <p>
         Please contact support to make changes to your subscription plan and
