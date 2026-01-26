@@ -6,13 +6,13 @@
       :class="theme === 'ad' ? 'ad-link-color' : ''"
       rel="noopener"
     >
-      <span v-if="text">Learn more about {{ text }}</span>
+      <span v-if="content">Learn more about {{ content }}</span>
       <span v-else>Learn more</span>
     </a>
     <v-icon
       size="15"
       color="grey"
-      style="margin-left: 6px"
+      class="ml-1"
       :class="theme === 'ad' ? 'ad-icon-color' : ''"
     >
       mdi-open-in-new
@@ -31,16 +31,16 @@
         type: [String, Number],
         required: true,
       },
-      text: {
+      content: {
         type: String,
       },
       theme: {
         type: String,
       },
-      title: {
-        type: String,
-        default: '',
-      },
+      // title: {
+      //   type: String,
+      //   default: '',
+      // },
     },
     methods: {
       // Map the template's click handler name (siteGateLink) to the imported utility
