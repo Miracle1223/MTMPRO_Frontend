@@ -2513,7 +2513,8 @@
         }
 
         // Update garments array - directly replace the object
-        this.garments[replacedGarmentIndex] = garment;
+        // this.garments[replacedGarmentIndex] = garment;
+        this.$set(this.garments, replacedGarmentIndex, garment);
       },
 
       viewForm(param) {
@@ -3329,9 +3330,15 @@
             return;
           }
           const resp = await vm.$http.post('/garment/get-selected', { ids });
+
+          // Use replaceGarment() which already has all the proper logic for attribute preservation
+          // and property computation
           resp.data.forEach((garment) => {
             vm.replaceGarment(garment);
           });
+
+          // Clear selection after update
+          vm.selectedGarments = [];
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
