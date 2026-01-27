@@ -98,7 +98,13 @@
                           class="error--text"
                           small
                           icon
-                          @click="deleteStatus(status.id, status.name)"
+                          @click="
+                            deleteStatus(
+                              status.id,
+                              status.name,
+                              status.isDivider
+                            )
+                          "
                           :disabled="!isCustomStatusEnabled"
                           v-bind="attrs"
                           v-on="on"
@@ -347,7 +353,31 @@
             width="436"
           />
         </v-card-text>
-        <v-divider></v-divider>
+
+        <v-card-actions>
+          <!-- Remove Button - Only show if not system defined AND garment count is 0 -->
+          <v-btn
+            text
+            color="error"
+            @click="deleteStatus(editingStatus.id, form.name)"
+            :disabled="
+              form.isSystemDefined ||
+              (editingStatus && editingStatus.garmentCount > 0)
+            "
+          >
+            <v-icon left color="error" size="18">mdi-trash-can-outline</v-icon>
+            Remove
+          </v-btn>
+          <v-spacer />
+          <v-btn text @click="toggleVisibility">
+            <v-icon left size="18">
+              {{ form.isVisible ? 'mdi-eye-off' : 'mdi-eye' }}
+            </v-icon>
+            {{ form.isVisible ? 'Hide' : 'Show' }}
+          </v-btn>
+          <v-btn text @click="closeDrawer">Cancel</v-btn>
+          <v-btn color="primary" @click="saveStatus">Save</v-btn>
+        </v-card-actions>
         <v-card-text>
           <!-- Status Activation -->
           <div>
@@ -661,7 +691,6 @@
       },
 
       closeDrawer() {
-        console.log('============closeDrawer');
         this.drawerVisible = false;
         this.editingStatus = null;
       },
@@ -683,16 +712,22 @@
         this.form.isVisible = !this.form.isVisible;
       },
 
-      async deleteStatus(id, name) {
+      async deleteStatus(id, name, isDivider) {
         this.loading = true;
         try {
           // Call the API to delete the status
           await this.$http.delete(`/stores/statuses/${this.storeId}/${id}`);
-
-          this.$root.openSnackbar({
-            message: `'${this.form.name}' deleted`,
-            color: 'info',
-          });
+          if (isDivider) {
+            this.$root.openSnackbar({
+              message: `Divider deleted`,
+              color: 'info',
+            });
+          } else {
+            this.$root.openSnackbar({
+              message: `'${name}' deleted`,
+              color: 'info',
+            });
+          }
 
           this.closeDrawer();
           await this.loadStatuses();
