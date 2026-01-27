@@ -98,7 +98,13 @@
                           class="error--text"
                           small
                           icon
-                          @click="deleteStatus(status.id, status.name)"
+                          @click="
+                            deleteStatus(
+                              status.id,
+                              status.name,
+                              status.isDivider
+                            )
+                          "
                           :disabled="!isCustomStatusEnabled"
                           v-bind="attrs"
                           v-on="on"
@@ -347,7 +353,7 @@
             width="436"
           />
         </v-card-text>
-        <v-divider></v-divider>
+
         <v-card-text>
           <!-- Status Activation -->
           <div>
@@ -661,7 +667,6 @@
       },
 
       closeDrawer() {
-        console.log('============closeDrawer');
         this.drawerVisible = false;
         this.editingStatus = null;
       },
@@ -683,16 +688,22 @@
         this.form.isVisible = !this.form.isVisible;
       },
 
-      async deleteStatus(id, name) {
+      async deleteStatus(id, name, isDivider) {
         this.loading = true;
         try {
           // Call the API to delete the status
           await this.$http.delete(`/stores/statuses/${this.storeId}/${id}`);
-
-          this.$root.openSnackbar({
-            message: `'${this.form.name}' deleted`,
-            color: 'info',
-          });
+          if (isDivider) {
+            this.$root.openSnackbar({
+              message: `Divider deleted`,
+              color: 'info',
+            });
+          } else {
+            this.$root.openSnackbar({
+              message: `'${name}' deleted`,
+              color: 'info',
+            });
+          }
 
           this.closeDrawer();
           await this.loadStatuses();
