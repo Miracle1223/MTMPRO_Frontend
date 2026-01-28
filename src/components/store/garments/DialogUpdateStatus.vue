@@ -234,6 +234,19 @@
             this.$root.openSnackbar(obj);
             return;
           }
+          if (
+            this.status.name == 'Production' ||
+            this.status.name == 'Submitted' ||
+            this.status.name == 'Rush Production'
+          ) {
+            this.$emit('prompt-multiple', {
+              items: this.selectedGarments,
+              status: this.status,
+              note: this.note,
+            });
+            this.cancel();
+            return;
+          }
 
           const ids = this.selectedGarments.map((garment) => garment.id);
 
@@ -348,6 +361,7 @@
     .v-card {
       box-shadow: none;
     }
+
     .ProseMirror {
       min-height: 120px;
       margin-top: 10px !important;

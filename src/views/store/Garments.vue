@@ -1076,6 +1076,7 @@
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
         @update-garments="updateSelected"
+        @prompt-multiple="handleMultipleStatusChange"
       />
       <DialogEditGarmentNumber
         ref="dialogEditGarmentNumber"
@@ -3354,7 +3355,7 @@
         );
         try {
           await this.$http.post(`garment/lock-multiple`, {
-            custId: vm.ongoingCustomer.id,
+            custId: vm.ongoingCustomer?.id || -1,
             storeId: vm.storeId,
             garments: lockGarmentIds,
             createdBy: vm.$auth.user.picture,
@@ -3365,6 +3366,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -3591,6 +3593,30 @@
         this.garment.garmentStatus != 'locked'
           ? this.$refs.submitPromptModal.open()
           : ref.selectUpdateStatus();
+      },
+      async handleMultipleStatusChange({ items, status, note }) {
+        let unlockedGarments = items.filter((s) => s.garmentStatus != 'locked');
+        if (unlockedGarments) {
+          this.$refs.lockPromptModal.open();
+        }
+        // just update status
+        const ids = this.selectedGarments.map((garment) => garment.id);
+
+        await this.$http.put('/garment/update', {
+          ids,
+          note: note,
+          status: status.name,
+          statusId: status.id || 0,
+          createdBy: this.$auth.user.picture,
+          submittedUser: this.$auth.user.sub,
+        });
+
+        const obj = {
+          message: 'Status updated',
+          color: 'success',
+        };
+        this.$root.openSnackbar(obj);
+        await this.updateSelected();
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;
