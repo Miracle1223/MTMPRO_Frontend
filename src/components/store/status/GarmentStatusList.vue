@@ -199,7 +199,11 @@
       },
       handleClickStatus(status) {
         this.status = status;
-        if (status.name == 'Production' || status.name == 'Submitted') {
+        if (
+          status.name == 'Production' ||
+          status.name == 'Submitted' ||
+          status.name == 'Rush Production'
+        ) {
           this.$emit('prompt');
           return;
         }
