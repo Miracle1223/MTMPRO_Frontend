@@ -349,10 +349,6 @@
       this.getGarments();
       document.addEventListener('keydown', this.addToOrderKey);
       document.addEventListener('keydown', this.toggleExpandWithNumber);
-      // Auto-open
-      setTimeout(() => {
-        this.open();
-      }, 10);
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.addToOrderKey);

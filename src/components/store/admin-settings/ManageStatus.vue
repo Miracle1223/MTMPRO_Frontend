@@ -98,7 +98,13 @@
                           class="error--text"
                           small
                           icon
-                          @click="deleteStatus(status.id, status.name)"
+                          @click="
+                            deleteStatus(
+                              status.id,
+                              status.name,
+                              status.isDivider
+                            )
+                          "
                           :disabled="!isCustomStatusEnabled"
                           v-bind="attrs"
                           v-on="on"
@@ -228,6 +234,16 @@
           {{ editingStatus ? 'Manage Status' : 'Add Status' }}
         </v-card-title> -->
         <v-card-text class="pt-0 mb-8">
+          <!-- Status Info Messages -->
+          <v-card-text
+            v-if="form.isSystemDefined"
+            class="d-flex align-start notice-info notice-info-text mt-4 px-4 py-2"
+          >
+            <v-icon size="18" color="warning" class="mr-1 mt-1">
+              mdi-lightning-bolt
+            </v-icon>
+            <div>System Statuses cannot be renamed or deleted</div>
+          </v-card-text>
           <v-card-title class="px-0">Status Name</v-card-title>
           <!-- Name -->
           <v-text-field
@@ -240,13 +256,6 @@
             class="mb-4"
             :autofocus="!editingStatus"
           />
-          <!-- Status Info Messages -->
-          <div v-if="form.isSystemDefined" class="d-flex align-start mb-4">
-            <v-icon size="18" color="warning" class="mr-1 mt-1">
-              mdi-lightning-bolt
-            </v-icon>
-            <div>System Statuses cannot be renamed or deleted</div>
-          </div>
 
           <!-- Timer Section -->
           <div class="d-flex align-end justify-space-between">
@@ -347,7 +356,7 @@
             width="436"
           />
         </v-card-text>
-        <v-divider></v-divider>
+
         <v-card-text>
           <!-- Status Activation -->
           <div>
@@ -661,7 +670,6 @@
       },
 
       closeDrawer() {
-        console.log('============closeDrawer');
         this.drawerVisible = false;
         this.editingStatus = null;
       },
@@ -683,16 +691,22 @@
         this.form.isVisible = !this.form.isVisible;
       },
 
-      async deleteStatus(id, name) {
+      async deleteStatus(id, name, isDivider) {
         this.loading = true;
         try {
           // Call the API to delete the status
           await this.$http.delete(`/stores/statuses/${this.storeId}/${id}`);
-
-          this.$root.openSnackbar({
-            message: `'${this.form.name}' deleted`,
-            color: 'info',
-          });
+          if (isDivider) {
+            this.$root.openSnackbar({
+              message: `Divider deleted`,
+              color: 'info',
+            });
+          } else {
+            this.$root.openSnackbar({
+              message: `'${name}' deleted`,
+              color: 'info',
+            });
+          }
 
           this.closeDrawer();
           await this.loadStatuses();
@@ -889,7 +903,7 @@
     }
 
     /* Maintain chip visibility during drag */
-    .v-chip {
+    .v-chip:not(.v-chip--disabled) {
       opacity: 1 !important;
     }
   }

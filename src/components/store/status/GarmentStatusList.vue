@@ -199,7 +199,11 @@
       },
       handleClickStatus(status) {
         this.status = status;
-        if (status.name == 'Production' || status.name == 'Submitted') {
+        if (
+          status.name == 'Production' ||
+          status.name == 'Submitted' ||
+          status.name == 'Rush Production'
+        ) {
           this.$emit('prompt');
           return;
         }
@@ -318,18 +322,18 @@
   .v-list.v-list--dense .v-list-item.status-list-item::v-deep {
     min-height: 30px;
     height: auto;
-
-    .status-list-chip:after {
-      content: '';
-      width: 100%;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      position: absolute;
-      height: 1px;
-      background-color: rgba(255, 255, 255, 0.38);
-    }
-    // border-bottom: 1px solid rgba(255, 255, 255, 0.5;
+    border-bottom: 1px solid rgba(255, 255, 255, 1);
+    // .status-list-chip:after {
+    //   content: '';
+    //   width: 100%;
+    //   bottom: 0;
+    //   left: 0;
+    //   right: 0;
+    //   position: absolute;
+    //   height: 1px;
+    //   background-color: rgba(255, 255, 255, 0.38);
+    // }
+    //
 
     .status-list-chip {
       min-width: 150px;
