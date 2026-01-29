@@ -1677,6 +1677,37 @@
         this.headers.forEach((el) => {
           el.show = this.columnSetting.some((id) => el.id == id);
         });
+
+        // Reorder headers array to match saved columnSetting order
+        const orderMap = new Map();
+        this.columnSetting.forEach((id, index) => {
+          orderMap.set(id, index);
+        });
+
+        const savedHeaders = [];
+        const unsavedHeaders = [];
+
+        this.headers.forEach((header) => {
+          if (orderMap.has(header.id)) {
+            savedHeaders.push({ header, order: orderMap.get(header.id) });
+          } else {
+            unsavedHeaders.push(header);
+          }
+        });
+
+        savedHeaders.sort((a, b) => a.order - b.order);
+
+        // Reorder headers array: saved headers in order, then unsaved, then action columns
+        const actionHeaders = this.headers.filter((el) => el.action);
+        const reorderedHeaders = [
+          ...savedHeaders.map((item) => item.header),
+          ...unsavedHeaders.filter((el) => !el.action),
+          ...actionHeaders,
+        ];
+
+        // Update headers array
+        this.headers.splice(0, this.headers.length, ...reorderedHeaders);
+
         this.$refs.garmentColumns.updateColumns();
       },
     },
@@ -1909,7 +1940,23 @@
         return [...this.locations, { id: -1, location: 'Unassigned' }];
       },
       filteredHeaders() {
-        return this.headers.filter((el) => el.show);
+        const visibleHeaders = this.headers.filter((el) => el.show);
+
+        // Sort by saved columnSetting order if available
+        if (this.columnSetting && this.columnSetting.length > 0) {
+          const orderMap = new Map();
+          this.columnSetting.forEach((id, index) => {
+            orderMap.set(id, index);
+          });
+
+          return visibleHeaders.sort((a, b) => {
+            const orderA = orderMap.has(a.id) ? orderMap.get(a.id) : Infinity;
+            const orderB = orderMap.has(b.id) ? orderMap.get(b.id) : Infinity;
+            return orderA - orderB;
+          });
+        }
+
+        return visibleHeaders;
       },
       filteredShowColumns() {
         return this.headers.filter((el) => el.value !== 'fabricNumber');
