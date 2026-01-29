@@ -38,7 +38,7 @@
             )
           "
         >
-          {{ getGarmentStatus().name | status }}
+          {{ getGarmentStatus().name }}
           <div
             :style="'background:' + getGarmentStatus().color"
             class="status-hover-icon pl-2 pr-2"
@@ -87,7 +87,7 @@
         <v-icon color="white" size="14">mdi-factory</v-icon>
       </div>
       <span>
-        {{ getStatus(item.status).name | status }}
+        {{ getStatus(item.status).name }}
       </span>
       <div
         :style="'background:' + getStatus(item.status).color"
@@ -123,10 +123,6 @@
       garmentStatusTimeline: {
         type: Object,
         default: () => {},
-      },
-      statuses: {
-        type: Array,
-        default: () => [],
       },
     },
     filters,
@@ -199,7 +195,9 @@
       getGarmentStatus() {
         if (this.item.statusId) {
           return this.storeStatuses.find(
-            (status) => status.id === this.item.statusId
+            (status) =>
+              status.id === this.item.statusId ||
+              status.name.toLowerCase() == this.item.status.toLowerCase()
           );
         } else {
           return this.item.statuses;
