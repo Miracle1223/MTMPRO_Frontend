@@ -8,14 +8,15 @@
     bottom
     left
     content-class="saved-filter-menu-content"
+    z-index="11"
   >
     <template v-slot:activator="{ on, attrs }">
-      <v-btn @click="openExport" class="ml-4">
-        <v-icon left>mdi-export</v-icon>
+      <v-btn @click="openExport" class="ml-2">
+        <v-icon left size="16">mdi-application-export</v-icon>
         Export
       </v-btn>
       <v-btn class="ml-auto" v-bind="attrs" v-on="on">
-        <v-icon left>mdi-table</v-icon>
+        <v-icon left size="16">mdi-cog</v-icon>
         Columns
       </v-btn>
     </template>
@@ -38,9 +39,8 @@
             dense
             class="pl-1 pr-2 py-4 filter-item column-item"
             :class="!i ? 'mt-1' : ''"
-            @click="item.show = !item.show"
           >
-            <v-icon class="handle move mr-2" color="grey" size="20" @click.stop>
+            <v-icon class="handle move" color="grey" size="20" @click.stop>
               mdi-drag-vertical
             </v-icon>
             <v-list-item-content style="max-width: 44px">
@@ -55,7 +55,10 @@
                 @click.stop="handleClickShow"
               />
             </v-list-item-content>
-            <v-list-item-content style="min-width: 112px">
+            <v-list-item-content
+              style="min-width: 112px"
+              @click="item.show = !item.show"
+            >
               <v-list-item-title>{{ item.text }}</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
@@ -298,9 +301,7 @@
   i.mdi-drag-vertical {
     transition: color 0s;
   }
-</style>
 
-<style lang="scss">
   .handle.move:hover,
   .handle.move.v-icon:hover,
   .v-icon.handle.move:hover {
@@ -312,11 +313,11 @@
     background-color: #fff !important;
     border-radius: 4px;
     z-index: 999;
-    border: 1px solid var(--v-primary-base);
+    outline: 1px solid var(--v-primary-base);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
 
   .sortable-ghost {
-    border: 1px solid var(--v-primary-base);
+    outline: 1px solid var(--v-primary-base);
   }
 </style>

@@ -460,7 +460,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Expired Timers"
@@ -471,7 +471,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Rush"
@@ -482,7 +482,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Remake"
@@ -493,7 +493,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Ship To Client"
@@ -534,7 +534,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Unlocked"
@@ -560,7 +560,7 @@
                             :value="status.name"
                             v-model="selectedStatuses"
                             style="width: 100%; height: 30px"
-                            color="grey darken-4"
+                            color="primary"
                           >
                             <template v-slot:label>
                               <!-- <v-icon
@@ -687,6 +687,7 @@
               }"
             >
               <v-simple-checkbox
+                color="primary"
                 v-ripple
                 v-bind="props"
                 v-on="on"
@@ -724,7 +725,7 @@
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-avatar size="24" v-on="on">
+                  <v-avatar size="26" v-on="on" color="user-avatar">
                     <img
                       alt="Avatar"
                       :src="item.createdBy"
@@ -732,7 +733,15 @@
                     />
                   </v-avatar>
                 </template>
-                <span>{{ item.createdByName }}</span>
+                <span>
+                  {{
+                    item.createdByName ||
+                    `${item.storeUserFirstName || ''} ${
+                      item.storeUserLastName || ''
+                    }`.trim() ||
+                    'N/A'
+                  }}
+                </span>
               </v-tooltip>
             </template>
             <!-- Customer Name -->
@@ -948,6 +957,7 @@
                 left
                 transition="slide-x-reverse-transition"
                 nudge-top="4"
+                open-on-hover
               >
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
@@ -955,6 +965,7 @@
                     :small="$vuetify.breakpoint.smAndUp"
                     class="float-right"
                     v-on="onMenu"
+                    depressed
                   >
                     <v-icon size="20">mdi-dots-vertical</v-icon>
                   </v-btn>
@@ -968,29 +979,27 @@
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order</v-list-item-title>
-                      <v-btn
-                        style="
-                          position: absolute;
-                          margin-left: 120px !important;
-                        "
-                        v-if="!isStandAlone"
-                        @click.stop="
-                          navToOrderDetailNewTab(item.order, item.customer_id)
-                        "
-                        icon
-                        small
-                        label
-                        class="standard-grey ml-3"
-                      >
-                        <v-icon
-                          size="16"
-                          color="grey darken-3"
-                          style="margin-top: 0"
+                      <v-list-item-title class="d-flex align-center">
+                        <div>Go to Order</div>
+                        <v-btn
+                          v-if="!isStandAlone"
+                          @click.stop="
+                            navToOrderDetailNewTab(item.order, item.customer_id)
+                          "
+                          icon
+                          small
+                          label
+                          class="standard-grey ml-auto mr-1"
                         >
-                          mdi-open-in-new
-                        </v-icon>
-                      </v-btn>
+                          <v-icon
+                            size="16"
+                            color="grey darken-3"
+                            style="margin-top: 0"
+                          >
+                            mdi-open-in-new
+                          </v-icon>
+                        </v-btn>
+                      </v-list-item-title>
                     </v-list-item>
 
                     <v-list-item @click="lookup(item)">
@@ -1444,9 +1453,8 @@
             text: '',
             value: 'action',
             sortable: false,
-            width: 24,
+            width: 40,
             show: true,
-            action: true,
           },
         ],
         orders: [],
@@ -3719,6 +3727,9 @@
 </script>
 
 <style scoped lang="scss">
+  .user-avatar {
+    border-radius: $border-radius-root;
+  }
   .nowrap {
     white-space: nowrap !important;
   }
@@ -3784,6 +3795,9 @@
     }
   }
   .v-data-table::v-deep {
+    th {
+      z-index: 1;
+    }
     //column widths
     .col-garment-type {
       max-width: 122px;
@@ -3834,7 +3848,7 @@
       }
       td:first-child,
       th:first-child {
-        max-width: 30px;
+        max-width: 36px;
         .v-input--selection-controls__ripple {
           height: 24px;
           width: 24px;
@@ -3884,4 +3898,50 @@
   //   cursor: pointer;
   //   }
   // }
+  .custom-scroll::v-deep {
+    th:last-child,
+    td:last-child {
+      position: sticky !important;
+      right: 0;
+      z-index: 2;
+
+      // Remove the previous box-shadow from here
+      box-shadow: none !important;
+    }
+    td:last-child {
+      background-color: white !important;
+    }
+    th:last-child {
+      // background: #fbfbfb !important;
+      border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
+    }
+    // 2. Create the shadow using a pseudo-element
+    th:last-child::after,
+    td:last-child::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -6px; // The width of your shadow area
+      width: 6px;
+      pointer-events: none; // Allows clicks to pass through if necessary
+
+      // Using a linear gradient for a smoother "shadow" look
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0),
+        rgba(0, 0, 0, 0.05)
+      );
+    }
+
+    // 3. Ensure header stays on top of body cells
+    th:last-child {
+      z-index: 4;
+    }
+
+    // 4. Maintenance for your specific row coloring
+    tr.red-bg td:last-child {
+      background-color: #fff7f7 !important;
+    }
+  }
 </style>
