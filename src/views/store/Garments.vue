@@ -29,7 +29,7 @@
             >
               {{ selectedGarments.length }} garments selected
             </div>
-            <v-menu offset-y transition="slide-y-transition" open-on-hover>
+            <v-menu offset-y transition="slide-y-transition">
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
@@ -460,7 +460,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Expired Timers"
@@ -471,7 +471,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Rush"
@@ -482,7 +482,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Remake"
@@ -493,7 +493,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Ship To Client"
@@ -534,7 +534,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Unlocked"
@@ -560,7 +560,7 @@
                             :value="status.name"
                             v-model="selectedStatuses"
                             style="width: 100%; height: 30px"
-                            color="grey darken-4"
+                            color="primary"
                           >
                             <template v-slot:label>
                               <!-- <v-icon
@@ -687,6 +687,7 @@
               }"
             >
               <v-simple-checkbox
+                color="primary"
                 v-ripple
                 v-bind="props"
                 v-on="on"
@@ -724,7 +725,7 @@
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-avatar size="24" v-on="on">
+                  <v-avatar size="26" v-on="on" color="user-avatar">
                     <img
                       alt="Avatar"
                       :src="item.createdBy"
@@ -732,7 +733,15 @@
                     />
                   </v-avatar>
                 </template>
-                <span>{{ item.createdByName }}</span>
+                <span>
+                  {{
+                    item.createdByName ||
+                    `${item.storeUserFirstName || ''} ${
+                      item.storeUserLastName || ''
+                    }`.trim() ||
+                    'N/A'
+                  }}
+                </span>
               </v-tooltip>
             </template>
             <!-- Customer Name -->
@@ -741,7 +750,6 @@
                 <v-menu
                   v-if="item.customerObj"
                   right
-                  open-on-hover
                   offset-x
                   transition="slide-y-reverse-transition"
                   nudge-top="4"
@@ -948,6 +956,7 @@
                 left
                 transition="slide-x-reverse-transition"
                 nudge-top="4"
+                open-on-hover
               >
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
@@ -955,6 +964,7 @@
                     :small="$vuetify.breakpoint.smAndUp"
                     class="float-right"
                     v-on="onMenu"
+                    depressed
                   >
                     <v-icon size="20">mdi-dots-vertical</v-icon>
                   </v-btn>
@@ -968,29 +978,27 @@
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order</v-list-item-title>
-                      <v-btn
-                        style="
-                          position: absolute;
-                          margin-left: 120px !important;
-                        "
-                        v-if="!isStandAlone"
-                        @click.stop="
-                          navToOrderDetailNewTab(item.order, item.customer_id)
-                        "
-                        icon
-                        small
-                        label
-                        class="standard-grey ml-3"
-                      >
-                        <v-icon
-                          size="16"
-                          color="grey darken-3"
-                          style="margin-top: 0"
+                      <v-list-item-title class="d-flex align-center">
+                        <div>Go to Order</div>
+                        <v-btn
+                          v-if="!isStandAlone"
+                          @click.stop="
+                            navToOrderDetailNewTab(item.order, item.customer_id)
+                          "
+                          icon
+                          small
+                          label
+                          class="standard-grey ml-auto mr-1"
                         >
-                          mdi-open-in-new
-                        </v-icon>
-                      </v-btn>
+                          <v-icon
+                            size="16"
+                            color="grey darken-3"
+                            style="margin-top: 0"
+                          >
+                            mdi-open-in-new
+                          </v-icon>
+                        </v-btn>
+                      </v-list-item-title>
                     </v-list-item>
 
                     <v-list-item @click="lookup(item)">
@@ -1444,9 +1452,8 @@
             text: '',
             value: 'action',
             sortable: false,
-            width: 24,
+            width: 40,
             show: true,
-            action: true,
           },
         ],
         orders: [],
@@ -3719,8 +3726,21 @@
 </script>
 
 <style scoped lang="scss">
+  /* 1. UTILITIES & GENERAL CLASSES */
+  .user-avatar {
+    border-radius: $border-radius-root;
+  }
   .nowrap {
     white-space: nowrap !important;
+  }
+  .customer-name {
+    width: max-content;
+    max-width: 200px;
+    word-break: break-word;
+  }
+  .filter-control {
+    width: 200px;
+    max-width: 200px;
   }
   .filters-indicator {
     height: 18px;
@@ -3730,45 +3750,13 @@
     color: white;
     margin-left: 8px;
     font-size: 0.66rem;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
+    display: flex; // Changed from -webkit-box for modern standards
     align-items: center;
-    justify-items: center;
+    justify-content: center;
     font-weight: 400;
   }
 
-  .status-check::v-deep {
-    .v-input--selection-controls__ripple:before {
-      content: none !important;
-    }
-
-    i.mdi-checkbox-blank-outline {
-      opacity: 0.5;
-    }
-  }
-
-  .v-input--checkbox::v-deep {
-    margin-top: 8px;
-  }
-  .hover-check {
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.03);
-    }
-  }
-  .status-count {
-    font-size: 0.8rem;
-    // padding: 1px 5px;
-    // background: rgba(0, 0, 0, 0.04);
-    // border-radius: 5px;
-    color: black;
-  }
-
-  .customer-name {
-    width: max-content;
-    max-width: 200px;
-    word-break: break-word;
-  }
-
+  /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
     background: white;
   }
@@ -3783,8 +3771,61 @@
       }
     }
   }
-  .v-data-table::v-deep {
-    //column widths
+
+  .status-check::v-deep {
+    .v-input--selection-controls__ripple:before {
+      content: none !important;
+    }
+    i.mdi-checkbox-blank-outline {
+      opacity: 0.5;
+    }
+  }
+
+  .indet-checkbox.v-simple-checkbox::v-deep i {
+    color: #b1b1b1;
+  }
+
+  .v-input--checkbox::v-deep {
+    margin-top: 8px;
+  }
+
+  .hover-check:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  .status-count {
+    font-size: 0.8rem;
+    color: black;
+  }
+
+  /* 3. MAIN TABLE LOGIC (.v-data-table + .custom-scroll) */
+  .v-data-table.custom-scroll::v-deep {
+    /* Header & Z-Index Management */
+    th {
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .v-data-table-header th.sortable .v-data-table-header__icon {
+      margin-left: 0;
+    }
+
+    thead:nth-of-type(2) {
+      position: sticky;
+      top: 36px;
+      left: 0;
+      right: 20px;
+      height: 1px;
+      z-index: 7;
+    }
+
+    /* Progress Bar */
+    .v-data-table__progress {
+      position: sticky;
+      top: 40px;
+    }
+
+    /* Column Specifics */
     .col-garment-type {
       max-width: 122px;
       white-space: nowrap;
@@ -3792,49 +3833,37 @@
       text-overflow: ellipsis;
       font-weight: 600;
     }
-    .col-garment-no {
-      width: fit-content;
-      white-space: nowrap;
-    }
+    .col-garment-no,
     .col-mfr-ref-no {
       width: fit-content;
       white-space: nowrap;
     }
-    // sticky loader
-    thead:nth-of-type(2) {
-      position: sticky;
-      top: 36px;
-      left: 0px;
-      right: 20px;
-      height: 1px;
-      z-index: 7;
+
+    /* Row & Cell Sizing */
+    .v-data-table__wrapper {
+      padding-bottom: 50px;
+
+      table > thead > tr > th {
+        white-space: nowrap;
+      }
     }
-    //prevent sort icon from wrapping
-    > .v-data-table__wrapper > table > thead > tr > th {
-      white-space: nowrap;
-    }
-    //remove left margin on sort icon
-    .v-data-table-header th.sortable .v-data-table-header__icon {
-      margin-left: 0;
-    }
-    // progress bar
-    .v-data-table__progress {
-      position: sticky;
-      top: 40px;
-    }
+
     tr:not(.v-data-table__progress) {
       height: 40px !important;
       td {
         height: 40px !important;
       }
     }
+
     tr {
       td:not(:last-child) {
         border-right: thin solid rgba(0, 0, 0, 0.058);
       }
+
+      // Row selection checkbox column
       td:first-child,
       th:first-child {
-        max-width: 30px;
+        max-width: 36px;
         .v-input--selection-controls__ripple {
           height: 24px;
           width: 24px;
@@ -3842,6 +3871,8 @@
           top: -7px;
         }
       }
+
+      // Expired Row Styling
       &.red-bg {
         background-color: #fff7f7;
         &:hover {
@@ -3849,6 +3880,7 @@
         }
       }
     }
+
     .expired-day {
       padding: 2px 6px;
       border-radius: $border-radius-root;
@@ -3857,31 +3889,45 @@
       width: fit-content;
       margin: 0px auto;
     }
-    .v-data-table__wrapper {
-      padding-bottom: 50px;
-    }
-  }
 
-  .indet-checkbox.v-simple-checkbox::v-deep {
-    i {
-      color: #b1b1b1;
+    /* 4. STICKY ACTIONS COLUMN (The Right-Side Column) */
+    th:last-child,
+    td:last-child {
+      position: sticky !important;
+      right: 0;
+      z-index: 2;
+      box-shadow: none !important;
+    }
+
+    td:last-child {
+      background-color: white !important;
+    }
+
+    th:last-child {
+      z-index: 4;
+      border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
+    }
+
+    // Shadow Pseudo-element
+    th:last-child::after,
+    td:last-child::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -6px;
+      width: 6px;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0),
+        rgba(0, 0, 0, 0.05)
+      );
+    }
+
+    // Keep sticky cell background consistent with colored rows
+    tr.red-bg td:last-child {
+      background-color: #fff7f7 !important;
     }
   }
-  .filter-control {
-    width: 200px;
-    max-width: 200px;
-  }
-  // .swatch {
-  //   margin: 1px 0;
-  //   // border-radius: 5px !important;
-  // }
-  // .v-data-table::v-deep {
-  //   td,
-  //   th {
-  //   padding: 0 !important;
-  //   }
-  //   tr {
-  //   cursor: pointer;
-  //   }
-  // }
 </style>
