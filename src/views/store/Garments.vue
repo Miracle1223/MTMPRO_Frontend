@@ -578,7 +578,7 @@
                                 :color="status.color"
                                 style="min-width: 134px; cursor: pointer"
                               >
-                                {{ status.name | status }}
+                                {{ status.name }}
                               </v-chip>
                               <span class="status-count d-flex ml-auto">
                                 {{ status.count }}
@@ -2209,45 +2209,9 @@
         this.$emit('export-garments', payload);
       },
       async fetchStatuses() {
-        try {
-          const resp = await this.$http.get('/stores/statuses/' + this.storeId);
-
-          this.statuses = this.garmentStatuses
-            .filter((item) => {
-              if (
-                this.importantStatuses.find(
-                  (status) => status.toUpperCase() == item.name.toUpperCase()
-                )
-              ) {
-                return true;
-              }
-
-              if (!this.hasAllStatuses) {
-                return false;
-              }
-
-              let status = resp.data.find(
-                (st) => st.name.toUpperCase() == item.name.toUpperCase()
-              );
-
-              if (status && !status.isVisible) {
-                return false;
-              }
-
-              return true;
-            })
-            .map((item) => {
-              const obj = { ...item };
-              obj.count = 0;
-              return obj;
-            });
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
-        }
+        this.statuses = this.storeStatuses.filter(
+          (s) => s.isDivider == false && s.isVisible
+        );
       },
       // async fetchAllOrders() {
       //   const vm = this;
