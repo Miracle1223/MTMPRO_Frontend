@@ -68,7 +68,8 @@
         <v-btn
           block
           color="primary"
-          :disabled="!isChanged"
+          :loading="saveColumnsLoading"
+          :disabled="!isChanged || saveColumnsLoading"
           @click="saveSetting"
         >
           Save Columns
@@ -97,6 +98,7 @@
         originalColumns: [], // store the original here
         draggableFilteredColumns: [], // data property for draggable (computed properties can't be modified)
         originalDraggableFilteredColumns: [], // store original draggableFilteredColumns when menu opens
+        saveColumnsLoading: false,
       };
     },
     filters,
@@ -194,21 +196,26 @@
       },
 
       async saveSetting() {
-        const visibleColumns = this.draggableFilteredColumns.filter(
-          (el) => el.show
-        );
-        await this.saveColumnSetting({
-          userId: this.$auth.user.sub,
-          colIds: visibleColumns.map((el) => el.id),
-        });
-        await this.getColumnSetting(this.$auth.user.sub);
+        this.saveColumnsLoading = true;
+        try {
+          const visibleColumns = this.draggableFilteredColumns.filter(
+            (el) => el.show
+          );
+          await this.saveColumnSetting({
+            userId: this.$auth.user.sub,
+            colIds: visibleColumns.map((el) => el.id),
+          });
+          await this.getColumnSetting(this.$auth.user.sub);
 
-        // After a successful save, reset 'originalColumns' and 'originalDraggableFilteredColumns'
-        // to match the new columns state, so "no changes" is now the new baseline.
-        this.originalColumns = _.cloneDeep(this.columns);
-        this.originalDraggableFilteredColumns =
-          this.draggableFilteredColumns.map((col) => ({ ...col }));
-        this.isMenuOpen = false;
+          // After a successful save, reset 'originalColumns' and 'originalDraggableFilteredColumns'
+          // to match the new columns state, so "no changes" is now the new baseline.
+          this.originalColumns = _.cloneDeep(this.columns);
+          this.originalDraggableFilteredColumns =
+            this.draggableFilteredColumns.map((col) => ({ ...col }));
+          this.isMenuOpen = false;
+        } finally {
+          this.saveColumnsLoading = false;
+        }
       },
 
       openExport() {

@@ -1454,6 +1454,7 @@
             sortable: false,
             width: 40,
             show: true,
+            action: true, // always last, hidden from column picker
           },
         ],
         orders: [],
@@ -1682,6 +1683,7 @@
           return;
         }
         this.headers.forEach((el) => {
+          if (el.action) return;
           el.show = this.columnSetting.some((id) => el.id == id);
         });
 
@@ -1695,6 +1697,7 @@
         const unsavedHeaders = [];
 
         this.headers.forEach((header) => {
+          if (header.action) return;
           if (orderMap.has(header.id)) {
             savedHeaders.push({ header, order: orderMap.get(header.id) });
           } else {
@@ -1708,7 +1711,7 @@
         const actionHeaders = this.headers.filter((el) => el.action);
         const reorderedHeaders = [
           ...savedHeaders.map((item) => item.header),
-          ...unsavedHeaders.filter((el) => !el.action),
+          ...unsavedHeaders,
           ...actionHeaders,
         ];
 
@@ -1948,22 +1951,23 @@
       },
       filteredHeaders() {
         const visibleHeaders = this.headers.filter((el) => el.show);
+        const actionHeaders = visibleHeaders.filter((el) => el.action);
+        const nonActionVisible = visibleHeaders.filter((el) => !el.action);
 
-        // Sort by saved columnSetting order if available
         if (this.columnSetting && this.columnSetting.length > 0) {
           const orderMap = new Map();
           this.columnSetting.forEach((id, index) => {
             orderMap.set(id, index);
           });
 
-          return visibleHeaders.sort((a, b) => {
+          nonActionVisible.sort((a, b) => {
             const orderA = orderMap.has(a.id) ? orderMap.get(a.id) : Infinity;
             const orderB = orderMap.has(b.id) ? orderMap.get(b.id) : Infinity;
             return orderA - orderB;
           });
         }
 
-        return visibleHeaders;
+        return [...nonActionVisible, ...actionHeaders];
       },
       filteredShowColumns() {
         return this.headers.filter((el) => el.value !== 'fabricNumber');
