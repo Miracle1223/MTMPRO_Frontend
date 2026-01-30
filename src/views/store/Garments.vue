@@ -29,7 +29,7 @@
             >
               {{ selectedGarments.length }} garments selected
             </div>
-            <v-menu offset-y transition="slide-y-transition" open-on-hover>
+            <v-menu offset-y transition="slide-y-transition">
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
@@ -750,7 +750,6 @@
                 <v-menu
                   v-if="item.customerObj"
                   right
-                  open-on-hover
                   offset-x
                   transition="slide-y-reverse-transition"
                   nudge-top="4"
@@ -3727,11 +3726,21 @@
 </script>
 
 <style scoped lang="scss">
+  /* 1. UTILITIES & GENERAL CLASSES */
   .user-avatar {
     border-radius: $border-radius-root;
   }
   .nowrap {
     white-space: nowrap !important;
+  }
+  .customer-name {
+    width: max-content;
+    max-width: 200px;
+    word-break: break-word;
+  }
+  .filter-control {
+    width: 200px;
+    max-width: 200px;
   }
   .filters-indicator {
     height: 18px;
@@ -3741,45 +3750,13 @@
     color: white;
     margin-left: 8px;
     font-size: 0.66rem;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
+    display: flex; // Changed from -webkit-box for modern standards
     align-items: center;
-    justify-items: center;
+    justify-content: center;
     font-weight: 400;
   }
 
-  .status-check::v-deep {
-    .v-input--selection-controls__ripple:before {
-      content: none !important;
-    }
-
-    i.mdi-checkbox-blank-outline {
-      opacity: 0.5;
-    }
-  }
-
-  .v-input--checkbox::v-deep {
-    margin-top: 8px;
-  }
-  .hover-check {
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.03);
-    }
-  }
-  .status-count {
-    font-size: 0.8rem;
-    // padding: 1px 5px;
-    // background: rgba(0, 0, 0, 0.04);
-    // border-radius: 5px;
-    color: black;
-  }
-
-  .customer-name {
-    width: max-content;
-    max-width: 200px;
-    word-break: break-word;
-  }
-
+  /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
     background: white;
   }
@@ -3794,11 +3771,61 @@
       }
     }
   }
-  .v-data-table::v-deep {
-    th {
-      z-index: 1;
+
+  .status-check::v-deep {
+    .v-input--selection-controls__ripple:before {
+      content: none !important;
     }
-    //column widths
+    i.mdi-checkbox-blank-outline {
+      opacity: 0.5;
+    }
+  }
+
+  .indet-checkbox.v-simple-checkbox::v-deep i {
+    color: #b1b1b1;
+  }
+
+  .v-input--checkbox::v-deep {
+    margin-top: 8px;
+  }
+
+  .hover-check:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  .status-count {
+    font-size: 0.8rem;
+    color: black;
+  }
+
+  /* 3. MAIN TABLE LOGIC (.v-data-table + .custom-scroll) */
+  .v-data-table.custom-scroll::v-deep {
+    /* Header & Z-Index Management */
+    th {
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .v-data-table-header th.sortable .v-data-table-header__icon {
+      margin-left: 0;
+    }
+
+    thead:nth-of-type(2) {
+      position: sticky;
+      top: 36px;
+      left: 0;
+      right: 20px;
+      height: 1px;
+      z-index: 7;
+    }
+
+    /* Progress Bar */
+    .v-data-table__progress {
+      position: sticky;
+      top: 40px;
+    }
+
+    /* Column Specifics */
     .col-garment-type {
       max-width: 122px;
       white-space: nowrap;
@@ -3806,46 +3833,34 @@
       text-overflow: ellipsis;
       font-weight: 600;
     }
-    .col-garment-no {
-      width: fit-content;
-      white-space: nowrap;
-    }
+    .col-garment-no,
     .col-mfr-ref-no {
       width: fit-content;
       white-space: nowrap;
     }
-    // sticky loader
-    thead:nth-of-type(2) {
-      position: sticky;
-      top: 36px;
-      left: 0px;
-      right: 20px;
-      height: 1px;
-      z-index: 7;
+
+    /* Row & Cell Sizing */
+    .v-data-table__wrapper {
+      padding-bottom: 50px;
+
+      table > thead > tr > th {
+        white-space: nowrap;
+      }
     }
-    //prevent sort icon from wrapping
-    > .v-data-table__wrapper > table > thead > tr > th {
-      white-space: nowrap;
-    }
-    //remove left margin on sort icon
-    .v-data-table-header th.sortable .v-data-table-header__icon {
-      margin-left: 0;
-    }
-    // progress bar
-    .v-data-table__progress {
-      position: sticky;
-      top: 40px;
-    }
+
     tr:not(.v-data-table__progress) {
       height: 40px !important;
       td {
         height: 40px !important;
       }
     }
+
     tr {
       td:not(:last-child) {
         border-right: thin solid rgba(0, 0, 0, 0.058);
       }
+
+      // Row selection checkbox column
       td:first-child,
       th:first-child {
         max-width: 36px;
@@ -3856,6 +3871,8 @@
           top: -7px;
         }
       }
+
+      // Expired Row Styling
       &.red-bg {
         background-color: #fff7f7;
         &:hover {
@@ -3863,6 +3880,7 @@
         }
       }
     }
+
     .expired-day {
       padding: 2px 6px;
       border-radius: $border-radius-root;
@@ -3871,62 +3889,35 @@
       width: fit-content;
       margin: 0px auto;
     }
-    .v-data-table__wrapper {
-      padding-bottom: 50px;
-    }
-  }
 
-  .indet-checkbox.v-simple-checkbox::v-deep {
-    i {
-      color: #b1b1b1;
-    }
-  }
-  .filter-control {
-    width: 200px;
-    max-width: 200px;
-  }
-  // .swatch {
-  //   margin: 1px 0;
-  //   // border-radius: 5px !important;
-  // }
-  // .v-data-table::v-deep {
-  //   td,
-  //   th {
-  //   padding: 0 !important;
-  //   }
-  //   tr {
-  //   cursor: pointer;
-  //   }
-  // }
-  .custom-scroll::v-deep {
+    /* 4. STICKY ACTIONS COLUMN (The Right-Side Column) */
     th:last-child,
     td:last-child {
       position: sticky !important;
       right: 0;
       z-index: 2;
-
-      // Remove the previous box-shadow from here
       box-shadow: none !important;
     }
+
     td:last-child {
       background-color: white !important;
     }
+
     th:last-child {
-      // background: #fbfbfb !important;
+      z-index: 4;
       border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
     }
-    // 2. Create the shadow using a pseudo-element
+
+    // Shadow Pseudo-element
     th:last-child::after,
     td:last-child::after {
       content: '';
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -6px; // The width of your shadow area
+      left: -6px;
       width: 6px;
-      pointer-events: none; // Allows clicks to pass through if necessary
-
-      // Using a linear gradient for a smoother "shadow" look
+      pointer-events: none;
       background: linear-gradient(
         to right,
         rgba(0, 0, 0, 0),
@@ -3934,12 +3925,7 @@
       );
     }
 
-    // 3. Ensure header stays on top of body cells
-    th:last-child {
-      z-index: 4;
-    }
-
-    // 4. Maintenance for your specific row coloring
+    // Keep sticky cell background consistent with colored rows
     tr.red-bg td:last-child {
       background-color: #fff7f7 !important;
     }
