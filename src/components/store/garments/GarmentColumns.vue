@@ -11,11 +11,11 @@
     z-index="11"
   >
     <template v-slot:activator="{ on, attrs }">
-      <v-btn @click="openExport" class="ml-2">
+      <v-btn @click="openExport" class="ml-2" id="export">
         <v-icon left size="16">mdi-application-export</v-icon>
         Export
       </v-btn>
-      <v-btn class="ml-auto" v-bind="attrs" v-on="on">
+      <v-btn class="ml-auto" v-bind="attrs" v-on="on" id="col-settings">
         <v-icon left size="16">mdi-cog</v-icon>
         Columns
       </v-btn>

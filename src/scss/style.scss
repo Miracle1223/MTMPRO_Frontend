@@ -1280,8 +1280,12 @@ nav.v-navigation-drawer {
   border-radius: $border-radius-root !important;
   /* letter-spacing: .004rem !important; */
   font-size: 0.774rem !important;
-  min-width: 112px;
+  min-width: 133px;
+
   // box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 6px -2px !important;
+  .wrapper {
+    min-width: 112px;
+  }
 
   &:hover::before {
     display: none;
@@ -1319,6 +1323,7 @@ nav.v-navigation-drawer {
   .status-button {
     position: relative;
     height: -webkit-fill-available;
+    width: 100%;
     padding: 0 10px 0 8px;
     cursor: pointer;
     // min-width: 127px;

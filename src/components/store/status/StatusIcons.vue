@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isRush || isRemake || shipToClient">
+  <div v-if="isRush || isRemake || shipToClient" class="status-icons-container">
     <v-tooltip bottom>
       <template v-slot:activator="{ on }">
         <v-chip
@@ -70,6 +70,9 @@
 </script>
 
 <style lang="scss" scoped>
+  .status-icons-container {
+    width: max-content;
+  }
   .icon-chip::v-deep {
     height: 26px;
     &.rush {
