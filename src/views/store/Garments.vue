@@ -3756,8 +3756,8 @@
         position: absolute;
         top: 12px;
         left: 6px;
-        width: 13px;
-        height: 13px;
+        width: 12px;
+        height: 12px;
         background-color: #fff;
         border-radius: 1px;
         z-index: 0;
