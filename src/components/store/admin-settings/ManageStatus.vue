@@ -544,7 +544,7 @@
         'isCustomStatusEnabled',
       ]),
       previewStatuses() {
-        return this.statuses || [];
+        return this.statuses.filter((a) => a.isVisible == true) || [];
       },
     },
     async created() {

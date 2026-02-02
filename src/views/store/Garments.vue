@@ -3449,6 +3449,7 @@
           };
           vm.$root.openSnackbar(obj);
         }
+        vm.updateSelected();
       },
       getStatus(workflowStatus) {
         let status = garmentStatuses.find(
@@ -3692,7 +3693,6 @@
           color: 'success',
         };
         this.$root.openSnackbar(obj);
-        await this.updateSelected();
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;

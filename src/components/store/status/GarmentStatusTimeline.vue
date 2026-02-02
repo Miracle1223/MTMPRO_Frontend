@@ -486,15 +486,25 @@
               }
             }
 
+            let storeStatus = null;
             if (workflowStatus.statusId) {
-              let storeStatus = this.storeStatuses.find(
-                (x) => x.id == workflowStatus.statusId
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.id == workflowStatus.statusId ||
+                  x.name.toLowerCase() ==
+                    workflowStatus.statusWorkflow.toLowerCase()
               );
-              if (storeStatus) {
-                workflowStatus.statusWorkflow = storeStatus.name;
-                workflowStatus.statusColor = storeStatus.color;
-                status = storeStatus;
-              }
+            } else {
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.name.toLowerCase() ==
+                  workflowStatus.statusWorkflow.toLowerCase()
+              );
+            }
+            if (storeStatus) {
+              workflowStatus.statusWorkflow = storeStatus.name;
+              workflowStatus.statusColor = storeStatus.color;
+              status = storeStatus;
             }
 
             let daysPassed = 0;
