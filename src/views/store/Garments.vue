@@ -683,6 +683,7 @@
             loading-text="Loading garments..."
             disable-pagination
             show-select
+            checkbox-color="primary"
             :headers="filteredHeaders"
             :items="garments"
             :search="search"
@@ -692,6 +693,15 @@
             :item-class="itemRowBackground"
             :loading="isLoading"
           >
+            <template v-slot:header.data-table-select="{ props }">
+              <v-simple-checkbox
+                class="data-table-checkbox"
+                color="primary"
+                v-ripple
+                v-bind="{ ...props, color: 'primary' }"
+                @click="handleHeaderSelectAllClick"
+              ></v-simple-checkbox>
+            </template>
             <!--  :loading="isLoading" -->
             <!-- :loading="isLoading" :custom-sort="customSort"            
                  :items-per-page="25"
@@ -713,15 +723,18 @@
               }"
             >
               <v-simple-checkbox
+                class="data-table-checkbox"
                 color="primary"
                 v-ripple
                 v-bind="props"
-                v-on="on"
-                v-model="isSelected"
-                @click="
-                  select(isSelected);
-                  orderGarmentsSelected = false;
-                "
+                :value="isSelected"
+                v-on="{
+                  ...on,
+                  input: (val) => {
+                    select(val);
+                    orderGarmentsSelected = false;
+                  },
+                }"
                 @mousedown="press(item, isSelected)"
                 @mouseup="release()"
                 @mouseout="blur"
@@ -996,7 +1009,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="py-1">
+                  <v-list dense class="py-1" color="#fff0f0">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -3188,6 +3201,13 @@
         this.orderGarmentsSelected = false;
         clearTimeout(this.longPressedTimer);
       },
+      handleHeaderSelectAllClick() {
+        if (this.selectedGarments.length > 0) {
+          this.selectedGarments = [];
+        } else {
+          this.selectedGarments = [...this.garments];
+        }
+      },
       async lookup(item) {
         if (this.lookupMode) {
           return;
@@ -3906,6 +3926,10 @@
           width: 24px;
           left: -7px;
           top: -7px;
+        }
+        .data-table-checkbox.v-simple-checkbox .v-icon.mdi-minus-box,
+        .v-data-table__checkbox.v-simple-checkbox .v-icon.mdi-minus-box {
+          color: var(--v-primary-base) !important;
         }
       }
 
