@@ -550,7 +550,7 @@
                               ></v-checkbox>
                               <div>{{ status.name }}</div>
                             </v-chip>
-                            <span class="status-count d-flex ml-auto">
+                            <span class="status-count d-flex mr-auto ml-2">
                               {{ status.count }}
                             </span>
                             <!-- <v-checkbox
@@ -995,7 +995,6 @@
                 left
                 transition="slide-x-reverse-transition"
                 nudge-top="4"
-                open-on-hover
               >
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
@@ -1009,7 +1008,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="py-1">
+                  <v-list dense class="padded">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -3449,6 +3448,7 @@
           };
           vm.$root.openSnackbar(obj);
         }
+        vm.updateSelected();
       },
       getStatus(workflowStatus) {
         let status = garmentStatuses.find(
@@ -3692,7 +3692,6 @@
           color: 'success',
         };
         this.$root.openSnackbar(obj);
-        await this.updateSelected();
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;

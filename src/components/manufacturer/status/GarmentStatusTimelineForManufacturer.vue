@@ -340,7 +340,12 @@
       });
     },
     computed: {
-      ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
+      ...mapGetters([
+        'storeId',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'storeStatuses',
+      ]),
       filteredHistories() {
         return this.workflowStatuses.filter((workflow) => {
           if (
@@ -410,6 +415,27 @@
                 o.name.toUpperCase() ===
                 workflowStatus.statusWorkflow.toUpperCase()
             );
+
+            let storeStatus = null;
+            if (workflowStatus.statusId) {
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.id == workflowStatus.statusId ||
+                  x.name.toLowerCase() ==
+                    workflowStatus.statusWorkflow.toLowerCase()
+              );
+            } else {
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.name.toLowerCase() ==
+                  workflowStatus.statusWorkflow.toLowerCase()
+              );
+            }
+            if (storeStatus) {
+              workflowStatus.statusWorkflow = storeStatus.name;
+              workflowStatus.statusColor = storeStatus.color;
+              status = storeStatus;
+            }
 
             let daysPassed = 0;
             if (vm.workflowStatuses.length) {
