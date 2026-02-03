@@ -550,7 +550,7 @@
                               ></v-checkbox>
                               <div>{{ status.name }}</div>
                             </v-chip>
-                            <span class="status-count d-flex ml-auto">
+                            <span class="status-count d-flex mr-auto ml-2">
                               {{ status.count }}
                             </span>
                             <!-- <v-checkbox
@@ -995,7 +995,6 @@
                 left
                 transition="slide-x-reverse-transition"
                 nudge-top="4"
-                open-on-hover
               >
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
@@ -1009,7 +1008,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="py-1" color="#fff0f0">
+                  <v-list dense class="padded" color="#fff0f0">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
