@@ -1008,7 +1008,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="padded" color="#fff0f0">
+                  <v-list dense class="padded">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -3968,6 +3968,10 @@
       background-color: white !important;
     }
 
+    tr:hover:not(.red-bg) td:last-child {
+      background-color: #fbfbf8 !important;
+    }
+
     th:last-child {
       z-index: 4;
       border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
@@ -3993,6 +3997,9 @@
     // Keep sticky cell background consistent with colored rows
     tr.red-bg td:last-child {
       background-color: #fff7f7 !important;
+    }
+    tr.red-bg:hover td:last-child {
+      background-color: #fff0f0 !important;
     }
   }
 </style>
