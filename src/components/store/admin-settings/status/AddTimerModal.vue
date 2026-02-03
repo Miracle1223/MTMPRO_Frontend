@@ -104,9 +104,10 @@
                 <div class="chip-autocomplete">
                   <v-autocomplete
                     style="max-width: 100%"
-                    :items="availableGarmentTypes"
+                    :items="filteredAvailableGarmentTypes"
                     item-text="name"
                     item-value="id"
+                    item-disabled="disabled"
                     placeholder="Select garment types"
                     v-model="selectedGarmentTypeIds"
                     outlined
@@ -255,6 +256,30 @@
         return this.availableGarmentTypes.filter((g) =>
           this.selectedGarmentTypeIds.includes(g.id)
         );
+      },
+      filteredAvailableGarmentTypes() {
+        // Show all garment types but disable ones that already have timers for this manufacturer
+        if (!this.selectedManufacturerId) {
+          return this.availableGarmentTypes;
+        }
+
+        // Get all garment types that already have timers for this manufacturer
+        const usedGarmentTypeIds = new Set();
+        if (this.timers && this.timers.length > 0) {
+          this.timers.forEach((timer) => {
+            if (timer.manufacturerId === this.selectedManufacturerId) {
+              if (timer.garmentTypeId) {
+                usedGarmentTypeIds.add(timer.garmentTypeId);
+              }
+            }
+          });
+        }
+
+        // Map garment types with disabled flag for already-used ones
+        return this.availableGarmentTypes.map((garmentType) => ({
+          ...garmentType,
+          disabled: usedGarmentTypeIds.has(garmentType.id),
+        }));
       },
     },
     watch: {

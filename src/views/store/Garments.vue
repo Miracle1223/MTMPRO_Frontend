@@ -1,11 +1,11 @@
 <template>
   <div>
-    <v-container class="px-0 pt-2 pb-0" style="max-width: 1600px">
+    <v-container class="pa-0" style="max-width: 1600px">
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
-        <v-card-text class="pt-0 pb-3">
+        <v-card-text class="py-2">
           <div
-            class="pt-2 d-flex align-center"
+            class="d-flex align-center justify-space-between"
             style="z-index: 3; position: relative"
           >
             <!-- Search -->
@@ -16,201 +16,186 @@
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
                 hide-details
-                dense
                 clearable
                 style="max-width: 200px"
               ></v-text-field>
             </div>
-
-            <!-- Show # of garments selected -->
-            <div
-              class="ml-10 mr-2 d-flex grey--text"
-              :class="{ 'text--darken-4': selectedGarments.length > 1 }"
-            >
-              {{ selectedGarments.length }} garments selected
-            </div>
-            <v-menu offset-y transition="slide-y-transition" open-on-hover>
-              <template v-slot:activator="{ on: onMenu }">
-                <v-btn
-                  v-on="onMenu"
-                  color="primary"
-                  dark
-                  :disabled="!selectedGarments.length"
-                >
-                  <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
-                  Update
-                </v-btn>
-              </template>
-              <v-card>
-                <v-list dense class="py-0">
-                  <!-- Status -->
-                  <v-list-item
-                    @click="updateStatus()"
-                    :disabled="isPortalGarmentSelected"
-                  >
-                    <v-list-item-icon class="mr-2">
-                      <v-icon
-                        :disabled="isPortalGarmentSelected"
-                        size="16"
-                        color="grey darken-1"
-                      >
-                        mdi-progress-clock
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Status</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Need-by date -->
-                  <v-list-item @click="openDatePickerModal1()">
-                    <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">
-                        mdi-calendar-alert
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Need-By Date</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Rush -->
-                  <v-list-item @click="openRushStatusModal()">
-                    <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">
-                        mdi-timer-alert
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Rush Status</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Ship to Customer -->
-                  <v-list-item @click="openShipToClientModal()">
-                    <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">mdi-truck</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Ship to Customer</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Garment Number -->
-                  <v-list-item
-                    @click="openEditGarmentNumberModal()"
-                    :disabled="isPortalLockedGarmentSelected"
-                  >
-                    <v-list-item-icon class="mr-2">
-                      <v-icon
-                        :disabled="isPortalLockedGarmentSelected"
-                        size="16"
-                        color="grey darken-1"
-                      >
-                        mdi-pound
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Garment Number</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Est shipping date -->
-                  <v-list-item
-                    @click="openDatePickerModal2()"
-                    :disabled="isPortalConnectedGarmentSelected"
-                  >
-                    <v-list-item-icon class="mr-2">
-                      <v-icon
-                        :disabled="isPortalConnectedGarmentSelected"
-                        size="16"
-                        color="grey darken-1"
-                      >
-                        mdi-airplane-clock
-                      </v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Est. Shipping Date</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Lock -->
-                  <v-list-item @click="openLockModal()">
-                    <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">mdi-lock</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title>Lock Garments</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </v-list>
-              </v-card>
-            </v-menu>
-            <v-btn
-              v-show="selectedGarments.length"
-              depressed
-              class="ml-2"
-              :disabled="!selectedGarments.length"
-              @click="selectedGarments = []"
-            >
-              <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>
-              Clear Selection
-            </v-btn>
-
-            <!-- Filters -->
-            <v-menu
-              offset-y
-              transition="slide-y-transition"
-              :close-on-content-click="false"
-              :close-on-click="false"
-              v-model="showFilters"
-              nudge-left="245"
-            >
-              <template v-slot:activator="{ on: onMenu }">
-                <v-btn
-                  v-on="onMenu"
-                  class="ml-12"
-                  @click="showFilters = !showFilters"
-                >
-                  <v-icon left class="mr-2">mdi-filter-variant</v-icon>
-                  Filters
-                  <span
-                    class="filters-indicator d-flex justify-center"
-                    v-if="numberOfConditions"
-                  >
-                    {{ numberOfConditions }}
-                  </span>
-                </v-btn>
-              </template>
-              <v-card flat>
-                <v-card-text
-                  class="pt-3 pb-2 pr-4 d-flex flex-row align-center justify-end"
-                >
+            <!-- Bulk Actions -->
+            <div id="bulk-actions" class="d-flex align-center function-group">
+              <div
+                class="mr-2 d-flex grey--text"
+                :class="{ 'text--darken-4': selectedGarments.length >= 1 }"
+              >
+                {{
+                  selectedGarments.length === 0
+                    ? 'no'
+                    : `${selectedGarments.length}`
+                }}
+                items selected
+              </div>
+              <v-menu offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on: onMenu }">
                   <v-btn
-                    v-if="!filterAdded"
-                    depressed
-                    small
-                    class="mr-2"
-                    :disabled="!numberOfConditions"
-                    @click="saveFilter"
+                    v-on="onMenu"
+                    color="primary"
+                    :disabled="!selectedGarments.length"
                   >
-                    Save Filter
+                    <!-- :disabled="!selectedGarments.length" -->
+                    <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
+                    Update
                   </v-btn>
-                  <div
-                    v-else-if="filterAdded"
-                    class="mr-5 success--text d-inline-block"
-                  >
-                    <span class="d-flex flex-row align-center">
-                      <v-icon color="success" size="19" class="mr-1">
-                        mdi-check
-                      </v-icon>
-                      Filter saved
+                </template>
+                <v-card>
+                  <v-list dense class="padded">
+                    <!-- Status -->
+                    <template v-if="isPortalGarmentSelected">
+                      <v-tooltip bottom max-width="250">
+                        <template v-slot:activator="{ on, attrs }">
+                          <div v-on="on" v-bind="attrs">
+                            <v-list-item
+                              @click="updateStatus()"
+                              :disabled="isPortalGarmentSelected"
+                            >
+                              <v-list-item-content>
+                                <v-list-item-title>Status</v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </div>
+                        </template>
+                        <span>
+                          One or more selected garments has a status that is
+                          currently managed by an MTMPRO supplier and cannot be
+                          updated.
+                        </span>
+                      </v-tooltip>
+                    </template>
+                    <template v-else>
+                      <v-list-item @click="updateStatus()">
+                        <v-list-item-content>
+                          <v-list-item-title>Status</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </template>
+                    <!-- Need-by date -->
+                    <v-list-item @click="openDatePickerModal1()">
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1">
+                          mdi-calendar-alert
+                        </v-icon>
+                      </v-list-item-icon> -->
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          Customer Need-By Date
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Rush -->
+                    <v-list-item @click="openRushStatusModal()">
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1">
+                          mdi-timer-alert
+                        </v-icon>
+                      </v-list-item-icon>-->
+                      <v-list-item-content>
+                        <v-list-item-title>Rush Status</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Ship to Customer -->
+                    <v-list-item @click="openShipToClientModal()">
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1">mdi-truck</v-icon>
+                      </v-list-item-icon> -->
+                      <v-list-item-content>
+                        <v-list-item-title>Ship to Customer</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Garment Number -->
+                    <v-list-item
+                      @click="openEditGarmentNumberModal()"
+                      :disabled="isPortalLockedGarmentSelected"
+                    >
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon
+                          :disabled="isPortalLockedGarmentSelected"
+                          size="16"
+                          color="grey darken-1"
+                        >
+                          mdi-pound
+                        </v-icon>
+                      </v-list-item-icon> -->
+                      <v-list-item-content>
+                        <v-list-item-title>Garment Number</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Est shipping date -->
+                    <v-list-item
+                      @click="openDatePickerModal2()"
+                      :disabled="isPortalConnectedGarmentSelected"
+                    >
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon
+                          :disabled="isPortalConnectedGarmentSelected"
+                          size="16"
+                          color="grey darken-1"
+                        >
+                          mdi-airplane-clock
+                        </v-icon>
+                      </v-list-item-icon> -->
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          Est. Shipping Date
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Lock -->
+                    <v-list-item @click="openLockModal()">
+                      <!-- <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1">mdi-lock</v-icon>
+                      </v-list-item-icon> -->
+                      <v-list-item-content>
+                        <v-list-item-title>Lock Garments</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
+              <v-btn
+                v-show="selectedGarments.length"
+                text
+                class="ml-2"
+                :disabled="!selectedGarments.length"
+                @click="selectedGarments = []"
+              >
+                <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>
+                Clear Selection
+              </v-btn>
+            </div>
+            <!-- Filters -->
+            <div id="filter" class="d-flex align-center function-group">
+              <v-menu
+                transition="slide-y-transition"
+                :close-on-content-click="false"
+                v-model="showFilters"
+                nudge-left="220"
+              >
+                <!-- :close-on-click="false" -->
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn v-on="onMenu" @click="showFilters = !showFilters">
+                    <v-icon left>mdi-filter-variant</v-icon>
+                    Filter
+                    <span
+                      class="filters-indicator d-flex justify-center"
+                      v-if="numberOfConditions"
+                    >
+                      {{ numberOfConditions }}
                     </span>
-                  </div>
-                  <v-btn depressed small @click="showFilters = false">
-                    Done
-                    <!-- <v-icon size="20">mdi-close</v-icon> -->
                   </v-btn>
-                </v-card-text>
-
-                <div class="d-flex flex-row">
-                  <div style="width: 260px">
-                    <v-card-text class="px-8 pt-2">
-                      <div>
+                </template>
+                <!-- Filters Menu -->
+                <v-card flat width="500">
+                  <v-row no-gutters>
+                    <v-col cols="12" sm="6">
+                      <v-card-text>
                         <!-- Created Date -->
                         <v-menu
                           ref="expectedBymenu"
@@ -280,7 +265,6 @@
                             </v-list-item>
                           </template>
                         </v-autocomplete>
-
                         <!-- Garment Type -->
                         <v-autocomplete
                           label="Garment Type"
@@ -302,7 +286,6 @@
                             </v-list-item>
                           </template>
                         </v-autocomplete>
-
                         <!-- Fabric Supplier -->
                         <v-autocomplete
                           label="Fabric Supplier"
@@ -322,7 +305,6 @@
                             </v-list-item>
                           </template>
                         </v-autocomplete>
-
                         <!-- Multi Store -->
                         <v-autocomplete
                           v-if="isMultiStoreEnabled"
@@ -361,7 +343,6 @@
                             </v-list-item>
                           </template>
                         </v-autocomplete>
-
                         <!-- User -->
                         <v-autocomplete
                           v-if="
@@ -384,7 +365,6 @@
                           class="mb-4"
                           append-icon="mdi-menu-down"
                         ></v-autocomplete>
-
                         <!-- Tag -->
                         <v-autocomplete
                           label="Groups"
@@ -404,7 +384,6 @@
                             </v-list-item>
                           </template>
                         </v-autocomplete>
-
                         <!-- Est. Shipping Date -->
                         <v-menu
                           ref="estShippingDateMenu"
@@ -453,14 +432,12 @@
                             </v-card-actions>
                           </v-date-picker>
                         </v-menu>
-
                         <!-- Checkbox -->
-
                         <v-checkbox
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Expired Timers"
@@ -471,7 +448,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Rush"
@@ -482,7 +459,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Remake"
@@ -493,7 +470,7 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Ship To Client"
@@ -534,83 +511,132 @@
                           v-model="selected"
                           dense
                           flat
-                          color="grey darken-4"
+                          color="primary"
                           inset
                           hide-details
                           label="Unlocked"
                           value="Unlocked"
                           class="mt-0 pt-0 mb-1 ml-n1 status-check"
                         ></v-checkbox>
-                      </div>
-                    </v-card-text>
-                  </div>
-                  <div><v-divider vertical /></div>
-                  <div style="min-width: 260px">
-                    <!-- <v-card-subtitle class="caps"> Status </v-card-subtitle> -->
-                    <v-card-text class="pt-2">
-                      <!-- status filters -->
-                      <div v-for="(status, i) in statuses" :key="i">
-                        <div style="width: 100%" class="d-flex align-center">
-                          <v-checkbox
-                            class="mt-0 pt-0 status-check pl-2 pr-3 hover-checkmark"
-                            dense
-                            flat
-                            inset
-                            hide-details
-                            :value="status.name"
-                            v-model="selectedStatuses"
-                            style="width: 100%; height: 30px"
-                            color="grey darken-4"
-                          >
-                            <template v-slot:label>
-                              <!-- <v-icon
-                                size="16"
-                                class="mr-3"
-                                color="white"
-                                style="opacity: 0.5"
-                                >{{ status.icon }}</v-icon
-                              > -->
-                              <v-chip
-                                small
-                                label
-                                dark
-                                class="status-chip"
-                                :color="status.color"
-                                style="min-width: 134px; cursor: pointer"
-                              >
-                                {{ status.name | status }}
-                              </v-chip>
-                              <span class="status-count d-flex ml-auto">
-                                {{ status.count }}
-                              </span>
-                            </template>
-                          </v-checkbox>
+                      </v-card-text>
+                    </v-col>
+                    <div><v-divider vertical /></div>
+                    <v-col cols="12" sm="6">
+                      <v-card-text class="pt-6">
+                        <div
+                          v-for="(status, i) in statuses"
+                          :key="i"
+                          class="mb-1"
+                        >
+                          <div style="width: 100%" class="d-flex align-center">
+                            <v-chip
+                              small
+                              label
+                              dark
+                              class="status-chip chip-filter"
+                              :color="status.color"
+                              @click="handleToggleStatus(status.name)"
+                            >
+                              <v-checkbox
+                                class="status-check status-checkmark"
+                                dense
+                                hide-details
+                                :value="status.name"
+                                v-model="selectedStatuses"
+                                color="primary"
+                                on-icon="mdi-checkbox-marked"
+                                off-icon=""
+                                @click="handleToggleStatus(status.name)"
+                              ></v-checkbox>
+                              <div>{{ status.name }}</div>
+                            </v-chip>
+                            <span class="status-count d-flex mr-auto ml-2">
+                              {{ status.count }}
+                            </span>
+                            <!-- <v-checkbox
+                              class="mt-0 pt-0 status-check pl-2 pr-3 hover-checkmark"
+                              dense
+                              flat
+                              inset
+                              hide-details
+                              :value="status.name"
+                              v-model="selectedStatuses"
+                              style="width: 100%; height: 30px"
+                              color="primary"
+                            >
+                              <template v-slot:label>
+                                <v-chip
+                                  small
+                                  label
+                                  dark
+                                  class="status-chip"
+                                  :color="status.color"
+                                  style="min-width: 134px; cursor: pointer"
+                                >
+                                  {{ status.name }}
+                                </v-chip>
+                                <span class="status-count d-flex ml-auto">
+                                  {{ status.count }}
+                                </span>
+                              </template>
+                            </v-checkbox> -->
+                          </div>
                         </div>
-                      </div>
-                    </v-card-text>
-                  </div>
-                </div>
-              </v-card>
-            </v-menu>
-            <v-btn
-              class="ml-2"
-              depressed
-              @click="clearFilters"
-              v-if="numberOfConditions"
-            >
-              <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>
-              Clear Filter
-            </v-btn>
+                      </v-card-text>
+                    </v-col>
+                  </v-row>
+                  <v-divider></v-divider>
+                  <v-card-actions class="py-3 px-4">
+                    <v-spacer></v-spacer>
+                    <v-btn
+                      v-if="!filterAdded"
+                      small
+                      outlined
+                      color="primary"
+                      :disabled="!numberOfConditions"
+                      @click="saveFilter"
+                      class="pl-1"
+                    >
+                      <v-icon left size="18">mdi-filter-variant-plus</v-icon>
+                      Save Filter
+                    </v-btn>
+                    <div
+                      v-else-if="filterAdded"
+                      class="mr-5 success--text d-inline-block"
+                    >
+                      <span class="d-flex flex-row align-center">
+                        <v-icon color="success" size="19" class="mr-1">
+                          mdi-check
+                        </v-icon>
+                        Filter saved
+                      </span>
+                    </div>
+                    <!-- <v-btn depressed small @click="showFilters = false">
+                      Done
+                      <v-icon size="20">mdi-close</v-icon>
+                    </v-btn> -->
+                  </v-card-actions>
+                </v-card>
+              </v-menu>
+              <v-btn
+                class="ml-2"
+                text
+                @click="clearFilters"
+                v-if="numberOfConditions"
+              >
+                <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>
+                Clear Filter
+              </v-btn>
+              <!-- Saved Filters -->
+              <saved-filters
+                @apply-filter="applyFilter"
+                @empty="initOptions"
+                class="ml-2"
+                :loading="!!resetSavedFilter"
+              />
+            </div>
 
-            <!-- Saved Filters -->
-            <saved-filters
-              @apply-filter="applyFilter"
-              @empty="initOptions"
-              class="ml-3"
-              :loading="!!resetSavedFilter"
-            />
-
-            <!-- Saved Filters -->
+            <!-- Column Settings -->
             <garment-columns
               ref="garmentColumns"
               :cols="filteredShowColumns"
@@ -657,6 +683,7 @@
             loading-text="Loading garments..."
             disable-pagination
             show-select
+            checkbox-color="primary"
             :headers="filteredHeaders"
             :items="garments"
             :search="search"
@@ -666,6 +693,15 @@
             :item-class="itemRowBackground"
             :loading="isLoading"
           >
+            <template v-slot:header.data-table-select="{ props }">
+              <v-simple-checkbox
+                class="data-table-checkbox"
+                color="primary"
+                v-ripple
+                v-bind="{ ...props, color: 'primary' }"
+                @click="handleHeaderSelectAllClick"
+              ></v-simple-checkbox>
+            </template>
             <!--  :loading="isLoading" -->
             <!-- :loading="isLoading" :custom-sort="customSort"            
                  :items-per-page="25"
@@ -687,14 +723,18 @@
               }"
             >
               <v-simple-checkbox
+                class="data-table-checkbox"
+                color="primary"
                 v-ripple
                 v-bind="props"
-                v-on="on"
-                v-model="isSelected"
-                @click="
-                  select(isSelected);
-                  orderGarmentsSelected = false;
-                "
+                :value="isSelected"
+                v-on="{
+                  ...on,
+                  input: (val) => {
+                    select(val);
+                    orderGarmentsSelected = false;
+                  },
+                }"
                 @mousedown="press(item, isSelected)"
                 @mouseup="release()"
                 @mouseout="blur"
@@ -724,7 +764,7 @@
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-avatar size="24" v-on="on">
+                  <v-avatar size="26" v-on="on" color="user-avatar">
                     <img
                       alt="Avatar"
                       :src="item.createdBy"
@@ -732,7 +772,15 @@
                     />
                   </v-avatar>
                 </template>
-                <span>{{ item.createdByName }}</span>
+                <span>
+                  {{
+                    item.createdByName ||
+                    `${item.storeUserFirstName || ''} ${
+                      item.storeUserLastName || ''
+                    }`.trim() ||
+                    'N/A'
+                  }}
+                </span>
               </v-tooltip>
             </template>
             <!-- Customer Name -->
@@ -741,7 +789,6 @@
                 <v-menu
                   v-if="item.customerObj"
                   right
-                  open-on-hover
                   offset-x
                   transition="slide-y-reverse-transition"
                   nudge-top="4"
@@ -955,12 +1002,13 @@
                     :small="$vuetify.breakpoint.smAndUp"
                     class="float-right"
                     v-on="onMenu"
+                    depressed
                   >
                     <v-icon size="20">mdi-dots-vertical</v-icon>
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="py-1">
+                  <v-list dense class="padded">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -968,29 +1016,27 @@
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order</v-list-item-title>
-                      <v-btn
-                        style="
-                          position: absolute;
-                          margin-left: 120px !important;
-                        "
-                        v-if="!isStandAlone"
-                        @click.stop="
-                          navToOrderDetailNewTab(item.order, item.customer_id)
-                        "
-                        icon
-                        small
-                        label
-                        class="standard-grey ml-3"
-                      >
-                        <v-icon
-                          size="16"
-                          color="grey darken-3"
-                          style="margin-top: 0"
+                      <v-list-item-title class="d-flex align-center">
+                        <div>Go to Order</div>
+                        <v-btn
+                          v-if="!isStandAlone"
+                          @click.stop="
+                            navToOrderDetailNewTab(item.order, item.customer_id)
+                          "
+                          icon
+                          small
+                          label
+                          class="standard-grey ml-auto mr-1"
                         >
-                          mdi-open-in-new
-                        </v-icon>
-                      </v-btn>
+                          <v-icon
+                            size="16"
+                            color="grey darken-3"
+                            style="margin-top: 0"
+                          >
+                            mdi-open-in-new
+                          </v-icon>
+                        </v-btn>
+                      </v-list-item-title>
                     </v-list-item>
 
                     <v-list-item @click="lookup(item)">
@@ -1076,6 +1122,7 @@
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
         @update-garments="updateSelected"
+        @prompt-multiple="handleMultipleStatusChange"
       />
       <DialogEditGarmentNumber
         ref="dialogEditGarmentNumber"
@@ -1443,9 +1490,9 @@
             text: '',
             value: 'action',
             sortable: false,
-            width: 24,
+            width: 40,
             show: true,
-            action: true,
+            action: true, // always last, hidden from column picker
           },
         ],
         orders: [],
@@ -1674,8 +1721,41 @@
           return;
         }
         this.headers.forEach((el) => {
+          if (el.action) return;
           el.show = this.columnSetting.some((id) => el.id == id);
         });
+
+        // Reorder headers array to match saved columnSetting order
+        const orderMap = new Map();
+        this.columnSetting.forEach((id, index) => {
+          orderMap.set(id, index);
+        });
+
+        const savedHeaders = [];
+        const unsavedHeaders = [];
+
+        this.headers.forEach((header) => {
+          if (header.action) return;
+          if (orderMap.has(header.id)) {
+            savedHeaders.push({ header, order: orderMap.get(header.id) });
+          } else {
+            unsavedHeaders.push(header);
+          }
+        });
+
+        savedHeaders.sort((a, b) => a.order - b.order);
+
+        // Reorder headers array: saved headers in order, then unsaved, then action columns
+        const actionHeaders = this.headers.filter((el) => el.action);
+        const reorderedHeaders = [
+          ...savedHeaders.map((item) => item.header),
+          ...unsavedHeaders,
+          ...actionHeaders,
+        ];
+
+        // Update headers array
+        this.headers.splice(0, this.headers.length, ...reorderedHeaders);
+
         this.$refs.garmentColumns.updateColumns();
       },
     },
@@ -1908,7 +1988,24 @@
         return [...this.locations, { id: -1, location: 'Unassigned' }];
       },
       filteredHeaders() {
-        return this.headers.filter((el) => el.show);
+        const visibleHeaders = this.headers.filter((el) => el.show);
+        const actionHeaders = visibleHeaders.filter((el) => el.action);
+        const nonActionVisible = visibleHeaders.filter((el) => !el.action);
+
+        if (this.columnSetting && this.columnSetting.length > 0) {
+          const orderMap = new Map();
+          this.columnSetting.forEach((id, index) => {
+            orderMap.set(id, index);
+          });
+
+          nonActionVisible.sort((a, b) => {
+            const orderA = orderMap.has(a.id) ? orderMap.get(a.id) : Infinity;
+            const orderB = orderMap.has(b.id) ? orderMap.get(b.id) : Infinity;
+            return orderA - orderB;
+          });
+        }
+
+        return [...nonActionVisible, ...actionHeaders];
       },
       filteredShowColumns() {
         return this.headers.filter((el) => el.value !== 'fabricNumber');
@@ -1988,6 +2085,14 @@
         this.selected = [];
         this.selectedGarments = [];
         this.resetSavedFilter++;
+      },
+      handleToggleStatus(statusName) {
+        const index = this.selectedStatuses.indexOf(statusName);
+        if (index > -1) {
+          this.selectedStatuses.splice(index, 1);
+        } else {
+          this.selectedStatuses.push(statusName);
+        }
       },
       mfrShowName(item) {
         if (
@@ -2150,45 +2255,9 @@
         this.$emit('export-garments', payload);
       },
       async fetchStatuses() {
-        try {
-          const resp = await this.$http.get('/stores/statuses/' + this.storeId);
-
-          this.statuses = this.garmentStatuses
-            .filter((item) => {
-              if (
-                this.importantStatuses.find(
-                  (status) => status.toUpperCase() == item.name.toUpperCase()
-                )
-              ) {
-                return true;
-              }
-
-              if (!this.hasAllStatuses) {
-                return false;
-              }
-
-              let status = resp.data.find(
-                (st) => st.name.toUpperCase() == item.name.toUpperCase()
-              );
-
-              if (status && !status.isVisible) {
-                return false;
-              }
-
-              return true;
-            })
-            .map((item) => {
-              const obj = { ...item };
-              obj.count = 0;
-              return obj;
-            });
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
-        }
+        this.statuses = this.storeStatuses.filter(
+          (s) => s.isDivider == false && s.isVisible
+        );
       },
       // async fetchAllOrders() {
       //   const vm = this;
@@ -3131,6 +3200,13 @@
         this.orderGarmentsSelected = false;
         clearTimeout(this.longPressedTimer);
       },
+      handleHeaderSelectAllClick() {
+        if (this.selectedGarments.length > 0) {
+          this.selectedGarments = [];
+        } else {
+          this.selectedGarments = [...this.garments];
+        }
+      },
       async lookup(item) {
         if (this.lookupMode) {
           return;
@@ -3354,7 +3430,7 @@
         );
         try {
           await this.$http.post(`garment/lock-multiple`, {
-            custId: vm.ongoingCustomer.id,
+            custId: vm.ongoingCustomer?.id || -1,
             storeId: vm.storeId,
             garments: lockGarmentIds,
             createdBy: vm.$auth.user.picture,
@@ -3365,12 +3441,14 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
+        vm.updateSelected();
       },
       getStatus(workflowStatus) {
         let status = garmentStatuses.find(
@@ -3592,6 +3670,29 @@
           ? this.$refs.submitPromptModal.open()
           : ref.selectUpdateStatus();
       },
+      async handleMultipleStatusChange({ items, status, note }) {
+        let unlockedGarments = items.filter((s) => s.garmentStatus != 'locked');
+        if (unlockedGarments) {
+          this.$refs.lockPromptModal.open();
+        }
+        // just update status
+        const ids = this.selectedGarments.map((garment) => garment.id);
+
+        await this.$http.put('/garment/update', {
+          ids,
+          note: note,
+          status: status.name,
+          statusId: status.id || 0,
+          createdBy: this.$auth.user.picture,
+          submittedUser: this.$auth.user.sub,
+        });
+
+        const obj = {
+          message: 'Status updated',
+          color: 'success',
+        };
+        this.$root.openSnackbar(obj);
+      },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;
         ref.selectUpdateStatus();
@@ -3646,8 +3747,57 @@
 </script>
 
 <style scoped lang="scss">
+  .function-group {
+    border: 1px solid #e4e4e4;
+    border-radius: $border-radius-root;
+    padding: 6px 10px;
+    margin-left: 28px;
+  }
+  .v-chip.status-chip.chip-filter::v-deep {
+    height: 28px;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+    .status-checkmark {
+      margin-top: -6px;
+      margin-right: 8px;
+      position: relative;
+      i {
+        font-size: 18px;
+        margin-left: 1px;
+      }
+      .v-input__control {
+        z-index: 1;
+      }
+      &:after {
+        content: '';
+        position: absolute;
+        top: 12px;
+        left: 6px;
+        width: 12px;
+        height: 12px;
+        background-color: #fff;
+        border-radius: 1px;
+        z-index: 0;
+      }
+    }
+  }
+  /* 1. UTILITIES & GENERAL CLASSES */
+  .user-avatar {
+    border-radius: $border-radius-root;
+  }
   .nowrap {
     white-space: nowrap !important;
+  }
+  .customer-name {
+    width: max-content;
+    max-width: 200px;
+    word-break: break-word;
+  }
+  .filter-control {
+    width: 200px;
+    max-width: 200px;
   }
   .filters-indicator {
     height: 18px;
@@ -3657,45 +3807,13 @@
     color: white;
     margin-left: 8px;
     font-size: 0.66rem;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
+    display: flex; // Changed from -webkit-box for modern standards
     align-items: center;
-    justify-items: center;
+    justify-content: center;
     font-weight: 400;
   }
 
-  .status-check::v-deep {
-    .v-input--selection-controls__ripple:before {
-      content: none !important;
-    }
-
-    i.mdi-checkbox-blank-outline {
-      opacity: 0.5;
-    }
-  }
-
-  .v-input--checkbox::v-deep {
-    margin-top: 8px;
-  }
-  .hover-check {
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.03);
-    }
-  }
-  .status-count {
-    font-size: 0.8rem;
-    // padding: 1px 5px;
-    // background: rgba(0, 0, 0, 0.04);
-    // border-radius: 5px;
-    color: black;
-  }
-
-  .customer-name {
-    width: max-content;
-    max-width: 200px;
-    word-break: break-word;
-  }
-
+  /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
     background: white;
   }
@@ -3710,8 +3828,60 @@
       }
     }
   }
-  .v-data-table::v-deep {
-    //column widths
+
+  .status-check:not(.status-checkmark)::v-deep {
+    .v-input--selection-controls__ripple:before {
+      content: none !important;
+    }
+    i.mdi-checkbox-blank-outline {
+      opacity: 0.5;
+    }
+  }
+
+  .indet-checkbox.v-simple-checkbox::v-deep i {
+    color: #b1b1b1;
+  }
+
+  .v-input--checkbox::v-deep {
+    margin-top: 8px;
+  }
+
+  .hover-check:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  .status-count {
+    font-size: 0.8rem;
+  }
+
+  /* 3. MAIN TABLE LOGIC (.v-data-table + .custom-scroll) */
+  .v-data-table.custom-scroll::v-deep {
+    /* Header & Z-Index Management */
+    th {
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .v-data-table-header th.sortable .v-data-table-header__icon {
+      margin-left: 0;
+    }
+
+    thead:nth-of-type(2) {
+      position: sticky;
+      top: 36px;
+      left: 0;
+      right: 20px;
+      height: 1px;
+      z-index: 7;
+    }
+
+    /* Progress Bar */
+    .v-data-table__progress {
+      position: sticky;
+      top: 40px;
+    }
+
+    /* Column Specifics */
     .col-garment-type {
       max-width: 122px;
       white-space: nowrap;
@@ -3719,56 +3889,50 @@
       text-overflow: ellipsis;
       font-weight: 600;
     }
-    .col-garment-no {
-      width: fit-content;
-      white-space: nowrap;
-    }
+    .col-garment-no,
     .col-mfr-ref-no {
       width: fit-content;
       white-space: nowrap;
     }
-    // sticky loader
-    thead:nth-of-type(2) {
-      position: sticky;
-      top: 36px;
-      left: 0px;
-      right: 20px;
-      height: 1px;
-      z-index: 7;
+
+    /* Row & Cell Sizing */
+    .v-data-table__wrapper {
+      padding-bottom: 50px;
+
+      table > thead > tr > th {
+        white-space: nowrap;
+      }
     }
-    //prevent sort icon from wrapping
-    > .v-data-table__wrapper > table > thead > tr > th {
-      white-space: nowrap;
-    }
-    //remove left margin on sort icon
-    .v-data-table-header th.sortable .v-data-table-header__icon {
-      margin-left: 0;
-    }
-    // progress bar
-    .v-data-table__progress {
-      position: sticky;
-      top: 40px;
-    }
+
     tr:not(.v-data-table__progress) {
       height: 40px !important;
       td {
         height: 40px !important;
       }
     }
+
     tr {
       td:not(:last-child) {
         border-right: thin solid rgba(0, 0, 0, 0.058);
       }
+
+      // Row selection checkbox column
       td:first-child,
       th:first-child {
-        max-width: 30px;
+        max-width: 36px;
         .v-input--selection-controls__ripple {
           height: 24px;
           width: 24px;
           left: -7px;
           top: -7px;
         }
+        .data-table-checkbox.v-simple-checkbox .v-icon.mdi-minus-box,
+        .v-data-table__checkbox.v-simple-checkbox .v-icon.mdi-minus-box {
+          color: var(--v-primary-base) !important;
+        }
       }
+
+      // Expired Row Styling
       &.red-bg {
         background-color: #fff7f7;
         &:hover {
@@ -3776,6 +3940,7 @@
         }
       }
     }
+
     .expired-day {
       padding: 2px 6px;
       border-radius: $border-radius-root;
@@ -3783,32 +3948,58 @@
       color: white;
       width: fit-content;
       margin: 0px auto;
+      height: 26px;
+      min-width: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .v-data-table__wrapper {
-      padding-bottom: 50px;
-    }
-  }
 
-  .indet-checkbox.v-simple-checkbox::v-deep {
-    i {
-      color: #b1b1b1;
+    /* 4. STICKY ACTIONS COLUMN (The Right-Side Column) */
+    th:last-child,
+    td:last-child {
+      position: sticky !important;
+      right: 0;
+      z-index: 2;
+      box-shadow: none !important;
+    }
+
+    td:last-child {
+      background-color: white !important;
+    }
+
+    tr:hover:not(.red-bg) td:last-child {
+      background-color: #fbfbf8 !important;
+    }
+
+    th:last-child {
+      z-index: 4;
+      border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
+    }
+
+    // Shadow Pseudo-element
+    th:last-child::after,
+    td:last-child::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -6px;
+      width: 6px;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0),
+        rgba(0, 0, 0, 0.05)
+      );
+    }
+
+    // Keep sticky cell background consistent with colored rows
+    tr.red-bg td:last-child {
+      background-color: #fff7f7 !important;
+    }
+    tr.red-bg:hover td:last-child {
+      background-color: #fff0f0 !important;
     }
   }
-  .filter-control {
-    width: 200px;
-    max-width: 200px;
-  }
-  // .swatch {
-  //   margin: 1px 0;
-  //   // border-radius: 5px !important;
-  // }
-  // .v-data-table::v-deep {
-  //   td,
-  //   th {
-  //   padding: 0 !important;
-  //   }
-  //   tr {
-  //   cursor: pointer;
-  //   }
-  // }
 </style>

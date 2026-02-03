@@ -28,6 +28,7 @@
           >
             <v-card
               class="hover-card-outline h-100"
+              outlined
               @click="navigateTo(card.path)"
             >
               <v-card-text>

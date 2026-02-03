@@ -29,24 +29,77 @@
       </v-card-text>
       <v-card-text>
         <!-- Custom Statuses -->
-        <div class="d-flex gap-3">
-          <v-btn
-            color="primary"
-            class="mb-6"
-            :disabled="!isCustomStatusEnabled"
-            @click="openAddDrawer"
-          >
-            <v-icon size="17" left>mdi-plus</v-icon>
-            Add Status
-          </v-btn>
-          <v-btn
-            class="mb-6 ml-2"
-            :disabled="!isCustomStatusEnabled"
-            @click="addDivider"
-          >
-            <v-icon size="17" left>mdi-line-scan</v-icon>
-            Add Divider
-          </v-btn>
+        <div
+          class="d-flex justify-space-between align-center mb-6"
+          style="max-width: 650px"
+        >
+          <div class="d-flex gap-3">
+            <v-btn
+              color="primary mr-1"
+              :disabled="!isCustomStatusEnabled"
+              @click="openAddDrawer"
+            >
+              <v-icon size="17" left>mdi-plus</v-icon>
+              Add Status
+            </v-btn>
+            <v-btn
+              class="ml-2"
+              :disabled="!isCustomStatusEnabled"
+              @click="addDivider"
+            >
+              <v-icon size="17" left>mdi-line-scan</v-icon>
+              Add Divider
+            </v-btn>
+          </div>
+
+          <v-menu offset-y>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                :disabled="!isCustomStatusEnabled"
+              >
+                <v-icon size="17" left>mdi-eye-outline</v-icon>
+                Preview
+              </v-btn>
+            </template>
+
+            <v-card style="max-width: 500px" flat>
+              <v-card-text class="py-2 px-2">
+                <v-list dense class="py-0">
+                  <template v-for="(status, i) in previewStatuses">
+                    <v-list-item
+                      v-if="!status.isDivider"
+                      :key="`status-${i}`"
+                      class="px-0 py-0 status-list-item"
+                      dark
+                      style="min-height: 30px; height: 30px"
+                      :color="status.color"
+                      :class="[
+                        hasDividerAfter(i) ? 'mb-3 last-before-divider' : '',
+                        hasDividerBefore(i) ? 'next-after-divider' : '',
+                      ]"
+                    >
+                      <v-list-item-content class="py-0">
+                        <v-chip
+                          label
+                          dark
+                          :color="status.color"
+                          class="pointer px-3 status-list-chip"
+                        >
+                          {{
+                            (status.name || '').toLowerCase() === 'new'
+                              ? 'New'
+                              : $options.filters.status(status.name)
+                          }}
+                        </v-chip>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </template>
+                </v-list>
+              </v-card-text>
+            </v-card>
+          </v-menu>
         </div>
         <v-card max-width="650" class="status-list-container">
           <draggable
@@ -234,6 +287,16 @@
           {{ editingStatus ? 'Manage Status' : 'Add Status' }}
         </v-card-title> -->
         <v-card-text class="pt-0 mb-8">
+          <!-- Status Info Messages -->
+          <v-card-text
+            v-if="form.isSystemDefined"
+            class="d-flex align-start notice-info notice-info-text mt-4 px-4 py-2"
+          >
+            <v-icon size="18" color="warning" class="mr-1 mt-1">
+              mdi-lightning-bolt
+            </v-icon>
+            <div>System Statuses cannot be renamed or deleted</div>
+          </v-card-text>
           <v-card-title class="px-0">Status Name</v-card-title>
           <!-- Name -->
           <v-text-field
@@ -246,13 +309,6 @@
             class="mb-4"
             :autofocus="!editingStatus"
           />
-          <!-- Status Info Messages -->
-          <div v-if="form.isSystemDefined" class="d-flex align-start mb-4">
-            <v-icon size="18" color="warning" class="mr-1 mt-1">
-              mdi-lightning-bolt
-            </v-icon>
-            <div>System Statuses cannot be renamed or deleted</div>
-          </div>
 
           <!-- Timer Section -->
           <div class="d-flex align-end justify-space-between">
@@ -443,6 +499,7 @@
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
   import AddTimerModal from './status/AddTimerModal.vue';
+  // import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
   // Import status service
   import * as statusService from '@/plugins/statusService';
 
@@ -451,6 +508,7 @@
     components: {
       draggable,
       AddTimerModal,
+      // GarmentStatusList,
     },
     filters,
     data() {
@@ -485,6 +543,9 @@
         'isAutoUpdateFabricPO',
         'isCustomStatusEnabled',
       ]),
+      previewStatuses() {
+        return this.statuses.filter((a) => a.isVisible == true) || [];
+      },
     },
     async created() {
       await this.loadStatuses();
@@ -583,6 +644,16 @@
           manufacturer: timer.manufacturerName || 'Unknown',
           garmentType: timer.garmentTypeName || 'Unknown',
         };
+      },
+
+      hasDividerAfter(index) {
+        if (index + 1 >= this.previewStatuses.length) return false;
+        return this.previewStatuses[index + 1].isDivider;
+      },
+
+      hasDividerBefore(index) {
+        if (index === 0) return false;
+        return this.previewStatuses[index - 1].isDivider;
       },
 
       deleteTimer(timerIndex) {
@@ -900,7 +971,7 @@
     }
 
     /* Maintain chip visibility during drag */
-    .v-chip {
+    .v-chip:not(.v-chip--disabled) {
       opacity: 1 !important;
     }
   }
@@ -999,5 +1070,60 @@
     .v-color-picker__controls {
       padding: 16px 0 0 0;
     }
+  }
+
+  .status-list-preview {
+    pointer-events: none !important;
+    cursor: default !important;
+  }
+
+  .status-list-preview::v-deep .v-list-item {
+    cursor: default !important;
+    pointer-events: none !important;
+
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  .v-list-item__content::v-deep {
+    padding: 0 !important;
+  }
+  .v-list.v-list--dense .v-list-item.status-list-item::v-deep {
+    min-height: 30px;
+    height: auto;
+
+    .status-list-chip:after {
+      content: '';
+      width: 100%;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      position: absolute;
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.38);
+    }
+    // border-bottom: 1px solid rgba(255, 255, 255, 0.5;
+
+    .status-list-chip {
+      min-width: 150px;
+      border-radius: 0 !important;
+      cursor: pointer;
+    }
+
+    &:first-of-type .status-list-chip,
+    &.next-after-divider .status-list-chip {
+      border-top-left-radius: $border-radius-root !important;
+      border-top-right-radius: $border-radius-root !important;
+    }
+    &:last-of-type .status-list-chip,
+    &.last-before-divider .status-list-chip {
+      border-bottom-left-radius: $border-radius-root !important;
+      border-bottom-right-radius: $border-radius-root !important;
+    }
+  }
+  .theme--dark.v-chip:hover::before {
+    opacity: 0.2;
+    transition: 170ms all ease;
   }
 </style>
