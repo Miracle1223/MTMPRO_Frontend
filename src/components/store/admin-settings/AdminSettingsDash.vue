@@ -324,7 +324,7 @@
             title: 'Work Flow',
             cards: [
               {
-                title: 'Statuses',
+                title: 'Garment Statuses',
                 path: 'status',
                 icon: 'mdi-timeline-check-outline',
                 description:
