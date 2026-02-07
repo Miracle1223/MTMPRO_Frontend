@@ -1032,10 +1032,107 @@ nav.v-navigation-drawer {
       margin-bottom: -2px;
     }
   }
+
+  //horizontal tabs
+  $tab-height: 41px;
+
+  &:not(.v-tabs--vertical) {
+    .v-tabs-bar {
+      height: $tab-height !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.068);
+      margin-bottom: 24px !important;
+
+      .v-tabs-bar__content {
+        margin-top: 0px !important;
+      }
+    }
+
+    .v-tab {
+      border-top-left-radius: $border-radius-root;
+      border-top-right-radius: $border-radius-root;
+      border-bottom-right-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+      height: $tab-height !important;
+      padding: 0 20px !important;
+      padding-bottom: 3px !important;
+
+      &::before {
+        border-top-left-radius: $border-radius-root;
+        border-top-right-radius: $border-radius-root;
+        border-bottom-right-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        padding-bottom: 0px;
+      }
+    }
+
+    .v-tabs-slider-wrapper {
+      height: 3px !important;
+
+      .v-tabs-slider {
+        background-color: var(--v-primary-base) !important;
+        // border-radius: 3px;
+      }
+    }
+
+    .v-slide-group__content {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .v-slide-group__prev.v-slide-group__prev--disabled {
+      display: none !important;
+    }
+  }
+
+
+  // vertical tabs
+  &.v-tabs--vertical {
+    >.v-tabs-bar .v-tabs-slider {
+      width: 4px;
+    }
+
+    .v-tabs-bar__content {
+      margin-top: 10px;
+    }
+
+    .v-tab {
+      height: auto;
+      padding: 12px 20px 12px 20px;
+      justify-content: left;
+      // min-width: 250px;
+      border-bottom-right-radius: $border-radius-root;
+      border-top-right-radius: $border-radius-root;
+
+      // &::before {
+      // border-bottom-right-radius: 5px;
+      // border-top-right-radius: 5px;
+      // }
+      &:before {
+        border-radius: $border-radius-root;
+      }
+    }
+  }
 }
 
-// custom animation
+
 .v-tabs-items {
+
+  //first v-card-item height
+  >.v-window__container>.v-window-item {
+
+    .v-card__title:first-of-type,
+    .v-card__text:first-of-type,
+    .row:first-of-type .col .v-card__title:first-of-type,
+    .row:first-of-type .col .v-card__text:first-of-type,
+    .v-card:first-of-type .row:first-of-type .col .v-card__title:first-of-type,
+    .v-card:first-of-type .row:first-of-type .col .v-card__text:first-of-type {
+      padding-top: 12px !important;
+    }
+
+    min-height: 200px !important;
+  }
+
+  // custom animation
   >.v-window__container>.v-window-item {
 
     &.v-window-x-transition-enter-active,
@@ -1111,86 +1208,8 @@ nav.v-navigation-drawer {
       }
     }
   }
-
-  //horizontal tabs
-  $tab-height: 41px;
-
-  &:not(.v-tabs--vertical) {
-    .v-tabs-bar {
-      height: $tab-height !important;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.068);
-      margin-bottom: 24px;
-
-      .v-tabs-bar__content {
-        margin-top: 0px !important;
-      }
-    }
-
-    .v-tab {
-      border-top-left-radius: $border-radius-root;
-      border-top-right-radius: $border-radius-root;
-      border-bottom-right-radius: 0 !important;
-      border-bottom-left-radius: 0 !important;
-      height: $tab-height !important;
-      padding: 0 20px !important;
-      padding-bottom: 3px !important;
-
-      &::before {
-        border-top-left-radius: $border-radius-root;
-        border-top-right-radius: $border-radius-root;
-        border-bottom-right-radius: 0 !important;
-        border-bottom-left-radius: 0 !important;
-        padding-bottom: 0px;
-      }
-    }
-
-    .v-tabs-slider-wrapper {
-      height: 3px !important;
-
-      .v-tabs-slider {
-        background-color: var(--v-primary-base) !important;
-        // border-radius: 3px;
-      }
-    }
-
-    .v-slide-group__content {
-      margin-left: 0;
-      margin-right: 0;
-    }
-
-    .v-slide-group__prev.v-slide-group__prev--disabled {
-      display: none !important;
-    }
-  }
-
-  // vertical tabs
-  &.v-tabs--vertical {
-    >.v-tabs-bar .v-tabs-slider {
-      width: 4px;
-    }
-
-    .v-tabs-bar__content {
-      margin-top: 10px;
-    }
-
-    .v-tab {
-      height: auto;
-      padding: 12px 20px 12px 20px;
-      justify-content: left;
-      // min-width: 250px;
-      border-bottom-right-radius: $border-radius-root;
-      border-top-right-radius: $border-radius-root;
-
-      // &::before {
-      // border-bottom-right-radius: 5px;
-      // border-top-right-radius: 5px;
-      // }
-      &:before {
-        border-radius: $border-radius-root;
-      }
-    }
-  }
 }
+
 
 // Stepper
 .v-stepper__step--inactive,
