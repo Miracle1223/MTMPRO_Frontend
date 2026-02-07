@@ -158,7 +158,7 @@
                   </v-autocomplete>
                   <v-card-text
                     v-if="addingOwnManufacturer"
-                    class="mt-4 notice-info d-flex align-center py-2 px-3"
+                    class="ml-4 notice-info d-flex align-center py-2 px-3"
                     style="max-width: fit-content"
                   >
                     <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
@@ -193,9 +193,46 @@
                       Yes
                     </v-btn>
                   </div>
-                  <div v-if="orderFormType" class="ml-3">
-                    {{ orderFormType }}
-                  </div>
+                  <v-slide-x-transition>
+                    <div
+                      v-if="orderFormType"
+                      class="ml-3 notice-info notice-info-text d-flex align-start py-2 px-3 mt-4 absolute"
+                      style="max-width: 400px; left: 412px; top: 12px"
+                    >
+                      <v-icon class="mr-2" size="22">
+                        {{
+                          orderFormType === 'Preloaded Forms'
+                            ? 'mdi-file-check-outline'
+                            : orderFormType === 'Managed Forms'
+                            ? 'mdi-file-lock-outline'
+                            : 'mdi-file-outline'
+                        }}
+                      </v-icon>
+                      <!-- {{ orderFormType }} -->
+                      <div v-if="orderFormType === 'Preloaded Forms'">
+                        <div class="font-weight-bold">Preloaded Forms</div>
+                        <div>
+                          MTMPRO will load specific order forms for
+                          {{ manufacturerName }} which can then be customize to
+                          meet your needs.
+                        </div>
+                      </div>
+                      <div v-else-if="orderFormType === 'Managed Forms'">
+                        <div class="font-weight-bold">Managed Forms</div>
+                        <div>
+                          {{ manufacturerName }} uses order forms that are
+                          managed outside of your account, and cannot be edited.
+                        </div>
+                      </div>
+                      <div v-else-if="orderFormType === 'Default Forms'">
+                        <div class="font-weight-bold">Default Forms</div>
+                        <div>
+                          MTMPRO provides standard order forms for suits and
+                          shirts which can be customized to meet your needs.
+                        </div>
+                      </div>
+                    </div>
+                  </v-slide-x-transition>
                 </div>
                 <div v-else class="d-flex align-center flex-grow-1">
                   <span class="subtitle-1">{{ manufacturerName }}</span>
@@ -278,9 +315,24 @@
                   > -->
                 <!-- </v-row> -->
                 <!-- Custom Name -->
-                <div class="mt-12 mb-3">
-                  Give {{ manufacturerName }} a custom name when adding and
-                  managing garments? This can be changed later.
+                <div class="mt-12 mb-3 d-flex align-center">
+                  Would you like to give {{ manufacturerName }} a custom name
+                  when adding and managing garments?
+                  <v-tooltip bottom max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon v-on="on" size="18" class="ml-2" color="grey">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span>
+                      <p>
+                        This is helpful if you need additional discretion for
+                        your employees and customers, or if the manufacturer's
+                        name is too long to display throughout the system.
+                      </p>
+                      <p>This setting can be changed any time.</p>
+                    </span>
+                  </v-tooltip>
                 </div>
                 <div>
                   <v-text-field
@@ -351,8 +403,7 @@
 
                   <div class="notice-info-text">
                     Add up to 5 garment forms to get started. Additional forms
-                    can be added after {{ manufacturerName }} is added to your
-                    account.
+                    can be added later.
                   </div>
                   <!-- <div class="d-flex ml-auto">
                       <strong>
@@ -400,7 +451,7 @@
                       >
                         <div class="garment-item d-inline-block" v-if="gt">
                           <template v-if="gt.separator">
-                            <v-card-subtitle class="caps px-0 pt-8 pb-2">
+                            <v-card-subtitle class="caps px-0 pt-6 pb-2">
                               {{ gt.name }}
                             </v-card-subtitle>
                           </template>
@@ -889,6 +940,7 @@
           >
             <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn
             text
@@ -914,6 +966,7 @@
             <!--  ||
               !isMfrLimited -->
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn text @click="formStep = 1">Go Back</v-btn>
         </div>
@@ -926,6 +979,7 @@
             class="mr-2"
           >
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn text @click="formStep = 2">Go Back</v-btn>
         </div>
@@ -1561,6 +1615,11 @@
           });
         }
         this.addingManufacturer = false;
+        this.$router
+          .push({
+            query: { ...this.$route.query, mfr_added: 'true' },
+          })
+          .catch(() => {});
       },
       async fetchFabricSources() {
         const vm = this;
@@ -1798,17 +1857,31 @@
   };
 </script>
 <style lang="scss" scoped>
-  ::v-deep .v-stepper__content {
-    padding: 6px 24px 16px 24px;
+  ::v-deep
+    .v-select.v-text-field:not(.v-text-field--single-line)
+    div.v-select__slot
+    input {
+    margin-top: 0px;
   }
-  a
-    ::v-deep
+  ::v-deep
     .v-text-field--outlined:not(.v-input--dense):not(
       .v-textarea
     ).v-text-field--enclosed
     div.v-input__prepend-inner {
-    margin-top: 13px !important;
+    margin-top: 12px !important;
   }
+
+  ::v-deep .v-stepper__content {
+    padding: 6px 24px 16px 24px;
+  }
+  // a
+  //   ::v-deep
+  //   .v-text-field--outlined:not(.v-input--dense):not(
+  //     .v-textarea
+  //   ).v-text-field--enclosed
+  //   div.v-input__prepend-inner {
+  //   margin-top: 13px !important;
+  // }
   .v-input--checkbox::v-deep {
     margin-top: 1px;
     padding-top: 0;

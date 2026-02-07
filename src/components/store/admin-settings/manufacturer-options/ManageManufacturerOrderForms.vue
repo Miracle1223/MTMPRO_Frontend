@@ -1004,7 +1004,7 @@
         }
       },
       manageDefaultTemplate(gt, item) {
-        this.$router.push('/settings/edit?tab=manufacturers');
+        this.$router.push('/settings?tab=manufacturers&edit_form=true');
         this.garmentType = item.garmentName;
         this.manufacturer = item.manufacturer;
         this.$refs.mt.open(gt, item);
