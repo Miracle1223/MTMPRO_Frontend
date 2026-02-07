@@ -861,12 +861,12 @@
           <span class="dot dot-3"></span>
         </div>
 
-        <div class="body-1 font-weight-medium text-center">
+        <v-card-title class="text-center">
           Hang tight — we're adding your manufacturer
-        </div>
-        <div class="body-2 grey--text mt-2 text-center">
-          This will only take a moment.
-        </div>
+        </v-card-title>
+        <v-card-text class="grey--text text-center">
+          This process may take a moment
+        </v-card-text>
       </div>
 
       <v-card-actions
@@ -908,8 +908,7 @@
             class="mr-2"
             :disabled="
               !manufacturerId ||
-              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length) ||
-              !isMfrLimited
+              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length)
             "
           >
             <!--  ||
@@ -1799,7 +1798,11 @@
   };
 </script>
 <style lang="scss" scoped>
-  ::v-deep
+  ::v-deep .v-stepper__content {
+    padding: 6px 24px 16px 24px;
+  }
+  a
+    ::v-deep
     .v-text-field--outlined:not(.v-input--dense):not(
       .v-textarea
     ).v-text-field--enclosed
