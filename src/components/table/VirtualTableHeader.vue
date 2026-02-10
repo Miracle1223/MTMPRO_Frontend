@@ -30,7 +30,11 @@
           <th
             v-for="header in headers"
             :key="header.value"
-            :class="[header.cellClass, { sortable: header.sortable !== false }]"
+            :class="[
+              header.cellClass,
+              { sortable: header.sortable !== false },
+              { 'sticky-right': header.value === 'action' },
+            ]"
             @click="header.sortable !== false && $emit('sort', header.value)"
           >
             <span>{{ header.text }}</span>
@@ -145,5 +149,14 @@
 
   .virtual-table-header th span {
     margin: 0;
+  }
+
+  /* Sticky right column */
+  .virtual-table-header th.sticky-right {
+    position: sticky;
+    right: 0;
+    z-index: 8;
+    background: #fbfbfb !important;
+    box-shadow: -2px 0 4px rgba(0, 0, 0, 0.1);
   }
 </style>

@@ -29,7 +29,10 @@
           <td
             v-for="header in headers"
             :key="header.value"
-            :class="header.cellClass"
+            :class="[
+              header.cellClass,
+              { 'sticky-right': header.value === 'action' },
+            ]"
           >
             <slot :name="header.value">
               {{ getNestedValue(item, header.value) }}
@@ -144,5 +147,30 @@
   .virtual-table-row td {
     overflow-wrap: break-word;
     word-wrap: break-word;
+  }
+
+  /* Sticky right column */
+  .virtual-table-row td.sticky-right {
+    position: sticky;
+    right: 0;
+    z-index: 5;
+    background: white;
+    box-shadow: -2px 0 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .virtual-table-row:hover td.sticky-right {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  .virtual-table-row.selected td.sticky-right {
+    background-color: rgba(25, 118, 210, 0.08);
+  }
+
+  .virtual-table-row.red-bg td.sticky-right {
+    background-color: #fff7f7;
+  }
+
+  .virtual-table-row.red-bg:hover td.sticky-right {
+    background-color: #fff0f0;
   }
 </style>
