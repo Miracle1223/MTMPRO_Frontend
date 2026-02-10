@@ -96,6 +96,10 @@
         type: Boolean,
         default: false,
       },
+      isSelectorOnly: {
+        type: Boolean,
+        default: false,
+      },
     },
     created() {},
     filters,
@@ -198,7 +202,20 @@
         });
       },
       handleClickStatus(status) {
+        // Update internal state
         this.status = status;
+
+        // Notify the parent (This makes the Chip appear in your dialog)
+        this.$emit('select', status);
+
+        // If this is a selector, STOP EVERYTHING HERE.
+        // This prevents the child from calling the API, showing snackbars,
+        // or triggering its own prompts.
+        if (this.isSelectorOnly) {
+          return;
+        }
+
+        // --- The logic below is ONLY for other parts of the app where it auto-saves ---
         if (
           status.name == 'Production' ||
           status.name == 'Submitted' ||
@@ -207,10 +224,12 @@
           this.$emit('prompt');
           return;
         }
+
         if (status.name == 'Cancelled') {
           this.$emit('prompt-cancelled');
           return;
         }
+
         this.selectUpdateStatus(status);
       },
       getCreatedBy() {

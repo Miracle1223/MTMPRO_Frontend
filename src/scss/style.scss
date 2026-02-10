@@ -1407,29 +1407,35 @@ nav.v-navigation-drawer {
 
 // Tiptap
 .tiptap-vuetify-editor {
-  border-radius: $card-border-radius;
-  outline-width: 2px;
-  outline-style: solid;
-  outline-color: transparent;
+  border-radius: $border-radius-root;
+
 
   .v-card {
     box-shadow: none !important;
+    border-radius: $border-radius-root !important;
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: transparent;
+    outline-offset: -1px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
   }
 
   &.tiptap-focus {
-    outline-color: var(--v-primary-base);
-  }
-
-  &:not(.tiptap-focus) {
     .v-card {
-      outline: thin solid rgba(0, 0, 0, 0.1);
+      outline-color: var(--v-primary-base) !important;
     }
   }
 
+  // &:not(.tiptap-focus) {
+  //   .v-card {
+  //     border: 1px solid rgba(0, 0, 0, 0.1);
+  //   }
+  // }
+
   .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
     padding: 0 5px;
-    border-top-left-radius: $card-border-radius;
-    border-top-right-radius: $card-border-radius;
+    border-top-left-radius: $border-radius-root;
+    border-top-right-radius: $border-radius-root;
   }
 
   .v-btn--icon.v-size--small .v-icon {

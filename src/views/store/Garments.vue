@@ -3671,12 +3671,31 @@
           : ref.selectUpdateStatus();
       },
       async handleMultipleStatusChange({ items, status, note }) {
-        let unlockedGarments = items.filter((s) => s.garmentStatus != 'locked');
-        if (unlockedGarments) {
-          this.$refs.lockPromptModal.open();
+        const name = (status.name || '').toLowerCase();
+
+        // 1. Identify if the status is one of the 3 specific triggers
+        const isLockStatus =
+          name === 'production' ||
+          name === 'submitted' ||
+          name === 'rush production';
+
+        if (isLockStatus) {
+          // 2. Check if ANY of the selected garments are currently UNLOCKED
+          // Using 'locked' as the value based on your existing filter logic
+          const hasUnlockedGarments = items.some(
+            (g) => g.garmentStatus !== 'locked'
+          );
+
+          if (hasUnlockedGarments) {
+            // Open the lock prompt and return so no snackbar or direct update fires
+            this.$refs.lockPromptModal.open();
+            return;
+          }
         }
-        // just update status
-        const ids = this.selectedGarments.map((garment) => garment.id);
+
+        // 3. Standard update path:
+        // Fires for all other statuses OR if the 3 statuses are chosen but items are already locked
+        const ids = items.map((garment) => garment.id);
 
         await this.$http.put('/garment/update', {
           ids,
@@ -3687,11 +3706,10 @@
           submittedUser: this.$auth.user.sub,
         });
 
-        const obj = {
+        this.$root.openSnackbar({
           message: 'Status updated',
           color: 'success',
-        };
-        this.$root.openSnackbar(obj);
+        });
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;

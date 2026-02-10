@@ -16,6 +16,7 @@
       transition="slide-y-transition"
       nudge-left="8"
       @input="handleMenuOpen"
+      min-width="190"
     >
       <template v-slot:activator="{ on: onMenu }">
         <div class="d-flex align-center wrapper">
