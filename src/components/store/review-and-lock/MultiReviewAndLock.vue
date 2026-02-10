@@ -1484,7 +1484,17 @@
               return el;
             }
           });
-          this.designBookendGarmentInfoAndGeneralInfo = childFields_BDT;
+          console.log('childFields_BDT', childFields_BDT);
+          const uniqueBDT = childFields_BDT.reduce((acc, item) => {
+            const existingIndex = acc.findIndex((el) => el.name === item.name);
+            if (existingIndex === -1) {
+              acc.push(item);
+            } else if (item.selected && !acc[existingIndex].selected) {
+              acc[existingIndex] = item;
+            }
+            return acc;
+          }, []);
+          this.designBookendGarmentInfoAndGeneralInfo = uniqueBDT;
         }
       },
       setItemMeasurementBasicInfo() {
