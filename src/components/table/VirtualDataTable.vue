@@ -31,6 +31,7 @@ See JSDoc comments in <script> section for detailed documentation.
       <VirtualTableHeader
         :headers="visibleHeaders"
         :col-widths="colWidths"
+        :table-width="tableWidth"
         :sort-by="internalSortBy"
         :sort-desc="internalSortDesc"
         :all-selected="allSelected"
@@ -48,50 +49,43 @@ See JSDoc comments in <script> section for detailed documentation.
     <!-- Loading Indicator -->
     <v-progress-linear v-if="loading" indeterminate color="primary" />
 
-    <!-- Virtual Scroll Body with Dynamic Heights -->
-    <DynamicScroller
+    <!-- Virtual Scroll Body with Fixed Heights (RecycleScroller for performance) -->
+    <RecycleScroller
       ref="scroller"
       :items="items"
-      :min-item-size="56"
-      :buffer="1500"
-      :key-field="itemKey"
-      :prerender="40"
-      :emit-update="true"
+      :item-size="40"
+      :buffer="150"
+      :page-mode="false"
+      key-field="id"
       class="virtual-scroller"
       :style="{ height: height }"
+      v-slot="{ item, index }"
     >
-      <template v-slot="{ item, index, active }">
-        <DynamicScrollerItem
-          :item="item"
-          :active="active"
-          :data-index="index"
-          :size-dependencies="[item.id]"
-        >
-          <VirtualTableRow
-            :item="item"
-            :index="index"
-            :headers="visibleHeaders"
-            :col-widths="colWidths"
-            :selected="isSelected(item)"
-            :show-select="showSelect"
-            :item-class="getItemClass(item)"
-            @select="handleRowSelect(item, $event)"
-            @mousedown-checkbox="handleCheckboxMouseDown(item, $event)"
-            @mouseup-checkbox="handleCheckboxMouseUp"
-            @mouseout-checkbox="handleCheckboxBlur"
-          >
-            <template v-for="header in visibleHeaders" v-slot:[header.value]>
-              <slot :name="`item.${header.value}`" v-bind="{ item }" />
-            </template>
-          </VirtualTableRow>
-        </DynamicScrollerItem>
-      </template>
-    </DynamicScroller>
+      <VirtualTableRow
+        :key="item.id"
+        :item="item"
+        :index="index"
+        :headers="visibleHeaders"
+        :col-widths="colWidths"
+        :table-width="tableWidth"
+        :selected="isSelected(item)"
+        :show-select="showSelect"
+        :item-class="getItemClass(item)"
+        @select="handleRowSelect(item, $event)"
+        @mousedown-checkbox="handleCheckboxMouseDown(item, $event)"
+        @mouseup-checkbox="handleCheckboxMouseUp"
+        @mouseout-checkbox="handleCheckboxBlur"
+      >
+        <template v-for="header in visibleHeaders" v-slot:[header.value]>
+          <slot :name="`item.${header.value}`" v-bind="{ item }" />
+        </template>
+      </VirtualTableRow>
+    </RecycleScroller>
   </div>
 </template>
 
 <script>
-  import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller';
+  import { RecycleScroller } from 'vue-virtual-scroller';
   import 'vue-virtual-scroller/dist/vue-virtual-scroller.css';
   import VirtualTableHeader from './VirtualTableHeader.vue';
   import VirtualTableRow from './VirtualTableRow.vue';
@@ -123,8 +117,7 @@ See JSDoc comments in <script> section for detailed documentation.
     name: 'VirtualDataTable',
 
     components: {
-      DynamicScroller,
-      DynamicScrollerItem,
+      RecycleScroller,
       VirtualTableHeader,
       VirtualTableRow,
     },
@@ -247,13 +240,19 @@ See JSDoc comments in <script> section for detailed documentation.
         scrollbarWidth: 0,
 
         /** Feature flag: Enable/disable dynamic width calculation */
-        useDynamicWidths: true,
+        useDynamicWidths: true, // Disabled for performance - uses static fallback widths
 
         /** Canvas context for text measurement (reused) */
         textMeasurer: null,
 
         /** Dynamically calculated column widths */
         dynamicColumnWidths: [],
+
+        /** Cached total table width (calculated once, reused for all rows) */
+        cachedTableWidth: '100%',
+
+        /** Timer for debouncing width calculation */
+        widthCalcTimer: null,
       };
     },
 
@@ -286,6 +285,30 @@ See JSDoc comments in <script> section for detailed documentation.
        */
       someSelected() {
         return this.internalSelection.length > 0 && !this.allSelected;
+      },
+
+      /**
+       * Calculate total table width from column widths
+       * Computed once and cached to avoid per-row recalculation
+       * @returns {string} Total width in pixels or '100%'
+       */
+      tableWidth() {
+        const widths = this.colWidths;
+        if (!widths || widths.length === 0) {
+          return '100%';
+        }
+
+        let totalWidth = 0;
+        widths.forEach((width) => {
+          if (width && typeof width === 'string') {
+            const numValue = parseFloat(width);
+            if (!isNaN(numValue)) {
+              totalWidth += numValue;
+            }
+          }
+        });
+
+        return totalWidth > 0 ? `${totalWidth}px` : '100%';
       },
 
       /**
@@ -376,14 +399,20 @@ See JSDoc comments in <script> section for detailed documentation.
       },
 
       /**
-       * Recalculate column widths when items change
+       * Recalculate column widths when items change (debounced)
        */
       items: {
         handler() {
           if (this.useDynamicWidths) {
-            this.$nextTick(() => {
-              this.calculateColumnWidths();
-            });
+            // Debounce to prevent excessive recalculation during rapid updates
+            if (this.widthCalcTimer) {
+              clearTimeout(this.widthCalcTimer);
+            }
+            this.widthCalcTimer = setTimeout(() => {
+              this.$nextTick(() => {
+                this.calculateColumnWidths();
+              });
+            }, 150);
           }
         },
       },
@@ -782,6 +811,11 @@ See JSDoc comments in <script> section for detailed documentation.
       // Clear long-press timer
       if (this.longPressTimer) {
         clearTimeout(this.longPressTimer);
+      }
+
+      // Clear width calculation timer
+      if (this.widthCalcTimer) {
+        clearTimeout(this.widthCalcTimer);
       }
     },
   };

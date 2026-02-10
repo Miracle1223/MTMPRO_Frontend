@@ -51,6 +51,7 @@
     props: {
       headers: { type: Array, required: true },
       colWidths: { type: Array, required: true },
+      tableWidth: { type: String, default: '100%' },
       sortBy: { type: String, default: '' },
       sortDesc: { type: Boolean, default: false },
       allSelected: { type: Boolean, default: false },
@@ -67,35 +68,11 @@
       },
 
       /**
-       * Calculate total minimum width needed for the table
-       * Sum all column widths to ensure table extends properly during horizontal scroll
+       * Use pre-calculated table width from parent
+       * Avoids expensive recalculation
        */
       tableMinWidth() {
-        try {
-          if (
-            !this.colWidths ||
-            !Array.isArray(this.colWidths) ||
-            this.colWidths.length === 0
-          ) {
-            return '100%';
-          }
-
-          let totalWidth = 0;
-          this.colWidths.forEach((width) => {
-            if (width && typeof width === 'string') {
-              const numValue = parseFloat(width);
-              if (!isNaN(numValue)) {
-                totalWidth += numValue;
-              }
-            }
-          });
-
-          // Return calculated width or fallback to 100%
-          return totalWidth > 0 ? `${totalWidth}px` : '100%';
-        } catch (error) {
-          console.error('Error calculating tableMinWidth:', error);
-          return '100%';
-        }
+        return this.tableWidth;
       },
     },
 
