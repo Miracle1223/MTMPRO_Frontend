@@ -183,7 +183,17 @@ export class ExcelGenerator {
           val.value = filters.filteredDate(val.value);
         }
       });
-      return BDT;
+      // Remove duplicates by name, keeping only the one with a value
+      const uniqueBDT = BDT.reduce((acc, item) => {
+        const existingIndex = acc.findIndex((el) => el.name === item.name);
+        if (existingIndex === -1) {
+          acc.push(item);
+        } else if (item.value && !acc[existingIndex].value) {
+          acc[existingIndex] = item;
+        }
+        return acc;
+      }, []);
+      return uniqueBDT;
     } else {
       return [];
     }
