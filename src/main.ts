@@ -18,6 +18,11 @@ import jwtDecode from 'jwt-decode';
 import VueApexCharts from 'vue-apexcharts';
 import DateSpan from '@/components/utility/DateSpan.vue';
 import helpLink from '@/components/help/HelpLink.vue';
+import VueVirtualScroller from 'vue-virtual-scroller';
+import 'vue-virtual-scroller/dist/vue-virtual-scroller.css';
+
+// Register vue-virtual-scroller plugin
+Vue.use(VueVirtualScroller);
 
 // Register DateSpan as a global component
 Vue.component('DateSpan', DateSpan);
