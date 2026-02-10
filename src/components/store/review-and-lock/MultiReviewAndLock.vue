@@ -1484,7 +1484,17 @@
               return el;
             }
           });
-          this.designBookendGarmentInfoAndGeneralInfo = childFields_BDT;
+          console.log('childFields_BDT', childFields_BDT);
+          const uniqueBDT = childFields_BDT.reduce((acc, item) => {
+            const existingIndex = acc.findIndex((el) => el.name === item.name);
+            if (existingIndex === -1) {
+              acc.push(item);
+            } else if (item.selected && !acc[existingIndex].selected) {
+              acc[existingIndex] = item;
+            }
+            return acc;
+          }, []);
+          this.designBookendGarmentInfoAndGeneralInfo = uniqueBDT;
         }
       },
       setItemMeasurementBasicInfo() {
@@ -2028,11 +2038,17 @@
           this.fabricAndButton['img'] = childFields_FAB.filter(
             (el) => el.inputType === 'IMAGE'
           );
-          if (this.fabricAndButton.img[0].selectedItem) {
+          if (
+            this.fabricAndButton.img.length > 0 &&
+            this.fabricAndButton.img[0].selectedItem
+          ) {
             this.fabricAndButton.img[0].selectedItem =
               await this.UpdateFabricURL(
                 this.fabricAndButton.img[0].selectedItem
               );
+          } else {
+            this.fabricAndButton.img = [];
+            this.fabricAndButton.img[0] = { selectedItem: '' };
           }
         }
       },
