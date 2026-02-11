@@ -671,360 +671,7 @@
           </v-chip>
         </v-card-text> -->
         <v-card-text class="pa-0">
-          <!-- Virtual Scroll Implementation (Feature Flag) -->
-          <VirtualDataTable
-            v-if="useVirtualScroll"
-            ref="dataTable"
-            v-model="selectedGarments"
-            :headers="filteredHeaders"
-            :items="garments"
-            :height="tableResponsiveHeight"
-            :item-class="itemRowBackground"
-            :loading="isLoading"
-            :search="search"
-            :options.sync="options"
-            show-select
-            @load-more="handleLoadMore"
-          >
-            <template v-slot:header.data-table-select="{ props }">
-              <v-simple-checkbox
-                class="data-table-checkbox"
-                color="primary"
-                v-ripple
-                v-bind="{ ...props, color: 'primary' }"
-                @click="handleHeaderSelectAllClick"
-              ></v-simple-checkbox>
-            </template>
-            <!-- Checkbox -->
-            <template
-              v-slot:item.data-table-select="{
-                on,
-                props,
-                select,
-                isSelected,
-                item,
-              }"
-            >
-              <v-simple-checkbox
-                class="data-table-checkbox"
-                color="primary"
-                v-ripple
-                v-bind="props"
-                :value="isSelected"
-                v-on="{
-                  ...on,
-                  input: (val) => {
-                    select(val);
-                    orderGarmentsSelected = false;
-                  },
-                }"
-                @mousedown="press(item, isSelected)"
-                @mouseup="release()"
-                @mouseout="blur"
-                @touchstart="press(item, isSelected)"
-                @touchend="release(true)"
-                @contextmenu.prevent=""
-                :class="
-                  longPressed &&
-                  curGarment &&
-                  curGarment.order.id == item.order.id
-                    ? 'indet-checkbox'
-                    : ''
-                "
-                :indeterminate="
-                  longPressed &&
-                  curGarment &&
-                  curGarment.order.id == item.order.id
-                "
-                indeterminate-icon="mdi-checkbox-marked"
-              ></v-simple-checkbox>
-            </template>
-            <!-- Date -->
-            <template v-slot:[`item.created`]="{ item }">
-              <date-span :date="item.created" />
-            </template>
-            <!-- Sales Rep -->
-            <template v-slot:[`item.createdBy`]="{ item }">
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-avatar size="26" v-on="on" color="user-avatar">
-                    <img
-                      alt="Avatar"
-                      :src="item.createdBy"
-                      class="img-optimize user"
-                    />
-                  </v-avatar>
-                </template>
-                <span>
-                  {{
-                    item.createdByName ||
-                    `${item.storeUserFirstName || ''} ${
-                      item.storeUserLastName || ''
-                    }`.trim() ||
-                    'N/A'
-                  }}
-                </span>
-              </v-tooltip>
-            </template>
-            <!-- Customer Name -->
-            <template v-slot:[`item.customer`]="{ item }">
-              <div class="d-flex align-center">
-                <v-menu
-                  v-if="item.customerObj"
-                  right
-                  offset-x
-                  open-on-hover
-                  transition="slide-y-reverse-transition"
-                  nudge-top="4"
-                  min-width="300"
-                  close-on-click
-                  :close-on-content-click="false"
-                  v-model="item.showCustomerPreviewCard"
-                >
-                  <template v-slot:activator="{ on: onMenu }">
-                    <!-- show preview on hover -->
-                    <div
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      v-on="onMenu"
-                      class="customer-name"
-                    >
-                      <router-link
-                        v-if="item.customerObj"
-                        :to="
-                          '/customers/' + item.customerObj.id + '?tab=orders'
-                        "
-                      >
-                        {{ item.customer }}
-                      </router-link>
-                      <span v-else>{{ item.customer }}</span>
-                    </div>
-                    <!-- else smAndDown do not show on hover -->
-                    <div v-else class="customer-name">
-                      <router-link
-                        v-if="item.customerObj"
-                        class="hover-links"
-                        :to="
-                          '/customers/' + item.customerObj.id + '?tab=orders'
-                        "
-                      >
-                        {{ item.customer }}
-                      </router-link>
-                      <span v-else>{{ item.customer }}</span>
-                    </div>
-                  </template>
-                  <customer-preview-card
-                    :customer="item.customerObj"
-                    :tags="tags"
-                    @close="item.showCustomerPreviewCard = false"
-                  />
-                </v-menu>
-                <span v-else class="customer-name">{{ item.customer }}</span>
-              </div>
-            </template>
-            <!-- Order # -->
-            <template v-slot:[`item.orderNo`]="{ item }">
-              <router-link
-                :to="'/orders/' + storeId + '/' + item.order.aliasId"
-                class="mr-2"
-              >
-                {{ `${storeId}${item.order.aliasId}` }}
-              </router-link>
-            </template>
-            <!-- Fabrics -->
-            <template v-slot:[`item.fabric`]="{ item }">
-              <div class="d-flex flex-column">
-                <div class="d-flex align-center">
-                  <div class="nowrap">{{ item.fabricName }}</div>
-                  <div v-if="item.fabricNumber" class="nowrap">
-                    &nbsp;{{ item.fabricNumber }}
-                  </div>
-                  <div class="ml-auto">
-                    <fabric-order-status
-                      :isPOEnabled="isPOEnabled"
-                      :fabricStatus="item.firstFabricStatus"
-                      :sendDate="item.firstFabricSendDate"
-                    />
-                  </div>
-                </div>
-                <div class="d-flex align-center">
-                  <div class="nowrap">{{ item.fabricName2 }}</div>
-                  <div v-if="item.fabricNumber2" class="nowrap">
-                    &nbsp;{{ item.fabricNumber2 }}
-                  </div>
-                  <div class="ml-auto">
-                    <fabric-order-status
-                      :isPOEnabled="isPOEnabled"
-                      :fabricStatus="item.secondFabricStatus"
-                      :sendDate="item.secondFabricSendDate"
-                    />
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <!-- Status -->
-            <template v-slot:[`item.status`]="{ item }">
-              <div class="d-flex align-center">
-                <RetailerStatusChip
-                  :item="item"
-                  :garmentStatusTimeline="$refs.garmentStatusTimeline"
-                  :statuses="statuses"
-                  @fetch-data="fetchGarment"
-                  @prompt="handleStatusChange"
-                  @prompt-cancelled="handleCancelGarment"
-                />
-                <!-- Need By and Status Icons -->
-                <StatusIcons :garment="item" />
-              </div>
-            </template>
-            <!-- Customer Need By -->
-            <template v-slot:[`item.expectedBy`]="{ item }">
-              <EditTableCellDate
-                :item="item"
-                @updated="updateGarmentExpectedBy"
-                keyName="expectedBy"
-                activeKeyName="editExpectedByActive"
-              />
-            </template>
-            <template v-slot:[`item.retNeedByDate`]="{ item }">
-              <EditTableCellDate
-                :item="item"
-                @updated="updateRetNeedByDate"
-                keyName="retNeedByDate"
-                activeKeyName="editRetNeedByDateActive"
-              />
-            </template>
-            <!-- Status Timer -->
-            <template v-slot:[`item.statusDate`]="{ item }">
-              <template v-if="isTimerStatus(item)">
-                <div v-if="item.isExpired" class="expired-day">
-                  {{ diffDate(item.status_date) }}
-                </div>
-                <div v-else>{{ diffDate(item.status_date) }}</div>
-              </template>
-            </template>
-            <template v-slot:[`item.mfrRef`]="{ item }">
-              <EditTableCellText
-                :item="item"
-                @updated="updateGarmentMfrRef"
-                keyName="mfrRef"
-                activeKeyName="editMfrRefActive"
-              />
-            </template>
-            <template v-slot:[`item.orderConfirmNumber`]="{ item }">
-              <EditTableCellText
-                :item="item"
-                @updated="updateGarmentOrderConfirmNumber"
-                keyName="orderConfirmNumber"
-                activeKeyName="editOcNumberActive"
-              />
-            </template>
-            <template v-slot:[`item.orderConfirmDate`]="{ item }">
-              <EditTableCellDate
-                :item="item"
-                @updated="updateGarmentOrderConfirmDate"
-                keyName="orderConfirmDate"
-                activeKeyName="editOcDateActive"
-              />
-            </template>
-            <template v-slot:[`item.estShippingDate`]="{ item }">
-              <EditTableCellDate
-                :item="item"
-                @updated="updateGarmentEstShippingDate"
-                keyName="estShippingDate"
-                activeKeyName="editEstShippingDateActive"
-              />
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-menu
-                offset-x
-                left
-                transition="slide-x-reverse-transition"
-                nudge-top="4"
-              >
-                <template v-slot:activator="{ on: onMenu }">
-                  <v-btn
-                    icon
-                    :small="$vuetify.breakpoint.smAndUp"
-                    class="float-right"
-                    v-on="onMenu"
-                    depressed
-                  >
-                    <v-icon size="20">mdi-dots-vertical</v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-list dense class="padded">
-                    <!-- Standalone opens in same tab -->
-                    <v-list-item
-                      @click="navToOrderDetail(item.order, item.customer_id)"
-                    >
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title class="d-flex align-center">
-                        <div>Go to Order</div>
-                        <v-btn
-                          v-if="!isStandAlone"
-                          @click.stop="
-                            navToOrderDetailNewTab(item.order, item.customer_id)
-                          "
-                          icon
-                          small
-                          label
-                          class="standard-grey ml-auto mr-1"
-                        >
-                          <v-icon
-                            size="16"
-                            color="grey darken-3"
-                            style="margin-top: 0"
-                          >
-                            mdi-open-in-new
-                          </v-icon>
-                        </v-btn>
-                      </v-list-item-title>
-                    </v-list-item>
-
-                    <v-list-item @click="lookup(item)">
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="18">mdi-format-list-checkbox</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>
-                        List Garments in Order
-                      </v-list-item-title>
-                    </v-list-item>
-                    <v-divider class="my-1"></v-divider>
-                    <v-list-item @click="viewForm(item)">
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-file-eye-outline</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Preview PDF</v-list-item-title>
-                    </v-list-item>
-                    <v-divider class="my-1"></v-divider>
-                    <v-list-item @click="downloadPdf(item)">
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-file-document-outline</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Download PDF</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      @click="downloadExcel(item)"
-                    >
-                      <v-list-item-icon class="mr-2">
-                        <v-icon size="18">mdi-file-excel-outline</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Download Excel</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-card>
-              </v-menu>
-            </template>
-          </VirtualDataTable>
-
-          <!-- Standard v-data-table (Fallback) -->
           <v-data-table
-            v-else
             flat
             ref="dataTable"
             mobile-breakpoint="200"
@@ -1143,7 +790,6 @@
                   v-if="item.customerObj"
                   right
                   offset-x
-                  open-on-hover
                   transition="slide-y-reverse-transition"
                   nudge-top="4"
                   min-width="300"
@@ -1442,9 +1088,9 @@
               </template> -->
           </v-data-table>
 
-          <!-- Load More Button (only shown when NOT using virtual scroll) -->
+          <!-- Load More Button -->
           <div
-            v-if="!useVirtualScroll && !lookupMode && orders.length < total"
+            v-if="!lookupMode && orders.length < total"
             class="text-center py-4"
           >
             <v-btn
@@ -1590,7 +1236,6 @@
   import StatusIcons from '@/components/store/status/StatusIcons.vue';
   import DialogAlertConfirmCancelled from '@/components/manufacturer/status/DialogAlertConfirmCancelled';
   import DialogExportModal from '@/components/store/garments/DialogExportModal.vue';
-  import VirtualDataTable from '@/components/table/VirtualDataTable.vue';
 
   export default {
     mixins: [mixin, checkApp],
@@ -1618,7 +1263,6 @@
       LockPromptModal,
       RetailerStatusChip,
       StatusIcons,
-      VirtualDataTable,
     },
     filters,
     async created() {
@@ -1696,9 +1340,6 @@
         if (this.$auth.isStoreUser) {
           this.checkFullAccess();
         }
-
-        // Initial data fetch after all filters and settings are loaded
-        this.fetchAllOrders();
       } catch (error) {
         // Only critical failures (fetchStore) reach here
         this.$notify({
@@ -1723,15 +1364,9 @@
       if (this.debounceTimer) {
         clearTimeout(this.debounceTimer);
       }
-      // Clear load more timer
-      if (this.loadMoreTimer) {
-        clearTimeout(this.loadMoreTimer);
-      }
     },
     data() {
       return {
-        useVirtualScroll: true, // Feature flag for gradual rollout
-        loadMoreTimer: null, // Timer for debouncing infinite scroll
         hoveredItem: null,
         showFilters: false,
         selectGarments: false,
@@ -1739,20 +1374,20 @@
         modelPlaceholder: null,
         fullAccess: false,
         headers: [
-          { id: 1, text: 'Date', value: 'created', maxWidth: 90, show: true },
+          { id: 1, text: 'Date', value: 'created', width: 60, show: true },
           {
             id: 2,
             text: 'Rep',
             value: 'createdBy',
             sortable: false,
-            maxWidth: 60,
             show: true,
+            width: '1%',
           },
           {
             id: 3,
             text: 'Order #',
             value: 'orderNo',
-            maxWidth: 80,
+            width: '1%',
             show: true,
             sortable: false,
           },
@@ -1760,23 +1395,22 @@
             id: 4,
             text: 'Customer',
             value: 'customer',
+            width: '1%',
             cellClass: 'customer-name',
-            maxWidth: 250,
             show: true,
+            // width: "180px",
           },
           {
             id: 5,
             text: 'Type',
             value: 'garmentType',
             cellClass: 'col-garment-type',
-            maxWidth: 150,
             show: true,
           },
           {
             id: 6,
             text: 'Manufacturer',
             value: 'form.manufacturer.showName',
-            maxWidth: 300,
             show: true,
           }, //form.manufacturer.showName
           // { text: "Manf", value: "manf" },
@@ -1830,7 +1464,7 @@
             text: 'Fabric #',
             value: 'fabricNumber',
             align: ' d-none',
-            show: false,
+            show: true,
           },
           { id: 20, text: 'Ret. Need By', value: 'retNeedByDate', show: false },
           { id: 12, text: 'Cust. Need By', value: 'expectedBy', show: true },
@@ -1847,7 +1481,7 @@
             text: 'Timer',
             value: 'statusDate',
             align: 'center',
-            maxWidth: 65,
+            width: '1%',
             sortable: false,
             show: true,
           },
@@ -1856,7 +1490,7 @@
             text: '',
             value: 'action',
             sortable: false,
-            maxWidth: 60,
+            width: 40,
             show: true,
             action: true, // always last, hidden from column picker
           },
@@ -2680,23 +2314,14 @@
 
           if (!bAppend) {
             this.extraOptions.offset = 1;
-
-            // Scroll to top on refresh
-            // Use $nextTick to ensure DOM is updated before scrolling
-            this.$nextTick(() => {
-              if (this.$refs.dataTable && this.$refs.dataTable.scrollToTop) {
-                // VirtualDataTable has scrollToTop method
-                this.$refs.dataTable.scrollToTop();
-              } else if (this.$refs.dataTable && this.$refs.dataTable.$el) {
-                // Fallback for non-virtual table
-                const wrapper = this.$refs.dataTable.$el.children[0];
-                if (wrapper) {
-                  wrapper.scrollTop = 0;
-                }
+            // Only try to scroll if refs are available (component is mounted)
+            if (this.$refs.dataTable && this.$refs.dataTable.$el) {
+              const wrapper = this.$refs.dataTable.$el.children[0];
+              if (wrapper) {
+                wrapper.scrollTop = 0;
               }
-            });
+            }
           } else {
-            // Keep scroll position when appending (infinite scroll mode)
             // Only increment offset for pagination - don't touch options.page
             // because it triggers the options watcher which calls fetchAllOrders again
             this.extraOptions.offset++;
@@ -2891,29 +2516,6 @@
 
         if (oldGarmentIndex === -1) {
           return false;
-        }
-
-        const oldGarment = this.orders[oldGarmentIndex];
-
-        // Preserve edit state flags before $set operations
-        const editStateKeys = [
-          'editExpectedByActive',
-          'editRetNeedByDateActive',
-          'editMfrRefActive',
-          'editOcNumberActive',
-          'editOcDateActive',
-          'editEstShippingDateActive',
-        ];
-
-        editStateKeys.forEach((key) => {
-          if (oldGarment[key]) {
-            garment[key] = oldGarment[key];
-          }
-        });
-
-        // Preserve UI state
-        if (oldGarment.showCustomerPreviewCard) {
-          garment.showCustomerPreviewCard = oldGarment.showCustomerPreviewCard;
         }
 
         let skippedAttrs = [
@@ -3796,18 +3398,6 @@
         //   }
         // }
       },
-      handleLoadMore() {
-        // Prevent duplicate loads when already loading or all data loaded
-        if (this.isLoading || this.orders.length >= this.total) {
-          return;
-        }
-
-        // Debounce scroll events (100ms) for smooth infinite scroll
-        clearTimeout(this.loadMoreTimer);
-        this.loadMoreTimer = setTimeout(() => {
-          this.fetchAllOrders(true); // Append mode
-        }, 100);
-      },
       async updateSelected() {
         const vm = this;
         try {
@@ -3823,10 +3413,8 @@
             vm.replaceGarment(garment);
           });
 
-          // Reconcile selection - find updated objects by ID
-          // This ensures selectedGarments contains the updated object references
-          const idSet = new Set(ids);
-          vm.selectedGarments = vm.orders.filter((g) => idSet.has(g.id));
+          // Clear selection after update
+          vm.selectedGarments = [];
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
