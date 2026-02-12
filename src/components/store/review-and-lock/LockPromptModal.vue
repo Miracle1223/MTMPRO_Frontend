@@ -38,11 +38,13 @@
     data() {
       return {
         isOpen: false,
+        status: null,
       };
     },
     methods: {
-      open() {
+      open(status = null) {
         this.isOpen = true;
+        this.status = status;
         this.$emit('toggleLock');
       },
       close() {
@@ -50,7 +52,7 @@
         this.$emit('toggleLock');
       },
       confirmLock() {
-        this.$emit('lock-confirm');
+        this.$emit('lock-confirm', this.status);
         this.isOpen = false;
       },
     },
