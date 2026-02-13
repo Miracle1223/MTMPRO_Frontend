@@ -3730,7 +3730,6 @@
             : this.garment.lockedData.manufacturerDisplayName
             ? this.garment.lockedData.manufacturerDisplayName
             : this.garment.lockedData.manufacturerName;
-          console.log('aaa', this.garment);
           let date = new Date().toISOString().substr(0, 10);
           const mmddyyyy = this.formatDate(date);
           saveAs(
