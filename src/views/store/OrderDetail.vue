@@ -1054,7 +1054,6 @@
         return true;
       });
       this.fetchAllDetails();
-      console.log('==========1');
       this.fetchStoreStatuses(this.storeId);
     },
     mounted() {
@@ -2897,7 +2896,6 @@
             });
             vm.childFields = vm.mBookendTop.concat(vm.childFields);
             manuIds = [...new Set(manuIds)];
-            console.log('1');
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
             await vm.fetchMasterMeasurementTemplates();
             if (!bLinked) {

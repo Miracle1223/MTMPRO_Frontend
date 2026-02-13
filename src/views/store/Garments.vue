@@ -1008,7 +1008,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="padded" color="#fff0f0">
+                  <v-list dense class="padded">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -3423,7 +3423,7 @@
           vm.$root.openSnackbar(obj);
         }
       },
-      async lockSelectedGarment() {
+      async lockSelectedGarment(status) {
         const vm = this;
         const lockGarmentIds = this.selectedGarments.map(
           (garment) => garment.id
@@ -3435,6 +3435,17 @@
             garments: lockGarmentIds,
             createdBy: vm.$auth.user.picture,
           });
+
+          if (status) {
+            await this.$http.put('/garment/update', {
+              ids: lockGarmentIds,
+              note: '',
+              status: status.name,
+              statusId: status.id || 0,
+              createdBy: this.$auth.user.picture,
+              submittedUser: this.$auth.user.sub,
+            });
+          }
           const obj = {
             message: 'Selected garments have been locked',
             color: 'info',
@@ -3671,12 +3682,31 @@
           : ref.selectUpdateStatus();
       },
       async handleMultipleStatusChange({ items, status, note }) {
-        let unlockedGarments = items.filter((s) => s.garmentStatus != 'locked');
-        if (unlockedGarments) {
-          this.$refs.lockPromptModal.open();
+        const name = (status.name || '').toLowerCase();
+
+        // 1. Identify if the status is one of the 3 specific triggers
+        const isLockStatus =
+          name === 'production' ||
+          name === 'submitted' ||
+          name === 'rush production';
+
+        if (isLockStatus) {
+          // 2. Check if ANY of the selected garments are currently UNLOCKED
+          // Using 'locked' as the value based on your existing filter logic
+          const hasUnlockedGarments = items.some(
+            (g) => g.garmentStatus !== 'locked'
+          );
+
+          if (hasUnlockedGarments) {
+            // Open the lock prompt and return so no snackbar or direct update fires
+            this.$refs.lockPromptModal.open(status);
+            return;
+          }
         }
-        // just update status
-        const ids = this.selectedGarments.map((garment) => garment.id);
+
+        // 3. Standard update path:
+        // Fires for all other statuses OR if the 3 statuses are chosen but items are already locked
+        const ids = items.map((garment) => garment.id);
 
         await this.$http.put('/garment/update', {
           ids,
@@ -3687,11 +3717,10 @@
           submittedUser: this.$auth.user.sub,
         });
 
-        const obj = {
+        this.$root.openSnackbar({
           message: 'Status updated',
           color: 'success',
-        };
-        this.$root.openSnackbar(obj);
+        });
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;
@@ -3968,6 +3997,10 @@
       background-color: white !important;
     }
 
+    tr:hover:not(.red-bg) td:last-child {
+      background-color: #fbfbf8 !important;
+    }
+
     th:last-child {
       z-index: 4;
       border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
@@ -3993,6 +4026,9 @@
     // Keep sticky cell background consistent with colored rows
     tr.red-bg td:last-child {
       background-color: #fff7f7 !important;
+    }
+    tr.red-bg:hover td:last-child {
+      background-color: #fff0f0 !important;
     }
   }
 </style>

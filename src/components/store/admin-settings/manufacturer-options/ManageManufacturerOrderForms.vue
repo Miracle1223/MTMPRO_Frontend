@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card flat class="mt-2">
+    <v-card flat>
       <v-card-title class="pb-4">Order Forms</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
@@ -1004,7 +1004,7 @@
         }
       },
       manageDefaultTemplate(gt, item) {
-        this.$router.push('/settings/edit?tab=manufacturers');
+        this.$router.push('/settings?tab=manufacturers&edit_form=true');
         this.garmentType = item.garmentName;
         this.manufacturer = item.manufacturer;
         this.$refs.mt.open(gt, item);

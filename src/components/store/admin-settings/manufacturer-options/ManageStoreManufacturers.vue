@@ -35,7 +35,38 @@
     </div>
     <v-tabs-items v-model="activeTab">
       <v-tab-item>
-        <v-card-text class="pt-2">
+        <div
+          v-if="manufacturers === null"
+          class="d-flex justify-center align-center py-10"
+        >
+          <v-progress-circular
+            indeterminate
+            color="grey lighten-1"
+            width="2"
+          ></v-progress-circular>
+        </div>
+
+        <v-card-text v-else-if="activeManufacturers.length === 0">
+          <v-card-text
+            class="d-flex align-center notice-info notice-info-text"
+            style="max-width: max-content"
+            id="add-manufacturer-wrapper"
+          >
+            Get started by adding your first manufacturer.
+            <v-btn
+              @click="$refs.createModal.open()"
+              :block="$vuetify.breakpoint.xs"
+              class="ml-4"
+              color="blue darken-3"
+              dark
+              id="add-manufacturer"
+            >
+              Add Manufacturer
+            </v-btn>
+          </v-card-text>
+        </v-card-text>
+
+        <v-card-text class="pt-2" v-else>
           <v-data-table
             :headers="headers"
             :items="activeManufacturers"
@@ -47,112 +78,12 @@
             hide-default-footer
             style="max-width: 700px"
           >
-            <!-- <template v-slot:item.customizable="{ item }">
-              <div>
-                <v-icon v-if="item.hasManagedForms" size="16" color="grey ">
-                  mdi-lock-outline
-                </v-icon>
-                {{ item.hasManagedForms ? 'Preset' : 'Customizable' }}
-              </div>
-            </template> -->
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
                 offset-y
                 transition="slide-y-transition"
                 close-delay="200"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <template v-if="item.hasManagedForms">
-                    <v-tooltip bottom>
-                      <template
-                        v-slot:activator="{ on: tipOn, attrs: tipAttrs }"
-                      >
-                        <span
-                          v-bind="tipAttrs"
-                          v-on="tipOn"
-                          style="display: inline-block"
-                        >
-                          <v-btn
-                            v-bind="attrs"
-                            v-on="on"
-                            small
-                            id="edit-forms"
-                            :disabled="item.hasManagedForms"
-                            class="mr-2 primary--text"
-                            @click="searchGarmentType = ''"
-                          >
-                            <v-icon
-                              size="17"
-                              left
-                              color="primary"
-                              class="dropdown-carat"
-                            >
-                              mdi-menu-down
-                            </v-icon>
-                            Edit Forms
-                          </v-btn>
-                        </span>
-                      </template>
-                      <span>Forms cannot be edited</span>
-                    </v-tooltip>
-                  </template>
-                  <template v-else>
-                    <v-btn
-                      v-bind="attrs"
-                      v-on="on"
-                      small
-                      id="edit-forms"
-                      :disabled="item.hasManagedForms"
-                      class="mr-2 primary--text"
-                      @click="searchGarmentType = ''"
-                    >
-                      <v-icon
-                        size="17"
-                        left
-                        color="primary"
-                        class="dropdown-carat"
-                      >
-                        mdi-menu-down
-                      </v-icon>
-                      Edit Forms
-                    </v-btn>
-                  </template>
-                </template>
-                <template v-if="!item.hasManagedForms">
-                  <form autocomplete="off">
-                    <v-text-field
-                      v-if="item.garmentTypes.length > 5"
-                      v-model="searchGarmentType"
-                      autofocus
-                      clearable
-                      hide-details
-                      solo
-                      flat
-                      prepend-inner-icon="mdi-magnify"
-                      placeholder="Search"
-                    ></v-text-field>
-                  </form>
-                  <v-divider v-if="item.garmentTypes.length > 5"></v-divider>
-                  <v-list
-                    dense
-                    :class="
-                      item.garmentTypes.length > 5 ? 'pt-0 pb-1 mt-n1' : ''
-                    "
-                  >
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      v-for="(form, i) in getFilteredForms(item.garmentTypes)"
-                      :key="i"
-                      @click="manageDefaultTemplate(form.garmentType, form)"
-                    >
-                      <v-list-item-title>
-                        {{ form.garmentType.name }}
-                      </v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </template>
-              </v-menu>
-
+              ></v-menu>
               <v-btn
                 small
                 color="primary"
@@ -164,7 +95,7 @@
               </v-btn>
             </template>
           </v-data-table>
-          <!-- Add more button -->
+
           <v-btn
             id="new-form"
             @click="$refs.createModal.open()"

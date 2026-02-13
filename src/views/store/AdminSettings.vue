@@ -334,7 +334,7 @@
           },
           { separator: true, name: 'Work Flow' },
           {
-            title: 'Statuses',
+            title: 'Garment Statuses',
             path: 'status',
             icon: 'mdi-timeline-check-outline',
           },
