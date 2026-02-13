@@ -807,151 +807,19 @@
                   </div>
                 </v-card>
                 <!-- Shortcut Card -->
-                <v-card
+                <GarmentShortcuts
                   v-else
-                  outlined
-                  class="mx-2 mt-2 px-2"
-                  min-height="284"
-                  :class="{
-                    'card-disabled': isFreeTier && garmentsCount >= 10,
-                  }"
-                >
-                  <v-card-subtitle
-                    class="caps text-center pb-1"
-                    :class="!pinnedGarments.length ? 'pt-6' : 'pt-3'"
-                  >
-                    <div>
-                      <!-- <v-icon size="14" color="grey darken-1" class="mr-2">
-                        mdi-pin
-                      </v-icon> -->
-                      Garments Shortcuts
-                    </div>
-                  </v-card-subtitle>
-                  <v-card-text class="pa-1">
-                    <template v-if="pinnedGarments.length">
-                      <v-row no-gutters>
-                        <v-col
-                          :cols="
-                            pinnedGarments.length > 4 &&
-                            $vuetify.breakpoint.smAndUp
-                              ? 6
-                              : 12
-                          "
-                        >
-                          <v-list class="padded py-0 mx-1">
-                            <v-list-item
-                              v-for="(item, index) in pinnedGarments.slice(
-                                0,
-                                4
-                              )"
-                              :key="index"
-                              class="garment-shortcut"
-                              :class="{ disabled: !!addingGarmentId }"
-                              @click="
-                                !addingGarmentId &&
-                                  handleAddPinnedGarmentClicked(item)
-                              "
-                            >
-                              <v-list-item-content>
-                                <div
-                                  class="d-flex flex-column mt-n1"
-                                  v-if="addingGarmentId !== item.formId"
-                                >
-                                  <div class="caption grey--text">
-                                    {{ item.manufacturer }}
-                                  </div>
-                                  <div class="pinned-garment-type">
-                                    {{ item.garmentType }}
-                                  </div>
-                                </div>
-                                <v-progress-circular
-                                  v-else
-                                  size="20"
-                                  color="grey lighten-1"
-                                  width="2"
-                                  indeterminate
-                                ></v-progress-circular>
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list>
-                        </v-col>
-                        <v-col
-                          v-if="pinnedGarments.length > 4"
-                          :cols="
-                            pinnedGarments.length > 4 &&
-                            $vuetify.breakpoint.smAndUp
-                              ? 6
-                              : 12
-                          "
-                        >
-                          <v-list
-                            v-if="pinnedGarments.length > 4"
-                            class="padded py-0 mx-1"
-                          >
-                            <v-list-item
-                              v-for="(item, index) in pinnedGarments.slice(4)"
-                              :key="index"
-                              class="garment-shortcut"
-                              :class="{ disabled: !!addingGarmentId }"
-                              @click="
-                                !addingGarmentId &&
-                                  handleAddPinnedGarmentClicked(item)
-                              "
-                            >
-                              <v-list-item-content>
-                                <div
-                                  class="d-flex flex-column mt-n1"
-                                  v-if="addingGarmentId !== item.formId"
-                                >
-                                  <div class="caption grey--text">
-                                    {{ item.manufacturer }}
-                                  </div>
-                                  <div class="pinned-garment-type">
-                                    {{ item.garmentType }}
-                                  </div>
-                                </div>
-                                <v-progress-circular
-                                  v-else
-                                  size="20"
-                                  color="grey lighten-1"
-                                  width="2"
-                                  indeterminate
-                                ></v-progress-circular>
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list>
-                        </v-col>
-                      </v-row>
-                    </template>
-                    <template v-else>
-                      <v-card-text class="pt-2 grey--text">
-                        Add shortcuts to your most frequently used garments by
-                        clicking the pin icons in the 'Add Garments' menu.
-                        <div
-                          class="mt-4"
-                          v-if="
-                            $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
-                          "
-                        >
-                          Open the menu any time by pressing
-                          <v-chip
-                            class="keyboard-hint"
-                            style="
-                              background-color: rgba(0, 0, 0, 0.04) !important;
-                            "
-                            x-small
-                            label
-                          >
-                            <span style="color: rgba(0, 0, 0, 0.7)">
-                              CTRL + G
-                            </span>
-                          </v-chip>
-                          on your keyboard.
-                        </div>
-                      </v-card-text>
-                    </template>
-                  </v-card-text>
-                </v-card>
+                  :store-id="storeId"
+                  :pinned-garments="pinnedGarments"
+                  :adding-shortcut="addingShortcut"
+                  :is-free-tier="isFreeTier"
+                  :garments-count="garmentsCount"
+                  :is-ios="isIos"
+                  :is-mobile="isMobile"
+                  @add-pinned-garment="handleAddPinnedGarmentClicked"
+                  @shortcut-added="fetchPinnedGarments"
+                  @reorder="onPinnedGarmentsReorder"
+                />
               </v-col>
               <!-- <v-col class="d-flex justify-center" v-if="loadCards">
                   <v-progress-circular
@@ -1064,6 +932,7 @@
   import MultiReviewAndLock from '@/components/store/review-and-lock/MultiReviewAndLock.vue';
   import checkApp from '@/utils/checkApp';
   import DialogOldOrderWarning from '@/components/store/order/DialogOldOrderWarning.vue';
+  import GarmentShortcuts from '@/components/store/order/GarmentShortcuts.vue';
 
   // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
   import {
@@ -1103,6 +972,7 @@
       CustomerMasterMeasurementButton,
       MultiReviewAndLock,
       DialogOldOrderWarning,
+      GarmentShortcuts,
       // StoreLocationModal,
     },
     data() {
@@ -1169,7 +1039,7 @@
         measurementFields: [],
         mmMeasureLoading: false,
         pinnedGarments: [],
-        addingGarmentId: null,
+        addingShortcut: null,
         isloadingCO: false,
       };
     },
@@ -1218,9 +1088,6 @@
       ]),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
-      },
-      pinnedCols() {
-        return this.pinnedGarments.length <= 4 ? 12 : 6;
       },
       originalStoreLocationName() {
         if (!this.originStoreLocationId) {
@@ -1499,16 +1366,43 @@
           cardOrder: vm.garmentCards.length,
         };
         try {
-          vm.addingGarmentId = item.formId;
-          await vm.$http.post('/garment', formObj);
+          vm.addingShortcut = item;
+          const resp = await vm.$http.post('/garment', formObj);
+          const createdGarments = Array.isArray(resp.data)
+            ? resp.data
+            : [resp.data];
+          const createdIds = createdGarments
+            .map((g) => g && g.id)
+            .filter(Boolean);
+          const templateIds = [];
+          if (item.templateId != null) {
+            templateIds.push(item.templateId);
+          }
+          if (item.templateIdsByGarmentType?.length) {
+            templateIds.push(...item.templateIdsByGarmentType);
+          }
+          for (let i = 0; i < templateIds.length; i++) {
+            const garmentId = createdIds[i % createdIds.length];
+            const templateId = templateIds[i];
+            if (garmentId && templateId) {
+              try {
+                await vm.$http.post(
+                  `/garment/${garmentId}/apply-style-template/${templateId}`
+                );
+              } catch (applyErr) {
+                console.warn('Apply template failed', applyErr);
+              }
+            }
+          }
           vm.addToGarments(true);
-          vm.addingGarmentId = null;
+          vm.addingShortcut = null;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+          vm.addingShortcut = null;
         }
       },
       async fetchOrders() {
@@ -1669,9 +1563,7 @@
         await this.fetchCustomerWithNoLoading({
           customerId: this.order.customer.id,
         });
-        if (this.isGarmentShortcutEnabled) {
-          await this.fetchPinnedGarments();
-        }
+        await this.fetchPinnedGarments();
         await this.getStoreLocations();
 
         this.setLoading(false); // Order details show NOW!
@@ -2723,42 +2615,8 @@
       async fetchPinnedGarments() {
         const vm = this;
         try {
-          const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
-          const respShows = await vm.$http.get(
-            `/manufacturers/show/${vm.storeId}`
-          );
-
-          const filteredForms = resp.data.filter((form) => {
-            const manuShow = respShows.data?.find(
-              (item) => item.manu.id == form.manufacturer.id
-            );
-            if (!manuShow) {
-              return true;
-            }
-            return manuShow.isShow;
-          });
-
-          vm.pinnedGarments = filteredForms
-            .filter((form) => !form.isDisabled && form.isPinned)
-            .map((form) => {
-              const garmentType =
-                form.garmentType?.name || form.compositeGarmentType?.name;
-              let manufacturer = form.manufacturer.name;
-              form.manufacturer.displayName.forEach((el) => {
-                if (el.storeId === vm.storeId) {
-                  manufacturer = el.displayName;
-                }
-              });
-
-              return {
-                formId: form.id,
-                manufacturer,
-                garmentType,
-              };
-            });
-          vm.pinnedGarments.sort((a, b) =>
-            a.garmentType.localeCompare(b.garmentType)
-          );
+          const resp = await vm.$http.get(`/garment-shortcuts/${vm.storeId}`);
+          vm.pinnedGarments = Array.isArray(resp.data) ? resp.data : [];
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -2766,6 +2624,9 @@
           };
           this.$root.openSnackbar(obj);
         }
+      },
+      onPinnedGarmentsReorder(ordered) {
+        this.pinnedGarments = ordered || [];
       },
       async fetchMeasurementSavedData() {
         try {
@@ -3074,11 +2935,6 @@
 </script>
 
 <style scoped lang="scss">
-  .card-disabled {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
   .pin-active {
     background: #c8a73c !important;
   }
@@ -3194,14 +3050,6 @@
         #f9f9f9 100%
       );
       background-size: 9.9px 9.9px;
-    }
-  }
-  .garment-shortcut {
-    min-height: 56px;
-    height: 56px;
-    // padding: 0 12px 2px;
-    &.disabled {
-      cursor: initial;
     }
   }
   .empty-card {
