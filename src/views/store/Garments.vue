@@ -2513,7 +2513,6 @@
         let replacedGarmentIndex = this.garments.findIndex(
           (g) => g.id == garment.id
         );
-
         if (oldGarmentIndex === -1) {
           return false;
         }
@@ -2525,6 +2524,7 @@
           'storeUserName',
           'storeUserNickName',
           'storeUserPicture',
+          'createdBy',
           'form',
         ];
 
