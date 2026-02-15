@@ -43,7 +43,7 @@
           v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
           v-show="linearLoading == 0"
         >
-          Autosaving...
+          All changes are saved
         </div>
         <!-- Options Menu -->
         <v-menu
