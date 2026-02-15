@@ -1,185 +1,199 @@
 <template>
   <div class="garment-shortcuts-root">
-    <div
-      v-if="isEditMode"
-      class="garment-shortcuts-backdrop"
-      aria-hidden="true"
-      @click="toggleEditMode"
-    />
-    <div
-      v-if="isEditMode && expandedRect"
-      class="garment-shortcuts-placeholder"
-      :style="placeholderStyle"
-      aria-hidden="true"
-    />
-    <div
-      ref="panelRef"
-      class="garment-shortcuts-panel"
-      :class="{ 'garment-shortcuts-expanded': isEditMode }"
-      :style="expandedStyle"
-      @click.self="toggleEditMode"
+    <v-card
+      outlined
+      class="mx-2 mt-2 px-2 garment-shortcuts-card"
+      height="284"
+      :class="{ 'card-disabled': isDisabled }"
     >
-      <v-card
-        outlined
-        class="mx-2 mt-2 px-2 garment-shortcuts-card"
-        min-height="284"
-        :class="{
-          'card-disabled': isDisabled,
-          'garment-shortcuts-card-expanded': isEditMode,
-          'garment-shortcuts-card--saving': isSavingShortcuts,
-        }"
+      <v-card-subtitle
+        class="caps pb-1 garment-shortcuts-header"
+        :class="hasShortcuts ? 'pt-2' : 'pt-6'"
       >
-        <v-progress-linear
-          v-if="isSavingShortcuts"
-          indeterminate
-          color="primary"
-          absolute
-          top
-        />
-        <v-card-subtitle
-          class="caps pb-1 garment-shortcuts-header"
-          :class="hasShortcuts ? 'pt-3' : 'pt-6'"
+        <span class="garment-shortcuts-title">Garment Shortcuts</span>
+        <v-btn
+          v-if="!isDisabled && hasShortcuts"
+          small
+          icon
+          class="edit-done-btn"
+          @click="toggleEditMode"
         >
-          <span class="garment-shortcuts-title">Garments Shortcuts</span>
-          <v-btn
-            v-if="!isDisabled && hasShortcuts"
-            text
-            x-small
-            class="edit-done-btn"
-            :disabled="isSavingShortcuts"
-            :loading="isSavingShortcuts"
-            @click="toggleEditMode"
-          >
-            {{ isEditMode ? 'Done' : 'Edit' }}
-          </v-btn>
-        </v-card-subtitle>
-        <v-card-text class="pa-1 garment-shortcuts-body">
-          <template v-if="hasShortcuts">
-            <div class="garment-shortcuts-list">
-              <v-list class="padded py-0 mx-1">
-                <draggable
-                  :list="draggablePinnedGarments"
-                  tag="div"
-                  animation="200"
-                  v-bind="{ animation: 200, scroll: true }"
-                  handle=".handle"
-                  force-fallback="true"
-                  chosen-class="sortable-chosen"
-                  ghost-class="sortable-ghost"
-                  drag-class="sortable-drag"
-                  @end="onDragEnd"
-                >
-                  <v-list-item
-                    v-for="(item, index) in draggablePinnedGarments"
-                    :key="
-                      item.id != null
-                        ? item.id
-                        : item._localId || `shortcut-${index}`
-                    "
-                    class="garment-shortcut"
-                    :class="{ disabled: isAdding }"
-                    @click="onShortcutClick(item)"
-                  >
-                    <v-icon
-                      v-if="isEditMode"
-                      class="handle move"
-                      color="grey"
-                      size="20"
-                      @click.stop
-                    >
-                      mdi-drag-vertical
-                    </v-icon>
+          <v-icon size="17" color="grey lighten-1">mdi-pencil</v-icon>
+        </v-btn>
+      </v-card-subtitle>
 
-                    <v-list-item-content>
-                      <div
-                        v-if="!isThisShortcutAdding(item)"
-                        class="d-flex flex-column mt-n1"
-                      >
-                        <div class="caption grey--text">
-                          {{ item.manufacturer }}
-                        </div>
-                        <div class="pinned-garment-type">
-                          {{ item.garmentType }}
-                        </div>
-                        <div
-                          v-if="hasTemplateChip(item)"
-                          class="shortcut-template-chips mt-1"
-                        >
-                          <v-chip
-                            v-for="(name, i) in getResolvedTemplateNames(item)"
-                            :key="`${item.formId}-${i}-${name}`"
-                            class="text-capitalize grey--text px-2"
-                            color="grey lighten-4"
-                            label
-                            small
-                          >
-                            {{ name || '…' }}
-                          </v-chip>
-                        </div>
-                      </div>
-                      <v-progress-circular
-                        v-else
-                        size="20"
-                        color="grey lighten-1"
-                        width="2"
-                        indeterminate
-                      />
-                    </v-list-item-content>
-                    <v-btn
-                      v-if="isEditMode"
-                      icon
-                      small
-                      class="ml-1"
-                      @click.stop="removeShortcut(item)"
+      <v-card-text class="pa-1 garment-shortcuts-body">
+        <template v-if="hasShortcuts">
+          <div class="garment-shortcuts-list custom-scroll">
+            <v-list class="padded py-0 mx-1">
+              <v-list-item
+                v-for="(item, index) in draggablePinnedGarments"
+                :key="getShortcutKey(item, index)"
+                class="garment-shortcut"
+                :class="{ disabled: isAdding }"
+                @click="onShortcutClick(item)"
+                :style="
+                  hasTemplateChip(item)
+                    ? 'min-height: 75px;'
+                    : 'min-height: 48px;'
+                "
+              >
+                <v-list-item-content>
+                  <div
+                    v-if="!isThisShortcutAdding(item)"
+                    class="d-flex flex-column mt-n1"
+                  >
+                    <div class="caption grey--text">
+                      {{ item.manufacturer }}
+                    </div>
+                    <div class="pinned-garment-type">
+                      {{ item.garmentType }}
+                    </div>
+
+                    <div
+                      v-if="hasTemplateChip(item)"
+                      class="shortcut-template-chips mt-1"
                     >
-                      <v-icon size="15" color="error">
-                        mdi-trash-can-outline
-                      </v-icon>
-                    </v-btn>
-                  </v-list-item>
-                </draggable>
-              </v-list>
+                      <v-chip
+                        v-for="(name, i) in getResolvedTemplateNames(item)"
+                        :key="`${item.formId}-${i}-${name}`"
+                        class="text-capitalize grey--text px-2"
+                        color="grey lighten-4"
+                        label
+                        small
+                      >
+                        {{ name || '…' }}
+                      </v-chip>
+                    </div>
+                  </div>
+                  <v-progress-circular
+                    v-else
+                    size="20"
+                    color="grey lighten-1"
+                    width="2"
+                    indeterminate
+                  />
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </div>
+        </template>
+
+        <template v-else>
+          <v-card-text
+            class="garment-shortcuts-empty-state pt-4 pb-4"
+            @click="openAddShortcutModalIfAllowed"
+          >
+            <div class="empty-state-plus-circle">
+              <v-icon color="white" size="70" class="empty-state-plus-icon">
+                mdi-plus
+              </v-icon>
             </div>
-          </template>
-          <template v-else>
-            <v-card-text
-              class="garment-shortcuts-empty-state pt-4 pb-4"
-              @click="openAddShortcutModalIfAllowed"
-            >
-              <div class="empty-state-plus-circle">
-                <v-icon color="white" size="70" class="empty-state-plus-icon">
-                  mdi-plus
-                </v-icon>
-              </div>
-              <div class="empty-state-label mt-2">
-                Create your first shortcut
-              </div>
-            </v-card-text>
-          </template>
-        </v-card-text>
-        <v-card-actions
-          v-if="isEditMode && !isDisabled"
-          class="add-shortcut-actions px-2 pb-2 pt-0"
-        >
-          <v-spacer />
+            <div class="empty-state-label mt-2">Create your first shortcut</div>
+          </v-card-text>
+        </template>
+      </v-card-text>
+    </v-card>
+
+    <v-dialog v-model="isEditMode" persistent scrollable max-width="500">
+      <v-card>
+        <v-card-title class="d-flex justify-space-between align-center pb-2">
+          <span>Edit Shortcuts</span>
           <v-btn
             small
             color="primary"
-            depressed
+            :loading="isSavingShortcuts"
+            @click="toggleEditMode"
+          >
+            Done
+          </v-btn>
+        </v-card-title>
+
+        <v-divider />
+
+        <v-card-text class="pa-2 garment-shortcuts-list-modal">
+          <v-list class="padded py-0 mx-1">
+            <draggable
+              v-model="draggablePinnedGarments"
+              tag="div"
+              animation="200"
+              handle=".handle"
+              force-fallback="true"
+              ghost-class="sortable-ghost"
+              drag-class="sortable-drag"
+              @end="onDragEnd"
+            >
+              <v-list-item
+                v-for="(item, index) in draggablePinnedGarments"
+                :key="getShortcutKey(item, index)"
+                class="garment-shortcut edit-item"
+              >
+                <v-icon class="handle move mr-3" color="grey" size="20">
+                  mdi-drag-vertical
+                </v-icon>
+
+                <v-list-item-content>
+                  <div class="d-flex flex-column mt-n1">
+                    <div class="caption grey--text">
+                      {{ item.manufacturer }}
+                    </div>
+                    <div class="pinned-garment-type">
+                      {{ item.garmentType }}
+                    </div>
+
+                    <div
+                      v-if="hasTemplateChip(item)"
+                      class="shortcut-template-chips mt-1"
+                    >
+                      <v-chip
+                        v-for="(name, i) in getResolvedTemplateNames(item)"
+                        :key="`${item.formId}-${i}-${name}`"
+                        class="text-capitalize grey--text px-2"
+                        color="grey lighten-4"
+                        label
+                        small
+                      >
+                        {{ name || '…' }}
+                      </v-chip>
+                    </div>
+                  </div>
+                </v-list-item-content>
+
+                <v-btn
+                  icon
+                  small
+                  class="ml-1"
+                  :disabled="isSavingShortcuts"
+                  @click.stop="removeShortcut(item)"
+                >
+                  <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </v-list-item>
+            </draggable>
+          </v-list>
+        </v-card-text>
+
+        <v-divider />
+
+        <v-card-actions class="px-4 py-3">
+          <v-btn
+            :disabled="isSavingShortcuts"
             class="add-shortcut-btn"
             @click="openAddShortcutModal"
           >
-            Add shortcut
+            <v-icon left size="17">mdi-plus</v-icon>
+            Add Shortcut
           </v-btn>
         </v-card-actions>
       </v-card>
-      <AddGarmentShortcutModal
-        ref="addGarmentShortcutModal"
-        :store-id="storeId"
-        :existing-shortcuts="existingShortcuts"
-        @add="onAddShortcut"
-      />
-    </div>
+    </v-dialog>
+
+    <AddGarmentShortcutModal
+      ref="addGarmentShortcutModal"
+      :store-id="storeId"
+      :existing-shortcuts="existingShortcuts"
+      @add="onAddShortcut"
+    />
   </div>
 </template>
 
@@ -191,72 +205,25 @@
     name: 'GarmentShortcuts',
     components: { draggable, AddGarmentShortcutModal },
     props: {
-      storeId: {
-        type: [Number, String],
-        required: true,
-      },
-      pinnedGarments: {
-        type: Array,
-        default: () => [],
-      },
-      /** The shortcut item currently being added (garment creation in progress). */
-      addingShortcut: {
-        type: Object,
-        default: null,
-      },
-      isFreeTier: {
-        type: Boolean,
-        default: false,
-      },
-      garmentsCount: {
-        type: Number,
-        default: 0,
-      },
-      isIos: {
-        type: Boolean,
-        default: false,
-      },
-      isMobile: {
-        type: Boolean,
-        default: false,
-      },
+      storeId: { type: [Number, String], required: true },
+      pinnedGarments: { type: Array, default: () => [] },
+      addingShortcut: { type: Object, default: null },
+      isFreeTier: { type: Boolean, default: false },
+      garmentsCount: { type: Number, default: 0 },
+      isIos: { type: Boolean, default: false },
+      isMobile: { type: Boolean, default: false },
     },
     data() {
       return {
         isEditMode: false,
-        expandedRect: null,
         draggablePinnedGarments: [],
-        /** formIds in list when edit mode was opened (for unpin on remove) */
-        formIdsWhenEditOpened: null,
-        /** Snapshot when edit opened: for comparing so we only call API when something changed */
         snapshotWhenEditOpened: null,
         isSavingShortcuts: false,
-        /** Map template id -> name from GET /template/details (for chip labels) */
         templateNameById: {},
         loadingTemplateNames: false,
       };
     },
     computed: {
-      expandedStyle() {
-        if (!this.isEditMode || !this.expandedRect) return {};
-        const { left, width, height } = this.expandedRect;
-        return {
-          position: 'fixed',
-          top: 0,
-          left: `${left}px`,
-          width: `${width}px`,
-          height: `${height}px`,
-          zIndex: 100,
-        };
-      },
-      placeholderStyle() {
-        if (!this.expandedRect) return {};
-        const { width, placeholderHeight } = this.expandedRect;
-        return {
-          width: `${width}px`,
-          minHeight: `${placeholderHeight}px`,
-        };
-      },
       hasShortcuts() {
         return this.pinnedGarments.length > 0;
       },
@@ -266,13 +233,8 @@
       isAdding() {
         return !!this.addingShortcut;
       },
-      showKeyboardHint() {
-        return (
-          this.$vuetify.breakpoint.mdAndUp && !this.isIos && !this.isMobile
-        );
-      },
       existingShortcuts() {
-        return (this.draggablePinnedGarments || []).map((i) => ({
+        return this.draggablePinnedGarments.map((i) => ({
           formId: i.formId,
           templateId: i.templateId,
           templateIdsByGarmentType: Array.isArray(i.templateIdsByGarmentType)
@@ -293,174 +255,125 @@
       },
     },
     methods: {
+      getShortcutKey(item, index) {
+        return item.id ?? item._localId ?? `shortcut-${index}`;
+      },
+      isSameShortcut(a, b) {
+        if (!a || !b) return false;
+        if (a.id != null && b.id != null) return a.id === b.id;
+        if (a._localId != null && b._localId != null)
+          return a._localId === b._localId;
+        return false;
+      },
       async toggleEditMode() {
         if (this.isEditMode) {
           if (this.isSavingShortcuts) return;
-          if (this.hasShortcutsChanged()) {
-            await this.saveShortcutsAndClose();
-          } else {
-            this.formIdsWhenEditOpened = null;
-            this.snapshotWhenEditOpened = null;
-            this.isEditMode = false;
-            this.expandedRect = null;
-          }
+          if (this.hasShortcutsChanged()) await this.saveShortcutsAndClose();
+          else this.isEditMode = false;
           return;
         }
-        this.formIdsWhenEditOpened = new Set(
-          this.draggablePinnedGarments.map((i) => i.formId)
-        );
         this.snapshotWhenEditOpened = this.getShortcutsSnapshot();
-        const el = this.$refs.panelRef;
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          this.expandedRect = {
-            left: rect.left,
-            width: rect.width,
-            height: rect.bottom,
-            placeholderHeight: rect.height,
-          };
-        }
         this.isEditMode = true;
       },
       getShortcutsSnapshot() {
-        return this.draggablePinnedGarments.map((i) => ({
-          id: i.id,
-          formId: i.formId,
-          templateId: i.templateId,
-          templateIdsByGarmentType: Array.isArray(i.templateIdsByGarmentType)
-            ? [...i.templateIdsByGarmentType]
-            : undefined,
-        }));
+        return JSON.parse(JSON.stringify(this.draggablePinnedGarments));
       },
       hasShortcutsChanged() {
         if (!this.snapshotWhenEditOpened) return true;
-        const current = this.getShortcutsSnapshot();
-        if (current.length !== this.snapshotWhenEditOpened.length) return true;
-        for (let i = 0; i < current.length; i++) {
-          const a = current[i];
-          const b = this.snapshotWhenEditOpened[i];
-          if (a.id !== b.id) return true;
-          if (a.formId !== b.formId) return true;
-          if (a.templateId !== b.templateId) return true;
-          const ta = a.templateIdsByGarmentType || [];
-          const tb = b.templateIdsByGarmentType || [];
-          if (ta.length !== tb.length) return true;
-          if (ta.some((id, j) => id !== tb[j])) return true;
-        }
-        return false;
+        return (
+          JSON.stringify(this.getShortcutsSnapshot()) !==
+          JSON.stringify(this.snapshotWhenEditOpened)
+        );
       },
       async saveShortcutsAndClose() {
-        if (this.isSavingShortcuts) return;
         this.isSavingShortcuts = true;
-        const currentIds = this.draggablePinnedGarments
-          .map((i) => i.id)
-          .filter((id) => id != null);
-        const snapshotIds = (this.snapshotWhenEditOpened || [])
-          .map((s) => s.id)
-          .filter((id) => id != null);
-        const toDeleteIds = snapshotIds.filter(
-          (id) => !currentIds.includes(id)
-        );
-        const newItems = this.draggablePinnedGarments.filter((i) => !i.id);
         try {
+          const currentIds = this.draggablePinnedGarments
+            .map((i) => i.id)
+            .filter(Boolean);
+          const snapshotIds = this.snapshotWhenEditOpened
+            .map((s) => s.id)
+            .filter(Boolean);
+          const toDeleteIds = snapshotIds.filter(
+            (id) => !currentIds.includes(id)
+          );
+          const newItems = this.draggablePinnedGarments.filter((i) => !i.id);
+
           const created = [];
           for (const item of newItems) {
-            const body = {
-              formId: item.formId,
-              templateId: item.templateId ?? undefined,
-              templateIds: item.templateIdsByGarmentType?.length
-                ? item.templateIdsByGarmentType
-                : undefined,
-            };
             const res = await this.$http.post(
               `/garment-shortcuts/${this.storeId}`,
-              body
+              {
+                formId: item.formId,
+                templateId: item.templateId ?? undefined,
+                templateIds: item.templateIdsByGarmentType?.length
+                  ? item.templateIdsByGarmentType
+                  : undefined,
+              }
             );
             created.push(res.data);
           }
-          for (const id of toDeleteIds) {
-            await this.$http.delete(`/garment-shortcuts/${this.storeId}/${id}`);
-          }
+
+          await Promise.all(
+            toDeleteIds.map((id) =>
+              this.$http.delete(`/garment-shortcuts/${this.storeId}/${id}`)
+            )
+          );
+
           let createdIndex = 0;
-          const orderedIds = this.draggablePinnedGarments.map((item) => {
-            if (item.id) return item.id;
-            return created[createdIndex++].id;
-          });
+          const orderedIds = this.draggablePinnedGarments.map(
+            (item) => item.id ?? created[createdIndex++].id
+          );
+
           if (orderedIds.length > 0) {
             await this.$http.put(`/garment-shortcuts/${this.storeId}/reorder`, {
               shortcutIds: orderedIds,
             });
           }
+
           this.$root.openSnackbar({
             message: 'Shortcuts saved',
             color: 'success',
           });
           this.$emit('shortcut-added');
+          this.isEditMode = false;
         } catch (error) {
           this.$root.openSnackbar({
             message:
-              error.response?.data?.message ||
-              error.response?.statusText ||
-              'Failed to save shortcuts',
+              error.response?.data?.message || 'Failed to save shortcuts',
             color: 'error',
           });
         } finally {
           this.isSavingShortcuts = false;
-          this.formIdsWhenEditOpened = null;
-          this.snapshotWhenEditOpened = null;
-          this.isEditMode = false;
-          this.expandedRect = null;
         }
       },
       hasTemplateChip(item) {
-        return (
-          (item.templateName && item.templateName.length > 0) ||
-          (item.templateNames && item.templateNames.length > 0) ||
+        return !!(
+          item.templateName?.length ||
+          item.templateNames?.length ||
           item.templateId != null ||
-          (item.templateIdsByGarmentType &&
-            item.templateIdsByGarmentType.length > 0)
+          item.templateIdsByGarmentType?.length
         );
       },
       getResolvedTemplateNames(item) {
-        if (item.templateName && item.templateName.length > 0) {
-          return [item.templateName];
-        }
-        if (item.templateNames && item.templateNames.length > 0) {
-          return item.templateNames;
-        }
-        const names = [];
-        if (item.templateId != null) {
-          names.push(
-            this.templateNameById[item.templateId] != null
-              ? this.templateNameById[item.templateId]
-              : ''
-          );
-        }
-        if (
-          item.templateIdsByGarmentType &&
-          item.templateIdsByGarmentType.length
-        ) {
-          item.templateIdsByGarmentType.forEach((id) => {
-            names.push(
-              this.templateNameById[id] != null ? this.templateNameById[id] : ''
-            );
-          });
-        }
-        return names.length ? names : [];
-      },
-      getUniqueTemplateIdsFromShortcuts() {
-        const ids = new Set();
-        this.draggablePinnedGarments.forEach((item) => {
-          if (item.templateId != null) ids.add(item.templateId);
-          if (item.templateIdsByGarmentType?.length) {
-            item.templateIdsByGarmentType.forEach((id) => ids.add(id));
-          }
-        });
-        return [...ids];
+        if (item.templateName) return [item.templateName];
+        if (item.templateNames?.length) return item.templateNames;
+        const ids = [
+          item.templateId,
+          ...(item.templateIdsByGarmentType || []),
+        ].filter((id) => id != null);
+        return ids.map((id) => this.templateNameById[id] ?? '');
       },
       async fetchTemplateNamesIfNeeded() {
-        const ids = this.getUniqueTemplateIdsFromShortcuts();
-        if (!ids.length || !this.storeId || this.loadingTemplateNames) return;
+        const ids = [
+          ...new Set(
+            this.draggablePinnedGarments.flatMap((i) => [
+              i.templateId,
+              ...(i.templateIdsByGarmentType || []),
+            ])
+          ),
+        ].filter((id) => id != null);
+        if (!ids.length || this.loadingTemplateNames) return;
         const missing = ids.filter((id) => this.templateNameById[id] == null);
         if (!missing.length) return;
         this.loadingTemplateNames = true;
@@ -468,40 +381,25 @@
           const resp = await this.$http.get(
             `/template/details/${this.storeId}`
           );
-          const list = Array.isArray(resp.data) ? resp.data : [];
           const map = { ...this.templateNameById };
-          list.forEach((t) => {
-            if (t && t.id != null && t.name != null) {
-              map[t.id] = t.name;
-            }
+          (resp.data || []).forEach((t) => {
+            if (t?.id != null) map[t.id] = t.name;
           });
           this.templateNameById = map;
-        } catch (_) {
-          // Non-blocking: chips will show "…" until next fetch
+        } catch (e) {
+          /* ignore */
         } finally {
           this.loadingTemplateNames = false;
         }
       },
       removeShortcut(item) {
-        // Prefer reference equality (the clicked row is the exact array element)
-        let idx = this.draggablePinnedGarments.indexOf(item);
-        if (idx === -1) {
-          // Fallback: match by server id or by unique _localId for new items
-          idx = this.draggablePinnedGarments.findIndex((i) => {
-            if (i.id != null && item.id != null && i.id === item.id)
-              return true;
-            if (
-              i._localId != null &&
-              item._localId != null &&
-              i._localId === item._localId
-            )
-              return true;
-            return false;
-          });
+        const idx = this.draggablePinnedGarments.findIndex((i) =>
+          this.isSameShortcut(i, item)
+        );
+        if (idx !== -1) {
+          this.draggablePinnedGarments.splice(idx, 1);
+          this.$emit('reorder', [...this.draggablePinnedGarments]);
         }
-        if (idx === -1) return;
-        this.draggablePinnedGarments.splice(idx, 1);
-        this.$emit('reorder', [...this.draggablePinnedGarments]);
       },
       openAddShortcutModal() {
         this.$refs.addGarmentShortcutModal?.open();
@@ -512,24 +410,19 @@
       async onAddShortcut(item) {
         const wasEmpty = this.draggablePinnedGarments.length === 0;
         this.draggablePinnedGarments.push(item);
-        if (wasEmpty) {
-          await this.saveFirstShortcut(item);
-        } else {
-          this.$emit('reorder', [...this.draggablePinnedGarments]);
-        }
+        if (wasEmpty) await this.saveFirstShortcut(item);
+        else this.$emit('reorder', [...this.draggablePinnedGarments]);
       },
       async saveFirstShortcut(item) {
-        if (!this.storeId) return;
         this.isSavingShortcuts = true;
         try {
-          const body = {
+          await this.$http.post(`/garment-shortcuts/${this.storeId}`, {
             formId: item.formId,
             templateId: item.templateId ?? undefined,
             templateIds: item.templateIdsByGarmentType?.length
               ? item.templateIdsByGarmentType
               : undefined,
-          };
-          await this.$http.post(`/garment-shortcuts/${this.storeId}`, body);
+          });
           this.$root.openSnackbar({
             message: 'Shortcut created',
             color: 'success',
@@ -537,17 +430,10 @@
           this.$emit('shortcut-added');
         } catch (error) {
           this.$root.openSnackbar({
-            message:
-              error.response?.data?.message ||
-              error.response?.statusText ||
-              'Failed to create shortcut',
+            message: 'Failed to create shortcut',
             color: 'error',
           });
-          const idx = this.draggablePinnedGarments.indexOf(item);
-          if (idx !== -1) {
-            this.draggablePinnedGarments.splice(idx, 1);
-            this.$emit('reorder', [...this.draggablePinnedGarments]);
-          }
+          this.removeShortcut(item);
         } finally {
           this.isSavingShortcuts = false;
         }
@@ -556,26 +442,11 @@
         this.$emit('reorder', [...this.draggablePinnedGarments]);
       },
       isThisShortcutAdding(item) {
-        if (!this.addingShortcut) return false;
-        if (this.addingShortcut === item) return true;
-        if (
-          this.addingShortcut.id != null &&
-          item.id != null &&
-          this.addingShortcut.id === item.id
-        )
-          return true;
-        if (
-          this.addingShortcut._localId != null &&
-          item._localId != null &&
-          this.addingShortcut._localId === item._localId
-        )
-          return true;
-        return false;
+        return this.isSameShortcut(this.addingShortcut, item);
       },
       onShortcutClick(item) {
-        if (!this.isAdding && !this.isDisabled) {
-          this.$emit('add-pinned-garment', item);
-        }
+        if (this.isEditMode || this.isAdding || this.isDisabled) return;
+        this.$emit('add-pinned-garment', item);
       },
     },
   };
@@ -585,81 +456,19 @@
   .garment-shortcuts-root {
     position: relative;
   }
-
-  .garment-shortcuts-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 99;
-    background: rgba(0, 0, 0, 0.35);
-  }
-
-  .garment-shortcuts-placeholder {
-    flex-shrink: 0;
-    pointer-events: none;
-  }
-
-  .garment-shortcuts-panel {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .garment-shortcuts-expanded {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .garment-shortcuts-expanded .garment-shortcuts-card {
-    margin: 0;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .garment-shortcuts-card-expanded {
-    min-height: 0 !important;
-  }
-
-  .garment-shortcuts-card--saving {
-    position: relative;
-  }
-
-  .garment-shortcuts-card-expanded .garment-shortcuts-body {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .garment-shortcuts-card-expanded .garment-shortcuts-list {
-    max-height: none;
-    flex: 1;
-    min-height: 0;
-  }
-
   .garment-shortcuts-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-shrink: 0;
   }
-
   .garment-shortcuts-title {
     flex: 1;
     text-align: center;
   }
-
   .edit-done-btn {
-    flex-shrink: 0;
-  }
-
-  .add-shortcut-actions {
-    flex-shrink: 0;
+    position: absolute;
+    right: 8px;
+    top: 8px;
   }
 
   .garment-shortcuts-empty-state {
@@ -670,11 +479,9 @@
     cursor: pointer;
     min-height: 120px;
     transition: opacity 0.15s ease;
-
     &:hover {
       opacity: 0.85;
     }
-
     .empty-state-plus-circle {
       display: flex;
       align-items: center;
@@ -684,16 +491,9 @@
       border-radius: 50%;
       background-color: cadetblue;
     }
-
-    .empty-state-plus-icon {
-      opacity: 1;
-    }
-
     .empty-state-label {
       font-size: 0.875rem;
       color: rgba(0, 0, 0, 0.6);
-      text-align: center;
-      text-transform: none;
     }
   }
 
@@ -701,18 +501,26 @@
     opacity: 0.5;
     pointer-events: none;
   }
-
   .garment-shortcuts-list {
     max-height: 240px;
     overflow-y: auto;
-    overflow-x: hidden;
+  }
+  .garment-shortcuts-list-modal {
+    max-height: 400px;
+    overflow-y: auto;
   }
 
-  .garment-shortcut {
-    min-height: 56px;
-
+  .garment-shortcut::v-deep {
+    .v-list-item__content {
+      padding: 8px 0;
+    }
+    // min-height: 56px;
     &.disabled {
-      cursor: initial;
+      cursor: default;
+    }
+    &.edit-item {
+      cursor: default !important;
+      user-select: none;
     }
   }
 
@@ -722,29 +530,25 @@
     gap: 4px;
   }
 
-  .handle {
-    &:after {
-      opacity: 0 !important;
-      position: relative;
-    }
-  }
-
-  .handle.move:hover,
-  .handle.move.v-icon:hover,
-  .v-icon.handle.move:hover {
+  /* Drag handle: force ns-resize arrow for hover and active drag */
+  .handle.move,
+  .handle.move.v-icon {
     cursor: ns-resize !important;
   }
 
-  .sortable-chosen {
-    opacity: 1 !important;
-    background-color: #fff !important;
-    border-radius: 4px;
-    z-index: 999;
-    outline: 1px solid var(--v-primary-base);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-
+  /* Original Ghost style restored */
   .sortable-ghost {
-    outline: 1px solid var(--v-primary-base);
+    outline: 1.5px solid var(--v-primary-base);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background-color: white;
+    z-index: 1;
+  }
+  .sortable-drag {
+    display: none !important;
+  }
+  .custom-scroll::-webkit-scrollbar,
+  .custom-scroll > .v-navigation-drawer__content::-webkit-scrollbar,
+  .custom-scroll > .v-data-table__wrapper::-webkit-scrollbar {
+    width: 16px;
   }
 </style>
