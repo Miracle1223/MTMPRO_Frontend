@@ -2404,6 +2404,7 @@
         //   this.$router.push(path);
         // }
         if (!this.isMMField) {
+          console.log('aaa', this.parentGarInfo);
           await this.getTrimmingLibraries();
         }
         this.parseExtraField(field);
@@ -2979,6 +2980,10 @@
       },
       async getTrimmingLibraries() {
         const vm = this;
+        if (!vm.parentGarInfo || !vm.parentGarInfo.manufacturer) {
+          vm.trimmingLibraries = [];
+          return;
+        }
         const payload: { manufacturerId: number; storeId?: number } = {
           manufacturerId: vm.parentGarInfo.manufacturer.id,
         };
