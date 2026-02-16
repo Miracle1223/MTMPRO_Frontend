@@ -302,7 +302,21 @@
         </v-card-text>
       </v-card>
       <v-card>
-        <v-card-title>Billing History</v-card-title>
+        <v-card-title class="d-flex align-center">
+          <span>Billing History</span>
+          <v-spacer></v-spacer>
+          <v-select
+            v-model="billingHistoryFilter"
+            :items="billingFilterOptions"
+            item-text="text"
+            item-value="value"
+            outlined
+            dense
+            hide-details
+            class="billing-filter-select"
+            @change="fetchBillingHistory"
+          ></v-select>
+        </v-card-title>
         <v-card-text>
           <v-list>
             <v-list-item>
@@ -449,6 +463,7 @@
         currentAction: null, // Track which action is being performed (primary, backup, delete)
         subscriptionPlans: [],
         subscriptionPlansLoading: false,
+        billingHistoryFilter: 'current_month',
       };
     },
     mounted() {
@@ -487,6 +502,15 @@
           if (!a.is_backup && b.is_backup) return 1;
           return 0;
         });
+      },
+
+      billingFilterOptions() {
+        return [
+          { text: 'All Time', value: 'all_time' },
+          { text: 'Current Month', value: 'current_month' },
+          { text: 'Last 6 Months', value: 'last_6_months' },
+          { text: 'This Year', value: 'this_year' },
+        ];
       },
 
       series() {
@@ -1129,5 +1153,16 @@
     .add-card-placeholder {
       min-height: 140px;
     }
+  }
+</style>
+
+<style scoped>
+  .billing-filter-select {
+    max-width: 200px;
+    min-width: 160px;
+  }
+
+  .billing-filter-select .v-input__control {
+    min-height: 40px;
   }
 </style>

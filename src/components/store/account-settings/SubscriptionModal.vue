@@ -38,8 +38,7 @@
               outlined
               class="subscription-plan-card flex-grow-1 d-flex flex-column"
               :class="{
-                'current-plan':
-                  currentPlan === (plan.name && plan.name.toLowerCase()),
+                'current-plan': currentPlan === plan.id,
               }"
             >
               <v-card-text
@@ -156,15 +155,13 @@
 
               <v-card-actions class="pa-6 pt-0 mt-auto">
                 <v-btn
-                  v-if="currentPlan !== (plan.name && plan.name.toLowerCase())"
+                  v-if="currentPlan !== plan.id"
                   color="primary"
                   block
                   elevation="0"
                   class="subscription-btn"
-                  @click="subscribe(plan.name && plan.name.toLowerCase())"
-                  :loading="
-                    subscribing === (plan.name && plan.name.toLowerCase())
-                  "
+                  @click="subscribe(plan)"
+                  :loading="subscribing === plan.id"
                 >
                   Subscribe to {{ plan.name || 'Plan' }}
                 </v-btn>
@@ -235,8 +232,8 @@
     name: 'SubscriptionModal',
     props: {
       currentPlan: {
-        type: String,
-        default: 'business',
+        type: [String, Number],
+        default: null,
       },
       subscriptionPlans: {
         type: Array,
@@ -354,7 +351,6 @@
       },
 
       toggleFabricAddon(planId) {
-        console.log('Toggle fabric addon for plan:', planId);
         if (this.planConfigs[planId]) {
           const newValue = !this.planConfigs[planId].fabricAddonEnabled;
           this.$set(this.planConfigs[planId], 'fabricAddonEnabled', newValue);
@@ -365,10 +361,8 @@
       calculatePlanTotal(plan) {
         const baseAmount = this.formatAmount(plan.totalAmount);
         let total = parseInt(baseAmount);
-        console.log('Calculating total for plan', plan.id, 'base:', total);
 
         const config = this.planConfigs[plan.id];
-        console.log('Plan config:', config);
 
         if (config) {
           // Add $100 base cost when multi-location is enabled, plus $100 for each additional location
@@ -402,21 +396,64 @@
         return (amountInCents / 100).toFixed(0);
       },
 
-      async subscribe(planType) {
-        this.subscribing = planType;
+      async subscribe(plan) {
+        this.subscribing = plan.id;
 
         try {
-          await new Promise((resolve) => setTimeout(resolve, 2000));
+          const subscriptionData = {
+            planId: plan.id,
+            addons: {},
+          };
+
+          const config = this.planConfigs[plan.id];
+
+          if (config) {
+            // Multi-location addon - only if user enabled it (not already included)
+            if (
+              config.multiLocationEnabled &&
+              plan.metadata.locationPricing &&
+              plan.metadata.multi_location_enabled !== 'true'
+            ) {
+              subscriptionData.addons.multi_location_enabled = true;
+              subscriptionData.addons.multi_location_id =
+                plan.metadata.locationPricing.id;
+            }
+
+            // Fabric ordering addon - only if user enabled it (not already included)
+            if (
+              config.fabricAddonEnabled &&
+              plan.metadata.addonPricing &&
+              plan.metadata.fabric_addon !== 'true'
+            ) {
+              subscriptionData.addons.fabric_addon = true;
+              subscriptionData.addons.fabric_addon_id =
+                plan.metadata.addonPricing.id;
+            }
+          }
+
+          console.log('Final subscription object:', subscriptionData);
+
+          const resp = await this.$http.post(
+            `/stripe/subscriptions/${this.$store.getters.storeId}`,
+            subscriptionData
+          );
+
+          if (resp.data && resp.data.success === false) {
+            const obj = {
+              message: resp.data.message || 'Failed to update subscription.',
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+            return;
+          }
 
           this.$emit('subscriptionChanged', {
-            plan: planType,
+            planId: plan.id,
             timestamp: new Date().toISOString(),
           });
 
           const obj = {
-            message: `Successfully subscribed to ${
-              planType.charAt(0).toUpperCase() + planType.slice(1)
-            } plan!`,
+            message: `Successfully subscribed to ${plan.name} plan!`,
             color: 'success',
           };
           this.$root.openSnackbar(obj);
