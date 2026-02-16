@@ -97,12 +97,29 @@
                 </v-list-item>
               </v-list>
 
-          <v-card flat color="#f9f9f9" width="400">
-            <v-card-text>
-              <h3>Total: $375</h3>
-              <div>Next billing date on [date formatted]</div>
-            </v-card-text>
-          </v-card>
+              <v-card flat color="#f9f9f9" width="400">
+                <v-card-text>
+                  <h3>
+                    Total: ${{
+                      formatAmount(
+                        currentSubscription?.subscription?.totalAmount || 0
+                      )
+                    }}
+                  </h3>
+                  <div
+                    v-if="currentSubscription?.subscription?.currentPeriodStart"
+                  >
+                    Next billing on
+                    {{
+                      formatInvoiceDate(
+                        currentSubscription?.subscription?.currentPeriodStart
+                      )
+                    }}
+                  </div>
+                </v-card-text>
+              </v-card>
+            </div>
+          </div>
         </v-card-text>
         <v-card-actions
           v-if="
@@ -372,18 +389,48 @@
           ></v-select>
         </v-card-title>
         <v-card-text>
-          <v-list>
-            <v-list-item>
+          <!-- Loading State -->
+          <div v-if="billingHistoryLoading" class="text-center py-4">
+            <v-progress-circular
+              indeterminate
+              color="primary"
+            ></v-progress-circular>
+            <div class="mt-2 text-body-2 grey--text">
+              Loading billing history...
+            </div>
+          </div>
+
+          <v-list v-else>
+            <!-- No Invoices State -->
+            <div v-if="billingHistory.length === 0" class="text-center py-8">
+              <v-icon size="48" color="grey lighten-1" class="mb-3">
+                mdi-receipt-text-outline
+              </v-icon>
+              <div class="text-body-1 grey--text">No invoices found</div>
+            </div>
+
+            <!-- Invoice List -->
+            <v-list-item v-for="invoice in billingHistory" :key="invoice.id">
               <v-list-item-content>
-                <v-list-item-title>Invoice #001</v-list-item-title>
-                <v-list-item-subtitle>Date: 01/01/2024</v-list-item-subtitle>
+                <v-list-item-title>
+                  Invoice #{{ invoice.invoiceNumber }}
+                </v-list-item-title>
+                <v-list-item-subtitle>
+                  Date: {{ formatInvoiceDate(invoice.transactionDate) }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-content class="text-right">
-                <v-list-item-title>$125.00</v-list-item-title>
-                <v-list-item-subtitle>Status: Paid</v-list-item-subtitle>
+                <v-list-item-title>
+                  ${{ formatInvoiceAmount(invoice.amount) }}
+                </v-list-item-title>
+                <v-list-item-subtitle>
+                  Status: {{ formatInvoiceStatus(invoice.status) }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-action>
-                <v-btn text small>Download</v-btn>
+                <v-btn text small @click="downloadInvoice(invoice)">
+                  Download
+                </v-btn>
               </v-list-action>
             </v-list-item>
           </v-list>
@@ -529,6 +576,8 @@
       this.getBarData();
       this.fetchPaymentMethods();
       this.fetchSubscriptionPlans();
+      this.fetchCurrentSubscription();
+      this.fetchBillingHistory();
     },
     computed: {
       ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
@@ -1037,6 +1086,37 @@
         return (
           brandNames[brand] || brand.charAt(0).toUpperCase() + brand.slice(1)
         );
+      },
+      formatInvoiceAmount(amountInCents) {
+        if (!amountInCents) return '0.00';
+        return (amountInCents / 100).toFixed(2);
+      },
+      formatAmount(amountInCents) {
+        if (!amountInCents) return '0.00';
+        return (amountInCents / 100).toFixed(2);
+      },
+      formatInvoiceDate(dateString) {
+        if (!dateString) return 'N/A';
+        const date = new Date(dateString);
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${month}/${day}/${year}`;
+      },
+      formatInvoiceStatus(status) {
+        if (!status) return '';
+        return status.charAt(0).toUpperCase() + status.slice(1);
+      },
+      downloadInvoice(invoice) {
+        if (invoice.invoiceUrl) {
+          window.open(invoice.invoiceUrl, '_blank', 'noopener,noreferrer');
+        } else {
+          const obj = {
+            message: 'Invoice URL not available',
+            color: 'warning',
+          };
+          this.$root.openSnackbar(obj);
+        }
       },
     },
   };
