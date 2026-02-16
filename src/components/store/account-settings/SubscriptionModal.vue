@@ -56,7 +56,7 @@
                 <div class="plan-pricing mt-6 mb-6">
                   <span class="currency">$</span>
                   <span class="price-amount">
-                    {{ calculatePlanTotal(plan) }}
+                    {{ getAnimatedTotal(plan.id) }}
                   </span>
                   <span class="period">/month</span>
                 </div>
@@ -115,26 +115,14 @@
                             dense
                             @change="onMultiLocationChange(plan.id)"
                           ></v-switch>
-                          <span class="ml-2">Multi-location</span>
+                          <span class="ml-2">Multi location (2)</span>
                         </div>
-                        <!-- Location Count Slider -->
-                        <div class="location-slider">
-                          <v-slider
-                            :value="getLocationCount(plan.id)"
-                            min="1"
-                            max="5"
-                            step="1"
-                            thumb-label
-                            color="primary"
-                            hide-details
-                            track-color="grey lighten-2"
-                            class="location-slider-control"
-                            @input="updateLocationCount(plan.id, $event)"
-                          >
-                            <template v-slot:thumb-label="{ value }">
-                              {{ value }}
-                            </template>
-                          </v-slider>
+                        <!-- Concierge Message -->
+                        <div
+                          v-if="planConfigs[plan.id].multiLocationEnabled"
+                          class="concierge-message"
+                        >
+                          More than 2 locations concierge plan will be used
                         </div>
                       </div>
                       <div v-else class="feature-item">
@@ -146,7 +134,7 @@
                           dense
                           @change="onMultiLocationChange(plan.id)"
                         ></v-switch>
-                        <span class="ml-2">Multi-location</span>
+                        <span class="ml-2">Multi location (2)</span>
                       </div>
                     </div>
                   </div>
@@ -249,6 +237,7 @@
         isOpen: false,
         subscribing: null,
         planConfigs: {},
+        animatedTotals: {},
       };
     },
     watch: {
@@ -291,6 +280,10 @@
             };
             console.log('Setting config for plan', plan.id, ':', config);
             this.$set(this.planConfigs, plan.id, config);
+
+            // Initialize animated total
+            const initialTotal = this.calculatePlanTotal(plan);
+            this.$set(this.animatedTotals, plan.id, initialTotal);
           }
         });
         console.log('Final planConfigs:', this.planConfigs);
@@ -298,19 +291,16 @@
 
       isMultiLocationEnabled(planId) {
         const enabled = this.planConfigs[planId]?.multiLocationEnabled || false;
-        console.log('isMultiLocationEnabled for plan', planId, ':', enabled);
         return enabled;
       },
 
       isFabricAddonEnabled(planId) {
         const enabled = this.planConfigs[planId]?.fabricAddonEnabled || false;
-        console.log('isFabricAddonEnabled for plan', planId, ':', enabled);
         return enabled;
       },
 
       getLocationCount(planId) {
         const count = this.planConfigs[planId]?.locationCount || 1;
-        console.log('getLocationCount for plan', planId, ':', count);
         return count;
       },
 
@@ -335,18 +325,7 @@
       },
 
       onMultiLocationChange(planId) {
-        console.log(
-          'Multi-location changed for plan:',
-          planId,
-          'new value:',
-          this.planConfigs[planId].multiLocationEnabled
-        );
-
-        // Reset location count to 1 when disabling
-        if (!this.planConfigs[planId].multiLocationEnabled) {
-          this.$set(this.planConfigs[planId], 'locationCount', 1);
-        }
-
+        this.animateTotal(planId);
         this.$emit('toggleMultiLocation', { planId });
       },
 
@@ -355,7 +334,45 @@
           const newValue = !this.planConfigs[planId].fabricAddonEnabled;
           this.$set(this.planConfigs[planId], 'fabricAddonEnabled', newValue);
         }
+        this.animateTotal(planId);
         this.$emit('toggleFabricAddon', { planId });
+      },
+
+      getAnimatedTotal(planId) {
+        return this.animatedTotals[planId] || 0;
+      },
+
+      animateTotal(planId) {
+        const plan = this.subscriptionPlans.find((p) => p.id === planId);
+        if (!plan) return;
+
+        const targetTotal = this.calculatePlanTotal(plan);
+        const currentTotal = this.animatedTotals[planId] || targetTotal;
+
+        if (currentTotal === targetTotal) return;
+
+        const difference = targetTotal - currentTotal;
+        const duration = 200;
+        const steps = Math.abs(difference);
+        const stepDuration = duration / steps;
+        const increment = difference > 0 ? 1 : -1;
+
+        let current = currentTotal;
+        const animate = () => {
+          current += increment;
+          this.$set(this.animatedTotals, planId, current);
+
+          if (
+            (increment > 0 && current < targetTotal) ||
+            (increment < 0 && current > targetTotal)
+          ) {
+            setTimeout(animate, stepDuration);
+          } else {
+            this.$set(this.animatedTotals, planId, targetTotal);
+          }
+        };
+
+        animate();
       },
 
       calculatePlanTotal(plan) {
@@ -364,31 +381,24 @@
 
         const config = this.planConfigs[plan.id];
 
-        if (config) {
-          // Add $100 base cost when multi-location is enabled, plus $100 for each additional location
-          if (config.multiLocationEnabled) {
-            total += 100; // Base multi-location cost
-            console.log('Added multi-location base cost, new total:', total);
-            if (config.locationCount > 1) {
-              const additionalCost = (config.locationCount - 1) * 100;
-              total += additionalCost; // Additional locations
-              console.log(
-                'Added additional location cost:',
-                additionalCost,
-                'new total:',
-                total
-              );
-            }
+        if (config && plan.metadata) {
+          // Multi-location addon - get price from locationPricing
+          if (config.multiLocationEnabled && plan.metadata.locationPricing) {
+            const multiLocationPrice = this.formatAmount(
+              plan.metadata.locationPricing.amount
+            );
+            total += parseInt(multiLocationPrice);
           }
 
-          // Add fabric addon cost ($50)
-          if (config.fabricAddonEnabled) {
-            total += 50;
-            console.log('Added fabric addon cost, new total:', total);
+          // Fabric addon - get price from addonPricing
+          if (config.fabricAddonEnabled && plan.metadata.addonPricing) {
+            const fabricAddonPrice = this.formatAmount(
+              plan.metadata.addonPricing.amount
+            );
+            total += parseInt(fabricAddonPrice);
           }
         }
 
-        console.log('Final total for plan', plan.id, ':', total);
         return total;
       },
 
@@ -604,6 +614,14 @@
 
   .feature-switch {
     max-width: 40px;
+  }
+
+  .concierge-message {
+    font-size: 12px;
+    color: #757575;
+    margin-top: 4px;
+    margin-left: 32px;
+    line-height: 1.4;
   }
 
   /* Buttons */
