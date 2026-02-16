@@ -61,7 +61,11 @@
           </v-card>
         </v-card-text>
         <v-card-actions>
-          <v-btn class="primary" @click="openSubscriptionModal">
+          <v-btn
+            class="primary"
+            @click="openSubscriptionModal"
+            :disabled="paymentMethodsLoading"
+          >
             Update Subscription
           </v-btn>
         </v-card-actions>
@@ -694,6 +698,16 @@
         this.showAddPaymentMethod = !this.showAddPaymentMethod;
       },
       openSubscriptionModal() {
+        // Check if payment methods exist
+        if (this.validPaymentMethods.length === 0) {
+          const obj = {
+            message: 'Please add a payment method first',
+            color: 'warning',
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+
         this.$refs.subscriptionModal.open();
       },
       handleSubscriptionChanged(subscriptionData) {
