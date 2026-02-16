@@ -5,53 +5,97 @@
       <v-card>
         <v-card-title>Plan Details</v-card-title>
         <v-card-text>
-          <v-list class="list-table" width="400">
-            <v-list-item>
-              <v-list-item-content>
-                <b>Plan</b>
-              </v-list-item-content>
-              <v-list-item-content>Business</v-list-item-content>
-            </v-list-item>
-            <v-list-item>
-              <v-list-item-content>
-                <b>Paid Seats</b>
-              </v-list-item-content>
-              <v-list-item-content>{{ permittedUsers }}</v-list-item-content>
-            </v-list-item>
-            <v-list-item>
-              <v-list-item-content>
-                <b>Multi-Location</b>
-              </v-list-item-content>
-              <v-list-item-content>
-                {{ isMultiStoreEnabled }}
-              </v-list-item-content>
-            </v-list-item>
-            <v-list-item>
-              <v-list-item-content>
-                <div><b>Paid Locations</b></div>
-                <div>If multi-location enabled</div>
-              </v-list-item-content>
-              <v-list-item-content>
-                {{ permittedLocations }}
-              </v-list-item-content>
-            </v-list-item>
-            <v-list-item>
-              <v-list-item-content>
-                <b>Fabric Add-On</b>
-              </v-list-item-content>
-              <v-list-item-content>
-                Included with plan / Enabled
-              </v-list-item-content>
-            </v-list-item>
-            <v-list-item>
-              <v-list-item-content>
-                <b>Active Customers</b>
-              </v-list-item-content>
-              <v-list-item-content>
-                {{ activeUsersCount }}/{{ totalUsersCount }}
-              </v-list-item-content>
-            </v-list-item>
-          </v-list>
+          <!-- Loading State -->
+          <div v-if="subscriptionLoading" class="text-center py-4">
+            <v-progress-circular
+              indeterminate
+              color="primary"
+            ></v-progress-circular>
+            <div class="mt-2 text-body-2 grey--text">
+              Loading subscription...
+            </div>
+          </div>
+
+          <div v-else>
+            <!-- No Subscription State -->
+            <div
+              v-if="!currentSubscription || !currentSubscription.subscription"
+              class="text-center py-8"
+            >
+              <v-icon size="64" color="grey lighten-1" class="mb-4">
+                mdi-credit-card-outline
+              </v-icon>
+              <div class="text-h6 mb-2">No Active Subscription</div>
+              <div class="text-body-2 grey--text mb-4">
+                Subscribe to a plan to unlock all features
+              </div>
+              <v-btn
+                color="primary"
+                @click="openSubscriptionModal"
+                :disabled="paymentMethodsLoading"
+              >
+                Subscribe Now
+              </v-btn>
+            </div>
+
+            <!-- Subscription Details -->
+            <div v-else>
+              <v-list class="list-table" width="400">
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Plan</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription?.subscription?.planName || '' }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Paid Seats</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription.entitlement?.paidSeats || 0 }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Multi-Location</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{
+                      currentSubscription.entitlement?.multiLocationEnabled
+                        ? 'Enabled'
+                        : 'Disabled'
+                    }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item
+                  v-if="currentSubscription.entitlement?.multiLocationEnabled"
+                >
+                  <v-list-item-content>
+                    <b>Paid Locations</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription.entitlement?.paidLocations || 0 }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Fabric Add-On</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ getFabricAddonStatus() }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Active Customers</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ activeUsersCount }}/{{ totalUsersCount }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
 
           <v-card flat color="#f9f9f9" width="400">
             <v-card-text>
@@ -62,7 +106,9 @@
         </v-card-text>
         <v-card-actions
           v-if="
-            !subscriptionLoading 
+            !subscriptionLoading &&
+            currentSubscription &&
+            currentSubscription.subscription
           "
         >
           <v-btn
@@ -423,6 +469,7 @@
     <subscription-modal
       ref="subscriptionModal"
       :current-plan="currentPlan"
+      :current-subscription="currentSubscription"
       :subscription-plans="subscriptionPlans"
       :subscription-plans-loading="subscriptionPlansLoading"
       @subscriptionChanged="handleSubscriptionChanged"
@@ -460,7 +507,6 @@
         inActiveUsersCount: 0,
         totalUsersCount: 0,
         showAddPaymentMethod: false,
-        currentPlan: '', // Current subscription plan
         paymentMethods: [],
         paymentMethodsLoading: false,
         paymentMethodToDelete: null,
@@ -486,6 +532,13 @@
     },
     computed: {
       ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      currentPlan() {
+        if (this.currentSubscription && this.currentSubscription.subscription) {
+          const planId = this.currentSubscription.subscription.metadata?.planId;
+          return planId ? parseInt(planId) : null;
+        }
+        return null;
+      },
       permittedUsers() {
         return this.store?.permittedUsers || 0;
       },
@@ -682,6 +735,37 @@
           };
           vm.$root.openSnackbar(obj);
         }
+      },
+      getFabricAddonStatus() {
+        if (
+          !this.currentSubscription ||
+          !this.currentSubscription.entitlement
+        ) {
+          return 'Disabled';
+        }
+
+        const entitlement = this.currentSubscription.entitlement;
+        const metadata = this.currentSubscription.subscription?.metadata;
+
+        if (!entitlement.fabricAddonEnabled) {
+          return 'Disabled';
+        }
+
+        if (
+          entitlement.fabricAddonEnabled &&
+          metadata?.fabricAddonIncludedInPlan === 'true'
+        ) {
+          return 'Included with plan';
+        }
+
+        if (
+          entitlement.fabricAddonEnabled &&
+          metadata?.fabricAddonIncludedInPlan === 'false'
+        ) {
+          return 'Enabled';
+        }
+
+        return 'Disabled';
       },
       handleAddPaymentCancel() {
         // Handle when user cancels adding payment method

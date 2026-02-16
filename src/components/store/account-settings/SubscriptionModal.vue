@@ -85,12 +85,13 @@
                       </div>
                       <div v-else class="feature-item">
                         <v-switch
-                          :value="isFabricAddonEnabled(plan.id)"
+                          v-model="planConfigs[plan.id].fabricAddonEnabled"
                           color="primary"
                           class="mt-0 pt-0 feature-switch"
                           hide-details
                           dense
-                          @change="toggleFabricAddon(plan.id)"
+                          :disabled="isCurrentPlan(plan.id)"
+                          @change="animateTotal(plan.id)"
                         ></v-switch>
                         <span class="ml-2">Fabric Purchase Ordering</span>
                       </div>
@@ -113,6 +114,7 @@
                             class="mt-0 pt-0 feature-switch"
                             hide-details
                             dense
+                            :disabled="isCurrentPlan(plan.id)"
                             @change="onMultiLocationChange(plan.id)"
                           ></v-switch>
                           <span class="ml-2">Multi location (2)</span>
@@ -132,6 +134,7 @@
                           class="mt-0 pt-0 feature-switch"
                           hide-details
                           dense
+                          :disabled="isCurrentPlan(plan.id)"
                           @change="onMultiLocationChange(plan.id)"
                         ></v-switch>
                         <span class="ml-2">Multi location (2)</span>
@@ -223,6 +226,10 @@
         type: [String, Number],
         default: null,
       },
+      currentSubscription: {
+        type: Object,
+        default: null,
+      },
       subscriptionPlans: {
         type: Array,
         default: () => [],
@@ -264,21 +271,25 @@
       },
 
       initializePlanConfigs() {
-        console.log(
-          'Initializing plan configs for plans:',
-          this.subscriptionPlans
-        );
-        // Initialize local config for each plan based on metadata
         this.subscriptionPlans.forEach((plan) => {
-          console.log('Processing plan:', plan.id, 'metadata:', plan.metadata);
           if (plan.metadata) {
-            const config = {
+            let config = {
               multiLocationEnabled:
                 plan.metadata.multi_location_enabled === 'true',
               locationCount: parseInt(plan.metadata.no_of_paid_location) || 1,
               fabricAddonEnabled: plan.metadata.fabric_addon === 'true',
             };
-            console.log('Setting config for plan', plan.id, ':', config);
+
+            if (this.isCurrentPlan(plan.id) && this.currentSubscription) {
+              const entitlement = this.currentSubscription.entitlement;
+              if (entitlement) {
+                config.multiLocationEnabled =
+                  entitlement.multiLocationEnabled || false;
+                config.fabricAddonEnabled =
+                  entitlement.fabricAddonEnabled || false;
+              }
+            }
+
             this.$set(this.planConfigs, plan.id, config);
 
             // Initialize animated total
@@ -286,7 +297,10 @@
             this.$set(this.animatedTotals, plan.id, initialTotal);
           }
         });
-        console.log('Final planConfigs:', this.planConfigs);
+      },
+
+      isCurrentPlan(planId) {
+        return this.currentPlan === planId;
       },
 
       isMultiLocationEnabled(planId) {
