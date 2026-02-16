@@ -67,7 +67,7 @@
                     <!-- Seats - only show if key exists -->
                     <div
                       v-if="plan.metadata.no_of_paid_seats"
-                      class="feature-item"
+                      class="feature-item-simple"
                     >
                       {{ plan.metadata.no_of_paid_seats }} seat{{
                         plan.metadata.no_of_paid_seats > 1 ? 's' : ''
@@ -79,7 +79,7 @@
                     <div v-if="plan.metadata.hasOwnProperty('fabric_addon')">
                       <div
                         v-if="plan.metadata.fabric_addon === 'true'"
-                        class="feature-item"
+                        class="feature-item-simple"
                       >
                         Fabric Purchase Ordering included
                       </div>
@@ -140,6 +140,33 @@
                         <span class="ml-2">Multi location (2)</span>
                       </div>
                     </div>
+
+                    <!-- Plan Tier Features -->
+                    <v-divider class="my-4"></v-divider>
+
+                    <!-- Business Features (All Plans) -->
+                    <div class="feature-item-simple">Gallery</div>
+                    <div class="feature-item-simple">Linked Garments</div>
+                    <div class="feature-item-simple">Alterations</div>
+                    <div class="feature-item-simple">Calendar</div>
+                    <div class="feature-item-simple">Logic Fields</div>
+                    <div class="feature-item-simple">Manufacturer Limited</div>
+                    <div class="feature-item-simple">Measurement Profiles</div>
+                    <div class="feature-item-simple">All Statuses</div>
+                    <div class="feature-item-simple">Measurement Boundary</div>
+                    <div class="feature-item-simple">Garment Shortcuts</div>
+
+                    <!-- Premier Features (Only for Premier/Concierge) -->
+                    <template v-if="isPremierOrHigher(plan.name)">
+                      <div class="feature-item-simple">Review Process</div>
+                      <div class="feature-item-simple">
+                        Master Measurement Forms
+                      </div>
+                      <div class="feature-item-simple">Custom Statuses</div>
+                      <div class="feature-item-simple">
+                        Replicate Customer Garments
+                      </div>
+                    </template>
                   </div>
                 </div>
               </v-card-text>
@@ -303,6 +330,12 @@
         return this.currentPlan === planId;
       },
 
+      isPremierOrHigher(planName) {
+        if (!planName) return false;
+        const name = planName.toLowerCase();
+        return name.includes('premier') || name.includes('concierge');
+      },
+
       isMultiLocationEnabled(planId) {
         const enabled = this.planConfigs[planId]?.multiLocationEnabled || false;
         return enabled;
@@ -424,9 +457,27 @@
         this.subscribing = plan.id;
 
         try {
+          const isPremierOrHigher = this.isPremierOrHigher(plan.name);
+
           const subscriptionData = {
             planId: plan.id,
             addons: {},
+            features: {
+              isGalleryEnabled: true,
+              isLinkedEnabled: true,
+              isAltsEnabled: true,
+              isCalendarEnabled: true,
+              isLogicField: true,
+              isMfrLimited: true,
+              isMeasurementProfileEnabled: true,
+              hasAllStatuses: true,
+              isMeasurementBoundary: true,
+              isGarmentShortcutEnabled: true,
+              isReviewProcess: isPremierOrHigher,
+              isMasterMeasurementFormEnabled: isPremierOrHigher,
+              isCustomStatusEnabled: isPremierOrHigher,
+              isReplicateCustomerGarment: isPremierOrHigher,
+            },
           };
 
           const config = this.planConfigs[plan.id];
@@ -611,6 +662,23 @@
     padding: 2px 0;
     display: flex;
     align-items: center;
+  }
+
+  .feature-item-simple {
+    font-size: 13px;
+    color: #616161;
+    line-height: 1.6;
+    margin-bottom: 6px;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .feature-item-simple::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #4caf50;
+    font-weight: bold;
   }
 
   .feature-item-column {
