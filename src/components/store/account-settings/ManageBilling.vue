@@ -60,7 +60,11 @@
             </v-card-text>
           </v-card>
         </v-card-text>
-        <v-card-actions>
+        <v-card-actions
+          v-if="
+            !subscriptionLoading 
+          "
+        >
           <v-btn
             class="primary"
             @click="openSubscriptionModal"
@@ -463,11 +467,15 @@
         deletingPaymentMethod: false,
         updatingPaymentMethod: false,
         processingPaymentMethodId: null,
-        openMenuId: null, // Track which menu is currently open
-        currentAction: null, // Track which action is being performed (primary, backup, delete)
+        openMenuId: null,
+        currentAction: null,
         subscriptionPlans: [],
         subscriptionPlansLoading: false,
         billingHistoryFilter: 'current_month',
+        currentSubscription: null,
+        subscriptionLoading: false,
+        billingHistoryLoading: false,
+        billingHistory: [],
       };
     },
     mounted() {
@@ -711,13 +719,7 @@
         this.$refs.subscriptionModal.open();
       },
       handleSubscriptionChanged(subscriptionData) {
-        // Update current plan
-        this.currentPlan = subscriptionData.plan;
-
-        // You can add additional logic here like:
-        // - Refresh billing data
-        // - Update user permissions
-        // - Sync with backend
+        this.fetchCurrentSubscription();
 
         const obj = {
           message: `Plan updated to ${
@@ -751,6 +753,55 @@
           vm.subscriptionPlans = [];
         } finally {
           vm.subscriptionPlansLoading = false;
+        }
+      },
+      async fetchCurrentSubscription() {
+        const vm = this;
+        vm.subscriptionLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/subscriptions/${vm.storeId}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          const obj = {
+            message: 'Failed to load subscription',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.subscriptionLoading = false;
+        }
+      },
+      async fetchBillingHistory() {
+        const vm = this;
+        vm.billingHistoryLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/invoices/${vm.storeId}?range=${vm.billingHistoryFilter}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.billingHistory = Array.isArray(resp.data.data)
+              ? resp.data.data
+              : [];
+          } else {
+            vm.billingHistory = [];
+          }
+        } catch (error) {
+          const obj = {
+            message: 'Failed to load billing history',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.billingHistory = [];
+        } finally {
+          vm.billingHistoryLoading = false;
         }
       },
       async fetchPaymentMethods() {
