@@ -76,6 +76,10 @@ const newR = [
     component: () => import('@/views/Onboarding.vue'),
   },
   {
+    path: '/create-account',
+    component: () => import('@/views/store/AccountSetup.vue'),
+  },
+  {
     path: '/signin',
     component: () => import('@/views/SignIn.vue'),
   },
