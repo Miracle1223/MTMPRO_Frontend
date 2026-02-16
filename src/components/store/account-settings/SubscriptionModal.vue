@@ -484,8 +484,11 @@
 
           this.close();
         } catch (error) {
+          const errorMessage =
+            error.response?.data?.message ||
+            'Failed to update subscription. Please try again.';
           const obj = {
-            message: 'Failed to update subscription. Please try again.',
+            message: errorMessage,
             color: 'error',
           };
           this.$root.openSnackbar(obj);

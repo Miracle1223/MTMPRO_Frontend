@@ -34,7 +34,7 @@
       </span>
     </v-card-text>
     <v-card-text class="pt-3">
-      <div class="d-flex align-center mb-6">
+      <div class="d-flex flex-wrap align-center mb-6">
         <v-btn
           id="new-form"
           :block="$vuetify.breakpoint.xs"
@@ -47,11 +47,64 @@
           </v-icon>
           Invite User
         </v-btn>
-        <div class="grey--text ml-3 font-italic">
+        <div class="grey--text ml-3 font-italic mr-1">
           There {{ remainUsers === 1 && hasAvailableSeats ? 'is' : 'are' }}
           {{ !hasAvailableSeats ? 'no' : remainUsers }} available
           {{ remainUsers === 1 && hasAvailableSeats ? 'seat' : 'seats' }}
           remaining
+        </div>
+
+        <v-spacer></v-spacer>
+
+        <div v-if="!hasAvailableSeats && !editingSeats" class="mt-md-0 mt-2">
+          <v-btn
+            color="primary"
+            outlined
+            @click="handleBuyMoreSeats"
+            :disabled="subscriptionLoading || paymentMethodsLoading"
+          >
+            Buy More Seats
+          </v-btn>
+        </div>
+
+        <div v-if="editingSeats" class="mb-2 mb-sm-0">
+          <div class="d-flex align-center">
+            <v-text-field
+              v-model.number="newSeatsCount"
+              type="number"
+              :min="1"
+              outlined
+              dense
+              hide-details
+              placeholder="No. of seats"
+              style="max-width: 100px"
+              class="mr-2"
+            ></v-text-field>
+            <v-btn
+              small
+              color="primary"
+              @click="saveSeats"
+              :loading="updatingSeats"
+            >
+              Save
+            </v-btn>
+            <v-btn small text @click="cancelEditSeats" class="ml-1">
+              Cancel
+            </v-btn>
+          </div>
+          <div
+            v-if="
+              currentSubscription &&
+              currentSubscription.subscription.singleSeatPrice
+            "
+            class="grey--text text-caption mt-1"
+          >
+            ${{
+              (currentSubscription.subscription.singleSeatPrice / 100).toFixed(
+                2
+              )
+            }}/seat
+          </div>
         </div>
       </div>
       <v-tabs v-model="tabIndex">
@@ -154,7 +207,7 @@
 <script>
   import UserModal from '@/components/store/admin-settings/users/DialogManageUser';
   import InviteUser from '@/components/store/admin-settings/users/DialogInviteUser';
-  import { mapGetters } from 'vuex';
+  import { mapGetters, mapActions } from 'vuex';
   export default {
     components: {
       UserModal,
@@ -181,13 +234,23 @@
         access: null,
         curItem: null,
         tabIndex: 0,
+        currentSubscription: null,
+        subscriptionLoading: false,
+        paymentMethods: [],
+        paymentMethodsLoading: false,
+        editingSeats: false,
+        newSeatsCount: 0,
+        updatingSeats: false,
       };
     },
     mounted() {
       this.getStoreUsers();
       this.getInvitations();
+      this.fetchCurrentSubscription();
+      this.fetchPaymentMethods();
     },
     methods: {
+      ...mapActions(['setStore']),
       async getStoreUsers() {
         const vm = this;
         try {
@@ -304,6 +367,62 @@
       updateData() {
         this.getStoreUsers();
       },
+      async fetchCurrentSubscription() {
+        const vm = this;
+        vm.subscriptionLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/subscriptions/${vm.storeId}`
+          );
+
+          if (resp.data && resp.data.success === false) {
+            console.error('Subscription fetch failed:', resp.data.message);
+            vm.currentSubscription = null;
+            return;
+          }
+
+          if (resp.data && resp.data.data) {
+            vm.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+        } finally {
+          vm.subscriptionLoading = false;
+        }
+      },
+      async fetchPaymentMethods() {
+        const vm = this;
+        vm.paymentMethodsLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/payment-methods/${vm.storeId}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.paymentMethods = Array.isArray(resp.data.data)
+              ? resp.data.data
+              : [];
+          } else {
+            vm.paymentMethods = [];
+          }
+        } catch (error) {
+          console.error('Error fetching payment methods:', error);
+          vm.paymentMethods = [];
+        } finally {
+          vm.paymentMethodsLoading = false;
+        }
+      },
+      async refreshStoreData() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+          vm.setStore(resp.data);
+        } catch (error) {
+          return null;
+        }
+      },
       async handleActivate(user) {
         const vm = this;
         try {
@@ -325,6 +444,105 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      handleBuyMoreSeats() {
+        const vm = this;
+        const hasSubscription =
+          vm.currentSubscription && vm.currentSubscription.subscription;
+        const hasPaymentMethod =
+          vm.paymentMethods && vm.paymentMethods.length > 0;
+
+        if (!hasSubscription && !hasPaymentMethod) {
+          const obj = {
+            message:
+              'Please subscribe to a plan and add a payment method first from the billing section',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        if (!hasSubscription) {
+          const obj = {
+            message:
+              'Please subscribe to a plan first from the billing section',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        if (!hasPaymentMethod) {
+          const obj = {
+            message:
+              'Please add a payment method first from the billing section',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        vm.editingSeats = true;
+        vm.newSeatsCount = 1;
+      },
+      async saveSeats() {
+        const vm = this;
+
+        if (vm.newSeatsCount < 1) {
+          const obj = {
+            message: 'Seats should must be greater or equal to 1',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        vm.updatingSeats = true;
+
+        try {
+          const subscriptionId =
+            vm.currentSubscription.subscription?.stripeSubscriptionId;
+          const planId = vm.currentSubscription.subscription.metadata?.planId;
+
+          const resp = await vm.$http.put(
+            `/stripe/subscriptions/${subscriptionId}`,
+            {
+              planId: planId,
+              quantity: vm.newSeatsCount,
+            }
+          );
+
+          if (resp.data && resp.data.success === false) {
+            const obj = {
+              message: resp.data.message || 'Failed to update seats',
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+            return;
+          }
+
+          const obj = {
+            message: 'Seats updated successfully',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+
+          vm.editingSeats = false;
+          vm.refreshStoreData();
+          vm.fetchCurrentSubscription();
+        } catch (error) {
+          const obj = {
+            message: error.response?.data?.message || 'Failed to update seats',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.updatingSeats = false;
+        }
+      },
+      cancelEditSeats() {
+        this.editingSeats = false;
+        this.newSeatsCount = 0;
+      },
     },
     computed: {
       ...mapGetters(['storeId', 'store']),
@@ -342,7 +560,9 @@
         return this.store && this.store.permittedUsers;
       },
       remainUsers() {
-        return this.permittedUsers - this.users.length;
+        return (
+          this.permittedUsers - this.users.length - this.invitations.length
+        );
       },
       hasAvailableSeats() {
         return (
