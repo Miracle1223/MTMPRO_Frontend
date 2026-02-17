@@ -43,6 +43,7 @@
           <!-- Always show 1 template v-select; disable options that would be duplicate -->
           <v-select
             v-if="!isCompositeWithGarmentTypeData"
+            ref="templateSelect"
             v-model="templateId"
             :items="templateOptions"
             item-text="name"
@@ -53,7 +54,7 @@
             :disabled="
               loadingTemplates || !selectedForm || templateOptions.length === 0
             "
-            :menu-props="{ offsetY: true }"
+            :menu-props="{ offsetY: true, closeOnContentClick: true }"
             clearable
             class="mt-2"
             hide-details
@@ -107,7 +108,6 @@
       <v-divider />
       <v-card-actions class="px-4 pb-3 pt-2">
         <v-spacer />
-        <v-btn text @click="cancel">Cancel</v-btn>
         <v-btn
           color="primary"
           depressed
@@ -116,6 +116,7 @@
         >
           Add shortcut
         </v-btn>
+        <v-btn text @click="cancel">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -372,6 +373,9 @@
       selectTemplate(templateId) {
         if (this.isTemplateOptionDisabled(templateId)) return;
         this.templateId = templateId;
+        this.$nextTick(() => {
+          this.$refs.templateSelect?.blur();
+        });
       },
       isShortcutDuplicate() {
         const list = this.existingShortcuts || [];
