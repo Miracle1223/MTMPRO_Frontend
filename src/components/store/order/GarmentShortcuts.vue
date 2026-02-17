@@ -392,14 +392,46 @@
           this.loadingTemplateNames = false;
         }
       },
-      removeShortcut(item) {
+      async removeShortcut(item) {
         const idx = this.draggablePinnedGarments.findIndex((i) =>
           this.isSameShortcut(i, item)
         );
-        if (idx !== -1) {
+        if (idx === -1) return;
+
+        const hasServerId = item.id != null;
+        if (hasServerId) {
+          this.isSavingShortcuts = true;
+          try {
+            await this.$http.delete(
+              `/garment-shortcuts/${this.storeId}/${item.id}`
+            );
+            this.$root.openSnackbar({
+              message: 'Shortcut deleted successfully',
+              color: 'success',
+            });
+            this.draggablePinnedGarments.splice(idx, 1);
+            this.removeFromSnapshot(item);
+            // this.$emit('shortcut-added');
+          } catch (error) {
+            this.$root.openSnackbar({
+              message:
+                error.response?.data?.message || 'Failed to delete shortcut',
+              color: 'error',
+            });
+          } finally {
+            this.isSavingShortcuts = false;
+          }
+        } else {
           this.draggablePinnedGarments.splice(idx, 1);
           this.$emit('reorder', [...this.draggablePinnedGarments]);
         }
+      },
+      removeFromSnapshot(item) {
+        if (!this.snapshotWhenEditOpened) return;
+        const idx = this.snapshotWhenEditOpened.findIndex((s) =>
+          this.isSameShortcut(s, item)
+        );
+        if (idx !== -1) this.snapshotWhenEditOpened.splice(idx, 1);
       },
       openAddShortcutModal() {
         this.$refs.addGarmentShortcutModal?.open();
