@@ -15,8 +15,8 @@
         lg="8"
         class="d-flex align-center justify-center white"
       >
-        <div style="width: 100%; max-width: 550px; padding: 40px">
-          <div class="text-center mb-10">
+        <div style="width: 100%; max-width: 480px">
+          <!-- <div class="text-center mb-10">
             <img
               src="/favico.png"
               width="54"
@@ -24,7 +24,7 @@
               alt="Logo"
             />
             <v-card-text>Complete Your Profile</v-card-text>
-          </div>
+          </div> -->
 
           <v-expansion-panels v-model="panel" readonly>
             <v-expansion-panel>
