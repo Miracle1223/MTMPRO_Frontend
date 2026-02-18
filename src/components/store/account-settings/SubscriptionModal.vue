@@ -54,11 +54,32 @@
 
                 <!-- Plan Price -->
                 <div class="plan-pricing mt-6 mb-6">
-                  <span class="currency">$</span>
-                  <span class="price-amount">
-                    {{ getAnimatedTotal(plan.id) }}
-                  </span>
-                  <span class="period">/month</span>
+                  <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan.name)">
+                    <div
+                      style="
+                        text-decoration: line-through;
+                        color: #e57373;
+                        font-size: 24px;
+                        margin-bottom: 4px;
+                      "
+                    >
+                      ${{ getAnimatedTotal(plan.id) }}
+                    </div>
+                    <div>
+                      <span class="currency">$</span>
+                      <span class="price-amount">
+                        {{ getDiscountedTotal(plan.id) }}
+                      </span>
+                      <span class="period">/month</span>
+                    </div>
+                  </div>
+                  <div v-else>
+                    <span class="currency">$</span>
+                    <span class="price-amount">
+                      {{ getAnimatedTotal(plan.id) }}
+                    </span>
+                    <span class="period">/month</span>
+                  </div>
                 </div>
 
                 <!-- Plan Features - Based on Metadata -->
@@ -90,7 +111,9 @@
                           class="mt-0 pt-0 feature-switch"
                           hide-details
                           dense
-                          :disabled="isCurrentPlan(plan.id)"
+                          :disabled="
+                            isCurrentPlan(plan.id) || shouldDisableSwitch(plan)
+                          "
                           @change="animateTotal(plan.id)"
                         ></v-switch>
                         <span class="ml-2">Fabric Purchase Ordering</span>
@@ -114,7 +137,10 @@
                             class="mt-0 pt-0 feature-switch"
                             hide-details
                             dense
-                            :disabled="isCurrentPlan(plan.id)"
+                            :disabled="
+                              isCurrentPlan(plan.id) ||
+                              shouldDisableSwitch(plan)
+                            "
                             @change="onMultiLocationChange(plan.id)"
                           ></v-switch>
                           <span class="ml-2">Multi location (2)</span>
@@ -134,7 +160,9 @@
                           class="mt-0 pt-0 feature-switch"
                           hide-details
                           dense
-                          :disabled="isCurrentPlan(plan.id)"
+                          :disabled="
+                            isCurrentPlan(plan.id) || shouldDisableSwitch(plan)
+                          "
                           @change="onMultiLocationChange(plan.id)"
                         ></v-switch>
                         <span class="ml-2">Multi location (2)</span>
@@ -180,6 +208,12 @@
                   class="subscription-btn"
                   @click="subscribe(plan)"
                   :loading="subscribing === plan.id"
+                  :disabled="
+                    currentPlan &&
+                    !isCurrentPlanFreemium &&
+                    (plan.name.toLowerCase().includes('freemium') ||
+                      plan.name.toLowerCase().includes('free'))
+                  "
                 >
                   Subscribe to {{ plan.name || 'Plan' }}
                 </v-btn>
@@ -273,6 +307,42 @@
         planConfigs: {},
         animatedTotals: {},
       };
+    },
+    computed: {
+      isCurrentPlanFreemium() {
+        if (!this.currentPlan || !this.subscriptionPlans) return false;
+
+        const currentPlanObj = this.subscriptionPlans.find(
+          (p) => p.id === this.currentPlan
+        );
+        if (!currentPlanObj) return false;
+
+        const planNameLower = (currentPlanObj.name || '').toLowerCase();
+        return planNameLower.includes('freemium');
+      },
+
+      isFreemiumPlan() {
+        return (planName) => {
+          const planNameLower = (planName || '').toLowerCase();
+          return (
+            planNameLower.includes('freemium') || planNameLower.includes('free')
+          );
+        };
+      },
+
+      shouldDisableSwitch() {
+        return (plan) => {
+          return (
+            this.currentPlan &&
+            !this.isCurrentPlanFreemium &&
+            this.isFreemiumPlan(plan.name)
+          );
+        };
+      },
+
+      adminDiscount() {
+        return this.$store.getters.store?.adminDiscount || 0;
+      },
     },
     watch: {
       subscriptionPlans: {
@@ -387,6 +457,12 @@
 
       getAnimatedTotal(planId) {
         return this.animatedTotals[planId] || 0;
+      },
+
+      getDiscountedTotal(planId) {
+        const total = this.animatedTotals[planId] || 0;
+        const discount = this.adminDiscount;
+        return Math.max(0, total - discount).toFixed(2);
       },
 
       animateTotal(planId) {
@@ -575,6 +651,7 @@
   .concierge-card {
     background: #f8f9fa;
     border: 1px solid rgba(0, 0, 0, 0.08);
+    min-height: 300px;
   }
 
   .concierge-card:hover {

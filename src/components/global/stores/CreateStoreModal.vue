@@ -55,7 +55,21 @@
               <v-card width="600">
                 <v-card-title>Plan</v-card-title>
                 <v-card-text>
+                  <div
+                    v-if="editing && !hasSubscription && !plansLoading"
+                    class="text-center py-8"
+                  >
+                    <v-icon size="48" color="grey lighten-1" class="mb-4">
+                      mdi-alert-circle-outline
+                    </v-icon>
+                    <div class="text-h6 mb-2">No Subscription Found</div>
+                    <div class="text-body-2 grey--text">
+                      This store needs to subscribe to a plan from the billing
+                      section
+                    </div>
+                  </div>
                   <v-form
+                    v-else
                     ref="form"
                     autocomplete="off"
                     v-model="valid"
@@ -67,6 +81,7 @@
                       dense
                       class="mt-0 mb-6"
                       hide-details
+                      :disabled="editing"
                     >
                       <template v-slot:label>
                         <div>
@@ -89,13 +104,17 @@
 
                     <v-select
                       v-model="selectedTier"
-                      :items="tierOptions"
+                      :items="editing ? dynamicTierOptions : tierOptions"
                       label="Plan"
                       outlined
                       dense
+                      :readonly="editing"
+                      :disabled="editing"
+                      :loading="plansLoading"
                     ></v-select>
 
                     <v-menu
+                      v-if="form.isFreeTier"
                       ref="expiringDateMenu"
                       v-model="expiringDateMenu"
                       :close-on-content-click="false"
@@ -112,6 +131,7 @@
                           v-on="on"
                           clearable
                           outlined
+                          :disabled="editing"
                         ></v-text-field>
                       </template>
                       <v-date-picker
@@ -139,6 +159,15 @@
                       </v-date-picker>
                     </v-menu>
 
+                    <v-text-field
+                      v-else
+                      v-model="nextBillingDate"
+                      label="Next Billing"
+                      outlined
+                      readonly
+                      disabled
+                    ></v-text-field>
+
                     <v-row>
                       <v-col cols="6">
                         <v-text-field
@@ -146,6 +175,8 @@
                           type="number"
                           v-model="form.permittedUsers"
                           label="Paid User Seats"
+                          :readonly="editing"
+                          :disabled="editing"
                         ></v-text-field>
                       </v-col>
                       <v-col cols="6">
@@ -169,6 +200,7 @@
                       dense
                       hide-details
                       class="mt-0"
+                      :disabled="editing"
                     ></v-switch>
                     <v-switch
                       label="Multi-Store"
@@ -177,6 +209,7 @@
                       dense
                       hide-details
                       class="mt-0 mb-2"
+                      :disabled="editing"
                     ></v-switch>
                     <v-text-field
                       outlined
@@ -184,7 +217,7 @@
                       type="number"
                       v-model="form.permittedLocations"
                       label="Permitted Locations"
-                      :disabled="!form.isMultiStoreEnabled"
+                      :disabled="!form.isMultiStoreEnabled || editing"
                     ></v-text-field>
                   </v-form>
                 </v-card-text>
@@ -197,10 +230,21 @@
                   <v-text-field
                     outlined
                     type="number"
-                    v-model="form.adminDiscount"
+                    v-model.number="form.adminDiscount"
                     label="Administrative Discount"
                     prefix="$"
                     suffix="/month"
+                    :rules="[
+                      (v) => v >= 0 || 'Discount must be 0 or greater',
+                      (v) =>
+                        v === '' ||
+                        v === null ||
+                        !isNaN(v) ||
+                        'Must be a valid number',
+                    ]"
+                    min="0"
+                    step="0.01"
+                    @keypress="preventInvalidChars"
                   ></v-text-field>
                 </v-card-text>
               </v-card>
@@ -272,6 +316,7 @@
     props: {
       activator: String,
       manufacturers: { type: Array, default: () => [] },
+      subscriptionPlans: { type: Array, default: () => [] },
     },
     data() {
       return {
@@ -291,6 +336,10 @@
           { text: 'Premier', value: 'premier' },
           { text: 'Concierge', value: 'concierge' },
         ],
+        dynamicTierOptions: [],
+        plansLoading: false,
+        nextBillingDate: '',
+        hasSubscription: false,
       };
     },
     watch: {
@@ -303,8 +352,74 @@
       'form.isMultiStoreEnabled'(val) {
         if (!val) this.form.permittedLocations = 1;
       },
+      subscriptionPlans(newPlans) {
+        if (this.editing && newPlans && newPlans.length > 0) {
+          this.dynamicTierOptions = newPlans.map((plan) => ({
+            text: plan.name,
+            value: plan.name.toLowerCase(),
+          }));
+        }
+      },
     },
     methods: {
+      preventInvalidChars(event) {
+        const char = event.key;
+        if (char === 'e' || char === 'E' || char === '+' || char === '-') {
+          event.preventDefault();
+        }
+      },
+
+      async fetchStoreSubscription(storeId) {
+        try {
+          const resp = await this.$http.get(`/stripe/subscriptions/${storeId}`);
+
+          if (resp.data && resp.data.success === false) {
+            this.hasSubscription = false;
+            return;
+          }
+
+          if (resp.data?.data?.subscription) {
+            this.hasSubscription = true;
+            const sub = resp.data.data.subscription;
+            const ent = resp.data.data.entitlement;
+
+            const isFreemiumPlan =
+              sub.planName && sub.planName.toLowerCase().includes('freemium');
+            this.form.isFreeTier = isFreemiumPlan;
+
+            if (ent) {
+              this.form.permittedUsers =
+                ent.paidSeats || this.form.permittedUsers;
+              this.form.isPOEnabled = ent.fabricAddonEnabled || false;
+              this.form.isMultiStoreEnabled = ent.multiLocationEnabled || false;
+              this.form.permittedLocations = ent.paidLocations || 1;
+            }
+
+            if (sub.currentPeriodEnd) {
+              const date = new Date(sub.currentPeriodEnd);
+              const month = String(date.getMonth() + 1).padStart(2, '0');
+              const day = String(date.getDate()).padStart(2, '0');
+              const year = date.getFullYear();
+
+              if (isFreemiumPlan) {
+                this.form.expirationDate = `${month}/${day}/${year}`;
+              } else {
+                this.nextBillingDate = `${month}/${day}/${year}`;
+              }
+            }
+
+            if (sub.planName) {
+              this.selectedTier = sub.planName.toLowerCase();
+            }
+          } else {
+            this.hasSubscription = false;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+          this.hasSubscription = false;
+        }
+      },
+
       applyTierLogic(tier) {
         this.form.isGalleryEnabled = true;
         this.form.isLinkedEnabled = true;
@@ -328,13 +443,30 @@
         }
       },
 
-      open(editingManu) {
+      async open(editingManu) {
+        this.isOpen = true;
+
         if (editingManu) {
           this.editing = true;
           this.form = { ...DEFAULT_FORM, ...editingManu };
-          this.selectedTier = editingManu.isReviewProcess
-            ? 'premier'
-            : 'business';
+
+          if (this.subscriptionPlans && this.subscriptionPlans.length > 0) {
+            this.dynamicTierOptions = this.subscriptionPlans.map((plan) => ({
+              text: plan.name,
+              value: plan.name.toLowerCase(),
+            }));
+          }
+
+          this.plansLoading = true;
+          this.fetchStoreSubscription(editingManu.id).finally(() => {
+            this.plansLoading = false;
+          });
+
+          if (!this.selectedTier) {
+            this.selectedTier = editingManu.isReviewProcess
+              ? 'premier'
+              : 'business';
+          }
 
           if (this.form.expirationDate) {
             const [m, d, y] = this.form.expirationDate.split('/');
@@ -344,6 +476,7 @@
           this.editing = false;
           this.form = { ...DEFAULT_FORM };
           this.selectedTier = 'business';
+          this.nextBillingDate = '';
 
           const expiration = new Date();
           expiration.setDate(expiration.getDate() + 31);
@@ -351,7 +484,6 @@
 
           if (this.$refs.form) this.$refs.form.resetValidation();
         }
-        this.isOpen = true;
       },
 
       closeModal() {
@@ -365,13 +497,22 @@
       },
 
       async createStore() {
-        if (!this.$refs.form.validate()) return;
+        if (!this.$refs.form || !this.$refs.form.validate()) return;
+
+        if (this.form.adminDiscount < 0 || isNaN(this.form.adminDiscount)) {
+          return;
+        }
+
         this.crudStore = true;
         try {
           const payload = {
             ...this.form,
             permittedUsers: Number(this.form.permittedUsers),
             permittedLocations: Number(this.form.permittedLocations),
+            adminDiscount:
+              this.form.adminDiscount === '' || this.form.adminDiscount === null
+                ? 0
+                : Number(this.form.adminDiscount),
           };
           const resp = await this.$http.post('/stores', payload);
           this.$root.openSnackbar({
@@ -391,7 +532,15 @@
       },
 
       async saveStore() {
-        if (!this.$refs.form.validate()) return;
+        if (this.$refs.form && !this.$refs.form.validate()) return;
+
+        if (this.form.adminDiscount < 0 || isNaN(this.form.adminDiscount)) {
+          this.$root.openSnackbar({
+            message: 'Administrative discount must be 0 or greater',
+            color: 'error',
+          });
+          return;
+        }
         this.crudStore = true;
         try {
           const payload = {
@@ -399,6 +548,10 @@
             permittedUsers: Number(this.form.permittedUsers),
             permittedLocations: Number(this.form.permittedLocations),
             expirationDate: this.form.expirationDate || null,
+            adminDiscount:
+              this.form.adminDiscount === '' || this.form.adminDiscount === null
+                ? 0
+                : Number(this.form.adminDiscount),
           };
           const resp = await this.$http.patch('/stores', payload);
           this.$root.openSnackbar({

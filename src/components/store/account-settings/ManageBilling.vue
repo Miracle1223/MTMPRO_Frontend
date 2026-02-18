@@ -115,6 +115,47 @@
                         currentSubscription?.subscription?.currentPeriodStart
                       )
                     }}
+                    <span
+                      v-if="
+                        currentSubscription?.subscription?.nextRenewalBreakdown
+                      "
+                    >
+                      (
+                      <template
+                        v-if="
+                          currentSubscription.subscription.nextRenewalBreakdown
+                            .subtotal !==
+                          currentSubscription.subscription.nextRenewalBreakdown
+                            .total
+                        "
+                      >
+                        <span
+                          style="text-decoration: line-through; color: #d32f2f"
+                        >
+                          ${{
+                            formatAmount(
+                              currentSubscription.subscription
+                                .nextRenewalBreakdown.subtotal
+                            )
+                          }}
+                        </span>
+                        / ${{
+                          formatAmount(
+                            currentSubscription.subscription
+                              .nextRenewalBreakdown.total
+                          )
+                        }}
+                      </template>
+                      <template v-else>
+                        ${{
+                          formatAmount(
+                            currentSubscription.subscription
+                              .nextRenewalBreakdown.total
+                          )
+                        }}
+                      </template>
+                      )
+                    </span>
                   </div>
                 </v-card-text>
               </v-card>
@@ -474,7 +515,7 @@
       <div class="mt-4">
         <div class="d-flex align-center mb-2">
           <div class="legend active mr-2"></div>
-          <div>Active Customers {{ activeUsersCount }}</div>
+          <div class="mr-2">Active Customers {{ activeUsersCount }}</div>
           <div>Total Customers {{ totalUsersCount }}</div>
         </div>
         <div class="d-flex align-center mb-2">
@@ -853,6 +894,7 @@
       },
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
+        this.fetchBillingHistory();
 
         const obj = {
           message: `Plan updated to ${

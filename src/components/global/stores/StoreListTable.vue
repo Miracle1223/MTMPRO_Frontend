@@ -127,6 +127,7 @@
         <create-store-modal
           :editingManu="editingManu"
           :manufacturers="manufacturers"
+          :subscription-plans="subscriptionPlans"
           @storeCreated="addStore"
           @storeUpdated="storeUpdated"
           ref="modal"
@@ -169,6 +170,7 @@
         tab: 'active',
         manufacturers: [],
         manufacturer: null,
+        subscriptionPlans: [],
       };
     },
     computed: {
@@ -191,6 +193,7 @@
         vm.stores = resp.data;
 
         vm.getManufacturers();
+        vm.fetchSubscriptionPlans();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -213,6 +216,15 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchSubscriptionPlans() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/stripe/subscription-plans');
+          vm.subscriptionPlans = resp.data?.data || [];
+        } catch (error) {
+          console.error('Error fetching subscription plans:', error);
         }
       },
       getDateRange(dateValues) {
