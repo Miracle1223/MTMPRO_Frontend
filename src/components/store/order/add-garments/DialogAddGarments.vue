@@ -35,7 +35,7 @@
         <v-tab-item value="new">
           <v-card
             flat
-            style="max-height: calc(100vh - 118px)"
+            style="max-height: calc(100vh - 142px)"
             class="scrollable custom-scroll"
           >
             <v-card-text class="px-8 pt-2">
