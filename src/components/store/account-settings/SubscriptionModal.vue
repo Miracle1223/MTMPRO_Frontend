@@ -514,7 +514,11 @@
           }
 
           // Fabric addon - get price from addonPricing
-          if (config.fabricAddonEnabled && plan.metadata.addonPricing) {
+          if (
+            config.fabricAddonEnabled &&
+            plan.metadata.addonPricing &&
+            plan.metadata.fabric_addon !== 'true'
+          ) {
             const fabricAddonPrice = this.formatAmount(
               plan.metadata.addonPricing.amount
             );

@@ -67,7 +67,7 @@
           </v-btn>
         </div>
 
-        <div v-if="editingSeats" class="mb-2 mb-sm-0">
+        <div v-if="editingSeats" class="my-2">
           <div class="d-flex align-center">
             <v-text-field
               v-model.number="newSeatsCount"
