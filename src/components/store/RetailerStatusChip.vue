@@ -11,7 +11,6 @@
     <v-menu
       v-if="canEditStatus"
       offset-y
-      eager
       content-class="elevation-3"
       transition="slide-y-transition"
       nudge-left="8"
