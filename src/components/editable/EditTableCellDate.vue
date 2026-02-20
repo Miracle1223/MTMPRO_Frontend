@@ -1,7 +1,7 @@
 <template>
   <div style="height: 100%" class="editCellWrapper" ref="updateDiv">
-    <div class="editCellActive" :class="item[activeKeyName] ? '' : 'd-none'">
-      <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
+    <!-- Edit mode: lazy-mounted — v-date-picker only exists when this row is being edited -->
+    <div v-if="item[activeKeyName]" class="editCellActive">
       <v-menu
         ref="dateMenu"
         v-model="dateMenu"
@@ -35,18 +35,17 @@
           color="accent"
           no-title
           class="pb-3"
-          @input="$refs.updateDiv.focus()"
+          @input="onDatePicked"
         ></v-date-picker>
-        <!-- :min="new Date().toISOString().slice(0, 10)" -->
       </v-menu>
     </div>
+    <!-- Display mode: plain text — no DateSpan, no Vuex subscriptions, no computed chain -->
     <div
+      v-else
       class="d-flex flex-row align-center editCellInactive"
       @click="toggleEditInput"
-      :style="{ display: !item[activeKeyName] ? '' : 'none!important' }"
     >
-      <!-- <div>{{ item[keyName] | normalDate1 }}</div> -->
-      <date-span :date="item[keyName]" />
+      <span>{{ item[keyName] }}</span>
       <v-icon size="15" class="ml-auto editPencilIcon" color="grey lighten-1">
         mdi-pencil
       </v-icon>
@@ -56,16 +55,10 @@
 
 <script>
   import mixin from '@/utils/mixin';
-  import { filters } from '@/utils/filters';
-  import DateSpan from '../utility/DateSpan.vue';
 
   export default {
     name: 'EditDesignSingleLineTextField',
-    components: {
-      DateSpan,
-    },
     mixins: [mixin],
-    filters,
     props: {
       item: {
         type: Object,
@@ -79,6 +72,13 @@
         type: String,
         default: '',
       },
+      // The resolved date format from the store/user preference (US, EU, ISO, GLYPH).
+      // Used by formatDate1 to correctly parse the display string back to YYYY-MM-DD
+      // for the v-date-picker, since each format has a different field order.
+      dateFormat: {
+        type: String,
+        default: 'US',
+      },
     },
     data() {
       return {
@@ -87,40 +87,79 @@
         defaultFormatDate: '',
       };
     },
-    mounted() {},
     watch: {
+      // Handles "click outside menu" — auto-saves and exits edit mode
       dateMenu(val) {
         if (!val) {
           this.toggleEditInput();
         }
       },
-      defaultFormatDate(value) {
-        this.dateValue = this.formatDate(value);
-      },
     },
     methods: {
+      // Called by v-date-picker @input — replaces the defaultFormatDate watcher
+      onDatePicked(isoDate) {
+        this.dateValue = this.formatDate(isoDate);
+        this.$refs.updateDiv.focus();
+      },
+      // ISO YYYY-MM-DD → display M/D/YY
       formatDate(date) {
         if (!date) return null;
         const [year, month, day] = date.split('-');
         return `${+month}/${+day}/${year.substr(-2)}`;
       },
+      // Any display format or Date object → ISO YYYY-MM-DD (for v-date-picker v-model).
+      // Must handle whatever the backend sends: US (MM/DD/YYYY), EU (DD/MM/YYYY),
+      // ISO (YYYY-MM-DD or with T timestamp), GLYPH (yyyy年mm月dd日), or a Date object.
       formatDate1(date) {
         if (!date) return null;
+
+        // Date object → extract parts directly (unambiguous)
         if (date instanceof Date) {
+          const yyyy = date.getFullYear();
           const mm = String(date.getMonth() + 1).padStart(2, '0');
           const dd = String(date.getDate()).padStart(2, '0');
-          const yyyy = date.getFullYear();
-          date = `${mm}/${dd}/${yyyy}`; // e.g., "06/26/2025"
+          return `${yyyy}-${mm}-${dd}`;
         }
-        let [month, day, year] = date.split('/');
-        if (month.length == 1) {
-          month = '0' + month;
+
+        const str = String(date).trim();
+
+        // ISO / timestamp: YYYY-MM-DD[T...] — already in the right base format
+        if (/^\d{4}-\d{1,2}-\d{1,2}/.test(str)) {
+          return str.slice(0, 10);
         }
-        if (day.length == 1) {
-          day = '0' + day;
+
+        // GLYPH: e.g. "2026年02月15日"
+        const glyphMatch = str.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+        if (glyphMatch) {
+          const [, yyyy, mm, dd] = glyphMatch;
+          return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
         }
-        return `${year}-${month}-${day}`;
+
+        // Slash-separated: MM/DD/YYYY (US), DD/MM/YYYY (EU), or MM/DD/YY
+        const parts = str.split('/');
+        if (parts.length !== 3) return null;
+
+        let [a, b, c] = parts;
+        // Expand 2-digit year
+        if (c.length === 2) c = '20' + c;
+        if (c.length !== 4) return null;
+
+        const fmt = this.dateFormat || 'US';
+        let month, day;
+
+        if (fmt === 'EU' || fmt === 'European') {
+          // DD/MM/YYYY
+          day = a.padStart(2, '0');
+          month = b.padStart(2, '0');
+        } else {
+          // US (default): MM/DD/YYYY
+          month = a.padStart(2, '0');
+          day = b.padStart(2, '0');
+        }
+
+        return `${c}-${month}-${day}`;
       },
+      // M/D/YY → MM/DD/20YY (emit format)
       formatDate2(date) {
         if (!date) return null;
         let [month, day, year] = date.split('/');
@@ -132,16 +171,34 @@
         }
         return `${month}/${day}/20${year}`;
       },
+      // ISO YYYY-MM-DD → the store's display format (matches what the backend produces)
+      toDisplayFormat(isoDate) {
+        if (!isoDate) return null;
+        const [yyyy, mm, dd] = isoDate.split('-');
+        const fmt = this.dateFormat || 'US';
+        if (fmt === 'EU' || fmt === 'European') return `${dd}/${mm}/${yyyy}`;
+        if (fmt === 'ISO') return isoDate;
+        if (fmt === 'GLYPH' || fmt === 'LOCALIZEDGLYPH')
+          return `${yyyy}年${mm}月${dd}日`;
+        return `${mm}/${dd}/${yyyy}`; // US default
+      },
       toggleEditInput() {
         this.item[this.activeKeyName] = !this.item[this.activeKeyName];
         if (!this.item[this.activeKeyName]) {
-          if (this.item[this.keyName] != this.formatDate2(this.dateValue)) {
-            this.item[this.keyName] = this.formatDate2(this.dateValue);
+          // Compare using ISO so format differences don't cause false "changed" detection
+          const originalIso = this.formatDate1(this.item[this.keyName]);
+          if (originalIso !== this.defaultFormatDate) {
+            // Update local display in the store's own format — not always US
+            this.item[this.keyName] = this.toDisplayFormat(
+              this.defaultFormatDate
+            );
+            // Backend receives MM/DD/YYYY (what the save endpoints expect)
             this.$emit('updated', this.item, this.formatDate2(this.dateValue));
           }
         } else {
-          // this.dateValue = this.item[this.keyName];
+          // Entering edit mode — init picker value and display value in one step
           this.defaultFormatDate = this.formatDate1(this.item[this.keyName]);
+          this.dateValue = this.formatDate(this.defaultFormatDate);
           this.dateMenu = true;
         }
       },
