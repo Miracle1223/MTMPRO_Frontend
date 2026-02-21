@@ -12,7 +12,7 @@
         mini-variant-width="62"
         width="162"
         :permanent="$vuetify.breakpoint.mdAndUp"
-        style="z-index: 10"
+        style="z-index: 7"
         class="secondary menu-min-width custom-scroll"
         dark
       >
