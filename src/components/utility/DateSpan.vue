@@ -100,36 +100,33 @@
       DATE_FORMATS() {
         return DATE_FORMATS;
       },
+      // ✅ Create Date object ONCE and reuse it
+      parsedDate() {
+        return new Date(this.date);
+      },
       year() {
-        const date = new Date(this.date);
         const dateStr = this.fullYear
-          ? date.getFullYear()
-          : date.getFullYear().toString().slice(-2).padStart(2, '0');
+          ? this.parsedDate.getFullYear()
+          : this.parsedDate.getFullYear().toString().slice(-2).padStart(2, '0');
         return dateStr;
       },
       yearFull() {
-        const date = new Date(this.date);
-        return date.getFullYear();
+        return this.parsedDate.getFullYear();
       },
       month() {
-        const date = new Date(this.date);
-        return String(date.getMonth() + 1).padStart(2, '0');
+        return String(this.parsedDate.getMonth() + 1).padStart(2, '0');
       },
       day() {
-        const date = new Date(this.date);
-        return String(date.getDate()).padStart(2, '0');
+        return String(this.parsedDate.getDate()).padStart(2, '0');
       },
       hour() {
-        const date = new Date(this.date);
-        return String(date.getHours()).padStart(2, '0');
+        return String(this.parsedDate.getHours()).padStart(2, '0');
       },
       minute() {
-        const date = new Date(this.date);
-        return String(date.getMinutes()).padStart(2, '0');
+        return String(this.parsedDate.getMinutes()).padStart(2, '0');
       },
       ampm() {
-        const date = new Date(this.date);
-        return date.getHours() >= 12 ? 'PM' : 'AM';
+        return this.parsedDate.getHours() >= 12 ? 'PM' : 'AM';
       },
     },
   };

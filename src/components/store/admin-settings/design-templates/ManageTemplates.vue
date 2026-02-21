@@ -364,6 +364,9 @@
               const fieldId = el.field.id;
               el.field['selected'] = el.value;
               el.field['isReadonlyField'] = el.isReadonlyField;
+              el.field['writeInContent'] = el.writeInContent || '';
+              el.field['isWriteInContentField'] =
+                el.isWriteInContentField || false;
               el.field.mid = el.id;
               el.field['templateDetail'] = el.templateDetail;
 
@@ -378,12 +381,22 @@
               if (mapel.inputType === 'MULTI_SELECT') {
                 const selArray = mapel.selected?.split(',') || [];
                 let selectedArray = [];
+                let wrData = [];
+                try {
+                  wrData = JSON.parse(mapel.writeInContent) || [];
+                } catch (e) {
+                  wrData = [];
+                }
                 mapel.options.forEach((optionsel, i) => {
                   const valFound = selArray.find(
                     (str) => str == optionsel.value || str == optionsel.id
                   );
                   if (valFound) {
                     selectedArray.push(optionsel.id);
+                  }
+                  const wrItem = wrData.find((w) => w.oId === optionsel.id);
+                  if (wrItem) {
+                    optionsel.writeInContent = wrItem.writeInContent;
                   }
                 });
                 mapel['selected'] = selectedArray;
@@ -399,6 +412,23 @@
                   }
                 });
                 mapel['selected'] = selectedArray[0];
+                if (selectedArray.length > 0 && mapel.writeInContent) {
+                  const selectedOption = mapel.options.find(
+                    (option) => option.id === selectedArray[0]
+                  );
+                  if (selectedOption) {
+                    selectedOption.writeInContent = mapel.writeInContent;
+                  }
+                }
+              } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
+                if (mapel.writeInContent && mapel.selected) {
+                  const selectedOption = mapel.libraryOptions?.find(
+                    (option) => option.id == mapel.selected
+                  );
+                  if (selectedOption) {
+                    selectedOption.writeInContent = mapel.writeInContent;
+                  }
+                }
               }
               return mapel;
             });

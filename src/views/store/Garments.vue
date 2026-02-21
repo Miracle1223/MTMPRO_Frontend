@@ -679,6 +679,7 @@
             hide-default-footer
             :height="tableResponsiveHeight"
             v-model="selectedGarments"
+            item-key="id"
             class="status-check custom-scroll"
             loading-text="Loading garments..."
             disable-pagination
@@ -691,7 +692,7 @@
             :server-items-length="total"
             no-data-text="No Data"
             :item-class="itemRowBackground"
-            :loading="isLoading"
+            :loading="isLoading && !isScrollLoading"
           >
             <template v-slot:header.data-table-select="{ props }">
               <v-simple-checkbox
@@ -758,7 +759,7 @@
             </template>
             <!-- Date -->
             <template v-slot:[`item.created`]="{ item }">
-              <date-span :date="item.created" />
+              <span>{{ item.createdDateFormatted }}</span>
             </template>
             <!-- Sales Rep -->
             <template v-slot:[`item.createdBy`]="{ item }">
@@ -788,53 +789,28 @@
               <div class="d-flex align-center">
                 <v-menu
                   v-if="item.customerObj"
-                  right
-                  offset-x
-                  transition="slide-y-reverse-transition"
-                  nudge-top="4"
-                  min-width="300"
-                  close-on-click
-                  :close-on-content-click="false"
                   v-model="item.showCustomerPreviewCard"
+                  offset-x
+                  open-on-hover
+                  :close-on-content-click="false"
+                  transition="slide-x-transition"
                 >
-                  <template v-slot:activator="{ on: onMenu }">
-                    <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
-                        >mdi-account-circle</v-icon
-                      > -->
-                    <!-- show preview on hover -->
-                    <div
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      v-on="onMenu"
-                      class="customer-name"
-                    >
+                  <template v-slot:activator="{ on, attrs }">
+                    <span v-on="on" v-bind="attrs" class="customer-name">
                       <router-link
-                        v-if="item.customerObj"
+                        class="hover-link"
                         :to="
                           '/customers/' + item.customerObj.id + '?tab=orders'
                         "
                       >
                         {{ item.customer }}
                       </router-link>
-                      <span v-else>{{ item.customer }}</span>
-                    </div>
-                    <!-- else smAndDown do not show on hover -->
-                    <div v-else class="customer-name">
-                      <router-link
-                        v-if="item.customerObj"
-                        class="hover-links"
-                        :to="
-                          '/customers/' + item.customerObj.id + '?tab=orders'
-                        "
-                      >
-                        {{ item.customer }}
-                      </router-link>
-                      <span v-else>{{ item.customer }}</span>
-                    </div>
+                    </span>
                   </template>
                   <customer-preview-card
+                    v-if="item.showCustomerPreviewCard"
                     :customer="item.customerObj"
                     :tags="tags"
-                    @close="item.showCustomerPreviewCard = false"
                   />
                 </v-menu>
                 <span v-else class="customer-name">{{ item.customer }}</span>
@@ -926,7 +902,6 @@
                   @prompt="handleStatusChange"
                   @prompt-cancelled="handleCancelGarment"
                 />
-                <!-- Need By and Status Icons -->
                 <StatusIcons :garment="item" />
               </div>
             </template>
@@ -935,10 +910,10 @@
               <EditTableCellDate
                 :item="item"
                 @updated="updateGarmentExpectedBy"
-                keyName="expectedBy"
+                keyName="expectedByFormatted"
                 activeKeyName="editExpectedByActive"
+                :dateFormat="resolvedDateFormat"
               />
-              <!-- <date-span :date="item.expectedBy" /> -->
             </template>
             <template v-slot:[`item.retNeedByDate`]="{ item }">
               <EditTableCellDate
@@ -946,15 +921,16 @@
                 @updated="updateRetNeedByDate"
                 keyName="retNeedByDate"
                 activeKeyName="editRetNeedByDateActive"
+                :dateFormat="resolvedDateFormat"
               />
             </template>
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <template v-if="isTimerStatus(item)">
                 <div v-if="item.isExpired" class="expired-day">
-                  {{ diffDate(item.status_date) }}
+                  {{ item.statusDelta }}
                 </div>
-                <div v-else>{{ diffDate(item.status_date) }}</div>
+                <div v-else>{{ item.statusDelta }}</div>
               </template>
             </template>
             <template v-slot:[`item.mfrRef`]="{ item }">
@@ -979,6 +955,7 @@
                 @updated="updateGarmentOrderConfirmDate"
                 keyName="orderConfirmDate"
                 activeKeyName="editOcDateActive"
+                :dateFormat="resolvedDateFormat"
               />
             </template>
             <template v-slot:[`item.estShippingDate`]="{ item }">
@@ -987,6 +964,7 @@
                 @updated="updateGarmentEstShippingDate"
                 keyName="estShippingDate"
                 activeKeyName="editEstShippingDateActive"
+                :dateFormat="resolvedDateFormat"
               />
             </template>
             <template v-slot:[`item.action`]="{ item }">
@@ -1009,7 +987,6 @@
                 </template>
                 <v-card>
                   <v-list dense class="padded">
-                    <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
                     >
@@ -1086,24 +1063,35 @@
                   Status Label
                 </v-chip>
               </template> -->
+
+            <!-- Infinite Scroll Trigger - INSIDE table body -->
+            <template
+              v-if="!lookupMode && garments.length < total"
+              v-slot:body.append
+            >
+              <tr ref="scrollSentinel">
+                <td :colspan="filteredHeaders.length" class="text-center pa-3">
+                  <v-progress-circular
+                    v-if="isScrollLoading"
+                    indeterminate
+                    color="primary"
+                    :size="24"
+                    :width="2"
+                  ></v-progress-circular>
+                  <span v-else class="grey--text caption">
+                    Scroll for more...
+                  </span>
+                </td>
+              </tr>
+            </template>
           </v-data-table>
 
-          <!-- Load More Button -->
+          <!-- Status indicator outside table -->
           <div
-            v-if="!lookupMode && orders.length < total"
-            class="text-center py-4"
+            v-if="!lookupMode && garments.length < total && isScrollLoading"
+            class="text-center py-2 grey--text caption"
           >
-            <v-btn
-              color="primary"
-              :loading="isLoading"
-              :disabled="isLoading"
-              @click="fetchAllOrders(true)"
-              outlined
-              large
-            >
-              <v-icon left>mdi-arrow-down</v-icon>
-              Load More ({{ orders.length }} of {{ total }})
-            </v-btn>
+            Loading more garments... ({{ garments.length }} of {{ total }})
           </div>
 
           <div
@@ -1266,6 +1254,11 @@
     },
     filters,
     async created() {
+      // Block the options watcher before any await so Vuetify's data-table
+      // mounting (which fires update:options) doesn't trigger fetchAllOrders()
+      // before column settings have loaded.
+      this.initingOptions = true;
+
       this.importantStatuses = this.importantStatuses.filter((status) => {
         if (status === 'Fabric Ordered' && !this.isPOEnabled) {
           return false;
@@ -1286,15 +1279,18 @@
         await this.fetchStore();
         await this.fetchStoreStatuses(this.storeId);
 
-        // Priority 2: Filter data needed for UI (PARALLEL)
-        // Use Promise.allSettled to continue even if some fail
+        // Priority 2: Filter data + column settings (PARALLEL)
+        // getColumnSetting is included here so column order/visibility is
+        // resolved before the first fetchAllOrders() call — eliminating the
+        // 1-2s visual column reorder that occurred when it loaded after data.
         const filterResults = await Promise.allSettled([
           this.fetchStatuses(),
-          this.getGarmentTypes(), // Now uses /garment-types/names
-          this.getManufacturers(), // Now uses /manufacturers/with-shows
+          this.getGarmentTypes(),
+          this.getManufacturers(),
           this.fetchSelectedFabricSources(),
           this.fetchStoreTags(),
           this.getStoreLocations(),
+          this.getColumnSetting(this.$auth.user.sub),
         ]);
 
         // Log any failures but don't block the page
@@ -1307,6 +1303,7 @@
               'fabric sources',
               'tags',
               'locations',
+              'column settings',
             ];
             console.error(
               `Failed to load ${filterNames[index]}:`,
@@ -1315,13 +1312,17 @@
           }
         });
 
+        // Column settings are now loaded — unblock watchers and trigger the
+        // initial data fetch once, explicitly.
+        this.initingOptions = false;
+        this.fetchAllOrders();
+
         // Priority 3: User-specific data (PARALLEL, NON-BLOCKING)
         this.$nextTick(() => {
           Promise.allSettled([
             this.getStoreUsers(),
             this.fetchManufacturerFabricSources(),
             this.getSavedFilters(this.$auth.user.sub),
-            this.getColumnSetting(this.$auth.user.sub),
           ]).then((results) => {
             results.forEach((result, index) => {
               if (result.status === 'rejected') {
@@ -1329,7 +1330,6 @@
                   'users',
                   'manufacturer fabric sources',
                   'saved filters',
-                  'column settings',
                 ];
                 console.warn(`Failed to load ${names[index]}:`, result.reason);
               }
@@ -1342,6 +1342,7 @@
         }
       } catch (error) {
         // Only critical failures (fetchStore) reach here
+        this.initingOptions = false;
         this.$notify({
           type: 'error',
           title: 'Failed to Load Page',
@@ -1351,15 +1352,24 @@
       }
     },
     mounted() {
-      // COMMENTED OUT: Infinite scroll - replaced with Load More button
-      // const wrapper = this.$refs.dataTable.$el.children[0];
-      // wrapper.addEventListener('scroll', this.onScroll);
+      this.$nextTick(() => {
+        const wrapper = this.$refs.dataTable?.$el?.children[0];
+        if (wrapper) {
+          wrapper.addEventListener('scroll', this._onTableScroll);
+        }
+      });
     },
     beforeDestroy() {
+      const wrapper = this.$refs.dataTable?.$el?.children[0];
+      if (wrapper) {
+        wrapper.removeEventListener('scroll', this._onTableScroll);
+      }
+
       // Cancel any pending API requests when component is destroyed
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Component destroyed');
       }
+
       // Clear debounce timer
       if (this.debounceTimer) {
         clearTimeout(this.debounceTimer);
@@ -1495,7 +1505,6 @@
             action: true, // always last, hidden from column picker
           },
         ],
-        orders: [],
         garments: [],
         users: [],
         search: '',
@@ -1575,6 +1584,9 @@
         totalCount: 0,
         isLoading: false,
         bAppend: false,
+        isScrollLoading: false,
+        fetchGeneration: 0,
+        loadedIds: new Set(),
         initingOptions: false,
         curGarmentStatusList: null,
         curFilter: null,
@@ -1625,9 +1637,7 @@
     },
     watch: {
       options(v) {
-        if (this.initingOptions) {
-          return;
-        }
+        if (this.initingOptions || this._suppressOptions) return;
         this.fetchAllOrders();
       },
       selectedStatuses() {
@@ -1720,41 +1730,11 @@
         if (!this.columnSetting || !this.columnSetting.length) {
           return;
         }
+        // Sync show flags — filteredHeaders computed handles ordering
         this.headers.forEach((el) => {
           if (el.action) return;
           el.show = this.columnSetting.some((id) => el.id == id);
         });
-
-        // Reorder headers array to match saved columnSetting order
-        const orderMap = new Map();
-        this.columnSetting.forEach((id, index) => {
-          orderMap.set(id, index);
-        });
-
-        const savedHeaders = [];
-        const unsavedHeaders = [];
-
-        this.headers.forEach((header) => {
-          if (header.action) return;
-          if (orderMap.has(header.id)) {
-            savedHeaders.push({ header, order: orderMap.get(header.id) });
-          } else {
-            unsavedHeaders.push(header);
-          }
-        });
-
-        savedHeaders.sort((a, b) => a.order - b.order);
-
-        // Reorder headers array: saved headers in order, then unsaved, then action columns
-        const actionHeaders = this.headers.filter((el) => el.action);
-        const reorderedHeaders = [
-          ...savedHeaders.map((item) => item.header),
-          ...unsavedHeaders,
-          ...actionHeaders,
-        ];
-
-        // Update headers array
-        this.headers.splice(0, this.headers.length, ...reorderedHeaders);
 
         this.$refs.garmentColumns.updateColumns();
       },
@@ -1770,7 +1750,19 @@
         'columnSetting',
         'hasAllStatuses',
         'storeStatuses',
+        'storeDateFormat',
       ]),
+      ...mapGetters({
+        datePreference: 'internationalUserSettings/datePreference',
+      }),
+      // Resolve the effective date format for the current user.
+      // Manufacturer admin/rep users have a personal preference that overrides the store setting.
+      resolvedDateFormat() {
+        const isManuf = this.$auth.isManufAdmin || this.$auth.isManufRep;
+        return isManuf && this.datePreference
+          ? this.datePreference
+          : this.storeDateFormat;
+      },
       isPortalGarmentSelected() {
         return this.selectedGarments.some((el) => {
           return this.isPortalStatusGarment(el);
@@ -1967,9 +1959,6 @@
         if (this.extraOptions.tagId) {
           count++;
         }
-        if (this.extraOptions.tagId) {
-          count++;
-        }
         if (this.extraOptions.locationId) {
           count++;
         }
@@ -2055,6 +2044,21 @@
           return null;
         }
       },
+      // Initialize all UI state flags on a garment object BEFORE it enters the reactive array.
+      // Vue 2 only tracks properties that exist at observation time — adding them here ensures
+      // EditTableCellText/Date toggles are reactive without needing $set on every click.
+      initGarmentUIFlags(g) {
+        g.editMfrRefActive = false;
+        g.editOcNumberActive = false;
+        g.editOcDateActive = false;
+        g.editEstShippingDateActive = false;
+        g.editExpectedByActive = false;
+        g.editRetNeedByDateActive = false;
+        g.showCustomerPreviewCard = false;
+        if (!g.customerObj) {
+          g.customerObj = g.order?.customer || null;
+        }
+      },
       itemRowBackground(item) {
         return item.isExpired ? 'red-bg' : '';
       },
@@ -2079,6 +2083,9 @@
         this.curManufacturer = null;
         this.curGarmentType = null;
         this.curFabricSource = null;
+        this.selectedUserId = '';
+        this.curTag = null;
+        this.curLocation = null;
         this.expectedBymenu = null;
         this.dates = [];
         this.dates1 = [];
@@ -2143,7 +2150,7 @@
         this.options = {
           groupBy: [],
           groupDesc: [],
-          itemsPerPage: 25,
+          itemsPerPage: 100,
           multiSort: false,
           mustSort: false,
           page: 1,
@@ -2157,6 +2164,7 @@
           fabricSourceId: null,
           userId: null,
           tagId: null,
+          locationId: null,
           dates: [],
           dates1: [],
           selected: [],
@@ -2168,6 +2176,9 @@
         this.curManufacturer = null;
         this.curGarmentType = null;
         this.curFabricSource = null;
+        this.selectedUserId = '';
+        this.curTag = null;
+        this.curLocation = null;
         this.expectedBymenu = null;
         this.dates = [];
         this.dates1 = [];
@@ -2274,7 +2285,7 @@
       //     this.getCountsPerStatus();
       //   } catch (error) {
       //     const obj = {
-      //       message: `${error.response.statusText}`,
+      //       message: error.response?.statusText || 'An error occurred',
       //       color: "error",
       //     };
       //     vm.$root.openSnackbar(obj);
@@ -2283,114 +2294,118 @@
       //   }
       // },
       async fetchAllOrders(bAppend = false) {
-        try {
-          // Validate storeId exists before making API call
-          if (!this.storeId) {
-            return;
-          }
+        // Validate storeId exists before making API call
+        if (!this.storeId) return;
 
-          // Check if already loading data - prevent duplicate requests
-          if (this.bAppend && bAppend) {
-            return;
-          }
+        // Prevent duplicate append requests
+        if (this.bAppend && bAppend) return;
 
-          // Cancel any pending request before starting a new one
-          if (this.cancelTokenSource) {
-            this.cancelTokenSource.cancel(
-              'Request cancelled due to new request'
-            );
-            this.cancelTokenSource = null;
-          }
+        // Capture generation to detect stale responses
+        const generation = ++this.fetchGeneration;
 
-          // Create new cancel token for this request
-          this.cancelTokenSource = axios.CancelToken.source();
+        // Cancel any in-flight request before starting a new one
+        if (this.cancelTokenSource) {
+          this.cancelTokenSource.cancel('Request cancelled due to new request');
+          this.cancelTokenSource = null;
+        }
 
+        this.cancelTokenSource = axios.CancelToken.source();
+
+        if (!bAppend) {
           this.isLoading = true;
-          this.bAppend = bAppend;
+        } else {
+          this.isScrollLoading = true;
+        }
+        this.bAppend = bAppend;
 
-          // Allow Vue to render the loading state before making API call
-          // This prevents UI blocking during the request
-          await this.$nextTick();
-
-          if (!bAppend) {
-            this.extraOptions.offset = 1;
-            // Only try to scroll if refs are available (component is mounted)
-            if (this.$refs.dataTable && this.$refs.dataTable.$el) {
-              const wrapper = this.$refs.dataTable.$el.children[0];
-              if (wrapper) {
-                wrapper.scrollTop = 0;
-              }
-            }
-          } else {
-            // Only increment offset for pagination - don't touch options.page
-            // because it triggers the options watcher which calls fetchAllOrders again
-            this.extraOptions.offset++;
+        // requestItemsPerPage is kept separate from this.options to avoid
+        // mutating the bound options object during append. Vuetify watches
+        // options deeply (deep: true) via :options.sync — any in-place mutation
+        // triggers update:options → .sync replaces the reference → options watcher
+        // fires → fetchAllOrders() resets offset back to 1.
+        let requestItemsPerPage;
+        if (!bAppend) {
+          this.extraOptions.offset = 0;
+          this.options.itemsPerPage = 100;
+          requestItemsPerPage = 100;
+          this.loadedIds = new Set();
+          if (this.$refs.dataTable && this.$refs.dataTable.$el) {
+            const wrapper = this.$refs.dataTable.$el.children[0];
+            if (wrapper) wrapper.scrollTop = 0;
           }
+        } else {
+          // Map the page number to actual row position: skip exactly what we
+          // already have so rows never overlap regardless of batch size change.
+          this.extraOptions.offset = this.garments.length;
+          requestItemsPerPage = 50;
+        }
 
+        try {
           const resp = await this.$http.post(
             '/garment/store/' + parseInt(this.storeId) + '/optimized',
             {
-              options: this.options,
-              extra: this.extraOptions,
+              options: { ...this.options, itemsPerPage: requestItemsPerPage },
+              extra: {
+                ...this.extraOptions,
+                dateFormat: this.resolvedDateFormat,
+              },
             },
-            {
-              cancelToken: this.cancelTokenSource.token,
-            }
+            { cancelToken: this.cancelTokenSource.token }
           );
 
-          const { total, garments, statusCount, options, extra } = resp.data;
+          // Discard stale response if a newer fetch was started
+          if (generation !== this.fetchGeneration) return;
 
-          if (
-            !_.isEqual(options, this.options) ||
-            !_.isEqual(extra, this.extraOptions)
-          ) {
-            this.isLoading = false;
-            this.bAppend = false;
-            this.cancelTokenSource = null;
-            return;
-          }
+          const { total, garments, statusCount } = resp.data;
 
-          // API now returns everything pre-computed with correct property names!
-          // No transformation needed - dates, status, customer names, etc. are already formatted
           if (bAppend) {
-            // Filter out any duplicates to prevent duplicate key errors
-            const existingIds = new Set(this.orders.map((g) => g.id));
-            const newGarments = garments.filter((g) => !existingIds.has(g.id));
-
-            this.orders.push(...newGarments);
+            // Use persistent loadedIds Set — O(1) lookup, no rebuild on each append
+            const newGarments = garments.filter(
+              (g) => !this.loadedIds.has(g.id)
+            );
+            newGarments.forEach((g) => {
+              this.initGarmentUIFlags(g);
+              this.loadedIds.add(g.id);
+            });
             this.garments.push(...newGarments);
           } else {
-            // Important: Create separate array references to avoid duplicate appends
-            this.orders = [...garments];
+            garments.forEach((g) => {
+              this.initGarmentUIFlags(g);
+              this.loadedIds.add(g.id);
+            });
             this.garments = [...garments];
           }
 
+          // Suppress the options watcher for this tick.
+          // Setting this.total changes :server-items-length, which causes Vuetify
+          // to emit update:options (via its serverItemsLength watcher). The .sync
+          // handler then replaces this.options reference, firing the options watcher,
+          // which would call fetchAllOrders() and reset extraOptions.offset = 1 —
+          // discarding any in-flight scroll append and sending page 1 again.
+          this._suppressOptions = true;
           this.total = total;
           this.getCountsPerStatus(statusCount);
 
-          // Success: reset loading flags and clear cancel token
           this.isLoading = false;
+          this.isScrollLoading = false;
           this.bAppend = false;
           this.cancelTokenSource = null;
+          this.$nextTick(() => {
+            this._suppressOptions = false;
+          });
         } catch (error) {
-          // Don't show error if request was cancelled (user triggered new request)
-          // Note: isCancel is a static method on axios, not on instances
-          if (axios.isCancel(error)) {
-            // Don't reset flags here - new request is already running with its own flags
-            return;
-          } else {
-            this.handleError(error);
-            // Error: reset loading flags and clear cancel token
-            this.isLoading = false;
-            this.bAppend = false;
-            this.cancelTokenSource = null;
-          }
+          if (axios.isCancel(error)) return;
+          this.handleError(error);
+          this.isLoading = false;
+          this.isScrollLoading = false;
+          this.bAppend = false;
+          this.cancelTokenSource = null;
         }
       },
 
       handleError(error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          message: error.response?.statusText || 'An error occurred',
           color: 'error',
         };
         this.$root.openSnackbar(obj);
@@ -2398,12 +2413,13 @@
       async fetchGarment(garmentId) {
         try {
           const resp = await this.$http.get(
-            `/garment/store/${Number(this.storeId)}/${garmentId}`
+            `/garment/store/${Number(this.storeId)}/${garmentId}`,
+            { params: { dateFormat: this.resolvedDateFormat } }
           );
           this.replaceGarment(resp.data);
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -2427,7 +2443,7 @@
           this.users = filteredData.filter((el) => !el.blocked);
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -2509,8 +2525,7 @@
       //   return items;
       // },
       replaceGarment(garment) {
-        let oldGarmentIndex = this.orders.findIndex((g) => g.id == garment.id);
-        let replacedGarmentIndex = this.garments.findIndex(
+        let oldGarmentIndex = this.garments.findIndex(
           (g) => g.id == garment.id
         );
         if (oldGarmentIndex === -1) {
@@ -2526,15 +2541,13 @@
           'storeUserPicture',
           'createdBy',
           'form',
+          'isExpired',
         ];
 
         // Preserve certain attributes from the old garment
         skippedAttrs.forEach((attr) => {
-          garment[attr] = this.orders[oldGarmentIndex][attr];
+          garment[attr] = this.garments[oldGarmentIndex][attr];
         });
-
-        // Update orders array
-        this.orders[oldGarmentIndex] = garment;
 
         // Backend should return pre-computed data, but if not, compute it
         if (!garment.customer || !garment.garmentType || !garment.statuses) {
@@ -2552,15 +2565,9 @@
           garment.createdByName = `${garment.storeUserFirstName || ''} ${
             garment.storeUserLastName || ''
           }`.trim();
-          garment.orderConfirmDate = garment.orderConfirmDate
-            ? filters.normalDate1(garment.orderConfirmDate)
-            : null;
-          garment.estShippingDate = garment.estShippingDate
-            ? filters.normalDate1(garment.estShippingDate)
-            : null;
-          garment.retNeedByDate = garment.retNeedByDate
-            ? filters.normalDate1(garment.retNeedByDate)
-            : null;
+          garment.orderConfirmDate = garment.orderConfirmDate || null;
+          garment.estShippingDate = garment.estShippingDate || null;
+          garment.retNeedByDate = garment.retNeedByDate || null;
           garment.created = garment.createdDate
             ? new Date(garment.createdDate)
             : null;
@@ -2581,9 +2588,16 @@
           garment.fabricNumber2 = garment.fabric_number2;
         }
 
-        // Update garments array - directly replace the object
-        // this.garments[replacedGarmentIndex] = garment;
-        this.$set(this.garments, replacedGarmentIndex, garment);
+        // Ensure UI state flags are present so Vue 2 observes them as reactive
+        garment.editMfrRefActive = false;
+        garment.editOcNumberActive = false;
+        garment.editOcDateActive = false;
+        garment.editEstShippingDateActive = false;
+        garment.editExpectedByActive = false;
+        garment.editRetNeedByDateActive = false;
+        garment.showCustomerPreviewCard = false;
+
+        this.$set(this.garments, oldGarmentIndex, garment);
       },
 
       viewForm(param) {
@@ -2653,7 +2667,7 @@
           this.manufacturerFabricSources = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -2743,7 +2757,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -2816,7 +2830,7 @@
           return resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -2830,7 +2844,7 @@
           return resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -2853,7 +2867,7 @@
           vm.loadingRLModal = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -2950,7 +2964,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3041,7 +3055,7 @@
           this.fabricSources = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           this.$root.openSnackbar(obj);
@@ -3158,7 +3172,7 @@
           vm.tags = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3251,7 +3265,7 @@
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3277,7 +3291,7 @@
           await vm.updateSelected();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3306,7 +3320,7 @@
           await vm.updateSelected();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3332,7 +3346,7 @@
           await vm.updateSelected();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3358,7 +3372,7 @@
           await vm.updateSelected();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3384,19 +3398,28 @@
           await vm.updateSelected();
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
       },
-      onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
-        // COMMENTED OUT: Infinite scroll - replaced with Load More button
-        // if (Math.abs(scrollTop + clientHeight - scrollHeight) < 1) {
-        //   if (scrollTop && this.total != this.orders.length) {
-        //     this.fetchAllOrders(true);
-        //   }
-        // }
+      /**
+       * Handle scroll event on the table wrapper.
+       * Triggers load-more when within 400px of the bottom.
+       */
+      _onTableScroll(e) {
+        const el = e.target;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 400) {
+          this.handleInfiniteScroll();
+        }
+      },
+      handleInfiniteScroll() {
+        if (this.isLoading || this.isScrollLoading || this.bAppend) return;
+        if (this.garments.length >= this.total) return;
+        if (this.lookupMode || this.initingOptions) return;
+
+        this.fetchAllOrders(true);
       },
       async updateSelected() {
         const vm = this;
@@ -3405,7 +3428,10 @@
           if (!ids.length) {
             return;
           }
-          const resp = await vm.$http.post('/garment/get-selected', { ids });
+          const resp = await vm.$http.post('/garment/get-selected', {
+            ids,
+            dateFormat: vm.resolvedDateFormat,
+          });
 
           // Use replaceGarment() which already has all the proper logic for attribute preservation
           // and property computation
@@ -3417,7 +3443,7 @@
           vm.selectedGarments = [];
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3454,7 +3480,7 @@
         } catch (error) {
           console.error(error);
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3647,7 +3673,7 @@
           this.locations = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -3721,6 +3747,8 @@
           message: 'Status updated',
           color: 'success',
         });
+
+        this.updateSelected();
       },
       handleCancelGarment({ ref }) {
         this.curGarmentStatusList = ref;
@@ -3765,7 +3793,7 @@
           vm.fullAccess = resp.data.hasFullAccess;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: error.response?.statusText || 'An error occurred',
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
