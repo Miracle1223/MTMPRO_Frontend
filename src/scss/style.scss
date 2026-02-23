@@ -1691,7 +1691,7 @@ tr {
       background-color: $hover-row-background-color;
 
       .v-input {
-        // width: fit-content;
+        min-width: 0;
 
         &.v-text-field {
           background: transparent;
@@ -1700,10 +1700,15 @@ tr {
         .v-input__control>.v-input__slot {
           background: transparent;
           padding: 0;
+          min-width: 0;
+        }
+
+        .v-text-field__slot {
+          width: 0;
         }
 
         input {
-          // width: fit-content;
+          min-width: 0;
           font-size: 0.82rem !important;
         }
       }
