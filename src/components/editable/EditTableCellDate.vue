@@ -98,7 +98,7 @@
     methods: {
       // Called by v-date-picker @input — replaces the defaultFormatDate watcher
       onDatePicked(isoDate) {
-        this.dateValue = this.formatDate(isoDate);
+        this.dateValue = this.toDisplayFormat(isoDate);
         this.$refs.updateDiv.focus();
       },
       // ISO YYYY-MM-DD → display M/D/YY
@@ -192,13 +192,14 @@
             this.item[this.keyName] = this.toDisplayFormat(
               this.defaultFormatDate
             );
-            // Backend receives MM/DD/YYYY (what the save endpoints expect)
-            this.$emit('updated', this.item, this.formatDate2(this.dateValue));
+            // Backend receives MM/DD/YYYY derived from ISO defaultFormatDate
+            const [yyyy, mm, dd] = (this.defaultFormatDate || '--').split('-');
+            this.$emit('updated', this.item, `${mm}/${dd}/${yyyy}`);
           }
         } else {
           // Entering edit mode — init picker value and display value in one step
           this.defaultFormatDate = this.formatDate1(this.item[this.keyName]);
-          this.dateValue = this.formatDate(this.defaultFormatDate);
+          this.dateValue = this.item[this.keyName] || '';
           this.dateMenu = true;
         }
       },
