@@ -79,7 +79,9 @@
                     :fields="designOptionFields"
                     :showManuCode="showManuCode"
                     :garment-type="garmentType"
-                    :manufacturer-name="manufacturer?.name || ''"
+                    :manufacturer-name="
+                      (manufacturer && manufacturer.name) || ''
+                    "
                   ></field-list-for-style>
                 </v-row>
                 <v-row v-else>
@@ -126,7 +128,9 @@
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
-                    :manufacturer-name="manufacturer?.name || ''"
+                    :manufacturer-name="
+                      (manufacturer && manufacturer.name) || ''
+                    "
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -816,19 +820,29 @@
       },
       async getTrimmingLibraries() {
         const vm = this;
-        const payload = {
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
-        };
+        const payload = {};
 
-        if (vm.parentGarInfo.store) {
-          payload.storeId = vm.parentGarInfo.store.id;
+        // try to derive manufacturer id from parentGarInfo or prevItem
+        const manuId =
+          vm.parentGarInfo?.manufacturer?.id || vm.prevItem?.manufacturer?.id;
+        if (manuId) {
+          payload.manufacturerId = manuId;
         }
+
+        const storeId = vm.parentGarInfo?.store?.id || vm.prevItem?.store?.id;
+        if (storeId) {
+          payload.storeId = storeId;
+        }
+
+        // payload may be empty; backend will interpret that as "all global libs".
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${
+              error.response?.statusText ?? 'Error fetching trimming libraries'
+            }`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
