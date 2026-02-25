@@ -77,6 +77,13 @@
             This account is suspended. Please contact support or your MTMPRO
             administrator for more information.
           </v-card-text>
+          <v-card-text v-if="wasBooted" class="pa-0 px-4 pb-4">
+            <v-alert type="warning" border="left" dense class="mb-0">
+              <strong>Session ended.</strong>
+              Your account was signed in on another device. Seats are limited to
+              one active device at a time.
+            </v-alert>
+          </v-card-text>
         </v-card>
       </v-col>
     </v-row>
@@ -161,6 +168,11 @@
         } else {
           this.passwordChanged = false;
         }
+      },
+    },
+    computed: {
+      wasBooted(): boolean {
+        return this.$route.query.reason === 'booted';
       },
     },
     methods: {
