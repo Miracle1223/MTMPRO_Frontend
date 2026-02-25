@@ -99,6 +99,15 @@ new Vue({
       async (error) => {
         const status = error.response ? error.response.status : null;
         if (status === 401 && this.$auth.isAuthenticated) {
+          if (error.response?.data?.error_code === 'CONCURRENT_SESSION') {
+            localStorage.removeItem('storeIdLocal');
+            localStorage.removeItem('portalIdLocal');
+            localStorage.removeItem('storeName');
+            this.$auth.logout({
+              returnTo: `${window.location.origin}/signin?reason=booted`,
+            });
+            return Promise.reject(error);
+          }
           if (this.failureCount >= 3) {
             window.location.reload();
           }
