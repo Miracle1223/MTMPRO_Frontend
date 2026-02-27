@@ -2161,7 +2161,7 @@
           if (isFloat || String(value).endsWith('.')) {
             return 'Enter a valid number';
           }
-          return value >= 5 || 'Enter number greater than 5';
+          return value >= 1 || 'Enter number greater than or equal to 1';
         };
       },
       selectedInputTypeIcon() {

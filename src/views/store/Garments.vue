@@ -1074,7 +1074,7 @@
                   <v-progress-circular
                     v-if="isScrollLoading"
                     indeterminate
-                    color="primary"
+                    color="grey"
                     :size="24"
                     :width="2"
                   ></v-progress-circular>
@@ -1087,12 +1087,12 @@
           </v-data-table>
 
           <!-- Status indicator outside table -->
-          <div
+          <!-- <div
             v-if="!lookupMode && garments.length < total && isScrollLoading"
             class="text-center py-2 grey--text caption"
           >
             Loading more garments... ({{ garments.length }} of {{ total }})
-          </div>
+          </div> -->
 
           <div
             v-if="lookupMode"
@@ -1930,7 +1930,7 @@
       // },
       tableResponsiveHeight() {
         return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-          ? 'calc(100vh - 110px)'
+          ? 'calc(100vh - 112px)'
           : '100%';
       },
       numberOfConditions() {
