@@ -10,7 +10,7 @@
       <span v-else>Learn more</span>
     </a>
     <v-icon
-      size="15"
+      size="13"
       color="grey"
       class="ml-1"
       :class="theme === 'ad' ? 'ad-icon-color' : ''"
