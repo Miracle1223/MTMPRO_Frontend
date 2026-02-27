@@ -980,7 +980,11 @@
           Hang tight — we're adding your manufacturer
         </v-card-title>
         <v-card-text class="grey--text text-center">
-          This process may take a minute
+          <transition name="slide-y-reverse-transition" mode="out-in">
+            <div :key="loadingTextIndex">
+              {{ currentLoadingText }}
+            </div>
+          </transition>
         </v-card-text>
       </div>
 
@@ -1078,6 +1082,16 @@
     },
     data() {
       return {
+        loadingStrings: [
+          "Hang tight — we're adding your manufacturer...",
+          'Measuring twice, cutting once...',
+          'Pinning down the order forms...',
+          'Ironing out the integrations..',
+          'Custom-fitting the order flow...',
+          'Tailoring your manufacturer settings...',
+        ],
+        loadingTextIndex: 0,
+        loadingInterval: null,
         mfrLoading: false,
         formStep: 1,
         steps: 2,
@@ -1131,6 +1145,9 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isMfrLimited', 'isPOEnabled']),
+      currentLoadingText() {
+        return this.loadingStrings[this.loadingTextIndex];
+      },
       selectedCount(): number {
         return Math.min(this.garmentTypeId.length, this.maxSelectable);
       },
@@ -1598,6 +1615,13 @@
         let actualManufacturerId = this.manufacturerId;
 
         this.addingManufacturer = true;
+
+        // Start the loader text rotation (changes every 2.5 seconds)
+        this.loadingTextIndex = 0;
+        this.loadingInterval = setInterval(() => {
+          this.loadingTextIndex =
+            (this.loadingTextIndex + 1) % this.loadingStrings.length;
+        }, 2500);
 
         if (isCustom) {
           const formData = {
