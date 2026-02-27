@@ -17,13 +17,79 @@
           <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
             Sign in
           </v-card-subtitle> -->
+          <div v-if="wasBooted" class="px-4 mb-3">
+            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+              <!--  -->
+              <v-icon
+                color="warning darken-2"
+                class="mr-2"
+                style="margin-top: 6px"
+              >
+                mdi-exit-to-app
+              </v-icon>
+              <div>
+                <div class="font-weight-bold warning--text text--darken-2">
+                  You've been signed out
+                </div>
+                <div class="warning--text text--darken-2">
+                  Your account is currently signed in on another device. User
+                  accounts are limited to one active session at a time.
+                  <!-- prettier-ignore -->
+                  <span>
+                    <a
+                      href="https://www.mtmpro.com/legal/terms-of-service#4"
+                      class="underline"
+                      target="_blank"
+                    >Terms of Service</a><v-icon
+                      size="13"
+                      color="grey"
+                      class="ml-1"
+                      :class="theme === 'ad' ? 'ad-icon-color' : ''"
+                    >
+                      mdi-open-in-new
+                    </v-icon>
+                  </span>
+                </div>
+              </div>
+            </v-card-text>
+          </div>
           <v-card-text>
-            <div class="text-center mb-4">
-              <img
-                src="/favico.png"
-                width="54"
-                style="image-rendering: -webkit-optimize-contrast"
-              />
+            <div class="d-flex justify-center mb-6">
+              <div class="d-flex align-center">
+                <img
+                  src="/favico.png"
+                  width="54"
+                  style="
+                    image-rendering: -webkit-optimize-contrast;
+                    width: 44px;
+                    margin-right: 15px;
+                  "
+                />
+                <div class="d-flex">
+                  <div
+                    style="
+                      font-family: 'Montserrat';
+                      color: #000000;
+                      font-size: 24px;
+                      letter-spacing: 0.12rem;
+                      font-weight: 400;
+                    "
+                  >
+                    MTM
+                  </div>
+                  <div
+                    style="
+                      font-family: 'Montserrat';
+                      color: #000000;
+                      font-size: 24px;
+                      letter-spacing: 0.12rem;
+                      font-weight: 300;
+                    "
+                  >
+                    PRO
+                  </div>
+                </div>
+              </div>
             </div>
             <!-- data fields -->
             <div>
@@ -66,6 +132,7 @@
               class="mt-4"
               color="primary"
               block
+              large
             >
               Sign In
             </v-btn>
@@ -76,13 +143,6 @@
           <v-card-text v-if="$auth.isDisabled" class="notice-error error--text">
             This account is suspended. Please contact support or your MTMPRO
             administrator for more information.
-          </v-card-text>
-          <v-card-text v-if="wasBooted" class="pa-0 px-4 pb-4">
-            <v-alert type="warning" border="left" dense class="mb-0">
-              <strong>Session ended.</strong>
-              Your account was signed in on another device. Seats are limited to
-              one active device at a time.
-            </v-alert>
           </v-card-text>
         </v-card>
       </v-col>
