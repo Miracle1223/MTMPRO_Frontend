@@ -104,7 +104,7 @@ new Vue({
             localStorage.removeItem('portalIdLocal');
             localStorage.removeItem('storeName');
             this.$auth.logout({
-              returnTo: `${window.location.origin}/signin?reason=booted`,
+              returnTo: `${window.location.origin}/signin?reason=device_limit`,
             });
             return Promise.reject(error);
           }
