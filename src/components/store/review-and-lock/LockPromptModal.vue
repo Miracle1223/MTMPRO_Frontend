@@ -1,18 +1,25 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
-    <v-card class="pa-1">
+    <v-card class="pb-1">
       <v-card-title class="pb-3">
-        Lock {{ multiple ? 'Multiple Garments' : 'Garment' }}
+        Lock {{ multiple ? 'selected garments?' : 'garment?' }}
       </v-card-title>
       <v-card-text class="pt-0">
-        This action will create
-        {{
-          multiple
-            ? 'permanent records of the selected garments'
-            : 'a permanent record of this garment'
-        }}. Once {{ multiple ? 'the garments are' : 'a garment is' }} locked,
-        {{ multiple ? 'they' : 'it' }} can no longer be edited and can only be
-        deleted by an Administrator.
+        Locking {{ multiple ? 'these garments' : 'this garment?' }} creates a
+        permanent record.
+        <help-link to="garment-statuses#garment-locking"></help-link>
+
+        <div class="mt-3">Please note:</div>
+        <ul>
+          <li>
+            You will no longer be able to edit
+            {{ multiple ? 'them' : 'the garment' }}.
+          </li>
+          <li>
+            Only Administrators have permission to delete
+            {{ multiple ? 'them' : 'it' }}.
+          </li>
+        </ul>
       </v-card-text>
       <v-card-actions class="pt-2">
         <v-spacer></v-spacer>

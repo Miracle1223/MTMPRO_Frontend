@@ -174,17 +174,20 @@
         </div>
       </v-card-text>
     </v-card>
-    <v-dialog v-model="dialog" max-width="400">
-      <v-card class="pa-1">
+    <v-dialog
+      v-model="dialog"
+      max-width="400"
+      transition="slide-y-reverse-transition"
+    >
+      <v-card>
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
         <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
-          <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 caption">
-          has been added to your account!
+        <v-card-text class="text-center pt-0 grey--text">
+          has been added to your account
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
           Please review this manufacturer's settings carefully
@@ -192,9 +195,8 @@
           to ensure accuracy, and apply detailed preferences.
         </v-card-text>
         <v-card-actions class="justify-center pt-0 pb-7">
-          <v-btn @click="dialog = false">
-            Settings
-            <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
+          <v-btn large @click="dialog = false" block color="primary">
+            Review Settings
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -436,14 +438,14 @@
           this.selectedItem = this.tab;
         }
       },
-      dialog(val) {
-        if (val) {
-          // When dialog opens
-          this.$nextTick(() => {
-            launchConfetti();
-          });
-        }
-      },
+      // dialog(val) {
+      //   if (val) {
+      //     // When dialog opens
+      //     this.$nextTick(() => {
+      //       launchConfetti();
+      //     });
+      //   }
+      // },
       selectedItem(v) {
         this.curManu = null;
         this.curSupplier = null;
