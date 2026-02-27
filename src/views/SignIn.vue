@@ -172,7 +172,7 @@
     },
     computed: {
       wasBooted(): boolean {
-        return this.$route.query.reason === 'booted';
+        return this.$route.query.reason === 'device_limit';
       },
     },
     methods: {
