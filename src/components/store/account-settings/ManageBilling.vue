@@ -95,6 +95,14 @@
                     {{ activeUsersCount }}/{{ totalUsersCount }}
                   </v-list-item-content>
                 </v-list-item>
+                <v-list-item v-if="adminDiscount > 0">
+                  <v-list-item-content>
+                    <b>Administrative Discount</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    ${{ adminDiscount.toFixed(2) }}
+                  </v-list-item-content>
+                </v-list-item>
               </v-list>
 
               <v-card flat color="#f9f9f9" width="400">
@@ -107,12 +115,12 @@
                     }}
                   </h3>
                   <div
-                    v-if="currentSubscription?.subscription?.currentPeriodStart"
+                    v-if="currentSubscription?.subscription?.currentPeriodEnd"
                   >
                     Next billing on
                     {{
                       formatInvoiceDate(
-                        currentSubscription?.subscription?.currentPeriodStart
+                        currentSubscription?.subscription?.currentPeriodEnd
                       )
                     }}
                     <span
@@ -556,10 +564,7 @@
     <!-- Subscription Modal -->
     <subscription-modal
       ref="subscriptionModal"
-      :current-plan="currentPlan"
-      :current-subscription="currentSubscription"
-      :subscription-plans="subscriptionPlans"
-      :subscription-plans-loading="subscriptionPlansLoading"
+      :selected-plan="currentSubscription"
       @subscriptionChanged="handleSubscriptionChanged"
     />
 
@@ -603,8 +608,6 @@
         processingPaymentMethodId: null,
         openMenuId: null,
         currentAction: null,
-        subscriptionPlans: [],
-        subscriptionPlansLoading: false,
         billingHistoryFilter: 'current_month',
         currentSubscription: null,
         subscriptionLoading: false,
@@ -616,7 +619,6 @@
       this.getStoreUsers();
       this.getBarData();
       this.fetchPaymentMethods();
-      this.fetchSubscriptionPlans();
       this.fetchCurrentSubscription();
       this.fetchBillingHistory();
     },
@@ -642,6 +644,10 @@
 
       freeCount() {
         return this.billingTier - this.totalUsersCount;
+      },
+
+      adminDiscount() {
+        return this.store?.adminDiscount || 0;
       },
 
       validPaymentMethods() {
@@ -895,40 +901,6 @@
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
-
-        const obj = {
-          message: `Plan updated to ${
-            subscriptionData.plan.charAt(0).toUpperCase() +
-            subscriptionData.plan.slice(1)
-          }`,
-          color: 'success',
-        };
-        this.$root.openSnackbar(obj);
-      },
-      async fetchSubscriptionPlans() {
-        const vm = this;
-        vm.subscriptionPlansLoading = true;
-
-        try {
-          const resp = await vm.$http.get('/stripe/subscription-plans');
-
-          if (resp.data && resp.data.data) {
-            vm.subscriptionPlans = Array.isArray(resp.data.data)
-              ? resp.data.data
-              : [];
-          } else {
-            vm.subscriptionPlans = [];
-          }
-        } catch (error) {
-          const obj = {
-            message: 'Failed to load subscription plans',
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
-          vm.subscriptionPlans = [];
-        } finally {
-          vm.subscriptionPlansLoading = false;
-        }
       },
       async fetchCurrentSubscription() {
         const vm = this;

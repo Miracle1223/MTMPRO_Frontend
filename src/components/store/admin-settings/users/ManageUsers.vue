@@ -446,6 +446,18 @@
       },
       handleBuyMoreSeats() {
         const vm = this;
+
+        // Check if already at max seats (10)
+        if (vm.permittedUsers >= 10) {
+          const obj = {
+            message:
+              'You have reached the maximum seat limit (10). Please contact us for a Concierge plan for more than 10 users.',
+            color: 'warning',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
         const hasSubscription =
           vm.currentSubscription && vm.currentSubscription.subscription;
         const hasPaymentMethod =
@@ -483,6 +495,7 @@
 
         vm.editingSeats = true;
         vm.newSeatsCount = 1;
+        vm.maxAllowedSeats = 10 - vm.permittedUsers; // Calculate remaining seats
       },
       async saveSeats() {
         const vm = this;
@@ -490,6 +503,19 @@
         if (vm.newSeatsCount < 1) {
           const obj = {
             message: 'Seats should must be greater or equal to 1',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        // Check if total seats would exceed maximum
+        const totalSeats = vm.permittedUsers + vm.newSeatsCount;
+        if (totalSeats > 10) {
+          const obj = {
+            message: `You can only add ${
+              10 - vm.permittedUsers
+            } more seat(s). Maximum is 10 seats. For more than 10 users, please contact us for a Concierge plan.`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
