@@ -262,18 +262,15 @@ a.back-link {
 }
 
 .v-card__title {
-  padding: 16px 24px 8px 24px;
-}
-
-.v-card__title {
   //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
-  font-size: 1.2rem !important;
+  font-size: 1.22rem !important;
   // font-size: 1.14rem !important;
   letter-spacing: 0;
   font-family: $header-font-family !important;
   font-weight: 400;
+  padding: 16px 24px 8px 24px;
 
   &.large {
     font-size: 1.46rem !important;
@@ -288,6 +285,10 @@ a.back-link {
     // letter-spacing: 0.1rem !important;
     // text-transform: uppercase;
   }
+}
+
+.v-card__actions {
+  padding: 8px 24px 18px 24px !important;
 }
 
 // .v-card__subtitle {

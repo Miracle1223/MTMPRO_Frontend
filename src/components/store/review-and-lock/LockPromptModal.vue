@@ -7,6 +7,7 @@
       <v-card-text class="pt-0">
         Locking {{ multiple ? 'these garments' : 'this garment?' }} creates a
         permanent record.
+        <help-link to="garment-statuses#garment-locking"></help-link>
 
         <div class="mt-3">Please note:</div>
         <ul>
