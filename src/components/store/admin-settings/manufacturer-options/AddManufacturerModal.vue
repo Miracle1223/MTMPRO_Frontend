@@ -965,7 +965,7 @@
 
       <!-- Loader Overlay -->
       <div
-        v-if="!addingManufacturer"
+        v-if="addingManufacturer"
         class="dialog-loader-overlay d-flex flex-column align-center justify-center"
       >
         <v-progress-circular
