@@ -658,7 +658,7 @@ a.v-list-item {
   border-radius: 3px; //$card-border-radius;
   font-size: 0.82rem;
   line-height: 1.2rem;
-  padding: 4px 6px !important;
+  padding: 8px 12px !important;
   line-height: 1.3rem;
   font-weight: 400;
   // background-color: #585858 !important;
@@ -2117,6 +2117,11 @@ tr {
 .v-btn:not(.v-btn--round).v-size--default {
   padding: 0 12px;
   height: 31px;
+}
+
+// large button size
+.v-btn:not(.v-btn--round).v-size--large {
+  height: 38px;
 }
 
 // BASIC BUTTON

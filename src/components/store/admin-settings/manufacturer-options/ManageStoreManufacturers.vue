@@ -2,27 +2,25 @@
   <v-card flat>
     <v-card-title class="headline pb-2">Manufacturer Settings</v-card-title>
     <v-card-text>
-      Add manufacturers and garments, and customize order forms, fabric setup,
-      and order submission preferences.
+      Manage your manufacturers and configure their specific order forms,
+      fabrics, and submission rules.
       <!-- <help-link path="knowledge-base/how-secure-is-my-password/"></help-link> -->
     </v-card-text>
     <div class="px-6">
-      <div class="d-flex align-start">
-        <div
-          v-if="isFreeTier && activeManufacturers.length >= 2"
-          class="ml-4 mt-3 d-flex align-center"
-        >
-          <div>
-            <v-chip class="free-tier-chip" label>FREE TIER</v-chip>
-          </div>
-          <v-card-text class="pa-0 ml-2 explainer">
-            You've reached maximum number of manufacturers.
-            <router-link to="/settings/billing">
-              <span class="underline">Upgrade your account</span>
-            </router-link>
-            to add more.
-          </v-card-text>
+      <div
+        class="mt-3 d-flex align-center mb-2"
+        v-if="isFreeTier && activeManufacturers.length >= 2"
+      >
+        <div>
+          <v-chip class="free-tier-chip" label>FREE TIER</v-chip>
         </div>
+        <v-card-text class="pa-0 ml-2 explainer">
+          You've reached maximum number of manufacturers.
+          <router-link to="/settings/billing" class="underline">
+            Upgrade your account
+          </router-link>
+          to add more.
+        </v-card-text>
       </div>
       <v-tabs
         v-model="activeTab"
@@ -52,17 +50,17 @@
             style="max-width: max-content"
             id="add-manufacturer-wrapper"
           >
-            Get started by adding your first manufacturer.
             <v-btn
               @click="$refs.createModal.open()"
               :block="$vuetify.breakpoint.xs"
-              class="ml-4"
+              class="mr-4"
               color="blue darken-3"
               dark
               id="add-manufacturer"
             >
               Add Manufacturer
             </v-btn>
+            <div>Get started by adding your first manufacturer</div>
           </v-card-text>
         </v-card-text>
 
@@ -101,6 +99,7 @@
             @click="$refs.createModal.open()"
             :block="$vuetify.breakpoint.xs"
             class="mt-4"
+            :disabled="isFreeTier && activeManufacturers.length >= 2"
           >
             <v-icon left size="16">mdi-plus</v-icon>
             Add More Manufacturers
