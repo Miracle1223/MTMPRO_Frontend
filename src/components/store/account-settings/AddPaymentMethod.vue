@@ -1,8 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2 text-uppercase">
-      Add Card Payment Method
-    </v-card-title>
+    <v-card-title>Add Card Payment Method</v-card-title>
     <v-card-text class="px-6">
       <!-- Loading indicator -->
       <div v-if="!isStripeLoaded" class="text-center py-4">

@@ -122,14 +122,10 @@
 
             <v-btn
               :loading="loading"
-              :disabled="
-                loading ||
-                (!autofilled && (!email || !password)) ||
-                (autofilled && (emailChanged || passwordChanged))
-              "
+              :disabled="loading"
               @click="handleSignIn()"
               tabindex="5"
-              class="mt-4"
+              class="mt-4 sign-in"
               color="primary"
               block
               large
@@ -286,6 +282,21 @@
 </script>
 
 <style scoped lang="scss">
+  .sign-in {
+    text-transform: uppercase;
+    letter-spacing: 0.08rem !important;
+    font-weight: 300;
+    &:not(.v-btn--disabled) {
+      background-color: #706d62 !important;
+      border-color: var(--v-primary-base) !important;
+      border-width: 2px;
+      border-style: solid;
+      background: linear-gradient(0deg, #847f71, #5f5d52);
+      &:hover::before {
+        opacity: 0.1 !important;
+      }
+    }
+  }
   .bg-image {
     background-size: cover;
     background-position: center center;

@@ -199,7 +199,16 @@
       <v-card class="my-4">
         <v-card-title>Payment Methods</v-card-title>
         <v-card-text>
-          <div class="text-caption grey--text mb-4">secured by stripe</div>
+          <div class="d-flex align-center">
+            <v-icon size="17" class="mr-1">mdi-lock</v-icon>
+            Secure payment integration by
+            <img
+              src="@/assets/imgs/stripe.png"
+              alt="Stripe"
+              height="20px"
+              class="ml-1"
+            />
+          </div>
 
           <!-- Loading State -->
           <div v-if="paymentMethodsLoading" class="text-center py-4">
