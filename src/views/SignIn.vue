@@ -100,9 +100,10 @@
                   v-model="email"
                   label="Email"
                   class="mt-0"
-                  :rules="[rules.required]"
+                  :rules="[rules.required, rules.email]"
                   @keyup.enter="handleSignIn"
                   autocomplete="username"
+                  validate-on-blur
                 />
                 <v-text-field
                   data-private
@@ -116,6 +117,7 @@
                   @click:append="showPassword = !showPassword"
                   @keyup.enter="handleSignIn"
                   autocomplete="current-password"
+                  validate-on-blur
                 />
               </v-form>
             </div>
@@ -255,22 +257,36 @@
         this.timeout = 4000;
       },
       async handleSignIn() {
-        if (this.rules.email(this.email) !== true) {
-          this.openSnackbar({
-            message: this.rules.email(this.email),
-            color: 'error',
-            timeout: 4000,
-          });
+        // 1. Validates ALL rules (required AND email format)
+        if (!this.$refs.form.validate()) {
           return;
         }
+
+        // 2. We DELETED the old manual email check here!
 
         this.loading = true;
         try {
           await this.$auth.loginWithCredentials(this.email, this.password);
         } catch (error) {
           console.log(error);
+
+          let displayMessage =
+            'An unexpected error occurred. Please try again.';
+
+          if (error.description === 'Wrong email or password.') {
+            displayMessage = 'The email or password you entered is incorrect.';
+          } else if (
+            error.description &&
+            error.description.includes('Invalid request body')
+          ) {
+            displayMessage =
+              'Please ensure all fields are filled out properly.';
+          } else if (error.description) {
+            displayMessage = error.description;
+          }
+
           this.openSnackbar({
-            message: error.description,
+            message: displayMessage,
             color: 'error',
             timeout: 4000,
           });
@@ -293,7 +309,7 @@
       border-style: solid;
       background: linear-gradient(0deg, #847f71, #5f5d52);
       &:hover::before {
-        opacity: 0.1 !important;
+        opacity: 0.08 !important;
       }
     }
   }
