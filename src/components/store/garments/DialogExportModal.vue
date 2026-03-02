@@ -6,7 +6,7 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
-      <v-card-title>Export Garments List to Excel</v-card-title>
+      <v-card-title>Export Garment List to Excel</v-card-title>
 
       <v-card-subtitle class="caps pt-8">Date Range</v-card-subtitle>
       <v-card-text class="pt-0">
