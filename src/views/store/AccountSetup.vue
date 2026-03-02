@@ -45,7 +45,7 @@
                     </v-btn>
                     <v-expand-transition>
                       <v-card-text
-                        class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
+                        class="notice-error error--text text--darken-1 explainer mt-4 mb-5 py-3 px-4"
                       >
                         Thanks for your interest! To protect our community and
                         product, we currently only accept registrations from
@@ -107,16 +107,18 @@
 
                   <v-menu
                     v-model="showPasswordChecker"
-                    :nudge-right="315"
-                    :nudge-top="8"
-                    transition="slide-x-transition"
+                    transition="slide-y-transition"
                     bottom
                     right
+                    offset-x
+                    offset-y
+                    nudge-bottom="2"
+                    nudge-left="250px"
                     :close-on-content-click="false"
                     :open-on-click="false"
                     :close-on-click="false"
                     :close-on-focus="false"
-                    max-width="270"
+                    max-width="250"
                   >
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field
@@ -261,20 +263,32 @@
 
     <v-dialog v-model="showOtpModal" max-width="450" persistent>
       <v-card class="pa-2">
-        <v-card-title class="text-h5 font-weight-bold">
-          Verify your email
-        </v-card-title>
-
-        <v-card-text class="pt-2">
-          <p class="body-1 mb-6">
+        <v-card-title>Verify Your Email</v-card-title>
+        <v-card-text class="pt-0">
+          <p class="mb-5">
             We sent a 6-digit code to
             <strong>{{ form.email }}</strong>
             . Please enter it below to confirm your account.
           </p>
+          <div class="d-flex justify-center mb-7">
+            <v-btn :href="gmailSniperLink" target="_blank" large>
+              <img
+                src="@/assets/imgs/gmail-icon.png"
+                width="22"
+                class="gmail-logo"
+                alt="Gmail Logo"
+              />
+              Open Gmail
+              <v-icon right size="16" color="grey lighten-1">
+                mdi-open-in-new
+              </v-icon>
+            </v-btn>
+          </div>
 
           <div class="d-flex justify-center px-4">
             <v-otp-input
               v-model="otpCode"
+              ref="otp"
               length="6"
               type="number"
               @finish="verifyOtp"
@@ -282,16 +296,8 @@
           </div>
         </v-card-text>
 
-        <v-card-actions class="px-6 pb-6 pt-0">
+        <v-card-actions class="px-6 pb-6 pt-2">
           <v-spacer></v-spacer>
-          <v-btn
-            text
-            color="grey darken-1"
-            @click="showOtpModal = false"
-            :disabled="isVerifying"
-          >
-            Cancel
-          </v-btn>
           <v-btn
             color="primary"
             depressed
@@ -300,6 +306,14 @@
             @click="verifyOtp"
           >
             Verify Email
+          </v-btn>
+          <v-btn
+            text
+            color="grey darken-1"
+            @click="showOtpModal = false"
+            :disabled="isVerifying"
+          >
+            Cancel
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -348,6 +362,17 @@
         isVerifying: false,
       };
     },
+    watch: {
+      showOtpModal(isOpen) {
+        if (isOpen) {
+          setTimeout(() => {
+            if (this.$refs.otp) {
+              this.$refs.otp.focus();
+            }
+          }, 150);
+        }
+      },
+    },
     computed: {
       passwordIsComplex(): boolean {
         return (
@@ -357,6 +382,11 @@
           this.contains_special &&
           this.contains_eight_characters
         );
+      },
+      gmailSniperLink(): string {
+        if (!this.form.email) return 'https://mail.google.com';
+        const safeEmail = encodeURIComponent(this.form.email);
+        return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
       },
     },
     methods: {
@@ -525,6 +555,10 @@
     }
   }
   .google-logo {
+    margin-right: 8px;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .gmail-logo {
     margin-right: 8px;
     image-rendering: -webkit-optimize-contrast;
   }
