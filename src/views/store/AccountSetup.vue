@@ -62,20 +62,8 @@
                     <v-divider></v-divider>
                   </div>
 
-                  <v-row>
-                    <v-col>
-                      <v-text-field label="First Name" outlined></v-text-field>
-                    </v-col>
-                    <v-col>
-                      <v-text-field label="Last Name" outlined></v-text-field>
-                    </v-col>
-                  </v-row>
                   <v-text-field label="Email" outlined></v-text-field>
-                  <v-text-field
-                    label="Password"
-                    outlined
-                    type="password"
-                  ></v-text-field>
+
                   <div class="explainer">
                     By signing up with Google or email, you agree to our
                     <a
@@ -92,7 +80,19 @@
                         </a>
                     .
                   </div>
-
+                  <v-row>
+                    <v-col>
+                      <v-text-field label="First Name" outlined></v-text-field>
+                    </v-col>
+                    <v-col>
+                      <v-text-field label="Last Name" outlined></v-text-field>
+                    </v-col>
+                  </v-row>
+                  <v-text-field
+                    label="Password"
+                    outlined
+                    type="password"
+                  ></v-text-field>
                   <div class="mt-6">
                     <v-btn color="primary" depressed @click="panel = 1">
                       Continue
