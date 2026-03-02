@@ -1,10 +1,11 @@
 <template>
   <v-card flat>
-    <v-card-text class="password-checker">
+    <v-card-text class="password-checker explainer">
       <div class="mb-1">
         <v-icon
           class="mr-1"
           :color="contains_lowercase ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
@@ -15,6 +16,7 @@
         <v-icon
           class="mr-1"
           :color="contains_uppercase ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
@@ -25,6 +27,7 @@
         <v-icon
           class="mr-1"
           :color="contains_number ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
@@ -35,6 +38,7 @@
         <v-icon
           class="mr-1"
           :color="contains_special ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
@@ -45,6 +49,7 @@
         <v-icon
           class="mr-1"
           :color="contains_eight_characters ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
@@ -56,6 +61,11 @@
 
 <script>
   export default {
+    data() {
+      return {
+        iconSize: 17,
+      };
+    },
     name: 'PasswordChecker',
     props: {
       contains_lowercase: { type: Boolean, required: true },

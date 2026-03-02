@@ -13,25 +13,15 @@
         cols="12"
         md="6"
         lg="8"
-        class="d-flex align-center justify-center white"
+        class="d-flex align-center justify-center white py-12"
       >
         <div style="width: 100%; max-width: 480px">
-          <!-- <div class="text-center mb-10">
-            <img
-              src="/favico.png"
-              width="54"
-              style="image-rendering: -webkit-optimize-contrast"
-              alt="Logo"
-            />
-            <v-card-text>Complete Your Profile</v-card-text>
-          </div> -->
-
           <v-expansion-panels v-model="panel" readonly>
             <v-expansion-panel>
               <v-expansion-panel-header>
                 <v-card-title class="pt-1 pb-0 px-0">
                   <span class="step-number">1</span>
-                  Create Your Account
+                  Create Your Free Account
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
@@ -39,11 +29,10 @@
                   <v-card-text
                     class="notice-info notice-info-text explainer mb-8 py-3 px-4"
                   >
-                    Please sign up with a work email or company account.
-                    Personal domains and non-business URLs may be subject to
-                    account restriction.
+                    MTMPRO is for MTM and bespoke retail businesses only. Please
+                    sign up with a work email or company account.
                   </v-card-text>
-                  <!-- SSO -->
+
                   <div>
                     <v-btn block depressed large>
                       <img
@@ -54,47 +43,143 @@
                       />
                       Sign in with Google
                     </v-btn>
+                    <v-expand-transition>
+                      <v-card-text
+                        class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
+                      >
+                        Thanks for your interest! To protect our community and
+                        product, we currently only accept registrations from
+                        company email domains.
+                      </v-card-text>
+                    </v-expand-transition>
                   </div>
 
-                  <div class="d-flex align-center mt-2 mb-4">
+                  <div class="d-flex align-center mt-4 mb-5">
                     <v-divider></v-divider>
                     <div class="mx-2 grey--text">or</div>
                     <v-divider></v-divider>
                   </div>
 
-                  <v-text-field label="Email" outlined></v-text-field>
-
-                  <div class="explainer">
-                    By signing up with Google or email, you agree to our
-                    <a
-                      href="/terms-of-service"
-                      target="_blank"
-                      class="underline"
-                    >
-                      Terms of Service
-                    </a>
-                    and
-                    <!-- prettier-ignore -->
-                    <a href="/privacy-policy" target="_blank" class="underline">
-                          Privacy Policy
-                        </a>
-                    .
-                  </div>
                   <v-row>
                     <v-col>
-                      <v-text-field label="First Name" outlined></v-text-field>
+                      <v-text-field
+                        v-model="form.firstName"
+                        label="First Name"
+                        outlined
+                        hide-details
+                        :error="errors.firstName"
+                        @input="errors.firstName = false"
+                      ></v-text-field>
                     </v-col>
                     <v-col>
-                      <v-text-field label="Last Name" outlined></v-text-field>
+                      <v-text-field
+                        v-model="form.lastName"
+                        label="Last Name"
+                        outlined
+                        hide-details
+                        :error="errors.lastName"
+                        @input="errors.lastName = false"
+                      ></v-text-field>
                     </v-col>
                   </v-row>
+
                   <v-text-field
-                    label="Password"
+                    v-model="form.email"
+                    label="Email"
                     outlined
-                    type="password"
+                    hide-details
+                    :error="domainError || errors.email"
+                    class="mb-1 mt-6"
+                    @input="clearEmailErrors"
+                    @blur="validateEmailDomain"
                   ></v-text-field>
+
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="domainError"
+                      class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
+                    >
+                      Thanks for your interest! To protect our community and
+                      product, we currently only accept registrations from
+                      company email domains.
+                    </v-card-text>
+                  </v-expand-transition>
+
+                  <v-menu
+                    v-model="showPasswordChecker"
+                    :nudge-right="315"
+                    :nudge-top="8"
+                    transition="slide-x-transition"
+                    bottom
+                    right
+                    :close-on-content-click="false"
+                    :open-on-click="false"
+                    :close-on-click="false"
+                    :close-on-focus="false"
+                    max-width="270"
+                  >
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                        v-bind="attrs"
+                        v-on="on"
+                        v-model="form.password"
+                        label="Password"
+                        outlined
+                        hide-details
+                        data-private
+                        autocomplete="new-password"
+                        :type="showPassword ? 'text' : 'password'"
+                        :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                        :error="errors.password"
+                        :class="{ 'mt-6': !domainError }"
+                        @click:append="toggleShowPassword"
+                        @input="handlePasswordInput"
+                        @focus="showPasswordChecker = true"
+                        @blur="handlePasswordBlur"
+                      ></v-text-field>
+                    </template>
+
+                    <PasswordChecker
+                      :contains_lowercase="contains_lowercase"
+                      :contains_uppercase="contains_uppercase"
+                      :contains_number="contains_number"
+                      :contains_eight_characters="contains_eight_characters"
+                      :contains_special="contains_special"
+                    />
+                  </v-menu>
+
+                  <div class="mt-6 grey--text text--darken-3 explainer">
+                    By continuing with Google or email, you agree to our
+                    <!-- prettier-ignore -->
+                    <span>
+                      <a
+                        href="https://www.mtmpro.com/legal/terms-of-service"
+                        target="_blank"
+                        class="underline"
+                      >
+                        Terms of Service
+                      </a>
+                    </span>
+                    and
+                    <!-- prettier-ignore -->
+                    <span>
+                      <a
+                        href="https://www.mtmpro.com/legal/privacy-policy"
+                        target="_blank"
+                        class="underline"
+                      >
+                        Privacy Policy
+                      </a>
+                      .
+                    </span>
+                  </div>
+
                   <div class="mt-6">
-                    <v-btn color="primary" depressed @click="panel = 1">
+                    <v-btn
+                      color="primary"
+                      depressed
+                      @click="validateAndContinue"
+                    >
                       Continue
                     </v-btn>
                   </div>
@@ -106,7 +191,6 @@
               <v-expansion-panel-header>
                 <v-card-title class="py-1 px-0">
                   <span class="step-number">2</span>
-
                   Business Details
                 </v-card-title>
               </v-expansion-panel-header>
@@ -118,11 +202,14 @@
                   outlined
                   prefix="https://"
                 ></v-text-field>
-                <v-card-text class="caption py-2 px-0">
-                  To ensure account security and organization verification, we
-                  require a valid business website. Non-functional or
-                  non-business URLs may result in account restriction.
+                <v-card-text
+                  class="notice-info notice-info-text explainer mb-8 py-3 px-4"
+                >
+                  MTM and Bespoke Retail businesses only. Please sign up with a
+                  work email or company account. Personal or non-business
+                  domains may be subject to account restrictions.
                 </v-card-text>
+
                 <div class="pb-1">
                   <v-switch
                     label="Email Notifications"
@@ -171,16 +258,207 @@
         </div>
       </v-col>
     </v-row>
+
+    <v-dialog v-model="showOtpModal" max-width="450" persistent>
+      <v-card class="pa-2">
+        <v-card-title class="text-h5 font-weight-bold">
+          Verify your email
+        </v-card-title>
+
+        <v-card-text class="pt-2">
+          <p class="body-1 mb-6">
+            We sent a 6-digit code to
+            <strong>{{ form.email }}</strong>
+            . Please enter it below to confirm your account.
+          </p>
+
+          <div class="d-flex justify-center px-4">
+            <v-otp-input
+              v-model="otpCode"
+              length="6"
+              type="number"
+              @finish="verifyOtp"
+            ></v-otp-input>
+          </div>
+        </v-card-text>
+
+        <v-card-actions class="px-6 pb-6 pt-0">
+          <v-spacer></v-spacer>
+          <v-btn
+            text
+            color="grey darken-1"
+            @click="showOtpModal = false"
+            :disabled="isVerifying"
+          >
+            Cancel
+          </v-btn>
+          <v-btn
+            color="primary"
+            depressed
+            :loading="isVerifying"
+            :disabled="otpCode.length !== 6"
+            @click="verifyOtp"
+          >
+            Verify Email
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
 <script lang="ts">
+  import { isBusinessEmail } from '@/utils/emailValidation';
+  import PasswordChecker from '@/components/utility/PasswordChecker.vue';
+
+  const SPECIALS_REGEX = /[!@#$%^&*]/;
+
   export default {
     name: 'AccountSetup',
+    components: {
+      PasswordChecker,
+    },
     data() {
       return {
         panel: 0,
+        form: {
+          firstName: '',
+          lastName: '',
+          email: '',
+          password: '',
+        },
+        domainError: false,
+        errors: {
+          firstName: false,
+          lastName: false,
+          email: false,
+          password: false,
+        },
+
+        showPasswordChecker: false,
+        showPassword: false,
+        contains_eight_characters: false,
+        contains_number: false,
+        contains_uppercase: false,
+        contains_lowercase: false,
+        contains_special: false,
+
+        showOtpModal: false,
+        otpCode: '',
+        isVerifying: false,
       };
+    },
+    computed: {
+      passwordIsComplex(): boolean {
+        return (
+          this.contains_lowercase &&
+          this.contains_uppercase &&
+          this.contains_number &&
+          this.contains_special &&
+          this.contains_eight_characters
+        );
+      },
+    },
+    methods: {
+      clearEmailErrors() {
+        this.domainError = false;
+        this.errors.email = false;
+      },
+      validateEmailDomain() {
+        if (!this.form.email) {
+          return true;
+        }
+
+        if (!isBusinessEmail(this.form.email)) {
+          this.domainError = true;
+          return false;
+        }
+
+        return true;
+      },
+
+      toggleShowPassword() {
+        this.showPassword = !this.showPassword;
+        this.showPasswordChecker = true;
+      },
+      handlePasswordInput() {
+        this.errors.password = false;
+        const pw = this.form.password || '';
+        this.contains_lowercase = /[a-z]/.test(pw);
+        this.contains_uppercase = /[A-Z]/.test(pw);
+        this.contains_number = /\d/.test(pw);
+        this.contains_special = SPECIALS_REGEX.test(pw);
+        this.contains_eight_characters = pw.length >= 8;
+      },
+      handlePasswordBlur() {
+        requestAnimationFrame(() => {
+          const menuEl = document.querySelector(
+            '.v-menu__content.menuable__content__active'
+          );
+          if (menuEl && menuEl.contains(document.activeElement)) return;
+          this.showPasswordChecker = false;
+        });
+      },
+
+      validateAndContinue() {
+        let isValid = true;
+
+        this.errors = {
+          firstName: false,
+          lastName: false,
+          email: false,
+          password: false,
+        };
+        this.domainError = false;
+
+        if (!this.form.firstName.trim()) {
+          this.errors.firstName = true;
+          isValid = false;
+        }
+        if (!this.form.lastName.trim()) {
+          this.errors.lastName = true;
+          isValid = false;
+        }
+
+        if (!this.form.password || !this.passwordIsComplex) {
+          this.errors.password = true;
+          isValid = false;
+        }
+
+        if (!this.form.email.trim()) {
+          this.errors.email = true;
+          isValid = false;
+        }
+
+        let isDomainValid = true;
+        if (this.form.email.trim()) {
+          isDomainValid = this.validateEmailDomain();
+        }
+
+        if (!isValid || !isDomainValid) {
+          return;
+        }
+
+        this.showOtpModal = true;
+      },
+
+      async verifyOtp() {
+        if (this.otpCode.length !== 6) return;
+
+        this.isVerifying = true;
+
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
+          this.showOtpModal = false;
+          this.otpCode = '';
+          this.panel = 1;
+        } catch (error) {
+          console.error('Invalid OTP', error);
+        } finally {
+          this.isVerifying = false;
+        }
+      },
     },
   };
 </script>
@@ -194,6 +472,9 @@
     background-size: cover;
     background-position: center center;
     background-image: url('/public/bg_basted.webp');
+    height: 100vh;
+    position: sticky;
+    top: 0;
   }
 
   .v-expansion-panel::v-deep {
@@ -248,7 +529,6 @@
     image-rendering: -webkit-optimize-contrast;
   }
   ::v-deep .v-text-field.v-text-field--enclosed .v-text-field__details {
-    // padding-top: 0px;
     margin-bottom: 0px !important;
   }
 </style>
