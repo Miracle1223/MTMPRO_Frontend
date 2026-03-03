@@ -3294,6 +3294,8 @@
 
         if (!params) {
           payload.storeId = vm.storeId;
+          // allow store users to see both their own and master templates
+          payload.includeTemplates = true;
         }
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);

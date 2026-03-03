@@ -146,6 +146,7 @@
     <trimming-library-modal
       ref="trimmingLibraryModal"
       :manu="preloadedManufacturer"
+      :is-master="true"
       @libraryCreated="
         (newLibrary) => {
           trimmingLibraries.push(newLibrary);
@@ -298,10 +299,19 @@
 
       async fetchTrimmingLibraries() {
         const vm = this;
-        if (!vm.preloadedManufacturer) return;
-        const payload = {
-          manufacturerId: vm.preloadedManufacturer.id,
-        };
+        // the Garment Types UI is an admin/global area.  In the original
+        // implementation we only fetched trimming libraries when a
+        // "preloaded" manufacturer existed and we passed its ID.  However
+        // admin-level libraries are stored with no manufacturerID, so we need
+        // to call the API with an explicit null to retrieve them when there's
+        // no preloaded manufacturer.
+        const payload = {};
+        if (vm.preloadedManufacturer) {
+          payload.manufacturerId = vm.preloadedManufacturer.id;
+        } else {
+          // request global/admin libraries (manufacturerId IS NULL)
+          payload.manufacturerId = null;
+        }
         try {
           const resp = await vm.$http.post('/trimming-library/all', payload);
           vm.trimmingLibraries = resp.data.sort((a, b) =>

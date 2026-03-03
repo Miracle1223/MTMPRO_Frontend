@@ -4267,6 +4267,7 @@
 
         if (vm.store) {
           payload.storeId = vm.store?.id;
+          payload.includeTemplates = true;
         }
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
