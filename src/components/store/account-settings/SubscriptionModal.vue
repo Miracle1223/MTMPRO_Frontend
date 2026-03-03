@@ -758,34 +758,126 @@
             const data = resp.data.data;
             let validationErrors = [];
 
+            // Determine the target seats and locations based on plan type
+            const isTargetFreemium = vm.isFreemiumPlan(plan.name);
+            const targetSeats = isTargetFreemium
+              ? parseInt(plan.metadata.no_of_paid_seats) || 1
+              : vm.selectedUsers;
+            const targetLocations = isTargetFreemium
+              ? parseInt(plan.metadata.no_of_paid_location) || 1
+              : vm.selectedLocations;
+
             // Check users/seats validation
             if (
               data.usedSeats &&
               data.permittedUsers &&
-              vm.selectedUsers < data.usedSeats
+              targetSeats < data.usedSeats
             ) {
-              const needToDeactivate = data.usedSeats - vm.selectedUsers;
-              validationErrors.push(
-                `You need to deactivate ${needToDeactivate} user(s) before reducing seats from ${data.permittedUsers} to ${vm.selectedUsers}`
-              );
+              const needToDeactivate = data.usedSeats - targetSeats;
+              const userWord = needToDeactivate === 1 ? 'user' : 'users';
+
+              let userMessage = '';
+
+              if (isTargetFreemium) {
+                userMessage = `Freemium plan allows ${targetSeats} ${
+                  targetSeats === 1 ? 'user' : 'users'
+                }, but you currently have ${data.usedSeats} ${
+                  data.usedSeats === 1 ? 'user' : 'users'
+                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section before proceeding.`;
+              } else {
+                userMessage = `You have selected ${targetSeats} ${
+                  targetSeats === 1 ? 'user' : 'users'
+                }, but you currently have ${data.usedSeats} ${
+                  data.usedSeats === 1 ? 'user' : 'users'
+                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section or increase users to ${
+                  data.usedSeats
+                } before proceeding.`;
+              }
+
+              validationErrors.push(userMessage);
             }
 
             // Check locations validation
             if (
               data.usedLocations &&
               data.permittedLocations &&
-              vm.selectedLocations < data.usedLocations
+              targetLocations < data.usedLocations
             ) {
-              const needToDelete = data.usedLocations - vm.selectedLocations;
-              validationErrors.push(
-                `You need to delete ${needToDelete} location(s) before reducing locations from ${data.permittedLocations} to ${vm.selectedLocations}`
-              );
+              const needToDelete = data.usedLocations - targetLocations;
+              const locationWord =
+                needToDelete === 1 ? 'location' : 'locations';
+
+              let locationMessage = '';
+
+              if (isTargetFreemium) {
+                locationMessage = `Freemium plan allows ${targetLocations} ${
+                  targetLocations === 1 ? 'location' : 'locations'
+                }, but you currently have ${data.usedLocations} ${
+                  data.usedLocations === 1 ? 'location' : 'locations'
+                }. Please delete ${needToDelete} ${locationWord} from Locations section before proceeding.`;
+              } else {
+                locationMessage = `You have selected ${targetLocations} ${
+                  targetLocations === 1 ? 'location' : 'locations'
+                }, but you currently have ${data.usedLocations} ${
+                  data.usedLocations === 1 ? 'location' : 'locations'
+                }. Please delete ${needToDelete} ${locationWord} from Locations section or increase locations to ${
+                  data.usedLocations
+                } before proceeding.`;
+              }
+
+              validationErrors.push(locationMessage);
             }
 
             if (validationErrors.length > 0) {
+              let finalMessage = '';
+
+              // If both validations failed, combine them more readably
+              if (validationErrors.length === 2) {
+                if (isTargetFreemium) {
+                  finalMessage = `Freemium plan allows ${targetSeats} user and ${targetLocations} location, but you currently have ${
+                    data.usedSeats
+                  } users and ${
+                    data.usedLocations
+                  } locations. Please deactivate/delete ${
+                    data.usedSeats - targetSeats
+                  } ${
+                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
+                  } in Users & Permission section and delete ${
+                    data.usedLocations - targetLocations
+                  } ${
+                    data.usedLocations - targetLocations === 1
+                      ? 'location'
+                      : 'locations'
+                  } from Locations section before proceeding.`;
+                } else {
+                  finalMessage = `You have selected ${targetSeats} ${
+                    targetSeats === 1 ? 'user' : 'users'
+                  } and ${targetLocations} ${
+                    targetLocations === 1 ? 'location' : 'locations'
+                  }, but you currently have ${data.usedSeats} ${
+                    data.usedSeats === 1 ? 'user' : 'users'
+                  } and ${data.usedLocations} ${
+                    data.usedLocations === 1 ? 'location' : 'locations'
+                  }. Please deactivate/delete ${data.usedSeats - targetSeats} ${
+                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
+                  } in Users & Permission section and delete ${
+                    data.usedLocations - targetLocations
+                  } ${
+                    data.usedLocations - targetLocations === 1
+                      ? 'location'
+                      : 'locations'
+                  } from Locations section, or increase users to ${
+                    data.usedSeats
+                  } and locations to ${data.usedLocations} before proceeding.`;
+                }
+              } else {
+                finalMessage = validationErrors[0];
+              }
+
               const obj = {
-                message: validationErrors.join('. '),
+                message: finalMessage,
                 color: 'warning',
+                timeout: 4000,
               };
               vm.$root.openSnackbar(obj);
               vm.closeConfirmationModal();
