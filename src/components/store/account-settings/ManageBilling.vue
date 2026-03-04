@@ -47,7 +47,7 @@
                     <b>Feature Tier</b>
                   </v-list-item-content>
                   <v-list-item-content>
-                    {{ currentSubscription?.subscription?.planName || '' }}
+                    {{ getPlanDisplayName() }}
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
@@ -723,6 +723,39 @@
       launchPortal(url) {
         window.open(url, '_blank', 'noreferrer');
         this.close();
+      },
+      getPlanDisplayName() {
+        if (!this.currentSubscription?.subscription) return '';
+
+        const subscription = this.currentSubscription.subscription;
+
+        // Define tier mappings (same as SubscriptionModal)
+        const tierDefinitions = {
+          freemium: 'Free',
+          business: 'Business',
+          premier: 'Premier',
+        };
+
+        // Check subscription.planType first (preferred method)
+        if (subscription.planType) {
+          const planType = subscription.planType.toLowerCase();
+          if (tierDefinitions[planType]) {
+            return tierDefinitions[planType];
+          }
+        }
+
+        // Fallback to planName for backward compatibility
+        const planName = subscription.planName;
+        if (!planName) return '';
+
+        const nameLower = planName.toLowerCase();
+        for (const key in tierDefinitions) {
+          if (nameLower.includes(key)) {
+            return tierDefinitions[key];
+          }
+        }
+
+        return planName;
       },
       async getBarData() {
         const vm = this;
