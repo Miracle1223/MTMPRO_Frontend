@@ -90,7 +90,6 @@
                     :hide-no-data="!searchInput"
                     :filter="() => true"
                     :menu-props="addingOwnManufacturer ? { value: false } : {}"
-                    :autofocus="finishedLoadingMfrs"
                     item-text="name"
                     item-value="id"
                     item-disabled="isDisabled"
