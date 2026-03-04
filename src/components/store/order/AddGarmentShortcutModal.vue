@@ -9,8 +9,12 @@
     @keydown.esc="cancel"
   >
     <v-card>
-      <v-card-title class="text-h6">Add shortcut</v-card-title>
-      <v-card-text>
+      <v-card-title class="pb-0">Add Shortcut</v-card-title>
+      <v-card-text class="pt-0">
+        <div class="mb-6">
+          Select the manufacturer, then the garment and style template
+          (optional) you would like to add
+        </div>
         <v-form ref="form" v-model="valid" lazy-validation>
           <v-select
             v-model="manufacturerId"
@@ -25,6 +29,8 @@
             :menu-props="{ offsetY: true }"
             clearable
             @change="onManufacturerChange"
+            hide-details
+            class="mb-4"
           />
           <v-select
             v-model="formId"
@@ -37,8 +43,9 @@
             :disabled="!manufacturerId || loadingForms"
             :menu-props="{ offsetY: true }"
             clearable
-            class="mt-2"
+            class="mb-4"
             @change="onFormChange"
+            hide-details
           />
           <!-- Always show 1 template v-select; disable options that would be duplicate -->
           <v-select
@@ -48,7 +55,7 @@
             :items="templateOptions"
             item-text="name"
             item-value="id"
-            label="Template (optional)"
+            label="Style Template (Optional)"
             outlined
             :loading="loadingTemplates"
             :disabled="
@@ -89,7 +96,7 @@
               :items="getTemplateOptionsForGarmentType(gtd)"
               item-text="name"
               item-value="id"
-              :label="`Template - ${gtd.name} (optional)`"
+              :label="`Style Template: ${gtd.name} (Optional)`"
               outlined
               :loading="loadingTemplates"
               :disabled="
@@ -105,8 +112,7 @@
           </template>
         </v-form>
       </v-card-text>
-      <v-divider />
-      <v-card-actions class="px-4 pb-3 pt-2">
+      <v-card-actions class=" ">
         <v-spacer />
         <v-btn
           color="primary"
@@ -114,7 +120,7 @@
           :disabled="!formId || isShortcutDuplicate()"
           @click="addShortcut"
         >
-          Add shortcut
+          Add Shortcut
         </v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
       </v-card-actions>
