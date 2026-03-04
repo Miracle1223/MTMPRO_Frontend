@@ -37,7 +37,7 @@ export default new Vuetify({
         warning: '#ca8a0a', //arange
         measurementBoundary: '#e8c663',
         section: '#517898',
-        upgrade: '#416b6f',
+        upgrade: '#4386a3',
         favorite: '#d6c072',
         formBuilderSection: '#3c4d5a', //515b6c
         formBuilderTabs: '#52435a',

@@ -2161,7 +2161,7 @@
           if (isFloat || String(value).endsWith('.')) {
             return 'Enter a valid number';
           }
-          return value >= 5 || 'Enter number greater than 5';
+          return value >= 1 || 'Enter number greater than or equal to 1';
         };
       },
       selectedInputTypeIcon() {
@@ -2404,6 +2404,7 @@
         //   this.$router.push(path);
         // }
         if (!this.isMMField) {
+          console.log('aaa', this.parentGarInfo);
           await this.getTrimmingLibraries();
         }
         this.parseExtraField(field);
@@ -2979,12 +2980,21 @@
       },
       async getTrimmingLibraries() {
         const vm = this;
-        const payload: { manufacturerId: number; storeId?: number } = {
+        if (!vm.parentGarInfo || !vm.parentGarInfo.manufacturer) {
+          vm.trimmingLibraries = [];
+          return;
+        }
+        const payload: {
+          manufacturerId: number;
+          storeId?: number;
+          includeTemplates?: boolean;
+        } = {
           manufacturerId: vm.parentGarInfo.manufacturer.id,
         };
 
         if (vm.parentGarInfo.store) {
           payload.storeId = vm.parentGarInfo.store.id;
+          payload.includeTemplates = true;
         }
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);

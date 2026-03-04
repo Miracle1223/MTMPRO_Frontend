@@ -12,6 +12,8 @@
                 v-model="userFirstName"
                 outlined
                 class="mb-4"
+                :error="errors.firstName"
+                @input="errors.firstName = false"
               ></v-text-field>
             </form>
           </v-col>
@@ -22,8 +24,11 @@
               v-model="userLastName"
               outlined
               class="mb-4"
+              :error="errors.lastName"
+              @input="errors.lastName = false"
             ></v-text-field>
           </v-col>
+
           <v-col class="col-12 py-0">
             <v-text-field
               label="Email Address"
@@ -32,8 +37,23 @@
               hide-details
               outlined
               prepend-inner-icon="mdi-email"
+              :error="domainError || errors.email"
+              @keydown.space.prevent
+              @input="handleEmailInput"
+              @blur="validateEmailDomain"
             ></v-text-field>
+
+            <v-expand-transition>
+              <v-card-text
+                v-if="domainError"
+                class="notice-error error--text text--darken-1 explainer mb-2 py-3 px-4"
+              >
+                To protect our community, we currently only allow invitations to
+                company email domains.
+              </v-card-text>
+            </v-expand-transition>
           </v-col>
+
           <v-col class="col-12 py-0" v-if="isExistingEmail">
             <v-card flat class="mb-6">
               <v-card-text class="explainer notice-error error--text">
@@ -53,28 +73,20 @@
               hide-details
               persistent-hint
               outlined
+              :error="errors.location"
+              @change="errors.location = false"
               :menu-props="{ offsetY: true }"
             ></v-select>
           </v-col>
           <v-col class="col-12">
             <div class="scrollable custom-scroll" style="max-height: 350px">
-              <!-- <v-select
-              v-model="accountTypePermission"
-              :items="accountType"
-              label="Account Type"
-              dense
-              :hint="
-                !accountTypePermission
-                  ? 'Select an Account Type to learn more'
-                  : ''
-              "
-              persistent-hint
-            ></v-select> -->
               <v-radio-group
                 dense
                 hide-details
                 class="pt-0 mt-2 ml-n1"
                 v-model="accountTypePermission"
+                :error="errors.role"
+                @change="errors.role = false"
               >
                 <div v-for="(item, i) in accountType" :key="i">
                   <v-radio :value="item.value" class="permission-label">
@@ -164,10 +176,9 @@
           color="primary"
           elevation="0"
           :loading="sending"
-          :disabled="!canInviteUser || sending"
+          :disabled="sending"
           @click="sendInvitation"
         >
-          <!-- <v-icon left>mdi-email-fast</v-icon> -->
           Send Invitation Email
         </v-btn>
         <v-btn text @click="cancel()">Cancel</v-btn>
@@ -179,6 +190,7 @@
 <script>
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
+  import { isBusinessEmail } from '@/utils/emailValidation';
 
   export default {
     props: {
@@ -195,6 +207,7 @@
         userFirstName: null,
         userLastName: null,
         userEmail: null,
+        domainError: false,
         accountTypePermission: null,
         accountType: [
           { text: 'Owner', value: 'owner' },
@@ -206,6 +219,14 @@
         locations: [],
         locationId: null,
         sending: false,
+
+        errors: {
+          firstName: false,
+          lastName: false,
+          email: false,
+          location: false,
+          role: false,
+        },
       };
     },
     methods: {
@@ -213,6 +234,28 @@
         this.isOpen = true;
         this.sending = false;
         this.getStoreLocations();
+      },
+      handleEmailInput(value) {
+        // Strip spaces if they somehow bypass the keydown (e.g., via copy/paste)
+        if (value && value.includes(' ')) {
+          this.userEmail = value.replace(/\s/g, '');
+        }
+
+        // Clear errors
+        this.domainError = false;
+        this.errors.email = false;
+      },
+      validateEmailDomain() {
+        if (!this.userEmail) {
+          return true;
+        }
+
+        if (!isBusinessEmail(this.userEmail)) {
+          this.domainError = true;
+          return false;
+        }
+
+        return true;
       },
       async getStoreLocations() {
         const vm = this;
@@ -229,7 +272,41 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      triggerError(field) {
+        this.errors[field] = true;
+      },
       async sendInvitation() {
+        let isValid = true;
+
+        // Validation Checks
+        if (!this.userFirstName) {
+          this.triggerError('firstName');
+          isValid = false;
+        }
+        if (!this.userLastName) {
+          this.triggerError('lastName');
+          isValid = false;
+        }
+        if (!this.userEmail || !this.validateEmailDomain()) {
+          this.triggerError('email');
+          isValid = false;
+        }
+        if (this.isExistingEmail) {
+          this.triggerError('email');
+          isValid = false;
+        }
+        if (this.isMultiStoreEnabled && !this.locationId) {
+          this.triggerError('location');
+          isValid = false;
+        }
+        if (!this.accountTypePermission) {
+          this.triggerError('role');
+          isValid = false;
+        }
+
+        // Abort if any field is invalid
+        if (!isValid) return;
+
         const vm = this;
         try {
           vm.sending = true;
@@ -262,21 +339,17 @@
         this.userFirstName = null;
         this.userLastName = null;
         this.userEmail = null;
+        this.domainError = false;
         this.accountTypePermission = null;
+        this.locationId = null;
         this.isOpen = false;
+
+        // Reset errors
+        Object.keys(this.errors).forEach((key) => (this.errors[key] = false));
       },
     },
     computed: {
       ...mapGetters(['storeId', 'isMultiStoreEnabled']),
-      canInviteUser() {
-        return (
-          this.userFirstName &&
-          this.userLastName &&
-          this.userEmail &&
-          this.accountTypePermission &&
-          !this.isExistingEmail
-        );
-      },
       isExistingEmail() {
         if (!this.userEmail || !this.existingEmailAddresses?.length) {
           return false;
@@ -292,6 +365,7 @@
     },
   };
 </script>
+
 <style scoped lang="scss">
   .permission-label::v-deep {
     display: flex;

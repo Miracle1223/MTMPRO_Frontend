@@ -1,49 +1,39 @@
 <template>
   <v-chip
-    v-if="item.statuses && !isPortalSubmittedGarment(item)"
+    v-if="currentStatus"
     class="px-0 status-chip"
     dark
     small
     label
-    :color="item.statuses.color"
+    :color="currentStatus.color"
+    @click="!canEditStatus ? openTimeline() : null"
   >
     <v-menu
+      v-if="canEditStatus"
       offset-y
-      eager
-      content-class="elevation-2"
+      content-class="elevation-3"
       transition="slide-y-transition"
       nudge-left="8"
-      @input="(v) => handleMenuOpen(v, item.id)"
+      @input="handleMenuOpen"
+      min-width="190"
     >
       <template v-slot:activator="{ on: onMenu }">
-        <div class="status-dropdown" v-on="onMenu">
-          <v-icon color="white" size="15">mdi-menu-down</v-icon>
-        </div>
-        <!-- timeline menu -->
-        <div
-          class="status-button d-flex align-center"
-          @click="
-            garmentStatusTimeline.open(
-              item.garmentId,
-              item.submittedUser,
-              item.createdBy,
-              item.customer,
-              item.garmentType,
-              item.fabric ? item.fabric.fabricImage : item.garmentImage,
-              item.garmentNumber,
-              item.form &&
-                item.form.manufacturer &&
-                item.form.manufacturer.showName,
-              item.garmentStatus
-            )
-          "
-        >
-          {{ item.statuses.name | status }}
+        <div class="d-flex align-center wrapper">
+          <div class="status-dropdown" v-on="onMenu">
+            <v-icon color="white" size="15">mdi-menu-down</v-icon>
+          </div>
+
           <div
-            :style="'background:' + item.statuses.color"
-            class="status-hover-icon pl-2 pr-2"
+            class="status-button d-flex align-center"
+            @click.stop="openTimeline"
           >
-            <v-icon dark size="17">mdi-history</v-icon>
+            {{ currentStatus.name }}
+            <div
+              :style="{ background: currentStatus.color }"
+              class="status-hover-icon pl-2 pr-2"
+            >
+              <v-icon dark size="17">mdi-history</v-icon>
+            </div>
           </div>
         </div>
       </template>
@@ -54,43 +44,18 @@
         :curGarmentStatus="item.status"
         :statuses="statuses"
         @fetch-data="$emit('fetch-data', item.garmentId)"
-        @prompt="$emit('prompt', { item, ref: $refs.garmentStatusList })"
-        @prompt-cancelled="
-          $emit('prompt-cancelled', { item, ref: $refs.garmentStatusList })
-        "
+        @prompt="onPrompt"
+        @prompt-cancelled="onPromptCancelled"
       />
     </v-menu>
-  </v-chip>
-  <v-chip
-    v-else
-    class="px-0 status-chip"
-    dark
-    small
-    label
-    :color="getStatus(item.status).color"
-    @click="
-      garmentStatusTimeline.open(
-        item.garmentId,
-        item.submittedUser,
-        item.createdBy,
-        item.customer,
-        item.garmentType,
-        item.fabric ? item.fabric.fabricImage : item.garmentImage,
-        item.garmentNumber,
-        item.form && item.form.manufacturer && item.form.manufacturer.showName,
-        item.garmentStatus
-      )
-    "
-  >
-    <div class="status-button d-flex align-center">
+
+    <div v-else class="status-button d-flex align-center">
       <div class="status-factory">
         <v-icon color="white" size="14">mdi-factory</v-icon>
       </div>
-      <span>
-        {{ getStatus(item.status).name | status }}
-      </span>
+      <span>{{ currentStatus.name }}</span>
       <div
-        :style="'background:' + getStatus(item.status).color"
+        :style="{ background: currentStatus.color }"
         class="status-hover-icon pl-2 pr-2"
       >
         <v-icon dark size="17">mdi-history</v-icon>
@@ -100,101 +65,143 @@
 </template>
 
 <script lang="ts">
+  import { mapGetters } from 'vuex';
   import {
     invalidStatus,
     orderStatuses,
     garmentStatuses,
     convertSpecialStatus,
   } from '@/utils/statusUtils';
-  import { filters } from '@/utils/filters';
   import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
 
   export default {
     name: 'RetailerStatusChip',
-    components: {
-      GarmentStatusList,
-    },
+    components: { GarmentStatusList },
     props: {
-      item: {
-        type: Object,
-        default: () => {},
-      },
-      garmentStatusTimeline: {
-        type: Object,
-        default: () => {},
-      },
-      statuses: {
-        type: Array,
-        default: () => [],
-      },
+      item: { type: Object, required: true },
+      garmentStatusTimeline: { type: Object, required: true },
+      statuses: { type: Array, default: () => [] },
     },
-    filters,
-    data() {
-      return {
-        showFraction: true,
-      };
-    },
-    methods: {
-      getStatus(workflowStatus) {
-        let statusName = workflowStatus || '';
-        let status = garmentStatuses.find(
-          (status) => status.name.toUpperCase() === statusName.toUpperCase()
-        );
-        if (!status) {
-          const orderStatus = orderStatuses.find(
-            (o) => o.name.toUpperCase() === statusName.toUpperCase()
+    computed: {
+      ...mapGetters(['storeStatuses']),
+
+      // Determines which "Mode" the chip is in
+      canEditStatus() {
+        return this.item.statusId && !this.isPortalSubmitted;
+      },
+
+      currentStatus() {
+        if (this.canEditStatus) {
+          return (
+            this.storeStatuses.find(
+              (s) =>
+                s.id === this.item.statusId ||
+                s.name.toLowerCase() === this.item.status?.toLowerCase()
+            ) || this.item.statuses
           );
-          if (orderStatus) {
-            status = { ...orderStatus };
-            status.name = convertSpecialStatus(status.name);
-          } else {
-            return { ...invalidStatus };
-          }
         }
-        return status;
+        return this.resolveWorkflowStatus(this.item.status);
       },
-      isPortalSubmittedGarment(garment) {
-        if (!garment.form || !garment.form.manufacturer) {
-          return false;
-        }
+
+      isPortalSubmitted() {
+        const mfr = this.item.form?.manufacturer;
+        if (!mfr?.portal) return false;
+
+        // Logic cleanup: if shipped or cancelled, it's not "portal submitted" for this UI logic
         if (
-          this.isShippedGarment(garment) ||
-          this.isCancelledGarment(garment)
+          this.hasStatusInHistory('Shipped from Mfr') ||
+          this.hasStatusInHistory('Cancelled')
         ) {
           return false;
         }
-        const manufacturer = garment.form.manufacturer;
-        if (manufacturer.portal && manufacturer.connectedDate) {
-          const connDate = new Date(manufacturer.connectedDate);
-          const createdDate = garment.created;
-          if (createdDate.getTime() <= connDate.getTime()) {
-            return false;
+
+        if (mfr.connectedDate) {
+          const connDate = new Date(mfr.connectedDate);
+          if (this.item.created?.getTime() <= connDate.getTime()) return false;
+        }
+
+        return !!this.item.submittedDate;
+      },
+    },
+    methods: {
+      resolveWorkflowStatus(workflowStatus) {
+        const name = workflowStatus?.toUpperCase() || '';
+
+        // Look in garment statuses
+        let status = garmentStatuses.find((s) => s.name.toUpperCase() === name);
+
+        // Look in order statuses if not found
+        if (!status) {
+          const orderStatus = orderStatuses.find(
+            (o) => o.name.toUpperCase() === name
+          );
+          if (orderStatus) {
+            return {
+              ...orderStatus,
+              name: convertSpecialStatus(orderStatus.name),
+            };
           }
+          return { ...invalidStatus };
         }
-        if (garment.submittedDate && manufacturer.portal) {
-          return true;
-        }
-        return false;
+        return status;
       },
-      isShippedGarment(garment) {
-        const { garmentWorkflowStatusHistory } = garment;
-        return garmentWorkflowStatusHistory.some(
-          (el) =>
-            el.statusWorkflow.toUpperCase() === 'Shipped from Mfr'.toUpperCase()
+
+      hasStatusInHistory(statusName) {
+        return this.item.garmentWorkflowStatusHistory?.some(
+          (el) => el.statusWorkflow.toUpperCase() === statusName.toUpperCase()
         );
       },
-      isCancelledGarment(garment) {
-        const { garmentWorkflowStatusHistory } = garment;
-        return garmentWorkflowStatusHistory.some(
-          (el) => el.statusWorkflow.toUpperCase() === 'Cancelled'.toUpperCase()
+
+      openTimeline() {
+        this.garmentStatusTimeline.open(
+          this.item.garmentId,
+          this.item.submittedUser,
+          this.item.createdBy,
+          this.item.customer,
+          this.item.garmentType,
+          this.item.fabric?.fabricImage || this.item.garmentImage,
+          this.item.garmentNumber,
+          this.item.form?.manufacturer?.showName,
+          this.item.garmentStatus
         );
       },
-      handleMenuOpen(v) {
-        if (v) {
-          this.$refs['garmentStatusList'] &&
-            this.$refs['garmentStatusList'].reset();
+
+      handleMenuOpen(isOpen) {
+        if (isOpen) {
+          this.$refs.garmentStatusList?.reset();
         }
+      },
+
+      onPrompt(payload) {
+        this.$emit('prompt', {
+          item: this.item,
+          ref: this.$refs.garmentStatusList,
+        });
+      },
+
+      onPromptCancelled() {
+        this.$emit('prompt-cancelled', {
+          item: this.item,
+          ref: this.$refs.garmentStatusList,
+        });
       },
     },
   };
 </script>
+
+<style scoped lang="scss">
+  .wrapper {
+    height: inherit;
+  }
+  .status-hover-icon {
+    display: none;
+  }
+  .status-button {
+    width: 100%;
+  }
+  .status-chip:hover .status-hover-icon {
+    display: flex;
+    height: 100%;
+    align-items: center;
+  }
+</style>

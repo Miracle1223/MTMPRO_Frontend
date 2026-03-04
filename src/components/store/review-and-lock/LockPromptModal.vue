@@ -1,21 +1,33 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
-    <v-card>
+    <v-card class="pb-1">
       <v-card-title class="pb-3">
-        Lock {{ multiple ? 'Multiple' : '' }} Garment
+        Lock {{ multiple ? 'selected garments?' : 'garment?' }}
       </v-card-title>
-      <v-card-text class="pt-0 pb-10">
-        This action will create a permanent record of this garment. Once a
-        garment is locked, it can no longer be edited and can only be deleted by
-        an Administrator.
+      <v-card-text class="pt-0">
+        Locking {{ multiple ? 'these garments' : 'this garment?' }} creates a
+        permanent record.
+        <help-link to="garment-statuses#garment-locking"></help-link>
+
+        <div class="mt-3">Please note:</div>
+        <ul>
+          <li>
+            You will no longer be able to edit
+            {{ multiple ? 'them' : 'the garment' }}.
+          </li>
+          <li>
+            Only Administrators have permission to delete
+            {{ multiple ? 'them' : 'it' }}.
+          </li>
+        </ul>
       </v-card-text>
-      <v-card-actions>
+      <v-card-actions class="pt-2">
         <v-spacer></v-spacer>
-        <v-btn color="primary" @click="confirmLock" depressed class="pr-3 pl-2">
-          <v-icon size="16" left>mdi-lock</v-icon>
-          Lock
+        <v-btn color="primary" @click="confirmLock">
+          <!-- <v-icon size="16" left>mdi-lock</v-icon> -->
+          Lock Garments
         </v-btn>
-        <v-btn text @click="close()" class="px-4">Cancel</v-btn>
+        <v-btn text @click="close()">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -33,11 +45,13 @@
     data() {
       return {
         isOpen: false,
+        status: null,
       };
     },
     methods: {
-      open() {
+      open(status = null) {
         this.isOpen = true;
+        this.status = status;
         this.$emit('toggleLock');
       },
       close() {
@@ -45,7 +59,7 @@
         this.$emit('toggleLock');
       },
       confirmLock() {
-        this.$emit('lock-confirm');
+        this.$emit('lock-confirm', this.status);
         this.isOpen = false;
       },
     },

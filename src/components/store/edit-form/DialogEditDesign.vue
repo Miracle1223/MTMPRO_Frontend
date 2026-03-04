@@ -61,7 +61,7 @@
           v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
           v-show="linearLoading == 0"
         >
-          Autosaving...
+          All changes are saved
         </div>
         <!-- Options Menu -->
         <v-menu
@@ -1409,6 +1409,20 @@
                   if (values.includes(opt.value)) selected.push(opt.id);
                 });
                 mapel.selected = selected;
+                if (tempsel.writeInContent) {
+                  let wrData = [];
+                  try {
+                    wrData = JSON.parse(tempsel.writeInContent) || [];
+                  } catch (e) {
+                    wrData = [];
+                  }
+                  mapel.options.forEach((opt) => {
+                    const wrItem = wrData.find((w) => w.oId === opt.id);
+                    if (wrItem) {
+                      opt.writeInContent = wrItem.writeInContent;
+                    }
+                  });
+                }
               } else if (mapel.inputType === 'SINGLE_SELECT') {
                 const values = tempsel.value.split();
                 const selected = [];
@@ -1416,6 +1430,14 @@
                   if (values.includes(opt.value)) selected.push(opt.id);
                 });
                 mapel.selected = selected[0];
+                if (selected.length > 0 && tempsel.writeInContent) {
+                  const selectedOption = mapel.options.find(
+                    (opt) => opt.id === selected[0]
+                  );
+                  if (selectedOption) {
+                    selectedOption.writeInContent = tempsel.writeInContent;
+                  }
+                }
               } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
                 const gtfselArray = tempsel.value.split();
                 let selectedArray = [];
@@ -1428,6 +1450,14 @@
                   }
                 });
                 mapel.selected = selectedArray[0];
+                if (selectedArray.length > 0 && tempsel.writeInContent) {
+                  const selectedOption = mapel.libraryOptions.find(
+                    (opt) => opt.id === selectedArray[0]
+                  );
+                  if (selectedOption) {
+                    selectedOption.writeInContent = tempsel.writeInContent;
+                  }
+                }
               } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                 const arr = getAllowance(tempsel.value);
                 const org = getAllowance(mapel.selected);
@@ -1462,6 +1492,20 @@
                     if (values.includes(opt.value)) selected.push(opt.id);
                   });
                   mapel.selected = selected;
+                  if (tempsel.writeInContent) {
+                    let wrData = [];
+                    try {
+                      wrData = JSON.parse(tempsel.writeInContent) || [];
+                    } catch (e) {
+                      wrData = [];
+                    }
+                    mapel.options.forEach((opt) => {
+                      const wrItem = wrData.find((w) => w.oId === opt.id);
+                      if (wrItem) {
+                        opt.writeInContent = wrItem.writeInContent;
+                      }
+                    });
+                  }
                 } else if (mapel.inputType === 'SINGLE_SELECT') {
                   const values = tempsel.value.split();
                   const selected = [];
@@ -1469,6 +1513,14 @@
                     if (values.includes(opt.value)) selected.push(opt.id);
                   });
                   mapel.selected = selected[0];
+                  if (selected.length > 0 && tempsel.writeInContent) {
+                    const selectedOption = mapel.options.find(
+                      (opt) => opt.id === selected[0]
+                    );
+                    if (selectedOption) {
+                      selectedOption.writeInContent = tempsel.writeInContent;
+                    }
+                  }
                 } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
                   const values = tempsel.value.split();
                   const selected = [];
@@ -1476,6 +1528,14 @@
                     if (values.includes(opt.value)) selected.push(opt.id);
                   });
                   mapel.selected = selected[0];
+                  if (selected.length > 0 && tempsel.writeInContent) {
+                    const selectedOption = mapel.libraryOptions.find(
+                      (opt) => opt.id === selected[0]
+                    );
+                    if (selectedOption) {
+                      selectedOption.writeInContent = tempsel.writeInContent;
+                    }
+                  }
                 } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                   const arr = getAllowance(tempsel.value);
                   const org = getAllowance(mapel.selected);
@@ -1723,6 +1783,20 @@
                           }
                         });
                         mapel.selected = selectedArray;
+                        if (tempsel.writeInContent) {
+                          let wrData = [];
+                          try {
+                            wrData = JSON.parse(tempsel.writeInContent) || [];
+                          } catch (e) {
+                            wrData = [];
+                          }
+                          mapel.options.forEach((opt) => {
+                            const wrItem = wrData.find((w) => w.oId === opt.id);
+                            if (wrItem) {
+                              opt.writeInContent = wrItem.writeInContent;
+                            }
+                          });
+                        }
                       } else if (mapel.inputType === 'SINGLE_SELECT') {
                         const gtfselArray = tempsel.value.split();
                         let selectedArray = [];
@@ -1735,6 +1809,18 @@
                           }
                         });
                         mapel.selected = selectedArray[0];
+                        if (
+                          selectedArray.length > 0 &&
+                          tempsel.writeInContent
+                        ) {
+                          const selectedOption = mapel.options.find(
+                            (opt) => opt.id === selectedArray[0]
+                          );
+                          if (selectedOption) {
+                            selectedOption.writeInContent =
+                              tempsel.writeInContent;
+                          }
+                        }
                       } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
                         const gtfselArray = tempsel.value.split();
                         let selectedArray = [];
@@ -1747,6 +1833,18 @@
                           }
                         });
                         mapel.selected = selectedArray[0];
+                        if (
+                          selectedArray.length > 0 &&
+                          tempsel.writeInContent
+                        ) {
+                          const selectedOption = mapel.libraryOptions.find(
+                            (opt) => opt.id === selectedArray[0]
+                          );
+                          if (selectedOption) {
+                            selectedOption.writeInContent =
+                              tempsel.writeInContent;
+                          }
+                        }
                       } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                         const arr = getAllowance(tempsel.value);
                         const org = getAllowance(mapel.selected);
@@ -3279,17 +3377,27 @@
               value: '',
               id: '',
               isReadonlyField: el.isReadonlyField,
+              writeInContent: '',
+              isWriteInContentField: false,
             };
             if (el.inputType === 'MULTI_SELECT') {
               let selectedItem = [];
+              let wrData = [];
               if (el.selected) {
                 for (let i of el.selected) {
                   const selectedOption = el.options.find(
                     (option) => option.id === i
                   );
                   selectedItem.push(selectedOption.value);
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    wrData.push({
+                      oId: selectedOption.id,
+                      writeInContent: selectedOption.writeInContent,
+                    });
+                  }
                 }
                 obj.value = selectedItem.toString();
+                obj.writeInContent = JSON.stringify(wrData);
               } else {
                 obj.value = '';
               }
@@ -3301,6 +3409,10 @@
                 );
                 if (selectedOption) {
                   obj.value = selectedOption.value.toString();
+                  obj.writeInContent = selectedOption.writeInContent || '';
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    obj.isWriteInContentField = true;
+                  }
                 } else {
                   obj.value = '';
                 }
@@ -3314,6 +3426,10 @@
                 );
                 if (selectedOption) {
                   obj.value = selectedOption.id.toString();
+                  obj.writeInContent = selectedOption.writeInContent || '';
+                  if (selectedOption.itemType === 'WRITE_IN') {
+                    obj.isWriteInContentField = true;
+                  }
                 } else {
                   obj.value = '';
                 }

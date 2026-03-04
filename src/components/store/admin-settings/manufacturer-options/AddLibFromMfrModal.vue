@@ -219,6 +219,7 @@
         const payload = {
           storeId: vm.storeId,
           manufacturerId: vm.curManufacturer,
+          includeTemplates: true,
         };
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);

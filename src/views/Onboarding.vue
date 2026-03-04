@@ -235,6 +235,32 @@
                 Please upload a profile photo to continue
               </v-card-text>
             </v-slide-y-reverse-transition>
+            <div class="explainer mt-4">
+              By signing up with Google or email, you agree to our
+              <!-- prettier-ignore -->
+              <span>
+                      <a
+                        href="https://www.mtmpro.com/legal/terms-of-service"
+                        target="_blank"
+                        class="underline"
+                      >
+                        Terms of Service
+                      </a>
+                    </span>
+              and
+              <!-- prettier-ignore -->
+              <span>
+                      <a
+                        href="https://www.mtmpro.com/legal/privacy-policy"
+                        target="_blank"
+                        class="underline"
+                      >
+                        Privacy Policy
+                      </a>
+                      .
+                    </span>
+            </div>
+
             <v-btn
               :loading="creating"
               :disabled="creating || !fieldsComplete"

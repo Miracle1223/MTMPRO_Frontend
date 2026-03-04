@@ -28,7 +28,7 @@
           </v-card-title>
           <v-card-text class="ml-4 pa-0" style="margin-top: -6px">
             {{ manufacturer }}
-            <span v-if="garmentNumber" class="text-sep">·</span>
+            <span v-if="garmentNumber" class="text-sep title">·</span>
             {{ garmentNumber }}
           </v-card-text>
         </div>
@@ -132,8 +132,19 @@
             </template>
 
             <div class="status-overline d-flex align-center">
-              <v-card-text class="d-flex pa-0 font-weight-bold explainer">
+              <v-card-text
+                class="d-flex align-center pa-0 font-weight-bold explainer"
+              >
                 <date-span :date="workflowStatus.createdDate" showTime />
+                <span
+                  class="text-sep grey--text"
+                  v-if="parseCreatedBy(workflowStatus.createdBy).name"
+                >
+                  ·
+                </span>
+                <span class="grey--text">
+                  {{ parseCreatedBy(workflowStatus.createdBy).name }}
+                </span>
               </v-card-text>
               <!-- Timer -->
               <!-- <div class="d-flex ml-auto mt-n2">
@@ -254,12 +265,11 @@
                   workflowStatus.noteAdded = true;
                   focusStatusNote(workflowStatus, i);
                 "
-                small
                 text
-                class="text grey--text"
+                plain
               >
-                <v-icon size="15" left>mdi-plus</v-icon>
-                Note
+                <v-icon size="19" left>mdi-text-box-outline</v-icon>
+                Add note
               </v-btn>
             </div>
           </v-timeline-item>
@@ -369,7 +379,12 @@
       });
     },
     computed: {
-      ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
+      ...mapGetters([
+        'storeId',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'storeStatuses',
+      ]),
     },
     methods: {
       parseCreatedBy(createdBy: string) {
@@ -479,6 +494,27 @@
                   workflowStatus.statusWorkflow
                 );
               }
+            }
+
+            let storeStatus = null;
+            if (workflowStatus.statusId) {
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.id == workflowStatus.statusId ||
+                  x.name.toLowerCase() ==
+                    workflowStatus.statusWorkflow.toLowerCase()
+              );
+            } else {
+              storeStatus = this.storeStatuses.find(
+                (x) =>
+                  x.name.toLowerCase() ==
+                  workflowStatus.statusWorkflow.toLowerCase()
+              );
+            }
+            if (storeStatus) {
+              workflowStatus.statusWorkflow = storeStatus.name;
+              workflowStatus.statusColor = storeStatus.color;
+              status = storeStatus;
             }
 
             let daysPassed = 0;
@@ -669,6 +705,7 @@
 
       .status-card {
         width: calc(100% - 40px);
+        border-radius: $border-radius-root;
 
         &::before {
           display: none;
@@ -802,6 +839,12 @@
     .v-dialog__content::v-deep .v-dialog {
       min-height: 100vh !important;
       min-width: 100% !important;
+    }
+  }
+  .text-sep {
+    margin-top: -2px;
+    &.title {
+      margin: 0px 2px;
     }
   }
 </style>

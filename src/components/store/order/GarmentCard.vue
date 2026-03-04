@@ -12,7 +12,7 @@
       :class="{ 'default-image': !hasImage }"
       @mouseover="hoverFabric = true"
       @mouseleave="hoverFabric = false"
-      v-if="!garment.fabric_source2 && !garment.fabric_source3"
+      v-if="!garment.fabricSource2 && !garment.fabricSource3"
     >
       <div class="gradient-layer"></div>
       <!-- Drag Handle -->
@@ -22,7 +22,7 @@
       <!-- Fabric Info (single) -->
       <v-slide-y-reverse-transition>
         <div
-          v-if="garment.fabric_source || garment.fabric_number"
+          v-if="garment.fabricSource || garment.fabricNumber"
           class="fabric-gradient d-flex align-self-end"
         >
           <v-card-text class="fabric-text px-6 py-0">
@@ -99,16 +99,16 @@
                 (Confirmed)
               </v-tooltip>
             </template>
-            <span v-if="garment.fabric_source || garment.fabric_number">
-              {{ garment.fabric_source }}
-              {{ garment.fabric_number }}
+            <span v-if="garment.fabricSource || garment.fabricNumber">
+              {{ garment.fabricSource }}
+              {{ garment.fabricNumber }}
             </span>
             <span v-else>No fabric info</span>
           </v-card-text>
         </div>
       </v-slide-y-reverse-transition>
     </v-img>
-    <div v-else-if="!garment.fabric_source3" class="d-flex">
+    <div v-else-if="!garment.fabricSource3" class="d-flex">
       <v-img
         height="72px"
         :src="Image"
@@ -125,7 +125,7 @@
         <!-- Fabric Info (First) -->
         <v-slide-y-reverse-transition>
           <div
-            v-if="garment.fabric_source || garment.fabric_number"
+            v-if="garment.fabricSource || garment.fabricNumber"
             class="fabric-gradient d-flex align-self-end"
           >
             <v-card-text class="fabric-text py-0">
@@ -206,8 +206,8 @@
                 v-if="!garment.firstFabricStatus"
                 class="fabric-status-pad"
               ></span>
-              <span v-if="garment.fabric_source || garment.fabric_number">
-                {{ garment.fabric_source }} {{ garment.fabric_number }}
+              <span v-if="garment.fabricSource || garment.fabricNumber">
+                {{ garment.fabricSource }} {{ garment.fabricNumber }}
               </span>
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -226,7 +226,7 @@
         <!-- Fabric Info (second)-->
         <v-slide-y-reverse-transition>
           <div
-            v-if="garment.fabric_source2 || garment.fabric_number2"
+            v-if="garment.fabricSource2 || garment.fabricNumber2"
             class="fabric-gradient d-flex align-self-end"
           >
             <v-card-text class="fabric-text py-0">
@@ -307,9 +307,9 @@
                 v-if="!garment.secondFabricStatus"
                 class="fabric-status-pad"
               ></span>
-              <span v-if="garment.fabric_source2 || garment.fabric_number2">
-                {{ garment.fabric_source2 }}
-                {{ garment.fabric_number2 }}
+              <span v-if="garment.fabricSource2 || garment.fabricNumber2">
+                {{ garment.fabricSource2 }}
+                {{ garment.fabricNumber2 }}
               </span>
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -334,7 +334,7 @@
         <!-- Fabric Info (First) -->
         <v-slide-y-reverse-transition>
           <div
-            v-if="garment.fabric_source || garment.fabric_number"
+            v-if="garment.fabricSource || garment.fabricNumber"
             class="fabric-gradient d-flex align-self-end"
           >
             <v-card-text class="fabric-text py-0">
@@ -415,8 +415,8 @@
                 v-if="!garment.firstFabricStatus"
                 class="fabric-status-pad"
               ></span>
-              <span v-if="garment.fabric_source || garment.fabric_number">
-                {{ garment.fabric_source }} {{ garment.fabric_number }}
+              <span v-if="garment.fabricSource || garment.fabricNumber">
+                {{ garment.fabricSource }} {{ garment.fabricNumber }}
               </span>
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -435,7 +435,7 @@
         <!-- Fabric Info (second)-->
         <v-slide-y-reverse-transition>
           <div
-            v-if="garment.fabric_source2 || garment.fabric_number2"
+            v-if="garment.fabricSource2 || garment.fabricNumber2"
             class="fabric-gradient d-flex align-self-end"
           >
             <v-card-text class="fabric-text py-0">
@@ -516,9 +516,9 @@
                 v-if="!garment.secondFabricStatus"
                 class="fabric-status-pad"
               ></span>
-              <span v-if="garment.fabric_source2 || garment.fabric_number2">
-                {{ garment.fabric_source2 }}
-                {{ garment.fabric_number2 }}
+              <span v-if="garment.fabricSource2 || garment.fabricNumber2">
+                {{ garment.fabricSource2 }}
+                {{ garment.fabricNumber2 }}
               </span>
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -537,7 +537,7 @@
         <!-- Fabric Info (second)-->
         <v-slide-y-reverse-transition>
           <div
-            v-if="garment.fabric_source3 || garment.fabric_number3"
+            v-if="garment.fabricSource3 || garment.fabricNumber3"
             class="fabric-gradient d-flex align-self-end"
           >
             <v-card-text class="fabric-text py-0">
@@ -618,9 +618,9 @@
                 v-if="!garment.thirdFabricStatus"
                 class="fabric-status-pad"
               ></span>
-              <span v-if="garment.fabric_source3 || garment.fabric_number3">
-                {{ garment.fabric_source3 }}
-                {{ garment.fabric_number3 }}
+              <span v-if="garment.fabricSource3 || garment.fabricNumber3">
+                {{ garment.fabricSource3 }}
+                {{ garment.fabricNumber3 }}
               </span>
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -2101,7 +2101,7 @@
         ];
       }
 
-      this.fetchFabricSourceInfo();
+      // Removed: fabric data will load on-demand when fabric button is clicked
     },
     computed: {
       ...mapGetters({
@@ -2643,12 +2643,7 @@
       },
       fabricInfoMenu(val) {
         if (val) {
-          // this.fabric.fabric_source = this.garment.fabric_source;
-          this.fabric.fabric_number = this.garment.fabric_number;
-          this.fabric.fabric_collection = this.garment.fabric_collection;
-          this.fabric.fabric_description = this.garment.fabric_description;
-          this.fabric.fabric_composition = this.garment.fabric_composition;
-          this.fabric.fabric_length = this.garment.fabric_length;
+          // Load fabric data on-demand when menu opens
           this.fetchFabricSourceInfo();
         }
       },
@@ -2961,6 +2956,7 @@
         }
       },
       async removeItem() {
+        this.loading = true;
         try {
           const resp = await this.$http.delete(`/garment/${this.garment.id}`);
           this.$emit('delete', this.garment.id);
@@ -2970,7 +2966,7 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-
+          this.loading = false;
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
@@ -3298,6 +3294,8 @@
 
         if (!params) {
           payload.storeId = vm.storeId;
+          // allow store users to see both their own and master templates
+          payload.includeTemplates = true;
         }
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
@@ -3780,7 +3778,7 @@
                   color: 'info',
                 };
               }
-              // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+              await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);
               vm.$refs.addMeasurementsModal.close();
               vm.loadingEMModal = false;
@@ -4385,6 +4383,12 @@
               this.fabric.fabric_source = first.id;
             }
             this.fabric.fabric_unit = first.fabric_unit;
+            this.fabric.fabric_image = first.fabric_image;
+            this.fabric.fabric_collection = first.fabric_collection;
+            this.fabric.fabric_number = first.fabric_number;
+            this.fabric.fabric_description = first.fabric_description;
+            this.fabric.fabric_composition = first.fabric_composition;
+            this.fabric.fabric_length = first.fabric_length;
             this.fabric.fabric_target_unit = first.fabric_target_unit;
             this.fabric.isStockFabric = first.isStockFabric;
           } else {

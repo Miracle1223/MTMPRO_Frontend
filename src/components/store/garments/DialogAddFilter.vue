@@ -1,14 +1,13 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
       <v-card-title class="pb-0">Filter Name</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-text class="pt-0 mt-n2">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-text-field
               autofocus
               hide-details
-              placeholder="Name"
               v-model="name"
               required
               @keydown.enter.prevent="addFilter"
@@ -26,19 +25,9 @@
           @click="addFilter()"
         >
           Save
-          <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-2 white--text"
-            :class="!name ? 'grey--text text--lighten-1' : 'white--text'"
-            x-small
-            label
-            style="padding-left: 8px; padding-right: 8px"
-          >
-            Enter
-          </v-chip>
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;

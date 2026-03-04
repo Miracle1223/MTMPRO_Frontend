@@ -27,7 +27,8 @@
             md="6"
           >
             <v-card
-              class="light-shadow hover-card-outline h-100"
+              class="hover-card-outline h-100"
+              outlined
               @click="navigateTo(card.path)"
             >
               <v-card-text>
@@ -323,7 +324,7 @@
             title: 'Work Flow',
             cards: [
               {
-                title: 'Statuses',
+                title: 'Garment Statuses',
                 path: 'status',
                 icon: 'mdi-timeline-check-outline',
                 description:
@@ -362,6 +363,7 @@
         'isCalendarEnabled',
         'isPOEnabled',
         'isFreeTier',
+        'isReplicateCustomerGarment',
         'isReviewProcess',
         'isMeasurementBoundary',
         'isMasterMeasurementFormEnabled',

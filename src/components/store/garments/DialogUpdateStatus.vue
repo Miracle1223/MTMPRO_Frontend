@@ -1,50 +1,74 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" max-width="600">
+  <v-dialog v-model="isOpen" :activator="activator" max-width="450">
     <v-card class="pa-1">
       <v-card-title class="pb-0">Update Status</v-card-title>
       <v-card-text class="pt-0">
-        <div class="pb-2">
+        <div class="pb-6">
           {{ selectedGarments.length }} garments are selected
         </div>
-        <v-row>
-          <v-col cols="12" md="5">
-            <v-radio-group v-model="status">
-              <template v-for="(item, index) in statuses">
-                <v-radio :key="index" :value="item.name" dense>
-                  <template v-slot:label>
-                    <v-chip
-                      small
-                      label
-                      class="status-chip pointer"
-                      dark
-                      :color="item.color"
-                    >
-                      {{ item.name | status }}
-                    </v-chip>
-                  </template>
-                </v-radio>
-              </template>
-            </v-radio-group>
-          </v-col>
-          <v-col cols="12" md="7">
-            <v-card outlined class="hover-card-border">
-              <tiptap-vuetify
-                data-private
-                placeholder="Add a note to the updated status..."
-                @focus="isFocused = true"
-                @blur="isFocused = false"
-                :extensions="extensions"
-                :class="{ 'tiptap-focus': isFocused }"
-                class=""
-                v-model="note"
-              />
-            </v-card>
-          </v-col>
-        </v-row>
+
+        <v-menu
+          v-model="statusMenuOpen"
+          :close-on-content-click="true"
+          offset-y
+          max-width="190"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <div v-bind="attrs" v-on="on" class="status-dropdown-trigger">
+              <v-card
+                outlined
+                class="pa-2 pointer hover-card-outline custom-selector mb-4"
+              >
+                <div v-if="status" class="d-flex align-center">
+                  <v-chip
+                    small
+                    label
+                    dark
+                    :color="status.color"
+                    class="status-chip"
+                  >
+                    {{
+                      (status.name || '').toLowerCase() === 'new'
+                        ? 'New'
+                        : status.name | status
+                    }}
+                  </v-chip>
+                  <v-icon size="17" class="ml-auto">mdi-menu-down</v-icon>
+                </div>
+                <span v-else class="text--secondary d-flex align-center">
+                  Select Status
+                  <v-icon size="17" class="ml-auto">mdi-menu-down</v-icon>
+                </span>
+              </v-card>
+            </div>
+          </template>
+
+          <garment-status-list
+            :statuses="statuses"
+            :is-selector-only="true"
+            @select="selectStatus"
+          />
+        </v-menu>
+
+        <tiptap-vuetify
+          placeholder="Add a note to the updated status..."
+          :extensions="extensions"
+          class="custom-selector hover-card-outline"
+          v-model="note"
+          @focus="isTiptapFocused = true"
+          @blur="isTiptapFocused = false"
+          :class="{ 'tiptap-focus': isTiptapFocused }"
+        />
       </v-card-text>
+
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="updateStatus">
+        <v-btn
+          color="primary"
+          depressed
+          :disabled="!status"
+          @click="updateStatus"
+        >
           Update Status
         </v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
@@ -66,11 +90,10 @@
   import { garmentStatuses, importantStatuses } from '@/utils/statusUtils';
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
+  import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
 
   export default {
-    components: {
-      TiptapVuetify,
-    },
+    components: { TiptapVuetify, GarmentStatusList },
     props: {
       activator: String,
       selectedGarments: Array,
@@ -79,136 +102,151 @@
     data() {
       return {
         isOpen: false,
-        isFocused: false,
+        statusMenuOpen: false,
         extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
         note: '',
-        status: '',
+        status: null,
+        statuses: [],
         garmentStatuses,
         importantStatuses,
-        statuses: [],
+        isTiptapFocused: false,
       };
     },
     computed: {
-      ...mapGetters(['storeId', 'isAltsEnabled', 'isPOEnabled']),
-    },
-    created() {
-      this.importantStatuses = this.importantStatuses.filter((status) => {
-        if (status == 'Fabric Ordered' && !this.isPOEnabled) {
-          return false;
-        }
-        if (status == 'Alterations' && !this.isAltsEnabled) {
-          return false;
-        }
-        return true;
-      });
+      ...mapGetters(['storeStatuses', 'isPOEnabled', 'isAltsEnabled']),
+      visibleStatuses() {
+        return this.storeStatuses.filter((s) => !s.isDivider);
+      },
     },
     methods: {
       open() {
         this.isOpen = true;
-        this.statuses = [];
-        this.status = '';
+        this.status = null;
         this.note = '';
         this.fetchStatuses();
       },
       cancel() {
         this.isOpen = false;
       },
-      clearStatus() {
-        this.status = '';
+      selectStatus(statusItem) {
+        this.status = statusItem;
+        this.statusMenuOpen = false;
+      },
+      // Re-added to fix the Avatar break
+      getCreatedBy() {
+        const user = this.$auth.user;
+        const fullName = `${user['https://api.mtmpro.com/firstName']} ${user['https://api.mtmpro.com/lastName']}`;
+        const picture = user.picture;
+        return `${picture}|${fullName}`;
       },
       async updateStatus() {
         try {
-          if (!this.status) {
-            const obj = {
-              message: 'Please select a status.',
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+          if (!this.status) return;
+
+          // RESTORED: Check for special statuses that require the lock prompt
+          if (
+            this.status.name == 'Production' ||
+            this.status.name == 'Submitted' ||
+            this.status.name == 'Rush Production'
+          ) {
+            this.$emit('prompt-multiple', {
+              items: this.selectedGarments,
+              status: this.status,
+              note: this.note,
+            });
+            this.cancel();
             return;
           }
 
-          const ids = this.selectedGarments.map((garment) => garment.id);
-
+          const ids = this.selectedGarments.map((g) => g.id);
           await this.$http.put('/garment/update', {
             ids,
             note: this.note,
-            status: this.status,
-            createdBy: this.$auth.user.picture,
+            status: this.status.name,
+            statusId: this.status.id || 0,
+            createdBy: this.getCreatedBy(), // Fixed: Now uses picture|fullName
             submittedUser: this.$auth.user.sub,
           });
 
-          const obj = {
+          this.$root.openSnackbar({
             message: 'Status updated',
             color: 'success',
-          };
-          this.$root.openSnackbar(obj);
-
+          });
           this.cancel();
           this.$emit('update-garments', ids);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
+          this.$root.openSnackbar({
+            message: `${error.response?.statusText || 'Error'}`,
             color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          });
         }
       },
       async fetchStatuses() {
-        try {
-          const resp = await this.$http.get('/stores/statuses/' + this.storeId);
-
-          this.statuses = this.garmentStatuses
-            .filter((item) => {
-              if (
-                this.importantStatuses.find(
-                  (status) => status.toUpperCase() == item.name.toUpperCase()
-                )
-              ) {
-                return true;
-              }
-
-              let status = resp.data.find(
-                (st) => st.name.toUpperCase() == item.name.toUpperCase()
-              );
-
-              if (status && !status.isVisible) {
-                return false;
-              }
-
-              return true;
-            })
-            .map((item) => {
-              const obj = { ...item };
-              obj.count = 0;
-              return obj;
-            });
-        } catch (error) {
-          console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
-        }
+        const visible = this.visibleStatuses.filter((item) => {
+          if (
+            this.importantStatuses.find(
+              (s) => s.toUpperCase() === item.name.toUpperCase()
+            )
+          )
+            return true;
+          return item.isVisible !== false;
+        });
+        this.statuses = visible;
       },
     },
   };
 </script>
 <style scoped lang="scss">
+  .custom-selector::v-deep {
+    border-radius: $border-radius-root;
+  }
   .status-chip {
     margin-top: -2px;
   }
-  .v-list--dense::v-deep .v-list-item {
-    height: 40px;
+
+  .status-dropdown-trigger {
+    cursor: pointer;
+  }
+
+  .v-list--dense::v-deep .v-list-item.status-list-item {
+    min-height: 30px;
+    height: 34px;
+  }
+
+  .v-list.v-list--dense .v-list-item.status-list-item::v-deep {
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
+
+    .status-list-chip:after {
+      content: '';
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: inherit;
+    }
+
+    .status-list-chip {
+      width: 100%;
+    }
+
+    &:first-of-type .status-list-chip,
+    &.next-after-divider .status-list-chip {
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    &:last-of-type .status-list-chip,
+    &.last-before-divider .status-list-chip {
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
   }
 
   .tiptap-vuetify-editor::v-deep {
-    .v-card {
-      box-shadow: none;
-    }
     .ProseMirror {
-      min-height: 120px;
-      margin-top: 10px !important;
+      min-height: 72px;
     }
   }
 </style>

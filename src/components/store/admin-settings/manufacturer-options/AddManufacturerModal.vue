@@ -9,9 +9,9 @@
   >
     <!-- content-class="dialog-height" -->
     <!-- width="1200" -->
-    <v-card>
+    <v-card class="dialog-card">
       <!-- height="640" -->
-      <v-btn
+      <!-- <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
         icon
@@ -22,9 +22,9 @@
         "
       >
         <v-icon>mdi-close</v-icon>
-      </v-btn>
+      </v-btn> -->
 
-      <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
+      <v-stepper v-model="formStep" style="box-shadow: none">
         <v-stepper-header>
           <v-stepper-step step="1" :complete="formStep > 1">
             {{ formStep > 1 ? manufacturerName : 'Manufacturer' }}
@@ -50,7 +50,7 @@
 
         <div
           class="scrollable custom-scroll"
-          style="height: calc(100vh - 195px)"
+          style="height: calc(100vh - 250px)"
         >
           <v-stepper-items>
             <v-stepper-content step="1">
@@ -58,10 +58,13 @@
                 <!-- Search and sign in -->
                 <!-- <v-row style="column-gap: 36px">
                   <v-col> -->
-                <div class="mb-2" v-if="!addingOwnManufacturer">
+                <div
+                  class="mb-3 font-weight-bold"
+                  v-if="!addingOwnManufacturer"
+                >
                   Which manufacturer would you like to add?
                 </div>
-                <div class="mb-2" v-else>
+                <div class="mb-3 font-weight-bold" v-else>
                   What is the name of the manufacturer would you like to add?
                 </div>
                 <div
@@ -93,18 +96,19 @@
                     item-disabled="isDisabled"
                     ref="selectMfr"
                     append-icon=""
+                    class="mfr-search"
                   >
                     <template v-slot:prepend-inner>
                       <v-icon v-if="!addingOwnManufacturer" class="ml-2">
                         mdi-magnify
                       </v-icon>
                     </template>
-                    <template v-slot:append>
-                      <div v-if="searchInput && !manufacturerName">
+                    <!-- <template v-slot:append> -->
+                    <!-- <div v-if="searchInput && !manufacturerName">
                         {{ displayedItemCount }} displayed
-                      </div>
-                      <!-- <div v-else-if="loading">Loading...</div> -->
-                    </template>
+                      </div> -->
+                    <!-- <div v-else-if="loading">Loading...</div> -->
+                    <!-- </template> -->
                     <template v-slot:no-data>
                       <v-card
                         class="mx-auto d-flex flex-column align-center justify-center py-4"
@@ -158,10 +162,12 @@
                   </v-autocomplete>
                   <v-card-text
                     v-if="addingOwnManufacturer"
-                    class="mt-4 notice-info d-flex align-center py-2 px-3"
-                    style="max-width: fit-content"
+                    class="ml-4 notice-info d-flex align-center py-2 px-3"
+                    style="max-width: 400px"
                   >
-                    <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
+                    <v-icon class="mr-2 mt-0" size="17">
+                      mdi-information-outline
+                    </v-icon>
                     <div class="notice-info-text">
                       You are adding your own manufacturer. Please make sure the
                       spelling is correct.
@@ -193,9 +199,6 @@
                       Yes
                     </v-btn>
                   </div>
-                  <div v-if="orderFormType" class="ml-3">
-                    {{ orderFormType }}
-                  </div>
                 </div>
                 <div v-else class="d-flex align-center flex-grow-1">
                   <span class="subtitle-1">{{ manufacturerName }}</span>
@@ -211,6 +214,44 @@
                     {{ orderFormType }}
                   </div>
                 </div>
+                <v-slide-y-transition>
+                  <div
+                    v-if="orderFormType"
+                    class="notice-info notice-info-text d-flex align-start py-2 px-3 mt-4"
+                    style="max-width: fit-content"
+                  >
+                    <!-- style="max-width: 450px; left: 436px; top: 12px" -->
+                    <v-icon class="mr-2" size="20">
+                      {{
+                        orderFormType === 'Preloaded Forms'
+                          ? 'mdi-file-check-outline'
+                          : orderFormType === 'Managed Forms'
+                          ? 'mdi-file-lock-outline'
+                          : 'mdi-file-outline'
+                      }}
+                    </v-icon>
+                    <!-- {{ orderFormType }} -->
+                    <div v-if="orderFormType === 'Preloaded Forms'">
+                      <!-- <div class="font-weight-bold">Preloaded Forms</div> -->
+
+                      We'll provide you with a set of order forms specifically
+                      for
+                      {{ manufacturerName }}, which you can customize to meet
+                      your needs.
+                    </div>
+                    <div v-else-if="orderFormType === 'Managed Forms'">
+                      <!-- <div class="font-weight-bold">Managed Forms</div> -->
+
+                      We'll provide you with a fixed set of order forms
+                      specifically for {{ manufacturerName }}.
+                    </div>
+                    <div v-else-if="orderFormType === 'Default Forms'">
+                      <!-- <div class="font-weight-bold">Basic Order Forms</div> -->
+                      We'll provide you with a set of basic, customizable order
+                      forms for suits and shirts to get started.
+                    </div>
+                  </div>
+                </v-slide-y-transition>
                 <!-- </v-col> -->
                 <!-- <v-slide-y-reverse-transition>
                     <v-col v-if="manufacturerName" class="relative"
@@ -278,9 +319,25 @@
                   > -->
                 <!-- </v-row> -->
                 <!-- Custom Name -->
-                <div class="mt-12 mb-3">
-                  Give {{ manufacturerName }} a custom name when adding and
-                  managing garments? This can be changed later.
+                <div class="mt-10 mb-3 d-flex align-center font-weight-bold">
+                  Would you like to give&nbsp;
+                  <i>{{ manufacturerName }}</i>
+                  &nbsp;a custom name in the system?
+                  <v-tooltip bottom max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon v-on="on" size="18" class="ml-2" color="grey">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span>
+                      <p>
+                        This is helpful if you need additional discretion for
+                        your employees and customers, or if the manufacturer's
+                        name is too long to display throughout the system.
+                      </p>
+                      <p>This setting can be changed any time.</p>
+                    </span>
+                  </v-tooltip>
                 </div>
                 <div>
                   <v-text-field
@@ -301,9 +358,9 @@
                   </v-card-text>
                 </div>
                 <!-- Custom Name -->
-                <div class="mt-12 mb-3">
-                  Should we automatically generate an order number for each
-                  garment?
+                <div class="mt-10 mb-3 font-weight-bold">
+                  Would you like to automatically generate an order number for
+                  each garment?
                 </div>
                 <div>
                   <v-switch
@@ -314,7 +371,7 @@
                     v-model="automaticNumbering"
                   ></v-switch>
                 </div>
-                <div v-if="automaticNumbering">
+                <div v-if="automaticNumbering" class="d-flex">
                   <v-text-field
                     outlined
                     v-model="prefix"
@@ -323,6 +380,21 @@
                     placeholder="Order Number Prefix (Optional)"
                     ref="prefix"
                   ></v-text-field>
+                  <v-tooltip bottom max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon v-on="on" size="18" class="ml-2" color="grey">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span>
+                      <p>
+                        The prefix will be placed before all order numbers for
+                        this manufacturer. For example if you enter "ABC", your
+                        order numbers will read "ABC-0001" etc.
+                      </p>
+                      <p>This setting can be changed any time.</p>
+                    </span>
+                  </v-tooltip>
                 </div>
               </v-card-text>
             </v-stepper-content>
@@ -331,7 +403,7 @@
                 v-if="!isVerified && !hasPreloadCustomForm"
                 id="add-garments"
               >
-                <div>
+                <div class="font-weight-bold">
                   Which order forms would you like to add and customize for
                   {{ manufacturerName }}?
                 </div>
@@ -340,7 +412,9 @@
                   class="notice-info notice-info-text relative d-flex mt-3 mb-3 px-4 py-3"
                   style="overflow: hidden"
                 >
-                  <v-icon class="mr-2 mt-0" size="17">mdi-information</v-icon>
+                  <v-icon class="mr-2 mt-0" size="17">
+                    mdi-information-outline
+                  </v-icon>
                   <!-- <v-progress-circular
                       color="notice"
                       size="24"
@@ -351,8 +425,7 @@
 
                   <div class="notice-info-text">
                     Add up to 5 garment forms to get started. Additional forms
-                    can be added after {{ manufacturerName }} is added to your
-                    account.
+                    can be added later.
                   </div>
                   <!-- <div class="d-flex ml-auto">
                       <strong>
@@ -362,7 +435,7 @@
 
                   <v-progress-linear
                     :value="progressValue"
-                    height="4"
+                    height="3"
                     color="#4b6e9e"
                     stream
                     class="absolute"
@@ -400,7 +473,7 @@
                       >
                         <div class="garment-item d-inline-block" v-if="gt">
                           <template v-if="gt.separator">
-                            <v-card-subtitle class="caps px-0 pt-8 pb-2">
+                            <v-card-subtitle class="caps px-0 pt-6 pb-2">
                               {{ gt.name }}
                             </v-card-subtitle>
                           </template>
@@ -434,34 +507,37 @@
             </v-stepper-content>
             <v-stepper-content step="3">
               <v-card-text>
-                <div class="mb-6">
-                  How are fabrics ordered for {{ manufacturerName }}? Multiple
-                  options can be true.
+                <div class="mb-4 font-weight-bold">
+                  How do you source fabric for
+                  {{ manufacturerName }}? Select all that apply.
                 </div>
                 <!-- Mfr Provided -->
-                <div class="d-flex flex-row mb-8">
-                  <v-switch
-                    v-model="hasManufacturerFabrics"
-                    inset
-                    dense
-                    hide-details
-                    class="mt-1 pt-0"
-                    color="primary "
-                  ></v-switch>
+                <v-card
+                  class="d-flex flex-row mb-6 py-5 px-6 hover-card-outline"
+                >
                   <div
-                    class="d-flex flex-column cursor-pointer"
                     @click="hasManufacturerFabrics = !hasManufacturerFabrics"
+                    class="d-flex align-start cursor-pointer"
                   >
-                    <div
-                      class="font-weight-bold grey--text text--darken-2 mb-1"
-                    >
-                      {{ manufacturerName }} provides their own proprietary
-                      fabric collections
-                    </div>
-                    <div>
-                      {{ manufacturerName }} provides fabrics books or swatch
-                      cards to choose from. This is common with many shirt
-                      makers and large manufacturers.
+                    <v-switch
+                      @click.native.stop
+                      v-model="hasManufacturerFabrics"
+                      inset
+                      dense
+                      hide-details
+                      class="mt-1 pt-0"
+                      color="primary"
+                    ></v-switch>
+                    <div class="d-flex flex-column">
+                      <div class="font-weight-bold mt-1 mb-1">
+                        {{ manufacturerName }} provides their own fabric
+                        collections
+                      </div>
+                      <div class="grey--text text--darken-2">
+                        {{ manufacturerName }} provides fabrics books or swatch
+                        cards to choose from. This is common with many shirt
+                        makers and large manufacturers.
+                      </div>
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
@@ -480,39 +556,36 @@
                       </div>
                     </div> -->
                   </div>
-                </div>
+                </v-card>
                 <!-- Mfr Ordered -->
-                <div class="d-flex flex-row mb-8">
-                  <v-switch
-                    v-model="hasManufacturerOrderedFabrics"
-                    inset
-                    dense
-                    hide-details
-                    class="mt-1 pt-0"
-                    color="primary"
-                  ></v-switch>
-                  <div class="d-flex flex-column">
-                    <div
-                      class="font-weight-bold grey--text text--darken-2 mb-1 cursor-pointer"
-                      @click="
-                        hasManufacturerOrderedFabrics =
-                          !hasManufacturerOrderedFabrics
-                      "
-                    >
-                      {{ manufacturerName }} orders fabric for you
+                <v-card class="mb-6 py-5 px-6 hover-card-outline">
+                  <div
+                    @click="
+                      hasManufacturerOrderedFabrics =
+                        !hasManufacturerOrderedFabrics
+                    "
+                    class="d-flex align-start cursor-pointer"
+                  >
+                    <v-switch
+                      v-model="hasManufacturerOrderedFabrics"
+                      inset
+                      dense
+                      hide-details
+                      class="mt-1 pt-0"
+                      color="primary"
+                      @click.native.stop
+                    ></v-switch>
+                    <div class="d-flex flex-column">
+                      <div class="font-weight-bold mb-1">
+                        {{ manufacturerName }} orders fabric for you
+                      </div>
+                      <div class="grey--text text--darken-2">
+                        {{ manufacturerName }} orders fabrics on your behalf
+                        from third-party mills and fabric distributors.
+                      </div>
                     </div>
-                    <div
-                      @click="
-                        hasManufacturerOrderedFabrics =
-                          !hasManufacturerOrderedFabrics
-                      "
-                      class="cursor-pointer"
-                    >
-                      {{ manufacturerName }} orders fabrics from specific
-                      third-party mills and fabric distributors on your behalf
-                      without the need for fabric purchase orders.
-                    </div>
-                    <!-- <div
+                  </div>
+                  <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
                       style="background: #f7f7f7; border-radius: 7px"
                     >
@@ -528,123 +601,124 @@
                         fabric for you.
                       </div>
                     </div> -->
-                    <v-slide-y-reverse-transition>
-                      <div v-if="hasManufacturerOrderedFabrics" class="mt-6">
-                        Which fabric suppliers does {{ manufacturerName }} order
-                        for you?
-                        <!-- replace with ManageManufacturerFabrics.vue line 134 -->
-                        <v-list
-                          v-if="manuFabrics.length"
-                          class="pt-4 pb-2"
-                          max-width="250"
-                          dense
+                  <v-slide-y-reverse-transition>
+                    <div
+                      v-if="hasManufacturerOrderedFabrics"
+                      class="mt-6"
+                      style="margin-left: 50px"
+                    >
+                      <div class="font-weight-bold">
+                        Which suppliers does {{ manufacturerName }} order from?
+                      </div>
+                      <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                      <v-list
+                        v-if="manuFabrics.length"
+                        class="pt-4 pb-2"
+                        max-width="250"
+                        dense
+                      >
+                        <v-list-item
+                          v-for="(fab, i) in manuFabrics"
+                          :key="fab.id"
+                          class="pl-0"
                         >
-                          <v-list-item
-                            v-for="(fab, i) in manuFabrics"
-                            :key="fab.id"
-                            class="pl-0"
-                          >
-                            <v-list-item-content class="d-flex flex-row py-0">
-                              <div style="max-width: fit-content">
-                                {{ fab.name }}
-                              </div>
-                              <div
-                                class="ml-auto"
-                                style="max-width: fit-content"
-                              >
-                                <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                          <v-list-item-content class="d-flex flex-row py-0">
+                            <div style="max-width: fit-content">
+                              {{ fab.name }}
+                            </div>
+                            <div class="ml-auto" style="max-width: fit-content">
+                              <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
                                   <v-icon size="15">mdi-pencil-outline</v-icon>
                                 </v-btn> -->
-                                <v-btn
-                                  icon
-                                  color="error"
-                                  @click="removeFabricSource(i)"
-                                >
-                                  <v-icon size="15">
-                                    mdi-trash-can-outline
-                                  </v-icon>
-                                </v-btn>
-                              </div>
-                            </v-list-item-content>
-                          </v-list-item>
-                        </v-list>
-                        <div class="mt-3" style="max-width: 220px">
-                          <v-form
-                            ref="form"
-                            autocomplete="off"
-                            v-model="valid"
-                            lazy-validation
+                              <v-btn
+                                icon
+                                color="error"
+                                @click="removeFabricSource(i)"
+                              >
+                                <v-icon size="15">mdi-trash-can-outline</v-icon>
+                              </v-btn>
+                            </div>
+                          </v-list-item-content>
+                        </v-list-item>
+                      </v-list>
+                      <div class="mt-3" style="max-width: 220px">
+                        <v-form
+                          ref="form"
+                          autocomplete="off"
+                          v-model="valid"
+                          lazy-validation
+                        >
+                          <v-autocomplete
+                            :items="sortedFabrics"
+                            item-text="name"
+                            item-value="id"
+                            placeholder="Search fabric suppliers"
+                            v-model="fabricSourceId"
+                            outlined
+                            @keydown.enter.prevent="handleEnter"
+                            @change="selectFabricSource"
+                            :search-input.sync="searchInput1"
+                            prepend-inner-icon="mdi-magnify"
+                            :hide-no-data="!searchInput1"
+                            tabindex="1"
+                            append-icon=""
+                            ref="fabricSourceInput"
+                            :rules="[
+                              () =>
+                                !fabricSourceAlreadyExisting ||
+                                'This fabric supplier has already been added',
+                            ]"
+                            autofocus
                           >
-                            <v-autocomplete
-                              :items="sortedFabrics"
-                              item-text="name"
-                              item-value="id"
-                              placeholder="Add Fabric Supplier"
-                              v-model="fabricSourceId"
-                              outlined
-                              @keydown.enter.prevent="handleEnter"
-                              @change="selectFabricSource"
-                              :search-input.sync="searchInput1"
-                              prepend-inner-icon="mdi-plus"
-                              :hide-no-data="!searchInput1"
-                              tabindex="1"
-                              append-icon=""
-                              ref="fabricSourceInput"
-                              :rules="[
-                                () =>
-                                  !fabricSourceAlreadyExisting ||
-                                  'This fabric supplier has already been added',
-                              ]"
-                            >
-                              <template v-slot:no-data>
-                                <v-list dense class="py-0">
-                                  <v-list-item>
-                                    <v-list-item-content>
-                                      <v-list-item-title
-                                        style="
-                                          display: flex;
-                                          align-items: center;
-                                          gap: 16px;
-                                        "
-                                      >
-                                        <div>Fabric supplier not found.</div>
-                                      </v-list-item-title>
-                                    </v-list-item-content>
-                                  </v-list-item>
-                                </v-list>
-                              </template>
-                            </v-autocomplete>
-                          </v-form>
-                        </div>
+                            <template v-slot:no-data>
+                              <v-list dense class="py-0">
+                                <v-list-item>
+                                  <v-list-item-content>
+                                    <v-list-item-title
+                                      style="
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 16px;
+                                      "
+                                    >
+                                      <div>Fabric supplier not found.</div>
+                                    </v-list-item-title>
+                                  </v-list-item-content>
+                                </v-list-item>
+                              </v-list>
+                            </template>
+                          </v-autocomplete>
+                        </v-form>
                       </div>
-                    </v-slide-y-reverse-transition>
-                  </div>
-                </div>
+                    </div>
+                  </v-slide-y-reverse-transition>
+                </v-card>
 
                 <!-- CMT Switch -->
-                <div class="d-flex flex-row">
-                  <v-switch
-                    v-model="hasCMTFabrics"
-                    inset
-                    dense
-                    hide-details
-                    class="mt-1 pt-0"
-                    color="primary "
-                  ></v-switch>
+                <v-card class="py-5 px-6 hover-card-outline">
                   <div
-                    class="d-flex flex-column cursor-pointer"
                     @click="hasCMTFabrics = !hasCMTFabrics"
+                    class="d-flex align-start cursor-pointer"
                   >
-                    <div
-                      class="font-weight-bold grey--text text--darken-2 mb-1"
-                    >
-                      You order fabric directly from fabric suppliers using
-                      purchase orders
-                    </div>
-                    <div class="explainer-text">
-                      You send purchase orders to your mills and fabric
-                      distributors to be shipped to {{ manufacturerName }} for
-                      CMT production.
+                    <v-switch
+                      @click.native.stop
+                      v-model="hasCMTFabrics"
+                      inset
+                      dense
+                      hide-details
+                      class="mt-1 pt-0"
+                      color="primary "
+                    ></v-switch>
+                    <div class="d-flex flex-column cursor-pointer">
+                      <div class="font-weight-bold mb-1">
+                        You order fabric directly from fabric suppliers using
+                        purchase orders
+                      </div>
+                      <div class="grey--text text--darken-2">
+                        You send purchase orders to your mills and fabric
+                        distributors to be shipped to {{ manufacturerName }} for
+                        CMT production.
+                      </div>
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
@@ -663,188 +737,261 @@
                       </div>
                     </div> -->
                   </div>
-                </div>
-                <v-slide-y-reverse-transition>
-                  <div
-                    v-if="hasCMTFabrics && isPOEnabled"
-                    class="mt-6 mb-8 ml-12"
-                  >
-                    Where should fabrics for {{ manufacturerName }} be shipped?
-                    This is typically the manufacturer address.
-                    <!-- replace with ManageManufacturerFabrics.vue line 134 -->
-                    <div class="mt-3" style="max-width: 400px">
-                      <v-form ref="form" autocomplete="off" lazy-validation>
-                        <v-textarea
-                          v-model="shippingAddress"
-                          outlined
-                          placeholder="Shipping address"
-                          hide-details
-                        />
-                      </v-form>
+                  <v-slide-y-reverse-transition>
+                    <div
+                      v-if="hasCMTFabrics && isPOEnabled"
+                      class="mt-6 mb-8 ml-10"
+                      style="margin-left: 50px"
+                    >
+                      <div class="font-weight-bold">
+                        Where should fabrics for {{ manufacturerName }} be
+                        shipped? This is typically the manufacturer address.
+                      </div>
+                      <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                      <div class="mt-3" style="max-width: 400px">
+                        <v-form ref="form" autocomplete="off" lazy-validation>
+                          <v-textarea
+                            v-model="shippingAddress"
+                            outlined
+                            placeholder="Shipping address"
+                            hide-details
+                            autofocus
+                          />
+                        </v-form>
+                      </div>
                     </div>
-                  </div>
-                </v-slide-y-reverse-transition>
+                  </v-slide-y-reverse-transition>
+                </v-card>
               </v-card-text>
             </v-stepper-content>
             <v-stepper-content step="4" v-if="manufacturer">
-              <v-row>
-                <v-col class="col-md-12">
-                  <v-card flat v-if="isConnectedToPortal" class="mt-2 mx-6">
-                    <v-card-text
-                      class="pl-5 notice-info notice-info-text d-flex flex-row"
-                    >
-                      <div>
-                        <v-icon size="42" class="mt-1 mr-4">
-                          mdi-lan-pending
-                        </v-icon>
-                      </div>
-                      <div>
-                        <div class="font-weight-bold">
-                          Direct Manufacturer Integration
+              <v-form ref="step4Form" lazy-validation>
+                <v-row v-if="isConnectedToPortal">
+                  <v-col class="col-md-12">
+                    <v-card flat class="mt-2 mx-6">
+                      <v-card-text
+                        class="pl-5 notice-info notice-info-text d-flex flex-row"
+                      >
+                        <div>
+                          <v-icon size="42" class="mt-1 mr-4">
+                            mdi-lan-pending
+                          </v-icon>
                         </div>
                         <div>
-                          All garments for {{ manufacturerName }} will be sent
-                          directly to the manufacturer when they are submitted
-                          through MTMPRO. Sending orders by email is not
-                          preferred by {{ manufacturerName }}. Email recipients
-                          within your company may still be added for receipt of
-                          submission.
+                          <div class="font-weight-bold">
+                            Direct Manufacturer Integration
+                          </div>
+                          <div>
+                            <ul>
+                              <li>
+                                All orders will automatically be sent directly
+                                to the manufacturer when they are submitted
+                                through MTMPRO.
+                              </li>
+                              <li>
+                                Sending orders by email to the manufacturer is
+                                not required, but is suggested as a backup
+                                method of communication.
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </v-card-text>
+                    </v-card>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col class="col-md-5">
+                    <v-card-title class="pt-6 pb-2">
+                      Recipient Email
+                    </v-card-title>
+                    <v-card-text class="pt-0 pb-10">
+                      <div class="mb-4">
+                        Enter the email addresses that should receive
+                        {{ manufacturerName }} orders submitted through MTMPRO.
+                      </div>
+                      <div class="grey--text text--darken-2 d-flex align-start">
+                        <v-icon size="18" class="mt-1 mr-2">
+                          mdi-information-outline
+                        </v-icon>
+                        <div>
+                          We recommend including your operations team and any
+                          relevant manufacturer contacts to ensure smooth order
+                          processing.
                         </div>
                       </div>
                     </v-card-text>
-                  </v-card>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col class="col-md-5">
-                  <v-card-title class="pt-6 pb-2">
-                    Email Recipients
-                  </v-card-title>
-                  <v-card-text class="pt-0 pb-10">
-                    Enter the email address(es) of all recipients who will
-                    receive orders for
-                    {{ manufacturerName }} sent through MTMPRO.
-                  </v-card-text>
-                </v-col>
-                <v-col class="col-md-7">
-                  <v-card-text class="pt-8 pb-10" style="margin-top: 2px">
-                    <form autocomplete="off">
-                      <v-text-field
-                        outlined
-                        :disabled="manufacturer.isSetByGlobalAdmin"
-                        :readonly="manufacturer.isSetByGlobalAdmin"
-                        v-model="manufacturer.fixedMail"
-                        @input.native="
-                          manufacturer.fixedMail = ($event.target.value || '')
-                            .replace(/\s+/g, '')
-                            .trim()
-                        "
-                        placeholder="Recipient Email"
-                        v-on:keydown.enter.prevent
-                        :rules="[rules.email]"
-                        style="width: 250px"
-                      >
-                        <template v-slot:append>
-                          <v-tooltip bottom max-width="200">
-                            <template
-                              v-slot:activator="{ on }"
-                              v-if="manufacturer.isSetByGlobalAdmin"
-                            >
-                              <v-icon
-                                v-on="on"
-                                size="18"
-                                color="grey"
-                                style="margin-top: 1px; cursor: pointer"
-                              >
-                                mdi-info-circle-outline
-                              </v-icon>
-                            </template>
-                            <span>
-                              This is the default email address for
-                              {{ manufacturerName }}
-                              and cannot be changed
-                            </span>
-                          </v-tooltip>
-                        </template>
-                      </v-text-field>
-                      <div
-                        v-for="(email, indexE) in manufacturer.emails"
-                        :key="email + indexE"
-                        class="d-flex align-start"
-                      >
+                  </v-col>
+                  <v-col class="col-md-7">
+                    <v-card-text class="pt-8 pb-10" style="margin-top: 2px">
+                      <form autocomplete="off">
                         <v-text-field
-                          :autofocus="
-                            indexE === manufacturer.emails.length - 1 &&
-                            addNewEmail
-                          "
                           outlined
-                          v-on:keydown.enter.prevent
-                          v-model="email.email"
+                          :disabled="manufacturer.isSetByGlobalAdmin"
+                          :readonly="manufacturer.isSetByGlobalAdmin"
+                          v-model="manufacturer.fixedMail"
                           @input.native="
-                            email.email = ($event.target.value || '')
+                            manufacturer.fixedMail = ($event.target.value || '')
                               .replace(/\s+/g, '')
                               .trim()
                           "
-                          class="mt-n1 primary--text"
-                          placeholder="Recipient Email"
-                          :rules="[rules.email]"
-                          style="max-width: 250px"
-                        />
-                        <v-btn
-                          class="mt-1 ml-2"
-                          icon
-                          small
-                          color="error"
-                          @click="deleteEmailField(indexE)"
+                          placeholder="orders@example.com"
+                          v-on:keydown.enter.prevent
+                          :rules="[
+                            (v) => !!v || 'Email is required',
+                            rules.email,
+                          ]"
+                          validate-on-blur
+                          style="width: 250px"
+                          prepend-inner-icon="mdi-email"
+                          clearable
+                          autofocus
                         >
-                          <v-icon size="15">mdi-trash-can-outline</v-icon>
-                        </v-btn>
+                          <template v-slot:append>
+                            <v-tooltip bottom max-width="200">
+                              <template
+                                v-slot:activator="{ on }"
+                                v-if="manufacturer.isSetByGlobalAdmin"
+                              >
+                                <v-icon
+                                  v-on="on"
+                                  size="18"
+                                  color="grey"
+                                  style="margin-top: 1px; cursor: pointer"
+                                >
+                                  mdi-info-circle-outline
+                                </v-icon>
+                              </template>
+                              <span>
+                                This is the default email address for
+                                {{ manufacturerName }}
+                                and cannot be changed
+                              </span>
+                            </v-tooltip>
+                          </template>
+                        </v-text-field>
+                        <div
+                          v-for="(email, indexE) in manufacturer.emails"
+                          :key="email + indexE"
+                          class="d-flex align-start"
+                        >
+                          <v-text-field
+                            :autofocus="
+                              indexE === manufacturer.emails.length - 1 &&
+                              addNewEmail
+                            "
+                            outlined
+                            v-on:keydown.enter.prevent
+                            v-model="email.email"
+                            @input.native="
+                              email.email = ($event.target.value || '')
+                                .replace(/\s+/g, '')
+                                .trim()
+                            "
+                            class="mt-n1 primary--text"
+                            placeholder="cc@example.com"
+                            :rules="[
+                              (v) => !!v || 'Email is required',
+                              rules.email,
+                            ]"
+                            validate-on-blur
+                            style="max-width: 250px"
+                            prepend-inner-icon="mdi-email"
+                            clearable
+                          />
+                          <v-btn
+                            class="mt-1 ml-2"
+                            icon
+                            small
+                            color="error"
+                            @click="deleteEmailField(indexE)"
+                          >
+                            <v-icon size="15">mdi-trash-can-outline</v-icon>
+                          </v-btn>
+                        </div>
+                      </form>
+                      <v-btn
+                        elevation="1"
+                        @click="addEmailField()"
+                        class="mt-n2"
+                      >
+                        <v-icon size="17" left class="mr-2">mdi-plus</v-icon>
+                        CC Additional Recipient
+                      </v-btn>
+                    </v-card-text>
+                  </v-col>
+                </v-row>
+                <v-divider class="ml-6"></v-divider>
+                <v-row class="pt-5 pb-7">
+                  <v-col class="col-md-5">
+                    <v-card-title class="pt-6 pb-2">Reply Email</v-card-title>
+                    <v-card-text class="pt-0 pb-10">
+                      <div class="mb-3">
+                        Enter the reply-to email address for your outgoing
+                        orders.
                       </div>
-                    </form>
-                    <v-btn elevation="1" @click="addEmailField()" class="mt-n2">
-                      <v-icon size="18" left class="mr-2">
-                        mdi-account-plus-outline
-                      </v-icon>
-                      CC Additional Recipient
-                    </v-btn>
-                  </v-card-text>
-                </v-col>
-              </v-row>
-              <v-divider class="ml-6"></v-divider>
-              <v-row class="pt-5 pb-7">
-                <v-col class="col-md-5">
-                  <v-card-title class="pt-6 pb-2">Reply Email</v-card-title>
-                  <v-card-text class="pt-0 pb-10">
-                    Enter a reply-to email address on all outgoing emails. to.
-                    This email address will be the same for all orders sent
-                    through MTMPRO.
-                  </v-card-text>
-                </v-col>
-                <v-col class="col-md-7">
-                  <v-card-text class="pt-8 pb-10">
-                    <form autocomplete="v-input--selection-controls__inputoff">
-                      <v-text-field
-                        v-model="replyEmail"
-                        style="width: 250px !important"
-                        outlined
-                        name="name"
-                        placeholder="reply@mycompany.com"
-                        :rules="[rules.email]"
-                        v-on:keydown.enter.prevent
-                      ></v-text-field>
-                    </form>
-                  </v-card-text>
-                </v-col>
-              </v-row>
+                      Please note: This setting applies globally to all
+                      manufacturers in MTMPRO.
+                    </v-card-text>
+                  </v-col>
+                  <v-col class="col-md-7">
+                    <v-card-text class="pt-8 pb-10">
+                      <form
+                        autocomplete="v-input--selection-controls__inputoff"
+                      >
+                        <v-text-field
+                          v-model="replyEmail"
+                          style="width: 250px !important"
+                          outlined
+                          name="name"
+                          placeholder="reply@mycompany.com"
+                          :rules="[
+                            (v) => !!v || 'Email is required',
+                            rules.email,
+                          ]"
+                          validate-on-blur
+                          v-on:keydown.enter.prevent
+                          prepend-inner-icon="mdi-email"
+                        ></v-text-field>
+                      </form>
+                    </v-card-text>
+                  </v-col>
+                </v-row>
+              </v-form>
             </v-stepper-content>
           </v-stepper-items>
         </div>
       </v-stepper>
-      <v-card-actions class="absolute pb-6" style="bottom: 0">
+
+      <!-- Loader Overlay -->
+      <div
+        v-if="addingManufacturer"
+        class="dialog-loader-overlay d-flex flex-column align-center justify-center"
+      >
+        <v-progress-circular
+          indeterminate
+          color="primary lighten-2"
+          size="40"
+          width="2"
+          class="mb-2"
+        ></v-progress-circular>
+
+        <v-card-title class="text-center">
+          Hang tight — we're adding your manufacturer
+        </v-card-title>
+        <v-card-text class="grey--text text-center">
+          <transition name="slide-y-reverse-transition" mode="out-in">
+            <div :key="loadingTextIndex">
+              {{ currentLoadingText }}
+            </div>
+          </transition>
+        </v-card-text>
+      </div>
+
+      <v-card-actions v-if="!addingManufacturer" class="py-5" style="bottom: 0">
         <div v-if="formStep === 1">
           <v-btn
             color="primary"
-            elevation="0"
             :disabled="
               manufacturerId == null ||
               manufacturerId == '' ||
@@ -853,9 +1000,11 @@
             "
             @click="formStep = 2"
             class="mr-2"
+            large
           >
             <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn
             text
@@ -869,44 +1018,45 @@
         </div>
         <div v-else-if="formStep === 2">
           <v-btn
-            elevation="0"
             color="primary"
             @click="formStep = 3"
             class="mr-2"
             :disabled="
               !manufacturerId ||
-              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length) ||
-              !isMfrLimited
+              (!isVerified && !hasPreloadCustomForm && !garmentTypeId.length)
             "
+            large
           >
             <!--  ||
               !isMfrLimited -->
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn text @click="formStep = 1">Go Back</v-btn>
         </div>
         <div v-else-if="formStep === 3">
           <v-btn
             :disabled="!hasFabricOptionAvailable"
-            elevation="0"
             color="primary"
             @click="formStep = 4"
             class="mr-2"
+            large
           >
             Next
+            <v-icon right>mdi-arrow-right</v-icon>
           </v-btn>
           <v-btn text @click="formStep = 2">Go Back</v-btn>
         </div>
         <div v-else-if="formStep === 4">
           <v-btn
-            :disabled="!canAddManufacturer"
             :loading="addingManufacturer"
-            elevation="0"
-            color="primary"
+            color="success"
+            dark
             class="mr-2"
             @click="handleAddManufacturer"
+            large
           >
-            Add Manufacturer
+            Save & Finish
           </v-btn>
           <v-btn text @click="formStep = 3">Go Back</v-btn>
         </div>
@@ -932,6 +1082,16 @@
     },
     data() {
       return {
+        loadingStrings: [
+          "Hang tight — we're adding your manufacturer...",
+          'Measuring twice, cutting once...',
+          'Pinning down the order forms...',
+          'Ironing out the integrations..',
+          'Custom-fitting the order flow...',
+          'Tailoring your manufacturer settings...',
+        ],
+        loadingTextIndex: 0,
+        loadingInterval: null,
         mfrLoading: false,
         formStep: 1,
         steps: 2,
@@ -985,6 +1145,9 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isMfrLimited', 'isPOEnabled']),
+      currentLoadingText() {
+        return this.loadingStrings[this.loadingTextIndex];
+      },
       selectedCount(): number {
         return Math.min(this.garmentTypeId.length, this.maxSelectable);
       },
@@ -1440,10 +1603,25 @@
         }
       },
       async handleAddManufacturer() {
+        if (this.$refs.step4Form) {
+          const isFormValid = this.$refs.step4Form.validate();
+
+          if (!isFormValid) {
+            // The form has errors. Vuetify will paint them red and we stop the API call.
+            return;
+          }
+        }
         const isCustom = this.manufacturerId === '__custom__';
         let actualManufacturerId = this.manufacturerId;
 
         this.addingManufacturer = true;
+
+        // Start the loader text rotation (changes every 2.5 seconds)
+        this.loadingTextIndex = 0;
+        this.loadingInterval = setInterval(() => {
+          this.loadingTextIndex =
+            (this.loadingTextIndex + 1) % this.loadingStrings.length;
+        }, 2500);
 
         if (isCustom) {
           const formData = {
@@ -1529,6 +1707,11 @@
           });
         }
         this.addingManufacturer = false;
+        this.$router
+          .push({
+            query: { ...this.$route.query, mfr_added: 'true' },
+          })
+          .catch(() => {});
       },
       async fetchFabricSources() {
         const vm = this;
@@ -1767,11 +1950,34 @@
 </script>
 <style lang="scss" scoped>
   ::v-deep
-    .v-text-field--outlined:not(.v-input--dense):not(
-      .v-textarea
-    ).v-text-field--enclosed
-    div.v-input__prepend-inner {
-    margin-top: 13px !important;
+    .v-select.v-text-field:not(.v-text-field--single-line)
+    div.v-select__slot
+    input {
+    margin-top: 0px;
+  }
+  .mfr-search::v-deep {
+    &.v-text-field--outlined:not(.v-input--dense):not(
+        .v-textarea
+      ).v-text-field--enclosed
+      div.v-input__prepend-inner {
+      margin-top: 12px !important;
+    }
+  }
+  ::v-deep .v-stepper__content {
+    padding: 12px 24px 12px 24px;
+  }
+  // a
+  //   ::v-deep
+  //   .v-text-field--outlined:not(.v-input--dense):not(
+  //     .v-textarea
+  //   ).v-text-field--enclosed
+  //   div.v-input__prepend-inner {
+  //   margin-top: 13px !important;
+  // }
+  .hover-card-outline::v-deep {
+    &::before {
+      display: none !important;
+    }
   }
   .v-input--checkbox::v-deep {
     margin-top: 1px;
@@ -1779,6 +1985,9 @@
 
     .v-input--selection-controls__ripple:before {
       display: none;
+    }
+    .v-label {
+      color: black;
     }
   }
 
@@ -1806,5 +2015,14 @@
     // .v-input__slot {
     //   background: white;
     // }
+  }
+  .dialog-card {
+    position: relative;
+  }
+  .dialog-loader-overlay {
+    position: absolute;
+    inset: 0;
+    background: white;
+    z-index: 10;
   }
 </style>
