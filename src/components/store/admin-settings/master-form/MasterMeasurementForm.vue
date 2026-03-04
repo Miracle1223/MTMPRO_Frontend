@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card flat :disabled="!isMasterMeasurementFormEnabled">
+    <v-card flat>
       <v-card-title class="headline">Master Measurements</v-card-title>
       <v-card-text>
         <p class="mb-4">
@@ -19,77 +19,92 @@
           If enabled, a 'Master Measurements' button will appear on the Customer
           Profile under the Measurements tab, as well as on the Order screen.
         </p>
+        <div v-if="!isMasterMeasurementFormEnabled" class="mt-6 mb-6">
+          <upgrade-banner
+            title="Master Measurements"
+            description="Create a separate, customizable measurement forms that organize measurements at a master-level, and automatically sends measurements to all of the customer's garments across different manufacturers."
+          />
+        </div>
       </v-card-text>
-      <v-row>
-        <v-col class="col-md-5">
-          <v-card-title class="pt-6 pb-2">
-            Enable Master Measurements
-          </v-card-title>
-          <!-- <v-card-text class="pt-0 pb-10">
-            Enabling the feature will allow you to create an additional custom
-            measurement order form
-          </v-card-text> -->
-        </v-col>
-        <v-col class="col-md-7">
-          <v-card-text class="pb-10">
-            <v-switch
-              v-model="active"
-              @change="updateMMForEnabledOptionForStore"
-              dense
-              inset
-              color="success"
-              class="pt-0"
-              hide-details
-            ></v-switch>
-          </v-card-text>
-        </v-col>
-      </v-row>
-      <!-- Vlad-this divider fails to display when card below is present. Can you fix? -->
-      <v-divider class="ml-6"></v-divider>
-      <v-row class="pt-5 pb-4">
-        <v-col class="col-md-5">
-          <v-card-title class="pb-2">Edit Form</v-card-title>
-          <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
-        </v-col>
-        <v-col class="col-md-7">
-          <v-card-text class="pb-8">
-            <div class="d-flex align-center pt-2">
-              <v-btn
-                color="primary"
-                class="ml-3"
-                @click="handleOpenFormBuilder"
-              >
-                <v-icon size="15" left>mdi-pencil</v-icon>
-                Edit Form
-              </v-btn>
-            </div>
-          </v-card-text>
-        </v-col>
-      </v-row>
-      <v-divider class="ml-6"></v-divider>
-      <v-row class="pt-5 pb-4">
-        <v-col class="col-md-5">
-          <v-card-title class="pb-2">Unit Preference</v-card-title>
-          <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
-        </v-col>
-        <v-col class="col-md-7">
-          <v-card-text class="pb-8">
-            <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
-              <v-radio :value="0" label="Imperial" color="primary"></v-radio>
-              <v-radio :value="1" label="Metric" color="primary"></v-radio>
-            </v-radio-group>
-            <v-btn
-              class="mt-5"
-              depressed
-              @click="updateUnit()"
-              :loading="updatingUnit"
-            >
-              Save
-            </v-btn>
-          </v-card-text>
-        </v-col>
-      </v-row>
     </v-card>
+    <v-card-text>
+      <v-card :disabled="!isMasterMeasurementFormEnabled">
+        <v-row>
+          <v-col class="col-md-5">
+            <v-card-title class="pt-6 pb-2">
+              Enable Master Measurements
+            </v-card-title>
+            <!-- <v-card-text class="pt-0 pb-10">
+              Enabling the feature will allow you to create an additional custom
+              measurement order form
+            </v-card-text> -->
+          </v-col>
+          <v-col class="col-md-7">
+            <v-card-text class="pb-10">
+              <v-switch
+                v-model="active"
+                @change="updateMMForEnabledOptionForStore"
+                dense
+                inset
+                color="success"
+                class="pt-0"
+                hide-details
+              ></v-switch>
+            </v-card-text>
+          </v-col>
+        </v-row>
+        <!-- Vlad-this divider fails to display when card below is present. Can you fix? -->
+        <v-divider class="ml-6"></v-divider>
+        <v-row class="pt-5 pb-4">
+          <v-col class="col-md-5">
+            <v-card-title class="pb-2">Edit Form</v-card-title>
+            <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
+          </v-col>
+          <v-col class="col-md-7">
+            <v-card-text class="pb-8">
+              <div class="d-flex align-center pt-2">
+                <v-btn
+                  color="primary"
+                  class="ml-3"
+                  @click="handleOpenFormBuilder"
+                >
+                  <v-icon size="15" left>mdi-pencil</v-icon>
+                  Edit Form
+                </v-btn>
+              </div>
+            </v-card-text>
+          </v-col>
+        </v-row>
+        <v-divider class="ml-6"></v-divider>
+        <v-row class="pt-5 pb-4">
+          <v-col class="col-md-5">
+            <v-card-title class="pb-2">Unit Preference</v-card-title>
+            <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
+          </v-col>
+          <v-col class="col-md-7">
+            <v-card-text class="pb-8">
+              <v-radio-group
+                v-model="unit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Imperial" color="primary"></v-radio>
+                <v-radio :value="1" label="Metric" color="primary"></v-radio>
+              </v-radio-group>
+              <v-btn
+                class="mt-5"
+                depressed
+                @click="updateUnit()"
+                :loading="updatingUnit"
+              >
+                Save
+              </v-btn>
+            </v-card-text>
+          </v-col>
+        </v-row>
+      </v-card>
+    </v-card-text>
     <master-measurement-form-builder ref="formBuilder" />
   </div>
 </template>
@@ -98,18 +113,20 @@
   import { mapActions, mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
   import MasterMeasurementFormBuilder from '@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
 
   export default {
     name: 'MasterMeasurementForm',
     mixins: [mixin],
     components: {
       MasterMeasurementFormBuilder,
+      UpgradeBanner,
     },
     data() {
       return {
         unit: 0,
         updatingUnit: false,
-        active: true,
+        active: false,
       };
     },
     computed: {
@@ -130,7 +147,9 @@
     },
     mounted() {
       this.unit = this.mmUnit;
-      this.active = this.isMasterMeasurementFormEnabledForStore;
+      this.active = this.isMasterMeasurementFormEnabled
+        ? this.isMasterMeasurementFormEnabledForStore
+        : false;
     },
     methods: {
       ...mapActions(['setStore', 'setMMForEnabledOptionForStore']),

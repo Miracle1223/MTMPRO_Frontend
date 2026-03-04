@@ -19,13 +19,15 @@
         more easily in MTMPRO.
         <b>Dividers</b>
         can be added to visually break up your list.&nbsp;
-        <help-link to="123" content="statuses"></help-link>
-        <v-card-text>
-          <div>Custom Statuses</div>
-          Customize statuses to match your production workflow. Rename, reorder,
-          and color-code any status, or create custom ones from scratch. Add
-          dividers to organize your status list.
-        </v-card-text>
+        <help-link path="garment-statuses" content="statuses"></help-link>
+        <div v-if="!isCustomStatusEnabled" class="mt-6 mb-6">
+          <upgrade-banner
+            title="Custom Garment Statuses"
+            description="Customize statuses to match your production workflow. Add, rename,
+          reorder, and color-code any status, and add dividers to better
+          organize your list."
+          />
+        </div>
       </v-card-text>
       <v-card-text>
         <!-- Custom Statuses -->
@@ -54,13 +56,9 @@
 
           <v-menu offset-y>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                :disabled="!isCustomStatusEnabled"
-              >
+              <v-btn v-bind="attrs" v-on="on">
                 <v-icon size="17" left>mdi-eye-outline</v-icon>
-                Preview
+                Preview List
               </v-btn>
             </template>
 
@@ -499,6 +497,8 @@
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
   import AddTimerModal from './status/AddTimerModal.vue';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
+
   // import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
   // Import status service
   import * as statusService from '@/plugins/statusService';
@@ -508,6 +508,7 @@
     components: {
       draggable,
       AddTimerModal,
+      UpgradeBanner,
       // GarmentStatusList,
     },
     filters,
