@@ -5,44 +5,12 @@
     class="scrollable custom-scroll"
   >
     <v-card-text class="px-8 pt-8">
-      <div v-show="!isReplicateCustomerGarment">
-        <v-card dark class="panel-shadow premier-banner-background px-1 pb-1">
-          <v-card-title class="white--text">
-            Garment Replication
-            <v-icon size="20" color="white" class="ml-auto">
-              mdi-lock-outline
-            </v-icon>
-          </v-card-title>
-          <v-card-text class="white--text">
-            <div style="color: rgba(255, 255, 255, 0.7)">
-              Instantly replicate a garment and fabric from any customer's order
-              history, using the current customer's measurements.
-            </div>
-            <help-link theme="ad" path="123" />
-
-            <div class="mt-4">
-              This feature is available on the
-              <strong>Premier</strong>
-              plan. Please upgrade your subscription to access Garment
-              Replication and other advanced features.
-            </div>
-          </v-card-text>
-          <v-card-actions class="pa-3">
-            <v-btn
-              large
-              color="white"
-              block
-              class="primary--text text--darken-1 font-weight-bold"
-              href="/account?tab=billing"
-              target="_blank"
-            >
-              View Features & Pricing
-              <v-icon right color="grey lighten-1" size="16">
-                mdi-open-in-new
-              </v-icon>
-            </v-btn>
-          </v-card-actions>
-        </v-card>
+      <div v-show="!isReplicateCustomerGarment" class="mt-4">
+        <upgrade-banner
+          v-show="!isReplicateCustomerGarment"
+          title="Garment Replication"
+          description="Instantly replicate a garment (with fabric) from any customer's order history, using the current customer's measurements."
+        />
       </div>
 
       <div v-show="isReplicateCustomerGarment">
@@ -284,10 +252,15 @@
 
 <script>
   import DateSpan from '@/components/utility/DateSpan.vue';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
   import { mapGetters } from 'vuex';
 
   export default {
     name: 'ReplicateTab',
+    components: {
+      DateSpan,
+      UpgradeBanner,
+    },
     props: {
       order: {
         type: Object,
@@ -329,9 +302,7 @@
     async mounted() {
       await this.fetchCustomers();
     },
-    components: {
-      DateSpan,
-    },
+
     methods: {
       async fetchCustomers() {
         this.loadingCustomers = true;

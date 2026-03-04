@@ -66,8 +66,22 @@
                           {{ menuItem.icon }}
                         </v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>
+                      <v-list-item-title class="d-flex">
                         {{ menuItem.title }}
+                        <v-icon
+                          color="upgrade"
+                          class="ml-auto"
+                          v-show="
+                            (menuItem.title == 'Master Measurements' &&
+                              !isMasterMeasurementFormEnabled) ||
+                            (menuItem.title == 'Garment Statuses' &&
+                              !isCustomStatusEnabled) ||
+                            (menuItem.title == 'Purchase Orders' &&
+                              !isPOEnabled)
+                          "
+                        >
+                          mdi-arrow-up-bold-circle
+                        </v-icon>
                       </v-list-item-title>
                     </v-list-item>
                   </template>
@@ -143,10 +157,7 @@
               ref="fabricQuantities"
             ></manage-fabric-quantities>
           </div>
-          <div
-            v-show="isPOEnabled && selectedItem === 'fabricPos'"
-            class="mb-10"
-          >
+          <div v-show="selectedItem === 'fabricPos'" class="mb-10">
             <manage-fabric-pos
               ref="fabricPos"
               @missing-fabric-pos-info="handleMissingFabricPosInfo"
@@ -389,6 +400,8 @@
         'isReviewProcess',
         'isMeasurementBoundary',
         'isMasterMeasurementFormEnabled',
+        // 'isAutoUpdateFabricPO',
+        'isCustomStatusEnabled',
       ]),
       tab() {
         return this.$route.query.tab;

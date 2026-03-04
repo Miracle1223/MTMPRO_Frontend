@@ -27,10 +27,15 @@
             mdi-account-sync-outline
           </v-icon>
           Replicate
+          <v-icon
+            v-if="!isReplicateCustomerGarment"
+            color="upgrade"
+            class="ml-1"
+          >
+            mdi-arrow-up-bold-circle
+          </v-icon>
         </v-tab>
       </v-tabs>
-      <v-divider></v-divider>
-
       <v-tabs-items :value="tab">
         <v-tab-item value="new">
           <v-card
@@ -772,7 +777,7 @@
     .v-tab,
     .v-tabs-bar {
       height: 54px !important;
-      margin-bottom: 16px;
+      margin-bottom: 8px !important;
     }
 
     .v-slide-group__content {

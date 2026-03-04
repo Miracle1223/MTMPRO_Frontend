@@ -1,25 +1,5 @@
 <template>
   <div>
-    <!-- v-if="!isAltsEnabled" -->
-    <!-- <div class="mb-5 pa-3" style="background: #eff9ff">
-      
-      <div>
-        <v-btn
-          dark
-          color="#4b9ed6"
-          depressed
-          class="mb-1"
-          @click="$refs.upgradeModal.open()"
-        >
-          <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade</v-btn
-        >
-      </div>
-      <div>
-        Upgrade to create, track, and manage alterations and printable
-        alteration tickets.
-        <router-link :to="'/help/3'">Learn more</router-link>
-      </div>
-    </div> -->
     <v-btn
       color="primary"
       id="add-orders-button"
@@ -174,11 +154,9 @@
       ref="reviewTicket"
       @download="downloadTicketPDF"
     ></review-ticket>
-    <upgrade-modal ref="upgradeModal"></upgrade-modal>
   </div>
 </template>
 <script>
-  import UpgradeModal from '@/components/store/UpgradeModal';
   import AddTicketModal from '@/components/store/alterations/AddTicketModal';
   import EditTicketModal from '@/components/store/alterations/EditTicketModal';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
@@ -195,7 +173,6 @@
       DownloadPdfSnack,
       ReviewTicket,
       EditTicketModal,
-      UpgradeModal,
     },
     props: {
       customer: {

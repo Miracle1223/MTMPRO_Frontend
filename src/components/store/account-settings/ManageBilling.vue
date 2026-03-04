@@ -93,7 +93,31 @@
                     <b>Active Customers</b>
                   </v-list-item-content>
                   <v-list-item-content>
-                    {{ activeUsersCount }}/{{ totalUsersCount }}
+                    <div class="d-flex">
+                      <div>{{ activeUsersCount }}/{{ totalUsersCount }}</div>
+                      <div class="ml-2 align-center">
+                        <v-tooltip bottom max-width="250">
+                          <template v-slot:activator="{ on }">
+                            <v-icon
+                              v-on="on"
+                              class="ml-1"
+                              size="15"
+                              color="grey lighten-1"
+                              style="margin-top: -1px"
+                            >
+                              mdi-information-outline
+                            </v-icon>
+                          </template>
+                          <span>
+                            Shows the Active/Total customers. Active customers
+                            are those who have any measurements or at least 1
+                            garment on the system. 1000 active customers are
+                            included free, then $50 per additional 1,000 is
+                            billed automatically.
+                          </span>
+                        </v-tooltip>
+                      </div>
+                    </div>
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item v-if="adminDiscount > 0">
@@ -106,17 +130,18 @@
                 </v-list-item>
               </v-list>
 
-              <v-card flat color="#f9f9f9" width="400">
+              <v-card flat width="400" class="price-card">
                 <v-card-text>
-                  <h3>
+                  <v-card-title class="pa-0">
                     Total: ${{
                       formatAmount(
                         currentSubscription?.subscription?.totalAmount || 0
                       )
                     }}
-                  </h3>
+                  </v-card-title>
                   <div
                     v-if="currentSubscription?.subscription?.currentPeriodEnd"
+                    class="caption"
                   >
                     Next billing on
                     {{
@@ -177,6 +202,7 @@
             currentSubscription &&
             currentSubscription.subscription
           "
+          class="pb-6"
         >
           <v-btn
             class="primary"
@@ -1075,7 +1101,7 @@
   };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   /* Main Bar Container */
   .legend {
     width: 22px;
@@ -1232,6 +1258,12 @@
     color: #666;
     font-size: 14px;
     font-weight: 500;
+  }
+  .price-card::v-deep {
+    background-color: #fafafa;
+    border: 1px solid rgb(224 224 224);
+    border-radius: $border-radius-root !important;
+    margin-top: 12px;
   }
 
   /* Responsive adjustments */

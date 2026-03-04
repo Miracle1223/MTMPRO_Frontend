@@ -3,50 +3,13 @@
     <v-card flat>
       <v-card-title class="headline">Purchase Orders</v-card-title>
       <!-- promotional text -->
-      <v-card-text
-        class="pa-3 mx-6 mt-3 mb-8"
-        style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
-        v-if="!isPOEnabled"
-      >
-        <div>
-          <v-btn
-            dark
-            color="#4b9ed6"
-            depressed
-            class="mb-1"
-            @click="$refs.upgradeModal.open()"
-          >
-            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>
-            Upgrade
-          </v-btn>
-        </div>
-        <div class="mt-3">
-          <ul class="pr-6">
-            <li>
-              Automatically generate and send fabric purchase orders by email to
-              your existing mills and distributors
-            </li>
-            <li>
-              Order substitute fabrics with one click, and MTMPRO
-              automatically...
-              <ol>
-                <li>Updates the original garment order</li>
-                <li>Notifies the manufacturer of the change</li>
-                <li>Orders the new fabric</li>
-              </ol>
-            </li>
-            <li>
-              Fabric can be ordered any time with one click, and no other action
-              is required
-            </li>
-            <li>Indicators show when fabric orders have been received</li>
-          </ul>
-          <!-- <div class="mt-3">
-            <router-link :to="'/help/3'">Learn more</router-link>
-          </div> -->
-        </div>
+      <v-card-text v-if="!isPOEnabled" class="py-4">
+        <upgrade-banner
+          title="Fabric Purchase Orders"
+          description="Automatically generate and send fabric purchase orders to your existing mills and distributors. Orders can be manually batched, or sent out on daily or weekly timers. Receive in-app confirmations when orders are received. Includes a tool to order one-off individual cuts lengths. Optionally ship specific supplier fabrics to routing hubs before being forwarded to your manufacturer."
+          :addOn="true"
+        />
       </v-card-text>
-
       <v-card flat :disabled="!isPOEnabled">
         <v-tabs ref="tabs">
           <v-tab href="#shipping_info">
@@ -508,7 +471,6 @@
       ref="editSpecialShippingModal"
       @address-updated="fetchSpecialShippingAddresses"
     />
-    <upgrade-modal ref="upgradeModal" />
     <add-special-shipping-address-modal
       ref="addSpecialShippingAddressModal"
       @added="fetchSpecialShippingAddresses"
@@ -528,16 +490,16 @@
   import EditShippingModal from '@/components/store/admin-settings/fabric-pos/EditShippingModal';
   import EditSpecialShippingModal from '@/components/store/admin-settings/fabric-pos/EditSpecialShippingModal';
   import AddSpecialShippingAddressModal from '@/components/store/admin-settings/fabric-pos/AddSpecialShippingAddressModal.vue';
-  import UpgradeModal from '@/components/store/UpgradeModal';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
 
   export default {
     components: {
       EditShippingModal,
       EditSpecialShippingModal,
-      UpgradeModal,
       AddSpecialShippingAddressModal,
       DialogDeleteItem,
+      UpgradeBanner,
     },
     mounted() {
       this.init();
