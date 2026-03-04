@@ -24,17 +24,33 @@
         advanced features.
       </div>
     </v-card-text>
-    <v-card-actions class="pa-3">
+    <v-card-actions class="pa-3 flex-column">
       <v-btn
         large
         color="white"
         block
         class="primary--text text--darken-1 font-weight-bold"
-        @click="$router.push('account?tab=billing')"
+        @click="$router.push('/account?tab=billing')"
+        :disabled="$auth.isStoreUser || $auth.isStoreAdmin"
+        :style="
+          $auth.isStoreUser || $auth.isStoreAdmin
+            ? 'color: rgba(255, 255, 255, 0.2) !important'
+            : ''
+        "
       >
         View Features & Pricing
         <!-- <v-icon right color="grey lighten-1" size="16">mdi-open-in-new</v-icon> -->
       </v-btn>
+      <div
+        class="caption mt-1 d-flex align-center"
+        style="color: rgba(255, 255, 255, 0.9) !important"
+        v-if="this.$auth.isStoreUser || this.$auth.isStoreAdmin"
+      >
+        <v-icon size="15" class="mr-2" style="color: rgba(255, 255, 255, 0.9)">
+          mdi-account-plus-outline
+        </v-icon>
+        Upgrading is only available to users with Owner permissions
+      </div>
     </v-card-actions>
   </v-card>
 </template>

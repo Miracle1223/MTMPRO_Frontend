@@ -223,7 +223,7 @@
                     <!-- style="max-width: 450px; left: 436px; top: 12px" -->
                     <v-icon class="mr-2" size="20">
                       {{
-                        orderFormType === 'Preloaded Forms'
+                        orderFormType === 'Preloaded Custom Forms'
                           ? 'mdi-file-check-outline'
                           : orderFormType === 'Managed Forms'
                           ? 'mdi-file-lock-outline'
@@ -231,7 +231,7 @@
                       }}
                     </v-icon>
                     <!-- {{ orderFormType }} -->
-                    <div v-if="orderFormType === 'Preloaded Forms'">
+                    <div v-if="orderFormType === 'Preloaded Custom Forms'">
                       <!-- <div class="font-weight-bold">Preloaded Forms</div> -->
 
                       We'll provide you with a set of order forms specifically
