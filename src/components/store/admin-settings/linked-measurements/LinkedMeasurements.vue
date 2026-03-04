@@ -19,42 +19,6 @@
           .
         </p>
       </v-card-text>
-      <v-card-text
-        class="pa-3 mx-6 mt-3 mb-8"
-        style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
-        v-if="!isLinkedEnabled"
-      >
-        <div>
-          <v-btn
-            dark
-            color="#4b9ed6"
-            depressed
-            class="mb-1"
-            @click="$refs.upgradeModal.open()"
-          >
-            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>
-            Upgrade
-          </v-btn>
-        </div>
-        <div class="mt-3">
-          <ul>
-            <li>
-              Allows you to automatically copy measurements to other garments
-            </li>
-            <li>
-              Connect measurement number values or single-select options like
-              posture
-            </li>
-            <li>
-              Connections can be applied automatically or manually, with the
-              ability to overwrite existing values
-            </li>
-          </ul>
-          <!-- <div class="mt-3">
-            <router-link :to="'/help/3'">Learn more</router-link>
-          </div> -->
-        </div>
-      </v-card-text>
       <v-card-text class="pt-3">
         <v-card flat :disabled="!isLinkedEnabled">
           <v-btn
@@ -143,7 +107,6 @@
         @remove="removeLinkedMeasurement"
         ref="removeModal"
       />
-      <upgrade-modal ref="upgradeModal" />
     </v-card>
   </div>
 </template>
@@ -154,7 +117,6 @@
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import { mapActions, mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
-  import UpgradeModal from '@/components/store/UpgradeModal';
 
   export default {
     name: 'manageLinkedMeasurements',
@@ -163,7 +125,6 @@
       AddLinkedMeasurementModal,
       // EditLinkedMeasurementModal,
       DialogDeleteItem,
-      UpgradeModal,
     },
     data() {
       return {

@@ -16,6 +16,7 @@ $grid-breakpoints: (
 
 // Notice Colors
 $notice-background-blue: #f2f8fe;
+$notice-background-warn: #fff9ed;
 
 //GLOBALS
 $border-radius-root: 6px; //3px
@@ -53,9 +54,10 @@ $icon-size: 19px !default;
 $icon-size-dense: 18px !default;
 
 //TOOLTIP
-$tooltip-background-color: rgba(49, 49, 49, 0.9) !default;
+$tooltip-background-color: rgba(49, 49, 49, 0.93) !default;
 $tooltip-font-size: 0.8rem !default;
 $tooltip-padding: 4px 8px !default;
+// $tooltip-border-radius: 4px !default;
 
 //FORMS
 // $text-field-outlined-fieldset-border-width: 1px !default; //border width

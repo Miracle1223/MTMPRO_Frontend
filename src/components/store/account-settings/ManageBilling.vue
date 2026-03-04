@@ -1,53 +1,1382 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2">
-      Account Billing
-      <!-- <v-btn
-          small
-          icon
-          style="position: absolute; right: 20px; top: 16px"
-          @click="close"
-        >
-          <v-icon size="20">mdi-close</v-icon>
-        </v-btn> -->
-    </v-card-title>
-    <v-card-text class="pt-0">
-      <p>
-        Please contact support to make changes to your subscription plan and
-        billing.
-      </p>
-      <p>
-        Email us at
-        <a href="mailto:info@mtmpro.com">info@mtmpro.com</a>
-        or call +1 571-500-2764.
-      </p>
-      <!-- <div>
-        <v-btn
-          elevation="1"
-          @click="
-            launchPortal(
-              'https://billing.mtmpro.com/p/login/14keYce073Y8de8cMM'
-            )
+    <v-card-text>
+      <v-card outlined>
+        <v-card-title>Plan Details</v-card-title>
+        <v-card-text>
+          <!-- Loading State -->
+          <div v-if="subscriptionLoading" class="text-center py-4">
+            <v-progress-circular
+              indeterminate
+              color="grey lighten-1"
+              width="2"
+              size="30"
+            ></v-progress-circular>
+            <div class="mt-2 text-body-2 grey--text">
+              Loading subscription...
+            </div>
+          </div>
+
+          <div v-else>
+            <!-- No Subscription State -->
+            <div
+              v-if="!currentSubscription || !currentSubscription.subscription"
+              class="text-center py-8"
+            >
+              <v-icon size="64" color="grey lighten-1" class="mb-4">
+                mdi-credit-card-outline
+              </v-icon>
+              <div class="text-h6 mb-2">No Active Subscription</div>
+              <div class="text-body-2 grey--text mb-4">
+                Subscribe to a plan to unlock all features
+              </div>
+              <v-btn
+                color="primary"
+                @click="openSubscriptionModal"
+                :disabled="paymentMethodsLoading"
+              >
+                Subscribe Now
+              </v-btn>
+            </div>
+
+            <!-- Subscription Details -->
+            <div v-else>
+              <v-list class="list-table" width="400">
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Feature Tier</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription?.subscription?.planName || '' }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Paid Seats</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription.entitlement?.paidSeats || 0 }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Multi-Location</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{
+                      currentSubscription.entitlement?.multiLocationEnabled
+                        ? 'Enabled'
+                        : 'Disabled'
+                    }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item
+                  v-if="currentSubscription.entitlement?.multiLocationEnabled"
+                >
+                  <v-list-item-content>
+                    <b>Paid Locations</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ currentSubscription.entitlement?.paidLocations || 0 }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Fabric Add-On</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    {{ getFabricAddonStatus() }}
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <b>Active Customers</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    <div class="d-flex">
+                      <div>{{ activeUsersCount }}/{{ totalUsersCount }}</div>
+                      <div class="ml-2 align-center">
+                        <v-tooltip bottom max-width="250">
+                          <template v-slot:activator="{ on }">
+                            <v-icon
+                              v-on="on"
+                              class="ml-1"
+                              size="15"
+                              color="grey lighten-1"
+                              style="margin-top: -1px"
+                            >
+                              mdi-information-outline
+                            </v-icon>
+                          </template>
+                          <span>
+                            Shows the Active/Total customers. Active customers
+                            are those who have any measurements or at least 1
+                            garment on the system. 1000 active customers are
+                            included free, then $50 per additional 1,000 is
+                            billed automatically.
+                          </span>
+                        </v-tooltip>
+                      </div>
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item v-if="adminDiscount > 0">
+                  <v-list-item-content>
+                    <b>Administrative Discount</b>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    ${{ adminDiscount.toFixed(2) }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+
+              <v-card flat width="400" class="price-card">
+                <v-card-text>
+                  <v-card-title class="pa-0">
+                    Total: ${{
+                      formatAmount(
+                        currentSubscription?.subscription?.totalAmount || 0
+                      )
+                    }}
+                  </v-card-title>
+                  <div
+                    v-if="currentSubscription?.subscription?.currentPeriodEnd"
+                    class="caption"
+                  >
+                    Next billing on
+                    {{
+                      formatInvoiceDate(
+                        currentSubscription?.subscription?.currentPeriodEnd
+                      )
+                    }}
+                    <span
+                      v-if="
+                        currentSubscription?.subscription?.nextRenewalBreakdown
+                      "
+                    >
+                      (
+                      <template
+                        v-if="
+                          currentSubscription.subscription.nextRenewalBreakdown
+                            .subtotal !==
+                          currentSubscription.subscription.nextRenewalBreakdown
+                            .total
+                        "
+                      >
+                        <span
+                          style="text-decoration: line-through; color: #d32f2f"
+                        >
+                          ${{
+                            formatAmount(
+                              currentSubscription.subscription
+                                .nextRenewalBreakdown.subtotal
+                            )
+                          }}
+                        </span>
+                        / ${{
+                          formatAmount(
+                            currentSubscription.subscription
+                              .nextRenewalBreakdown.total
+                          )
+                        }}
+                      </template>
+                      <template v-else>
+                        ${{
+                          formatAmount(
+                            currentSubscription.subscription
+                              .nextRenewalBreakdown.total
+                          )
+                        }}
+                      </template>
+                      )
+                    </span>
+                  </div>
+                </v-card-text>
+              </v-card>
+            </div>
+          </div>
+        </v-card-text>
+        <v-card-actions
+          v-if="
+            !subscriptionLoading &&
+            currentSubscription &&
+            currentSubscription.subscription
           "
+          class="pb-6"
         >
-          Continue
-          <v-icon right dark size="16">mdi-open-in-new</v-icon>
-        </v-btn>
-      </div> -->
+          <v-btn
+            class="primary"
+            @click="openSubscriptionModal"
+            :disabled="paymentMethodsLoading"
+          >
+            Modify Subscription
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+      <!-- <v-card>
+        <v-card-title>Billing Contact</v-card-title>
+        <v-card-text>
+          <div>Billing Contact</div>
+          <div>Email Address</div>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn class="primary">Update Subscription</v-btn>
+        </v-card-actions>
+      </v-card> -->
+      <v-card class="mt-6">
+        <v-card-title>Payment Methods</v-card-title>
+        <v-card-text class="pb-6">
+          <div class="d-flex align-center mb-6">
+            <v-icon size="17" class="mr-1">mdi-lock</v-icon>
+            Secure payment integration by
+            <img
+              src="@/assets/imgs/stripe.png"
+              alt="Stripe"
+              height="20px"
+              class="ml-1"
+            />
+          </div>
+
+          <!-- Loading State -->
+          <div v-if="paymentMethodsLoading" class="text-center py-4">
+            <v-progress-circular
+              indeterminate
+              color="grey lighten-1"
+              width="2"
+              size="30"
+            ></v-progress-circular>
+            <div class="mt-2 text-body-2 grey--text">
+              Loading payment methods...
+            </div>
+          </div>
+
+          <!-- Add Payment Method Component -->
+          <add-payment-method
+            v-if="showAddPaymentMethod"
+            @cancel="handleAddPaymentCancel"
+            @paymentMethodAdded="handlePaymentMethodAdded"
+            class="mt-4"
+          />
+
+          <!-- Payment Cards - Hide when adding payment method -->
+          <v-row v-if="!showAddPaymentMethod && !paymentMethodsLoading">
+            <!-- Dynamic Payment Method Cards -->
+            <v-col
+              v-for="paymentMethod in validPaymentMethods"
+              :key="paymentMethod.id"
+              cols="12"
+              sm="6"
+              lg="4"
+            >
+              <v-card flat class="existing-payment-card">
+                <div class="card-header">
+                  <div class="card-brand">
+                    {{ getCardBrandName(paymentMethod.card?.brand) }}
+                  </div>
+                  <div class="card-actions">
+                    <!-- Status Indicators (Non-clickable) -->
+                    <v-chip
+                      v-if="paymentMethod.is_primary"
+                      small
+                      color="success"
+                      text-color="white"
+                      class="mr-2"
+                    >
+                      Primary
+                    </v-chip>
+                    <v-chip
+                      v-if="paymentMethod.is_backup"
+                      small
+                      color="orange"
+                      text-color="white"
+                      class="mr-2"
+                    >
+                      Backup
+                    </v-chip>
+
+                    <!-- 3-Dot Menu for All Actions -->
+                    <v-menu
+                      offset-y
+                      :value="openMenuId === paymentMethod.id"
+                      @input="openMenuId = $event ? paymentMethod.id : null"
+                      :close-on-content-click="false"
+                      transition="slide-y-transition"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          icon
+                          small
+                          class="menu-btn"
+                          v-bind="attrs"
+                          v-on="on"
+                        >
+                          <v-icon size="16" color="grey">
+                            mdi-dots-vertical
+                          </v-icon>
+                        </v-btn>
+                      </template>
+                      <v-list dense>
+                        <!-- Status Change Options -->
+                        <v-list-item
+                          v-if="
+                            !paymentMethod.is_primary &&
+                            validPaymentMethods.length > 1
+                          "
+                          @click="
+                            updatePaymentMethodStatus(
+                              paymentMethod.id,
+                              'primary'
+                            )
+                          "
+                          :disabled="
+                            processingPaymentMethodId === paymentMethod.id
+                          "
+                        >
+                          <v-list-item-icon>
+                            <v-progress-circular
+                              v-if="
+                                processingPaymentMethodId ===
+                                  paymentMethod.id &&
+                                currentAction === 'primary'
+                              "
+                              indeterminate
+                              size="16"
+                              width="2"
+                              color="success"
+                            ></v-progress-circular>
+                            <v-icon v-else color="success" size="16">
+                              mdi-star
+                            </v-icon>
+                          </v-list-item-icon>
+                          <v-list-item-content>
+                            <v-list-item-title>
+                              Set as Primary
+                            </v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+
+                        <v-list-item
+                          v-if="
+                            !paymentMethod.is_backup &&
+                            validPaymentMethods.length > 1
+                          "
+                          @click="
+                            updatePaymentMethodStatus(
+                              paymentMethod.id,
+                              'backup'
+                            )
+                          "
+                          :disabled="
+                            processingPaymentMethodId === paymentMethod.id
+                          "
+                        >
+                          <v-list-item-icon>
+                            <v-progress-circular
+                              v-if="
+                                processingPaymentMethodId ===
+                                  paymentMethod.id && currentAction === 'backup'
+                              "
+                              indeterminate
+                              size="16"
+                              width="2"
+                              color="orange"
+                            ></v-progress-circular>
+                            <v-icon v-else color="orange" size="16">
+                              mdi-shield
+                            </v-icon>
+                          </v-list-item-icon>
+                          <v-list-item-content>
+                            <v-list-item-title>Set as Backup</v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+
+                        <!-- Divider if there are status options -->
+                        <v-divider
+                          v-if="
+                            validPaymentMethods.length > 1 &&
+                            (!paymentMethod.is_primary ||
+                              !paymentMethod.is_backup)
+                          "
+                        ></v-divider>
+
+                        <!-- Delete Option -->
+                        <v-list-item
+                          @click="openDeleteDialog(paymentMethod)"
+                          :disabled="
+                            processingPaymentMethodId === paymentMethod.id
+                          "
+                        >
+                          <v-list-item-icon>
+                            <v-progress-circular
+                              v-if="
+                                processingPaymentMethodId ===
+                                  paymentMethod.id && currentAction === 'delete'
+                              "
+                              indeterminate
+                              size="16"
+                              width="2"
+                              color="error"
+                            ></v-progress-circular>
+                            <v-icon v-else color="error" size="16">
+                              mdi-trash-can-outline
+                            </v-icon>
+                          </v-list-item-icon>
+                          <v-list-item-content>
+                            <v-list-item-title>Delete Card</v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+                      </v-list>
+                    </v-menu>
+                  </div>
+                </div>
+                <div class="card-number">
+                  {{ formatCardNumber(paymentMethod.card?.last4) }}
+                </div>
+                <div class="card-expiry">
+                  Valid Thru:
+                  {{
+                    formatExpiryDate(
+                      paymentMethod.card?.exp_month,
+                      paymentMethod.card?.exp_year
+                    )
+                  }}
+                </div>
+              </v-card>
+            </v-col>
+
+            <!-- Add Card Button - Always show at the end -->
+            <v-col cols="12" sm="6" lg="4">
+              <v-card
+                flat
+                class="existing-add-card"
+                @click="showAddPaymentMethod = true"
+              >
+                <div class="add-card-content">
+                  <v-icon size="24" color="grey">mdi-plus</v-icon>
+                  <div class="add-card-text">Add card</div>
+                </div>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
+      <v-card class="mt-6">
+        <v-card-title class="d-flex align-center">
+          <span>Billing History</span>
+          <v-spacer></v-spacer>
+          <v-select
+            v-model="billingHistoryFilter"
+            :items="billingFilterOptions"
+            item-text="text"
+            item-value="value"
+            outlined
+            dense
+            hide-details
+            class="billing-filter-select"
+            @change="fetchBillingHistory"
+          ></v-select>
+        </v-card-title>
+        <v-card-text>
+          <!-- Loading State -->
+          <div v-if="billingHistoryLoading" class="text-center py-4">
+            <v-progress-circular
+              indeterminate
+              color="primary"
+            ></v-progress-circular>
+            <div class="mt-2 text-body-2 grey--text">
+              Loading billing history...
+            </div>
+          </div>
+
+          <v-list v-else>
+            <!-- No Invoices State -->
+            <div v-if="billingHistory.length === 0" class="text-center py-8">
+              <v-icon size="48" color="grey lighten-1" class="mb-3">
+                mdi-receipt-text-outline
+              </v-icon>
+              <div class="text-body-1 grey--text">No invoices found</div>
+            </div>
+
+            <!-- Invoice List -->
+            <v-list-item v-for="invoice in billingHistory" :key="invoice.id">
+              <v-list-item-content>
+                <v-list-item-title>
+                  Invoice #{{ invoice.invoiceNumber }}
+                </v-list-item-title>
+                <v-list-item-subtitle>
+                  Date: {{ formatInvoiceDate(invoice.transactionDate) }}
+                </v-list-item-subtitle>
+              </v-list-item-content>
+              <v-list-item-content class="text-right">
+                <v-list-item-title>
+                  ${{ formatInvoiceAmount(invoice.amount) }}
+                </v-list-item-title>
+                <v-list-item-subtitle>
+                  Status: {{ formatInvoiceStatus(invoice.status) }}
+                </v-list-item-subtitle>
+              </v-list-item-content>
+              <v-list-action>
+                <v-btn text small @click="downloadInvoice(invoice)">
+                  Download
+                </v-btn>
+              </v-list-action>
+            </v-list-item>
+          </v-list>
+        </v-card-text>
+      </v-card>
     </v-card-text>
+
+    <!-- Subscription Modal -->
+    <subscription-modal
+      ref="subscriptionModal"
+      :selected-plan="currentSubscription"
+      @subscriptionChanged="handleSubscriptionChanged"
+    />
+
+    <!-- Delete Payment Method Dialog -->
+    <dialog-delete-item
+      ref="deletePaymentMethodModal"
+      item="Payment Method"
+      :body-text="`This will remove the payment method ending in ${
+        paymentMethodToDelete?.card?.last4 || '****'
+      } from your account.`"
+      :is-loading="processingPaymentMethodId === paymentMethodToDelete?.id"
+      @remove="confirmDeletePaymentMethod"
+    />
   </v-card>
 </template>
 
 <script>
+  import { mapGetters } from 'vuex';
+  import AddPaymentMethod from './AddPaymentMethod.vue';
+  import SubscriptionModal from './SubscriptionModal.vue';
+  import DialogDeleteItem from '../DialogDeleteItem.vue';
+
   export default {
+    components: {
+      AddPaymentMethod,
+      SubscriptionModal,
+      DialogDeleteItem,
+    },
     data() {
-      return {};
+      return {
+        users: [],
+        activeUsersCount: 0,
+        inActiveUsersCount: 0,
+        totalUsersCount: 0,
+        showAddPaymentMethod: false,
+        paymentMethods: [],
+        paymentMethodsLoading: false,
+        paymentMethodToDelete: null,
+        deletingPaymentMethod: false,
+        updatingPaymentMethod: false,
+        processingPaymentMethodId: null,
+        openMenuId: null,
+        currentAction: null,
+        billingHistoryFilter: 'current_month',
+        currentSubscription: null,
+        subscriptionLoading: false,
+        billingHistoryLoading: false,
+        billingHistory: [],
+      };
+    },
+    mounted() {
+      this.getStoreUsers();
+      this.getBarData();
+      this.fetchPaymentMethods();
+      this.fetchCurrentSubscription();
+      this.fetchBillingHistory();
+    },
+    computed: {
+      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      currentPlan() {
+        if (this.currentSubscription && this.currentSubscription.subscription) {
+          const planId = this.currentSubscription.subscription.metadata?.planId;
+          return planId ? parseInt(planId) : null;
+        }
+        return null;
+      },
+      permittedUsers() {
+        return this.store?.permittedUsers || 0;
+      },
+      permittedLocations() {
+        return this.store?.permittedLocations || 0;
+      },
+      billingTier() {
+        const total = this.totalUsersCount || 0;
+        return total === 0 ? 1000 : Math.ceil(total / 1000) * 1000;
+      },
+
+      freeCount() {
+        return this.billingTier - this.totalUsersCount;
+      },
+
+      adminDiscount() {
+        return this.store?.adminDiscount || 0;
+      },
+
+      validPaymentMethods() {
+        const filtered = this.paymentMethods.filter(
+          (pm) => pm && pm.id && pm.card
+        );
+
+        // Sort payment methods: primary first, then backup, then others
+        return filtered.sort((a, b) => {
+          if (a.is_primary && !b.is_primary) return -1;
+          if (!a.is_primary && b.is_primary) return 1;
+          if (a.is_backup && !b.is_backup) return -1;
+          if (!a.is_backup && b.is_backup) return 1;
+          return 0;
+        });
+      },
+
+      billingFilterOptions() {
+        return [
+          { text: 'All Time', value: 'all_time' },
+          { text: 'Current Month', value: 'current_month' },
+          { text: 'Last 6 Months', value: 'last_6_months' },
+          { text: 'This Year', value: 'this_year' },
+        ];
+      },
+
+      series() {
+        return [
+          {
+            name: 'Active',
+            data: [this.activeUsersCount],
+          },
+          {
+            name: 'Inactive',
+            data: [this.inActiveUsersCount],
+          },
+          {
+            name: 'Left',
+            data: [this.freeCount],
+          },
+        ];
+      },
+
+      chartOptions() {
+        return {
+          chart: {
+            stacked: true,
+            stackType: 'normal',
+            toolbar: { show: true },
+          },
+
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              barHeight: '70%',
+              dataLabels: {
+                position: 'center',
+              },
+            },
+          },
+
+          xaxis: {
+            max: this.billingTier,
+            labels: { show: false },
+            axisBorder: { show: false },
+            axisTicks: { show: false },
+          },
+
+          yaxis: { show: false },
+
+          grid: { show: false },
+
+          legend: { show: false },
+
+          tooltip: {
+            x: {
+              show: false,
+            },
+            y: {
+              formatter: (val) => `${val} customers`,
+            },
+          },
+
+          colors: ['#1bd902', '#a14040', '#a69797'],
+
+          fill: {
+            type: 'solid',
+          },
+
+          stroke: {
+            width: 1,
+            colors: ['#333'],
+          },
+
+          dataLabels: {
+            enabled: true,
+            formatter: (val) => (val > 0 ? val : ''),
+            style: {
+              colors: ['#fff'],
+              fontSize: '12px',
+              fontWeight: 600,
+            },
+          },
+        };
+      },
     },
     methods: {
       launchPortal(url) {
         window.open(url, '_blank', 'noreferrer');
         this.close();
       },
+      async getBarData() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/customers/users/${vm.storeId}`);
+          vm.activeUsersCount = resp.data.active;
+          vm.inActiveUsersCount = resp.data.inactive;
+          vm.totalUsersCount = resp.data.total;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/users/${vm.storeId}?includeDisabledUsers=true`
+          );
+          let filteredData = [];
+
+          resp.data.forEach((el) => {
+            let obj = {};
+            obj['name'] =
+              el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['firstName'] = el.user_metadata.firstName;
+            obj['lastName'] = el.user_metadata.lastName;
+            obj['email'] = el.email;
+            obj['id'] = el.user_id;
+            obj['avatar'] = el.picture;
+            obj['noAvatar'] = el.user_metadata.firstName
+              .substring(0, 2)
+              .toUpperCase();
+            obj['type'] = '';
+            if (
+              el.app_metadata.roles &&
+              (el.app_metadata.roles[0] === 'mtmproStoreAdmin' ||
+                el.app_metadata.roles[0] === 'mtmproGlobalAdmin')
+            ) {
+              obj.type = 'Admin';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreOwner'
+            ) {
+              obj.type = 'Owner';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreUser'
+            ) {
+              obj.type = 'Associate';
+            } else {
+              obj.type = 'Other';
+            }
+            obj['isActive'] =
+              obj.type !== 'Associate' ? true : el.isActive ? true : false;
+            obj.isOrderSubmission = el.isOrderSubmission;
+            obj.hasFullAccess = el.hasFullAccess;
+            obj.blocked = el.blocked ? true : false;
+            filteredData.push(obj);
+          });
+
+          vm.users = filteredData.filter((el) => !el.blocked);
+          vm.diabledUsers = filteredData.filter((el) => el.blocked);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      getFabricAddonStatus() {
+        if (
+          !this.currentSubscription ||
+          !this.currentSubscription.entitlement
+        ) {
+          return 'Disabled';
+        }
+
+        const entitlement = this.currentSubscription.entitlement;
+        const metadata = this.currentSubscription.subscription?.metadata;
+
+        if (!entitlement.fabricAddonEnabled) {
+          return 'Disabled';
+        }
+
+        if (
+          entitlement.fabricAddonEnabled &&
+          metadata?.fabricAddonIncludedInPlan === 'true'
+        ) {
+          return 'Included with plan';
+        }
+
+        if (
+          entitlement.fabricAddonEnabled &&
+          metadata?.fabricAddonIncludedInPlan === 'false'
+        ) {
+          return 'Enabled';
+        }
+
+        return 'Disabled';
+      },
+      handleAddPaymentCancel() {
+        // Handle when user cancels adding payment method
+        console.log('Payment method addition cancelled');
+        this.showAddPaymentMethod = false;
+      },
+      handlePaymentMethodAdded(paymentMethod) {
+        // Handle successful payment method addition
+
+        const obj = {
+          message: 'Payment method added successfully',
+          color: 'success',
+        };
+        this.$root.openSnackbar(obj);
+
+        this.showAddPaymentMethod = false;
+
+        // Refresh payment methods list
+        this.fetchPaymentMethods();
+      },
+      toggleAddPaymentMethod() {
+        this.showAddPaymentMethod = !this.showAddPaymentMethod;
+      },
+      openSubscriptionModal() {
+        // Check if payment methods exist
+        if (this.validPaymentMethods.length === 0) {
+          const obj = {
+            message: 'Please add a payment method first',
+            color: 'warning',
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+
+        this.$refs.subscriptionModal.open();
+      },
+      handleSubscriptionChanged(subscriptionData) {
+        this.fetchCurrentSubscription();
+        this.fetchBillingHistory();
+      },
+      async fetchCurrentSubscription() {
+        const vm = this;
+        vm.subscriptionLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/subscriptions/${vm.storeId}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          const obj = {
+            message: 'Failed to load subscription',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.subscriptionLoading = false;
+        }
+      },
+      async fetchBillingHistory() {
+        const vm = this;
+        vm.billingHistoryLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/invoices/${vm.storeId}?range=${vm.billingHistoryFilter}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.billingHistory = Array.isArray(resp.data.data)
+              ? resp.data.data
+              : [];
+          } else {
+            vm.billingHistory = [];
+          }
+        } catch (error) {
+          const obj = {
+            message: 'Failed to load billing history',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.billingHistory = [];
+        } finally {
+          vm.billingHistoryLoading = false;
+        }
+      },
+      async fetchPaymentMethods() {
+        const vm = this;
+        vm.paymentMethodsLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stripe/payment-methods/${vm.storeId}`
+          );
+
+          if (resp.data && resp.data.data) {
+            vm.paymentMethods = Array.isArray(resp.data.data)
+              ? resp.data.data
+              : [];
+          } else {
+            vm.paymentMethods = [];
+          }
+        } catch (error) {
+          console.error('Error fetching payment methods:', error);
+          const obj = {
+            message: 'Failed to load payment methods',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.paymentMethods = [];
+        } finally {
+          vm.paymentMethodsLoading = false;
+        }
+      },
+      async deletePaymentMethod(paymentMethodId) {
+        const vm = this;
+        vm.processingPaymentMethodId = paymentMethodId;
+
+        try {
+          await vm.$http.delete(
+            `/stripe/payment-methods/${vm.storeId}/${paymentMethodId}`
+          );
+
+          const obj = {
+            message: 'Payment method removed successfully',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+
+          vm.$refs.deletePaymentMethodModal.cancel();
+          vm.paymentMethodToDelete = null;
+
+          // Refresh payment methods list
+          vm.fetchPaymentMethods();
+        } catch (error) {
+          console.error('Error deleting payment method:', error);
+          const obj = {
+            message: 'Failed to remove payment method',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.processingPaymentMethodId = null;
+          vm.currentAction = null;
+        }
+      },
+      openDeleteDialog(paymentMethod) {
+        this.paymentMethodToDelete = paymentMethod;
+        this.currentAction = 'delete'; // Track delete action
+        const cardInfo = `${this.getCardBrandName(
+          paymentMethod.card?.brand
+        )} ending in ${paymentMethod.card?.last4}`;
+        this.$refs.deletePaymentMethodModal.open(cardInfo);
+
+        // Close the menu when opening delete dialog
+        this.openMenuId = null;
+      },
+      confirmDeletePaymentMethod() {
+        if (this.paymentMethodToDelete) {
+          // Don't close the dialog here - let the deletePaymentMethod handle it
+          this.deletePaymentMethod(this.paymentMethodToDelete.id);
+        }
+      },
+      async updatePaymentMethodStatus(paymentMethodId, status) {
+        const vm = this;
+        vm.processingPaymentMethodId = paymentMethodId;
+        vm.currentAction = status; // Track which action is being performed
+
+        try {
+          let payload = {};
+
+          if (status === 'primary') {
+            payload.is_primary = true;
+          } else if (status === 'backup') {
+            payload.is_backup = true;
+          }
+
+          await vm.$http.put(
+            `/stripe/payment-methods/${vm.storeId}/${paymentMethodId}`,
+            payload
+          );
+
+          const statusMessages = {
+            primary: 'Payment method set as primary',
+            backup: 'Payment method set as backup',
+          };
+
+          const obj = {
+            message: statusMessages[status],
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+
+          // Close menu only on success
+          vm.openMenuId = null;
+
+          // Refresh payment methods list
+          vm.fetchPaymentMethods();
+        } catch (error) {
+          console.error('Error updating payment method status:', error);
+          const obj = {
+            message: 'Failed to update payment method status',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+
+          // Don't close menu on error - let user see the error and try again
+        } finally {
+          vm.processingPaymentMethodId = null;
+          vm.currentAction = null;
+        }
+      },
+      formatCardNumber(last4) {
+        if (!last4) return '**** **** **** ****';
+        return `**** **** **** ${last4}`;
+      },
+      formatExpiryDate(expMonth, expYear) {
+        if (!expMonth || !expYear) return 'N/A';
+        return `${expMonth}/${expYear}`;
+      },
+      getCardBrandName(brand) {
+        if (!brand) return 'Card';
+
+        const brandNames = {
+          visa: 'Visa',
+          mastercard: 'Mastercard',
+          amex: 'American Express',
+          discover: 'Discover',
+          diners: 'Diners Club',
+          jcb: 'JCB',
+          unionpay: 'UnionPay',
+        };
+        return (
+          brandNames[brand] || brand.charAt(0).toUpperCase() + brand.slice(1)
+        );
+      },
+      formatInvoiceAmount(amountInCents) {
+        if (!amountInCents) return '0.00';
+        return (amountInCents / 100).toFixed(2);
+      },
+      formatAmount(amountInCents) {
+        if (!amountInCents) return '0.00';
+        return (amountInCents / 100).toFixed(2);
+      },
+      formatInvoiceDate(dateString) {
+        if (!dateString) return 'N/A';
+        const date = new Date(dateString);
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${month}/${day}/${year}`;
+      },
+      formatInvoiceStatus(status) {
+        if (!status) return '';
+        return status.charAt(0).toUpperCase() + status.slice(1);
+      },
+      downloadInvoice(invoice) {
+        if (invoice.invoiceUrl) {
+          window.open(invoice.invoiceUrl, '_blank', 'noopener,noreferrer');
+        } else {
+          const obj = {
+            message: 'Invoice URL not available',
+            color: 'warning',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
     },
   };
 </script>
+
+<style lang="scss" scoped>
+  /* Main Bar Container */
+  .legend {
+    width: 22px;
+    height: 14px;
+    border: 1px solid #333;
+  }
+
+  .legend.active {
+    background: #1bd902;
+  }
+
+  .legend.inactive {
+    background: #a14040;
+  }
+
+  .legend.free {
+    background: #a69797;
+  }
+
+  /* Existing Cards Styling */
+  .existing-payment-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    height: 160px;
+    width: 100%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .existing-payment-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    flex-wrap: nowrap; /* Don't wrap on small screens */
+    gap: 8px;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex-shrink: 0; /* Prevent actions from shrinking */
+  }
+
+  .delete-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  .delete-btn:hover {
+    background-color: rgba(244, 67, 54, 0.1) !important;
+  }
+
+  .existing-payment-card:hover .delete-btn {
+    opacity: 1;
+  }
+
+  .existing-visa-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    height: 160px;
+    width: 100%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+    margin: 0 auto;
+  }
+
+  .existing-visa-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .card-brand {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap; /* Keep text on one line */
+    overflow: hidden; /* Hide overflow */
+    text-overflow: ellipsis; /* Show ... for long text */
+    margin-right: 8px; /* Space between brand and actions */
+  }
+
+  .card-number {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .card-expiry {
+    font-size: 12px;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+
+  .existing-add-card {
+    border: 2px dashed #ccc !important;
+    border-radius: 16px;
+    height: 160px;
+    width: 100%;
+    max-width: 300px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fafafa;
+    margin: 0 auto;
+  }
+
+  .existing-add-card:hover {
+    border-color: #1976d2 !important;
+    background: #f5f5f5;
+    transform: translateY(-2px);
+  }
+
+  .add-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .add-card-text {
+    margin-top: 12px;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .price-card::v-deep {
+    background-color: #fafafa;
+    border: 1px solid rgb(224 224 224);
+    border-radius: $border-radius-root !important;
+    margin-top: 12px;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    .existing-payment-card,
+    .existing-visa-card,
+    .existing-add-card {
+      max-width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .existing-payment-card,
+    .existing-visa-card {
+      padding: 16px;
+    }
+
+    .card-number {
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+
+    .card-header {
+      flex-direction: row; /* Keep horizontal layout */
+      align-items: center; /* Center align items */
+      gap: 8px;
+    }
+
+    .card-brand {
+      font-size: 16px;
+      flex: 1; /* Take available space */
+      min-width: 0; /* Allow shrinking */
+    }
+
+    .card-actions {
+      flex-shrink: 0; /* Don't shrink actions */
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-expiry {
+      font-size: 11px;
+    }
+
+    .card-actions .v-chip {
+      font-size: 10px;
+      height: 20px;
+    }
+
+    .menu-btn {
+      opacity: 1 !important;
+    }
+  }
+
+  /* Extra small devices */
+  @media (max-width: 400px) {
+    .card-header {
+      flex-direction: row; /* Keep horizontal layout */
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-brand {
+      font-size: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-actions {
+      flex-shrink: 0;
+      gap: 2px;
+    }
+
+    .card-actions .v-chip {
+      font-size: 9px;
+      height: 18px;
+    }
+  }
+
+  .menu-btn {
+    opacity: 1; /* Always visible */
+    transition: opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  .menu-btn:hover {
+    background-color: rgba(158, 158, 158, 0.1) !important;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    .payment-card {
+      min-height: 140px;
+      padding: 16px;
+    }
+
+    .card-number {
+      font-size: 18px;
+    }
+
+    .add-card-placeholder {
+      min-height: 140px;
+    }
+  }
+</style>
+
+<style scoped>
+  .billing-filter-select {
+    max-width: 200px;
+    min-width: 160px;
+  }
+
+  .billing-filter-select .v-input__control {
+    min-height: 40px;
+  }
+</style>

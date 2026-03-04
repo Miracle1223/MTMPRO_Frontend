@@ -101,7 +101,7 @@ html {
     bottom: 0;
     position: absolute;
     background: rgba(0, 0, 0, 0.32);
-    backdrop-filter: blur(4px);
+    // backdrop-filter: blur(4px);
     // -webkit-filter: blur(2px);
   }
 }
@@ -262,18 +262,15 @@ a.back-link {
 }
 
 .v-card__title {
-  padding: 16px 24px 8px 24px;
-}
-
-.v-card__title {
   //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
-  font-size: 1.2rem !important;
+  font-size: 1.22rem !important;
   // font-size: 1.14rem !important;
   letter-spacing: 0;
   font-family: $header-font-family !important;
   font-weight: 400;
+  padding: 16px 24px 8px 24px;
 
   &.large {
     font-size: 1.46rem !important;
@@ -288,6 +285,10 @@ a.back-link {
     // letter-spacing: 0.1rem !important;
     // text-transform: uppercase;
   }
+}
+
+.v-card__actions {
+  padding: 8px 24px 18px 24px !important;
 }
 
 // .v-card__subtitle {
@@ -354,6 +355,7 @@ a.back-link {
 
     .v-list-item {
       color: rgba(0, 0, 0, 0.68);
+
       &:not(.v-list-item--active):hover::before {
         opacity: 0.028;
       }
@@ -519,6 +521,7 @@ a.v-list-item {
       border-bottom-left-radius: 0;
       opacity: 0.04 !important;
     }
+
     &::after {
       content: '';
       position: absolute;
@@ -550,13 +553,14 @@ a.v-list-item {
 .v-card.light-shadow {
   box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px !important;
 }
+
 .v-card.panel-shadow {
   // box-shadow:
   //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
   //   rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
   box-shadow:
-    rgba(0, 0, 0, 0.1) 0px 10px 15px -3px,
-    rgba(0, 0, 0, 0.05) 0px 4px 6px -2px !important;
+    rgba(0, 0, 0, 0.16) 0px 10px 15px -3px,
+    rgba(0, 0, 0, 0.08) 0px 4px 6px -2px !important;
 }
 
 //top swatch for fabric avatar display
@@ -650,10 +654,10 @@ a.v-list-item {
 
 //tooltip
 .v-tooltip__content {
-  border-radius: 3px; //$card-border-radius;
+  border-radius: 4px; //$card-border-radius;
   font-size: 0.82rem;
   line-height: 1.2rem;
-  padding: 4px 6px !important;
+  padding: 8px 12px !important;
   line-height: 1.3rem;
   font-weight: 400;
   // background-color: #585858 !important;
@@ -712,6 +716,7 @@ $notice-background-red: #f8f2f2;
   i {
     color: #4b6e9e !important;
     margin-top: 3px;
+    line-height: 1.5;
   }
 }
 
@@ -727,9 +732,20 @@ $notice-background-red: #f8f2f2;
   border-radius: $border-radius-root;
   background-color: $notice-background-red;
   border: 1px solid #ead8d8;
+  line-height: 1.5;
 
   i {
     color: var(--v-error-base) !important;
+  }
+}
+.notice-warn {
+  border-radius: $border-radius-root;
+  background-color: $notice-background-warn;
+  border: 1px solid #e8dbc8;
+  line-height: 1.5;
+
+  i {
+    color: var(--v-error-warn) !important;
   }
 }
 
@@ -829,12 +845,12 @@ $notice-background-red: #f8f2f2;
 // universal variables for scrollbar also in forms for selector menus
 $custom-scrollbar-color: rgba(0, 0, 0, 0.2);
 $custom-scrollbar-hover-color: rgba(0, 0, 0, 0.3);
-$custom-scrollbar-width: 19px;
+$custom-scrollbar-width: 18px;
 
 .custom-scroll::-webkit-scrollbar,
 .custom-scroll > .v-navigation-drawer__content::-webkit-scrollbar,
 .custom-scroll > .v-data-table__wrapper::-webkit-scrollbar {
-  height: 16px; //ajust horizontal height scrollbar to match vertical width
+  height: 18px; //ajust horizontal height scrollbar to match vertical width
 }
 
 .custom-scroll,
@@ -905,9 +921,9 @@ nav.v-navigation-drawer {
   text-decoration: none;
 }
 
-// asion Panels
+// Expansion Panels
 .v-expansion-panel-header {
-  font-size: 0.9rem !important;
+  font-size: $card-text-font-size !important;
 
   &:not(.v-expansion-panel-header--active):hover {
     background: $hover-row-background-color;
@@ -921,7 +937,13 @@ nav.v-navigation-drawer {
 }
 
 .v-expansion-panel-header .v-icon.v-icon {
-  font-size: 19px;
+  font-size: 18px;
+  transition: transform 0.3s ease;
+  transform: rotate(180deg) !important;
+}
+
+.v-expansion-panel-header.v-expansion-panel-header--active .v-icon.v-icon {
+  transform: rotate(0deg) !important;
 }
 
 .v-expansion-panel-header:not(.v-expansion-panel-header--active)
@@ -944,10 +966,10 @@ nav.v-navigation-drawer {
   }
 }
 
-.v-expansion-panel--active:not(:first-child),
-.v-expansion-panel--active + .v-expansion-panel {
-  margin-top: 24px !important;
-}
+// .v-expansion-panel--active:not(:first-child),
+// .v-expansion-panel--active + .v-expansion-panel {
+//   margin-top: 24px !important;
+// }
 
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(
     .v-expansion-panels--tile
@@ -975,6 +997,20 @@ nav.v-navigation-drawer {
     -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
   }
+}
+
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
+  > .v-expansion-panel--active {
+  -webkit-box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 
 // Tabs
@@ -1031,84 +1067,6 @@ nav.v-navigation-drawer {
     }
   }
 
-  // custom animation
-  > .v-tabs-items {
-    > .v-window__container > .v-window-item {
-      &.v-window-x-transition-enter-active,
-      &.v-window-x-reverse-transition-enter-active,
-      &.v-window-x-reverse-transition-leave-active,
-      &.v-window-x-transition-leave-active {
-        animation-duration: 0.36s;
-        animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
-        animation-fill-mode: forwards;
-      }
-
-      &.v-window-x-transition-enter-active {
-        animation-name: slideInL;
-      }
-
-      &.v-window-x-reverse-transition-enter-active {
-        animation-name: slideInR;
-      }
-
-      &.v-window-x-reverse-transition-leave-active {
-        animation-name: slideOutR;
-      }
-
-      &.v-window-x-transition-leave-active {
-        animation-name: slideOutL;
-      }
-
-      @keyframes slideInL {
-        from {
-          transform: translateX(70px);
-          opacity: 0;
-        }
-
-        to {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-      }
-
-      @keyframes slideInR {
-        from {
-          transform: translateX(-70px);
-          opacity: 0;
-        }
-
-        to {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-      }
-
-      @keyframes slideOutL {
-        from {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-
-        to {
-          transform: translateX(-50px);
-          opacity: 0;
-        }
-      }
-
-      @keyframes slideOutR {
-        from {
-          transform: translateX(0px);
-          opacity: 1;
-        }
-
-        to {
-          transform: translateX(50px);
-          opacity: 0;
-        }
-      }
-    }
-  }
-
   //horizontal tabs
   $tab-height: 41px;
 
@@ -1116,7 +1074,7 @@ nav.v-navigation-drawer {
     .v-tabs-bar {
       height: $tab-height !important;
       border-bottom: 1px solid rgba(0, 0, 0, 0.068);
-      margin-bottom: 24px;
+      margin-bottom: 24px !important;
 
       .v-tabs-bar__content {
         margin-top: 0px !important;
@@ -1184,6 +1142,98 @@ nav.v-navigation-drawer {
       // }
       &:before {
         border-radius: $border-radius-root;
+      }
+    }
+  }
+}
+
+.v-tabs-items {
+  //first v-card-item height
+  > .v-window__container > .v-window-item {
+    .v-card__title:first-of-type,
+    .v-card__text:first-of-type,
+    .row:first-of-type .col .v-card__title:first-of-type,
+    .row:first-of-type .col .v-card__text:first-of-type,
+    .v-card:first-of-type .row:first-of-type .col .v-card__title:first-of-type,
+    .v-card:first-of-type .row:first-of-type .col .v-card__text:first-of-type {
+      padding-top: 12px !important;
+    }
+
+    min-height: 200px !important;
+  }
+
+  // custom animation
+  > .v-window__container > .v-window-item {
+    &.v-window-x-transition-enter-active,
+    &.v-window-x-reverse-transition-enter-active,
+    &.v-window-x-reverse-transition-leave-active,
+    &.v-window-x-transition-leave-active {
+      animation-duration: 0.36s;
+      animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
+      animation-fill-mode: forwards;
+    }
+
+    &.v-window-x-transition-enter-active {
+      animation-name: slideInL;
+    }
+
+    &.v-window-x-reverse-transition-enter-active {
+      animation-name: slideInR;
+    }
+
+    &.v-window-x-reverse-transition-leave-active {
+      animation-name: slideOutR;
+    }
+
+    &.v-window-x-transition-leave-active {
+      animation-name: slideOutL;
+    }
+
+    @keyframes slideInL {
+      from {
+        transform: translateX(70px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideInR {
+      from {
+        transform: translateX(-70px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOutL {
+      from {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+
+      to {
+        transform: translateX(-50px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideOutR {
+      from {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+
+      to {
+        transform: translateX(50px);
+        opacity: 0;
       }
     }
   }
@@ -1279,7 +1329,18 @@ nav.v-navigation-drawer {
 //status chip
 .v-chip.status-chip {
   height: 26px !important;
-  // box-shadow: rgba(33, 35, 38, 0.6) 0px 5px 4px -6px !important;
+  border-radius: $border-radius-root !important;
+  /* letter-spacing: .004rem !important; */
+  font-size: 0.774rem !important;
+  min-width: 112px;
+  box-shadow:
+    rgba(50, 50, 93, 0.12) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.2) 0px 1px 3px -2px !important;
+
+  // box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 6px -2px !important;
+  .wrapper {
+    min-width: 112px;
+  }
 
   &:hover::before {
     display: none;
@@ -1317,6 +1378,7 @@ nav.v-navigation-drawer {
   .status-button {
     position: relative;
     height: -webkit-fill-available;
+    width: 100%;
     padding: 0 10px 0 8px;
     cursor: pointer;
     // min-width: 127px;
@@ -1380,29 +1442,34 @@ nav.v-navigation-drawer {
 
 // Tiptap
 .tiptap-vuetify-editor {
-  border-radius: $card-border-radius;
-  outline-width: 2px;
-  outline-style: solid;
-  outline-color: transparent;
+  border-radius: $border-radius-root;
 
   .v-card {
     box-shadow: none !important;
+    border-radius: $border-radius-root !important;
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: transparent;
+    outline-offset: -1px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
   }
 
   &.tiptap-focus {
-    outline-color: var(--v-primary-base);
-  }
-
-  &:not(.tiptap-focus) {
     .v-card {
-      outline: thin solid rgba(0, 0, 0, 0.1);
+      outline-color: var(--v-primary-base) !important;
     }
   }
 
+  // &:not(.tiptap-focus) {
+  //   .v-card {
+  //     border: 1px solid rgba(0, 0, 0, 0.1);
+  //   }
+  // }
+
   .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
     padding: 0 5px;
-    border-top-left-radius: $card-border-radius;
-    border-top-right-radius: $card-border-radius;
+    border-top-left-radius: $border-radius-root;
+    border-top-right-radius: $border-radius-root;
   }
 
   .v-btn--icon.v-size--small .v-icon {
@@ -1673,7 +1740,7 @@ tr {
       background-color: $hover-row-background-color;
 
       .v-input {
-        // width: fit-content;
+        min-width: 0;
 
         &.v-text-field {
           background: transparent;
@@ -1682,10 +1749,15 @@ tr {
         .v-input__control > .v-input__slot {
           background: transparent;
           padding: 0;
+          min-width: 0;
+        }
+
+        .v-text-field__slot {
+          width: 0;
         }
 
         input {
-          // width: fit-content;
+          min-width: 0;
           font-size: 0.82rem !important;
         }
       }
@@ -2131,6 +2203,11 @@ tr {
 .v-btn:not(.v-btn--round).v-size--default {
   padding: 0 12px;
   height: 31px;
+}
+
+// large button size
+.v-btn:not(.v-btn--round).v-size--large {
+  height: 38px;
 }
 
 // BASIC BUTTON

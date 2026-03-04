@@ -15,7 +15,7 @@
 
     <!-- Previous Imports Section -->
     <v-row>
-      <v-col class="col-md-8">
+      <v-col class="col-md-12">
         <div v-if="!loading && importDetails.length === 0" class="pl-6">
           <p class="text-subtitle-1 font-italic">No customers imported yet.</p>
         </div>
@@ -36,6 +36,14 @@
 
             <template v-slot:item.importedCustomersCount="{ item }">
               {{ item.importedCustomersCount }}
+            </template>
+            <template v-slot:item.duplicateCount="{ item }">
+              {{
+                item.skippedDuplicateEmailCount + item.skippedDuplicateNameCount
+              }}
+            </template>
+            <template v-slot:item.failedCount="{ item }">
+              {{ item.failedCount }}
             </template>
 
             <template v-slot:item.user="{ item }">
@@ -72,7 +80,17 @@
         loading: false,
         headers: [
           { text: 'Date', value: 'createdDate', sortable: true },
-          { text: 'Records', value: 'importedCustomersCount', sortable: false },
+          {
+            text: 'Successful Records',
+            value: 'importedCustomersCount',
+            sortable: false,
+          },
+          {
+            text: 'Duplicates Rejected',
+            value: 'duplicateCount',
+            sortable: false,
+          },
+          { text: 'Failed Records', value: 'failedCount', sortable: false },
           { text: 'User', value: 'user', sortable: false },
         ],
       };

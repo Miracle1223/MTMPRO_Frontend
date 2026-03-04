@@ -352,6 +352,7 @@
     methods: {
       ...mapActions({
         handleImgUpload: 'measurement/handleImgUpload',
+        fetchCustomer: 'customer/fetchCustomerWithNoLoading', // will setOngoingCustomer
         setOpenMeasurement: 'setOpenMeasurement',
         setOpenMasterMeasurement: 'setOpenMasterMeasurement',
       }),
@@ -760,8 +761,8 @@
           obj['value'] = selectedOption.mfCode
             ? `${formEl.selected}->${selectedOption.mfCode}`
             : formEl.selected.toString();
-          obj['writeInContent'] = selectedOption.writeInContent || '';
-          if (selectedOption.itemType === 'WRITE_IN') {
+          obj['writeInContent'] = selectedOption?.writeInContent || '';
+          if (selectedOption?.itemType === 'WRITE_IN') {
             obj['isWriteInContentField'] = true;
           }
         } else if (
@@ -782,7 +783,7 @@
               value = selectedOption.value;
             }
             selectedItem.push(value);
-            if (selectedOption.itemType === 'WRITE_IN') {
+            if (selectedOption?.itemType === 'WRITE_IN') {
               wrData.push({
                 oId: selectedOption.id,
                 writeInContent: selectedOption.writeInContent,
@@ -970,8 +971,8 @@
                 obj.value = selectedOption.mfCode
                   ? `${selectedOption.value}->${selectedOption.mfCode}`
                   : selectedOption.value.toString();
-                obj.writeInContent = selectedOption.writeInContent || '';
-                if (selectedOption.itemType === 'WRITE_IN') {
+                obj.writeInContent = selectedOption?.writeInContent || '';
+                if (selectedOption?.itemType === 'WRITE_IN') {
                   obj.isWriteInContentField = true;
                 }
               }
@@ -993,7 +994,7 @@
                   value = selectedOption.value;
                 }
                 selectedItem.push(value);
-                if (selectedOption.itemType === 'WRITE_IN') {
+                if (selectedOption?.itemType === 'WRITE_IN') {
                   wrData.push({
                     oId: selectedOption.id,
                     writeInContent: selectedOption.writeInContent,
@@ -1054,6 +1055,8 @@
                   message: 'Measurements updated',
                   color: 'info',
                 };
+                //fetch customer data again
+                await vm.fetchCustomer({ customerId: vm.ongoingCustomer.id });
               }
               // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);

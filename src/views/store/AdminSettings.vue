@@ -66,8 +66,22 @@
                           {{ menuItem.icon }}
                         </v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>
+                      <v-list-item-title class="d-flex">
                         {{ menuItem.title }}
+                        <v-icon
+                          color="upgrade"
+                          class="ml-auto"
+                          v-show="
+                            (menuItem.title == 'Master Measurements' &&
+                              !isMasterMeasurementFormEnabled) ||
+                            (menuItem.title == 'Garment Statuses' &&
+                              !isCustomStatusEnabled) ||
+                            (menuItem.title == 'Purchase Orders' &&
+                              !isPOEnabled)
+                          "
+                        >
+                          mdi-arrow-up-bold-circle
+                        </v-icon>
                       </v-list-item-title>
                     </v-list-item>
                   </template>
@@ -143,10 +157,7 @@
               ref="fabricQuantities"
             ></manage-fabric-quantities>
           </div>
-          <div
-            v-show="isPOEnabled && selectedItem === 'fabricPos'"
-            class="mb-10"
-          >
+          <div v-show="selectedItem === 'fabricPos'" class="mb-10">
             <manage-fabric-pos
               ref="fabricPos"
               @missing-fabric-pos-info="handleMissingFabricPosInfo"
@@ -174,17 +185,20 @@
         </div>
       </v-card-text>
     </v-card>
-    <v-dialog v-model="dialog" max-width="400">
-      <v-card class="pa-1">
+    <v-dialog
+      v-model="dialog"
+      max-width="400"
+      transition="slide-y-reverse-transition"
+    >
+      <v-card>
         <div class="px-4 pt-6 text-center">
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
         <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
-          <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 caption">
-          has been added to your account!
+        <v-card-text class="text-center pt-0 grey--text">
+          has been added to your account
         </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
           Please review this manufacturer's settings carefully
@@ -192,9 +206,8 @@
           to ensure accuracy, and apply detailed preferences.
         </v-card-text>
         <v-card-actions class="justify-center pt-0 pb-7">
-          <v-btn @click="dialog = false">
-            Settings
-            <v-icon class="ml-2">mdi-arrow-right-thin</v-icon>
+          <v-btn large @click="dialog = false" block color="primary">
+            Review Settings
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -334,7 +347,7 @@
           },
           { separator: true, name: 'Work Flow' },
           {
-            title: 'Statuses',
+            title: 'Garment Statuses',
             path: 'status',
             icon: 'mdi-timeline-check-outline',
           },
@@ -387,6 +400,8 @@
         'isReviewProcess',
         'isMeasurementBoundary',
         'isMasterMeasurementFormEnabled',
+        // 'isAutoUpdateFabricPO',
+        'isCustomStatusEnabled',
       ]),
       tab() {
         return this.$route.query.tab;
@@ -436,14 +451,14 @@
           this.selectedItem = this.tab;
         }
       },
-      dialog(val) {
-        if (val) {
-          // When dialog opens
-          this.$nextTick(() => {
-            launchConfetti();
-          });
-        }
-      },
+      // dialog(val) {
+      //   if (val) {
+      //     // When dialog opens
+      //     this.$nextTick(() => {
+      //       launchConfetti();
+      //     });
+      //   }
+      // },
       selectedItem(v) {
         this.curManu = null;
         this.curSupplier = null;

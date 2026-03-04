@@ -17,13 +17,79 @@
           <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
             Sign in
           </v-card-subtitle> -->
+          <div v-if="wasBooted" class="px-4 mb-3">
+            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+              <!--  -->
+              <v-icon
+                color="warning darken-2"
+                class="mr-2"
+                style="margin-top: 6px"
+              >
+                mdi-exit-to-app
+              </v-icon>
+              <div>
+                <div class="font-weight-bold warning--text text--darken-2">
+                  You've been signed out
+                </div>
+                <div class="warning--text text--darken-2">
+                  Your account is currently signed in on another device. User
+                  accounts are limited to one active session at a time.
+                  <!-- prettier-ignore -->
+                  <span>
+                    <a
+                      href="https://www.mtmpro.com/legal/terms-of-service#4"
+                      class="underline"
+                      target="_blank"
+                    >Terms of Service</a><v-icon
+                      size="13"
+                      color="grey"
+                      class="ml-1"
+                      :class="theme === 'ad' ? 'ad-icon-color' : ''"
+                    >
+                      mdi-open-in-new
+                    </v-icon>
+                  </span>
+                </div>
+              </div>
+            </v-card-text>
+          </div>
           <v-card-text>
-            <div class="text-center mb-4">
-              <img
-                src="/favico.png"
-                width="54"
-                style="image-rendering: -webkit-optimize-contrast"
-              />
+            <div class="d-flex justify-center mb-6">
+              <div class="d-flex align-center">
+                <img
+                  src="/favico.png"
+                  width="54"
+                  style="
+                    image-rendering: -webkit-optimize-contrast;
+                    width: 44px;
+                    margin-right: 15px;
+                  "
+                />
+                <div class="d-flex">
+                  <div
+                    style="
+                      font-family: 'Montserrat';
+                      color: #000000;
+                      font-size: 24px;
+                      letter-spacing: 0.12rem;
+                      font-weight: 400;
+                    "
+                  >
+                    MTM
+                  </div>
+                  <div
+                    style="
+                      font-family: 'Montserrat';
+                      color: #000000;
+                      font-size: 24px;
+                      letter-spacing: 0.12rem;
+                      font-weight: 300;
+                    "
+                  >
+                    PRO
+                  </div>
+                </div>
+              </div>
             </div>
             <!-- data fields -->
             <div>
@@ -34,9 +100,10 @@
                   v-model="email"
                   label="Email"
                   class="mt-0"
-                  :rules="[rules.required]"
+                  :rules="[rules.required, rules.email]"
                   @keyup.enter="handleSignIn"
                   autocomplete="username"
+                  validate-on-blur
                 />
                 <v-text-field
                   data-private
@@ -50,22 +117,20 @@
                   @click:append="showPassword = !showPassword"
                   @keyup.enter="handleSignIn"
                   autocomplete="current-password"
+                  validate-on-blur
                 />
               </v-form>
             </div>
 
             <v-btn
               :loading="loading"
-              :disabled="
-                loading ||
-                (!autofilled && (!email || !password)) ||
-                (autofilled && (emailChanged || passwordChanged))
-              "
+              :disabled="loading"
               @click="handleSignIn()"
               tabindex="5"
-              class="mt-4"
+              class="mt-4 sign-in"
               color="primary"
               block
+              large
             >
               Sign In
             </v-btn>
@@ -163,6 +228,11 @@
         }
       },
     },
+    computed: {
+      wasBooted(): boolean {
+        return this.$route.query.reason === 'device_limit';
+      },
+    },
     methods: {
       ...mapActions({
         clearGoogleTranslateCookies:
@@ -187,22 +257,36 @@
         this.timeout = 4000;
       },
       async handleSignIn() {
-        if (this.rules.email(this.email) !== true) {
-          this.openSnackbar({
-            message: this.rules.email(this.email),
-            color: 'error',
-            timeout: 4000,
-          });
+        // 1. Validates ALL rules (required AND email format)
+        if (!this.$refs.form.validate()) {
           return;
         }
+
+        // 2. We DELETED the old manual email check here!
 
         this.loading = true;
         try {
           await this.$auth.loginWithCredentials(this.email, this.password);
         } catch (error) {
           console.log(error);
+
+          let displayMessage =
+            'An unexpected error occurred. Please try again.';
+
+          if (error.description === 'Wrong email or password.') {
+            displayMessage = 'The email or password you entered is incorrect.';
+          } else if (
+            error.description &&
+            error.description.includes('Invalid request body')
+          ) {
+            displayMessage =
+              'Please ensure all fields are filled out properly.';
+          } else if (error.description) {
+            displayMessage = error.description;
+          }
+
           this.openSnackbar({
-            message: error.description,
+            message: displayMessage,
             color: 'error',
             timeout: 4000,
           });
@@ -214,6 +298,21 @@
 </script>
 
 <style scoped lang="scss">
+  .sign-in {
+    text-transform: uppercase;
+    letter-spacing: 0.08rem !important;
+    font-weight: 300;
+    &:not(.v-btn--disabled) {
+      background-color: #706d62 !important;
+      border-color: var(--v-primary-base) !important;
+      border-width: 2px;
+      border-style: solid;
+      background: linear-gradient(0deg, #847f71, #5f5d52);
+      &:hover::before {
+        opacity: 0.08 !important;
+      }
+    }
+  }
   .bg-image {
     background-size: cover;
     background-position: center center;

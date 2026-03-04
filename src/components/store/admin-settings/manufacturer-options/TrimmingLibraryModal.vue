@@ -746,12 +746,19 @@
         loading: false,
         editing: false,
         isTrimmingLibrary: false,
+        internalIsMaster: this.isMaster, // dynamic copy of prop
       };
     },
     props: {
       manu: {
         type: Object,
         default: () => {},
+      },
+      // parent component may indicate that the new library should be
+      // master/global level (no manufacturer or store association).
+      isMaster: {
+        type: Boolean,
+        default: false,
       },
     },
     computed: {
@@ -772,9 +779,16 @@
     },
     methods: {
       open(item = null) {
+        // restore base prop value each time
+        this.internalIsMaster = this.isMaster;
+
         if (item && item.id) {
           this.editing = true;
           this.field = _.cloneDeep(item);
+          // determine master status from the existing record if possible
+          this.internalIsMaster =
+            !this.field.manufacturerId && !this.field.storeId;
+
           const hasGalleryOption = item.options?.some(
             (opt) => opt.image && opt.image.trim() !== ''
           );
@@ -993,20 +1007,31 @@
           o.displayOrder = i;
           return o;
         });
-        if (vm.$route.name === 'admin-settings') {
-          vm.field.storeId = vm.storeId;
-          vm.field.manufacturerId = vm.manu ? vm.manu.id : null;
-        } else if (
-          vm.$route.name !== 'admin-settings' &&
-          vm.$route.name !== 'garment-types'
-        ) {
-          vm.field.manufacturerId = vm.manu ? vm.manu.id : null;
+        // always attach manufacturer when provided; store only when on admin-settings
+        // explicitly set manufacturerId/storeId to avoid stale values from
+        // previous modal uses. If `manu` is not provided we want an explicit
+        // null so the backend will create a global/admin library.
+        // set IDs according to master flag first, then calculate payload
+        if (vm.internalIsMaster) {
+          vm.field.manufacturerId = null;
+          vm.field.storeId = null;
+        } else {
+          vm.field.manufacturerId = vm.manu && vm.manu.id ? vm.manu.id : null;
+          vm.field.storeId =
+            vm.$route.name === 'admin-settings' ? vm.storeId : null;
         }
+
+        // create a payload object so we can strip nulls and log
+        const payload = { ...vm.field, isMaster: vm.internalIsMaster };
+        if (payload.manufacturerId == null) delete payload.manufacturerId;
+        if (payload.storeId == null) delete payload.storeId;
+
+        console.debug('submitting trimming library', payload);
         try {
           if (vm.field.id) {
             const resp = await vm.$http.put(
               `/trimming-library/${vm.field.id}`,
-              vm.field,
+              payload,
               options
             );
             const data = resp.data;
@@ -1019,7 +1044,7 @@
           } else {
             const resp = await vm.$http.post(
               '/trimming-library/create',
-              vm.field,
+              payload,
               options
             );
             const data = resp.data;
@@ -1050,6 +1075,8 @@
         this.field = {
           name: '',
           options: [],
+          manufacturerId: null,
+          storeId: null,
         };
         this.option = {
           itemType: '',
@@ -1062,6 +1089,8 @@
         };
         this.editing = false;
         this.gallery = false;
+        // ensure internal flag resets to initial prop value
+        this.internalIsMaster = this.isMaster;
       },
       editOption(param) {
         this.$refs.optionModal.open(param);

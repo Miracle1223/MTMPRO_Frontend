@@ -20,7 +20,7 @@
         General
       </v-tab>
       <v-tab href="#orderForms" id="order-forms">
-        <v-icon class="mr-2" size="19">mdi-file-cog-outline</v-icon>
+        <v-icon class="mr-2" size="19">mdi-file-outline</v-icon>
         Order Forms
       </v-tab>
       <v-tab href="#measurements" id="measurements">

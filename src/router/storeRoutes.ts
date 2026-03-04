@@ -14,12 +14,6 @@ import { multiguard } from '../auth/multiguard';
 
 export const storeRoutes = [
   {
-    path: '/pricing',
-    name: 'pricing',
-    component: () => import('../views/store/Pricing.vue'),
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-  },
-  {
     path: '/home',
     name: 'home-store',
     component: () => import('../views/store/Home.vue'),
