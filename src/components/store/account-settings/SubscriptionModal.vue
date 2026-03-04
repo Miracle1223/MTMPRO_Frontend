@@ -59,7 +59,7 @@
         <v-row v-else justify="center">
           <template v-if="!shouldShowConciergeOnly">
             <v-col
-              v-for="plan in subscriptionPlans"
+              v-for="plan in filteredSubscriptionPlans"
               :key="plan.id"
               cols="12"
               sm="6"
@@ -73,14 +73,13 @@
                   'selected-plan':
                     selectedPlanForUpgrade?.id === plan.id &&
                     currentPlan !== plan.id,
-                  'disabled-plan': isPlanDisabled(plan),
                 }"
               >
                 <v-card-text
                   class="text-center pa-6 flex-grow-1 d-flex flex-column"
                 >
                   <v-card-title class="pa-0 justify-center">
-                    {{ getPlanDisplayName(plan.name) }}
+                    {{ getPlanDisplayName(plan) }}
                   </v-card-title>
 
                   <div v-if="plan.description" class="plan-description">
@@ -88,7 +87,7 @@
                   </div>
 
                   <div class="plan-pricing mt-6 mb-6">
-                    <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan.name)">
+                    <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan)">
                       <div
                         style="
                           text-decoration: line-through;
@@ -118,7 +117,7 @@
 
                   <div class="flex-grow-1 text-left plan-features">
                     <template v-if="plan.metadata">
-                      <div v-if="isFreemiumPlan(plan.name)">
+                      <div v-if="isFreemiumPlan(plan)">
                         <div class="feature-item-simple explainer">
                           30 day Premier trial included
                         </div>
@@ -146,7 +145,7 @@
                       <div
                         v-if="
                           plan.metadata.hasOwnProperty('fabric_addon') &&
-                          !isFreemiumPlan(plan.name)
+                          !isFreemiumPlan(plan)
                         "
                       >
                         <div
@@ -194,10 +193,7 @@
                     elevation="0"
                     class="subscription-btn"
                     @click="selectPlan(plan)"
-                    :disabled="
-                      (isFreemiumPlan(plan.name) && currentPlan !== null) ||
-                      isPlanDisabled(plan)
-                    "
+                    :disabled="isFreemiumPlan(plan) && currentPlan !== null"
                   >
                     Select Plan
                   </v-btn>
@@ -211,7 +207,6 @@
                     elevation="0"
                     class="subscription-btn"
                     @click="openConfirmationModal"
-                    :disabled="isPlanDisabled(plan)"
                   >
                     Next
                   </v-btn>
@@ -237,7 +232,6 @@
                       elevation="0"
                       class="subscription-btn"
                       @click="openConfirmationModal"
-                      :disabled="isPlanDisabled(plan)"
                     >
                       Next
                     </v-btn>
@@ -431,6 +425,7 @@
         subscribing: null,
         planConfigs: {},
         animatedTotals: {},
+        animationTimers: {},
         subscriptionPlans: [],
         subscriptionPlansLoading: false,
         currentSubscription: null,
@@ -452,6 +447,16 @@
           return planId ? parseInt(planId) : null;
         }
         return null;
+      },
+
+      filteredSubscriptionPlans() {
+        // Filter out Free plan if user selects 3+ users or 2+ locations
+        return this.subscriptionPlans.filter((plan) => {
+          if (this.isFreemiumPlan(plan)) {
+            return this.selectedUsers < 3 && this.selectedLocations <= 1;
+          }
+          return true;
+        });
       },
 
       shouldShowConciergeOnly() {
@@ -496,7 +501,7 @@
         );
         if (!currentPlanObj) return false;
 
-        const isFreemium = this.isFreemiumPlan(currentPlanObj.name);
+        const isFreemium = this.isFreemiumPlan(currentPlanObj);
         return (this.hasSliderChanges || this.hasAddonChanges) && !isFreemium;
       },
 
@@ -508,16 +513,28 @@
         );
         if (!currentPlanObj) return false;
 
-        const planNameLower = (currentPlanObj.name || '').toLowerCase();
-        return planNameLower.includes('freemium');
+        return this.isFreemiumPlan(currentPlanObj);
       },
 
       isFreemiumPlan() {
-        return (planName) => {
-          const planNameLower = (planName || '').toLowerCase();
-          return (
-            planNameLower.includes('freemium') || planNameLower.includes('free')
-          );
+        return (plan) => {
+          // Check metadata.planType first (preferred method)
+          if (plan && typeof plan === 'object' && plan.metadata?.planType) {
+            const planType = plan.metadata.planType.toLowerCase();
+            return planType === 'freemium' || planType === 'free';
+          }
+
+          // Fallback to plan name for backward compatibility
+          const planName = typeof plan === 'string' ? plan : plan?.name;
+          if (planName) {
+            const planNameLower = planName.toLowerCase();
+            return (
+              planNameLower.includes('freemium') ||
+              planNameLower.includes('free')
+            );
+          }
+
+          return false;
         };
       },
 
@@ -526,7 +543,7 @@
           return (
             this.currentPlan &&
             !this.isCurrentPlanFreemium &&
-            this.isFreemiumPlan(plan.name)
+            this.isFreemiumPlan(plan)
           );
         };
       },
@@ -566,18 +583,23 @@
         this.initializePlanConfigs();
       },
 
-      isPlanDisabled(plan) {
-        if (this.isFreemiumPlan(plan.name)) {
-          return this.selectedUsers >= 3 || this.selectedLocations > 1;
-        }
-        return false;
-      },
-
       // Gets the mapped Display Name from data(), falls back to original API name
-      getPlanDisplayName(name) {
-        if (!name) return 'Unnamed Plan';
-        const nameLower = name.toLowerCase();
+      getPlanDisplayName(plan) {
+        if (!plan) return 'Unnamed Plan';
 
+        // Check metadata.planType first (preferred method)
+        if (plan.metadata?.planType) {
+          const planType = plan.metadata.planType.toLowerCase();
+          if (this.tierDefinitions[planType]) {
+            return this.tierDefinitions[planType].name;
+          }
+        }
+
+        // Fallback to plan name for backward compatibility
+        const name = typeof plan === 'string' ? plan : plan.name;
+        if (!name) return 'Unnamed Plan';
+
+        const nameLower = name.toLowerCase();
         for (const key in this.tierDefinitions) {
           if (nameLower.includes(key)) {
             return this.tierDefinitions[key].name;
@@ -588,7 +610,18 @@
 
       // Gets the mapped completely separate features array from data()
       getPlanFeatures(plan) {
-        if (!plan || !plan.name) return [];
+        if (!plan) return [];
+
+        // Check metadata.planType first (preferred method)
+        if (plan.metadata?.planType) {
+          const planType = plan.metadata.planType.toLowerCase();
+          if (this.tierDefinitions[planType]) {
+            return this.tierDefinitions[planType].features;
+          }
+        }
+
+        // Fallback to plan name for backward compatibility
+        if (!plan.name) return [];
         const nameLower = plan.name.toLowerCase();
 
         for (const key in this.tierDefinitions) {
@@ -606,7 +639,7 @@
       },
 
       getSeatDisplay(plan) {
-        const isFreemium = this.isFreemiumPlan(plan.name);
+        const isFreemium = this.isFreemiumPlan(plan);
         const seats = isFreemium
           ? plan.metadata.no_of_paid_seats
           : this.selectedUsers;
@@ -614,15 +647,19 @@
       },
 
       initializeSliders() {
+        // Set sliders based on current subscription or store permitted values
         if (this.currentSubscription && this.currentSubscription.entitlement) {
           const entitlement = this.currentSubscription.entitlement;
           this.selectedUsers = entitlement.paidSeats || 1;
           this.selectedLocations = entitlement.paidLocations || 1;
         } else {
-          this.selectedUsers = 1;
-          this.selectedLocations = 1;
+          // No subscription - use store permitted values or default to 1
+          const store = this.$store.getters.store;
+          this.selectedUsers = store?.permittedUsers || 1;
+          this.selectedLocations = store?.permittedLocations || 1;
         }
 
+        // Store initial values to compare against later
         this.initialUsers = this.selectedUsers;
         this.initialLocations = this.selectedLocations;
       },
@@ -663,7 +700,7 @@
             if (
               this.selectedUsers > 1 &&
               plan.metadata.singleSeatPricing &&
-              !this.isFreemiumPlan(plan.name)
+              !this.isFreemiumPlan(plan)
             ) {
               previewPayload.addons.single_seat_price_id =
                 plan.metadata.singleSeatPricing.id;
@@ -720,7 +757,7 @@
             const data = resp.data.data;
             let validationErrors = [];
 
-            const isTargetFreemium = vm.isFreemiumPlan(plan.name);
+            const isTargetFreemium = vm.isFreemiumPlan(plan);
             const targetSeats = isTargetFreemium
               ? parseInt(plan.metadata.no_of_paid_seats) || 1
               : vm.selectedUsers;
@@ -946,6 +983,12 @@
       close() {
         this.isOpen = false;
         this.subscribing = null;
+        this.selectedPlanForUpgrade = null;
+
+        this.selectedUsers = 1;
+        this.selectedLocations = 1;
+        this.initialUsers = 1;
+        this.initialLocations = 1;
       },
 
       initializePlanConfigs() {
@@ -982,7 +1025,21 @@
         return this.currentPlan === planId;
       },
 
-      isPremierOrHigher(planName) {
+      isPremierOrHigher(plan) {
+        if (!plan) return false;
+
+        // Check metadata.planType first (preferred method)
+        if (plan.metadata?.planType) {
+          const planType = plan.metadata.planType.toLowerCase();
+          return (
+            planType === 'freemium' ||
+            planType === 'premier' ||
+            planType === 'concierge'
+          );
+        }
+
+        // Fallback to plan name for backward compatibility
+        const planName = typeof plan === 'string' ? plan : plan?.name;
         if (!planName) return false;
         const name = planName.toLowerCase();
         return (
@@ -1058,10 +1115,15 @@
 
         if (currentTotal === targetTotal) return;
 
-        const difference = Math.abs(targetTotal - currentTotal);
-        const maxDuration = 300;
+        // Cancel any ongoing animation for this plan
+        if (this.animationTimers && this.animationTimers[planId]) {
+          clearTimeout(this.animationTimers[planId]);
+        }
 
-        const steps = Math.min(difference, 50);
+        const difference = Math.abs(targetTotal - currentTotal);
+        const maxDuration = 150;
+
+        const steps = Math.min(difference, 30);
         const stepDuration = maxDuration / steps;
         const increment = (targetTotal - currentTotal) / steps;
 
@@ -1072,10 +1134,16 @@
           stepCount++;
           if (stepCount >= steps) {
             this.$set(this.animatedTotals, planId, targetTotal);
+            if (this.animationTimers) {
+              delete this.animationTimers[planId];
+            }
           } else {
             current += increment;
             this.$set(this.animatedTotals, planId, Math.round(current));
-            setTimeout(animate, stepDuration);
+            if (!this.animationTimers) {
+              this.$set(this, 'animationTimers', {});
+            }
+            this.animationTimers[planId] = setTimeout(animate, stepDuration);
           }
         };
 
@@ -1092,7 +1160,7 @@
           if (
             this.selectedUsers > 1 &&
             plan.metadata.singleSeatPricing &&
-            !this.isFreemiumPlan(plan.name)
+            !this.isFreemiumPlan(plan)
           ) {
             const additionalSeats = this.selectedUsers - 1;
             const seatPrice = this.formatAmount(
@@ -1142,7 +1210,7 @@
         this.subscribing = plan.id;
 
         try {
-          const isPremierOrHigher = this.isPremierOrHigher(plan.name);
+          const isPremierOrHigher = this.isPremierOrHigher(plan);
 
           const subscriptionData = {
             planId: plan.id,
@@ -1171,7 +1239,7 @@
             if (
               this.selectedUsers > 1 &&
               plan.metadata.singleSeatPricing &&
-              !this.isFreemiumPlan(plan.name)
+              !this.isFreemiumPlan(plan)
             ) {
               subscriptionData.addons.single_seat_price_id =
                 plan.metadata.singleSeatPricing.id;

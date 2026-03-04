@@ -767,24 +767,21 @@
                 sm="6"
                 md="4"
                 @dragover.prevent
-                v-if="
-                  (!loadCards && !garmentCards.length) ||
-                  isGarmentShortcutEnabled
-                "
+                v-if="!loadCards && !garmentCards.length"
               >
                 <v-card
                   flat
                   class="empty-card d-flex align-center justify-center"
                   @click="openAddGarmentModal"
                   :ripple="{ class: 'primary--text text-lighten-2' }"
+                  v-if="!garmentCards.length"
                 >
-                  <!-- v-if="!isGarmentShortcutEnabled" -->
                   <div
                     class="d-flex flex-column justify-center grow"
                     style="height: 100%"
                   >
                     <div class="d-block text-center mt-4">
-                      <v-icon size="40">mdi-plus</v-icon>
+                      <v-icon size="30">mdi-plus</v-icon>
                       <v-card-text class="pt-0 primary--text">
                         <div class="primary--text">Add Garments</div>
                         <v-chip
@@ -806,6 +803,14 @@
                     </div>
                   </div>
                 </v-card>
+              </v-col>
+              <v-col
+                class="not-droppable"
+                sm="6"
+                md="4"
+                @dragover.prevent
+                v-if="!loadCards"
+              >
                 <!-- Shortcut Card -->
                 <GarmentShortcuts
                   :store-id="storeId"
@@ -3052,15 +3057,16 @@
     }
   }
   .empty-card {
-    height: 286px;
+    height: 274px;
     border: 1px dashed;
     border-color: var(--v-primary-base);
     stroke-dashoffset: 2px;
-    border-radius: 6px;
+    // border-radius: 6px;
     cursor: pointer;
     background: rgba(0, 0, 0, 0.022);
     transition: all 0s;
     padding: 16px 24px;
+    margin-top: 12px;
 
     .v-icon {
       color: var(--v-primary-base);
