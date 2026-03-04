@@ -89,6 +89,7 @@ new Vue({
     document.title = 'MTMPRO';
     this.$http.interceptors.request.use((config) => {
       config.headers['Authorization'] = 'Bearer ' + this.$auth.accessToken;
+      config.headers['X-Device-ID'] = localStorage.getItem('deviceId') || '';
       return config;
     });
     this.$http.interceptors.response.use(
@@ -106,7 +107,7 @@ new Vue({
             this.$auth.logout({
               returnTo: `${window.location.origin}/signin?reason=device_limit`,
             });
-            return Promise.reject(error);
+            return new Promise(() => {});
           }
           if (this.failureCount >= 3) {
             window.location.reload();

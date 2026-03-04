@@ -187,6 +187,17 @@ export const useAuth0 = ({
     },
     /** Use this lifecycle method to instantiate the SDK client */
     async created() {
+      if (!localStorage.getItem('deviceId')) {
+        const deviceId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
+          /[xy]/g,
+          (c) => {
+            const r = (Math.random() * 16) | 0;
+            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+          }
+        );
+        localStorage.setItem('deviceId', deviceId);
+      }
+
       this.auth0Client = new auth0.WebAuth({
         domain: options.domain,
         clientID: options.clientId,
