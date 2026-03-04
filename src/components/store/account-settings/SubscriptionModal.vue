@@ -1,24 +1,22 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="1400">
-    <v-card class="pa-2">
-      <v-card-title class="d-flex align-center">
-        <div class="mr-auto">Choose Your Subscription Plan</div>
+  <v-dialog v-model="isOpen" persistent max-width="1200">
+    <v-card class="pa-1">
+      <v-card-title class="d-flex align-center pb-0">
+        <div class="mr-auto">Update Your Subscription Plan</div>
         <v-btn small icon @click="close">
           <v-icon size="20">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
 
       <v-card-text class="px-6">
-        <div class="text-caption grey--text mb-4 text-center">
-          Select the plan that best fits your business needs
-        </div>
-
-        <!-- Users and Locations Sliders -->
-        <v-row v-if="!subscriptionPlansLoading" justify="center" class="mb-6">
+        <v-row v-if="!subscriptionPlansLoading" justify="center">
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
               <div class="slider-label">Users</div>
-              <div class="slider-value">{{ selectedUsers }}</div>
+              <div class="slider-value">
+                {{ selectedUsers }}
+                <span v-if="selectedUsers === 11">+</span>
+              </div>
               <v-slider
                 v-model="selectedUsers"
                 :min="1"
@@ -26,9 +24,8 @@
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
-                thumb-label
                 hide-details
-                @change="handleSliderChange"
+                @input="handleSliderChange"
               ></v-slider>
             </div>
           </v-col>
@@ -43,27 +40,23 @@
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
-                thumb-label
                 hide-details
-                @change="handleSliderChange"
+                @input="handleSliderChange"
               ></v-slider>
             </div>
           </v-col>
         </v-row>
 
-        <!-- Loading State -->
         <div v-if="subscriptionPlansLoading" class="text-center py-8">
           <v-progress-circular
             indeterminate
-            color="primary"
+            color="grey lighten-1"
             :size="60"
-            :width="4"
+            :width="2"
           ></v-progress-circular>
         </div>
 
-        <!-- Plans Content -->
         <v-row v-else justify="center">
-          <!-- Dynamic Plans - Hide when concierge only -->
           <template v-if="!shouldShowConciergeOnly">
             <v-col
               v-for="plan in subscriptionPlans"
@@ -80,22 +73,20 @@
                   'selected-plan':
                     selectedPlanForUpgrade?.id === plan.id &&
                     currentPlan !== plan.id,
+                  'disabled-plan': isPlanDisabled(plan),
                 }"
               >
                 <v-card-text
                   class="text-center pa-6 flex-grow-1 d-flex flex-column"
                 >
-                  <!-- Plan Name -->
-                  <div class="plan-title">
-                    {{ plan.name || 'Unnamed Plan' }}
-                  </div>
+                  <v-card-title class="pa-0 justify-center">
+                    {{ getPlanDisplayName(plan.name) }}
+                  </v-card-title>
 
-                  <!-- Plan Description -->
                   <div v-if="plan.description" class="plan-description">
                     {{ plan.description }}
                   </div>
 
-                  <!-- Plan Price -->
                   <div class="plan-pricing mt-6 mb-6">
                     <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan.name)">
                       <div
@@ -125,46 +116,33 @@
                     </div>
                   </div>
 
-                  <!-- Plan Features - Based on Metadata -->
-                  <div class="flex-grow-1">
-                    <div v-if="plan.metadata" class="plan-features text-left">
-                      <!-- 30 Days Premium Trial - Only for Freemium -->
-                      <div
-                        v-if="isFreemiumPlan(plan.name)"
-                        class="feature-item-simple font-weight-bold"
-                      >
-                        30 days premium trial
+                  <div class="flex-grow-1 text-left plan-features">
+                    <template v-if="plan.metadata">
+                      <div v-if="isFreemiumPlan(plan.name)">
+                        <div class="feature-item-simple explainer">
+                          30 day Premier trial included
+                        </div>
+                        <div class="feature-item-simple explainer">
+                          Up to 2 users
+                        </div>
+                        <div class="feature-item-simple explainer">
+                          Up to 2 manufacturers
+                        </div>
+                        <div class="feature-item-simple explainer">
+                          Up to 10 garments per month
+                        </div>
+                        <div class="feature-item-simple explainer">
+                          Up to 50 customers
+                        </div>
                       </div>
 
-                      <!-- Seats - only show if key exists and not freemium -->
-                      <div
-                        v-if="
-                          plan.metadata.no_of_paid_seats &&
-                          !isFreemiumPlan(plan.name)
-                        "
+                      <!-- <div
+                        v-if="plan.metadata.no_of_paid_seats"
                         class="feature-item-simple"
                       >
-                        {{ selectedUsers }} seat{{
-                          selectedUsers > 1 ? 's' : ''
-                        }}
-                        included
-                      </div>
+                        {{ getSeatDisplay(plan) }} included
+                      </div> -->
 
-                      <!-- Seats - show for freemium (no dynamic update) -->
-                      <div
-                        v-if="
-                          plan.metadata.no_of_paid_seats &&
-                          isFreemiumPlan(plan.name)
-                        "
-                        class="feature-item-simple"
-                      >
-                        {{ plan.metadata.no_of_paid_seats }} seat{{
-                          plan.metadata.no_of_paid_seats > 1 ? 's' : ''
-                        }}
-                        included
-                      </div>
-
-                      <!-- Fabric Addon - only show if key exists and not freemium -->
                       <div
                         v-if="
                           plan.metadata.hasOwnProperty('fabric_addon') &&
@@ -173,7 +151,7 @@
                       >
                         <div
                           v-if="plan.metadata.fabric_addon === 'true'"
-                          class="feature-item-simple"
+                          class="feature-item-simple explainer"
                         >
                           Fabric Purchase Ordering included
                         </div>
@@ -184,94 +162,23 @@
                             class="mt-0 pt-0 feature-switch"
                             hide-details
                             dense
+                            inset
                             :disabled="shouldDisableSwitch(plan)"
                             @change="handleAddonChange(plan.id)"
                           ></v-switch>
                           <span class="ml-2">Fabric Purchase Ordering</span>
                         </div>
                       </div>
+                    </template>
 
-                      <!-- Multi-location - COMMENTED OUT - Now handled by location slider -->
-                      <!-- <div
-                      v-if="
-                        plan.metadata.hasOwnProperty('multi_location_enabled') &&
-                        !isFreemiumPlan(plan.name)
-                      "
+                    <v-divider class="my-4"></v-divider>
+
+                    <div
+                      v-for="(feature, index) in getPlanFeatures(plan)"
+                      :key="`feat-${index}`"
+                      class="feature-item-simple explainer"
                     >
-                      <div
-                        v-if="isMultiLocationEnabled(plan.id)"
-                        class="feature-item-column"
-                      >
-                        <div class="feature-item">
-                          <v-switch
-                            v-model="planConfigs[plan.id].multiLocationEnabled"
-                            color="primary"
-                            class="mt-0 pt-0 feature-switch"
-                            hide-details
-                            dense
-                            :disabled="
-                              isCurrentPlan(plan.id) ||
-                              shouldDisableSwitch(plan)
-                            "
-                            @change="onMultiLocationChange(plan.id)"
-                          ></v-switch>
-                          <span class="ml-2">Multi location (2)</span>
-                        </div>
-                        <div
-                          v-if="planConfigs[plan.id].multiLocationEnabled"
-                          class="concierge-message"
-                        >
-                          More than 2 locations concierge plan will be used
-                        </div>
-                      </div>
-                      <div v-else class="feature-item">
-                        <v-switch
-                          v-model="planConfigs[plan.id].multiLocationEnabled"
-                          color="primary"
-                          class="mt-0 pt-0 feature-switch"
-                          hide-details
-                          dense
-                          :disabled="
-                            isCurrentPlan(plan.id) || shouldDisableSwitch(plan)
-                          "
-                          @change="onMultiLocationChange(plan.id)"
-                        ></v-switch>
-                        <span class="ml-2">Multi location (2)</span>
-                      </div>
-                    </div> -->
-
-                      <!-- Plan Tier Features -->
-                      <v-divider class="my-4"></v-divider>
-
-                      <!-- Business Features (All Plans) -->
-                      <div class="feature-item-simple">Gallery</div>
-                      <div class="feature-item-simple">Linked Garments</div>
-                      <div class="feature-item-simple">Alterations</div>
-                      <div class="feature-item-simple">Calendar</div>
-                      <div class="feature-item-simple">Logic Fields</div>
-                      <div class="feature-item-simple">
-                        Manufacturer Limited
-                      </div>
-                      <div class="feature-item-simple">
-                        Measurement Profiles
-                      </div>
-                      <div class="feature-item-simple">All Statuses</div>
-                      <div class="feature-item-simple">
-                        Measurement Boundary
-                      </div>
-                      <div class="feature-item-simple">Garment Shortcuts</div>
-
-                      <!-- Premier Features (Only for Premier/Concierge) -->
-                      <template v-if="isPremierOrHigher(plan.name)">
-                        <div class="feature-item-simple">Review Process</div>
-                        <div class="feature-item-simple">
-                          Master Measurement Forms
-                        </div>
-                        <div class="feature-item-simple">Custom Statuses</div>
-                        <div class="feature-item-simple">
-                          Replicate Customer Garments
-                        </div>
-                      </template>
+                      {{ feature }}
                     </div>
                   </div>
                 </v-card-text>
@@ -288,7 +195,8 @@
                     class="subscription-btn"
                     @click="selectPlan(plan)"
                     :disabled="
-                      isFreemiumPlan(plan.name) && currentPlan !== null
+                      (isFreemiumPlan(plan.name) && currentPlan !== null) ||
+                      isPlanDisabled(plan)
                     "
                   >
                     Select Plan
@@ -303,6 +211,7 @@
                     elevation="0"
                     class="subscription-btn"
                     @click="openConfirmationModal"
+                    :disabled="isPlanDisabled(plan)"
                   >
                     Next
                   </v-btn>
@@ -328,6 +237,7 @@
                       elevation="0"
                       class="subscription-btn"
                       @click="openConfirmationModal"
+                      :disabled="isPlanDisabled(plan)"
                     >
                       Next
                     </v-btn>
@@ -337,7 +247,6 @@
             </v-col>
           </template>
 
-          <!-- Static Concierge Plan Card -->
           <v-col cols="12" sm="6" md="3" class="d-flex">
             <v-card
               outlined
@@ -346,78 +255,51 @@
               <v-card-text
                 class="text-center pa-6 flex-grow-1 d-flex flex-column"
               >
-                <!-- Plan Name -->
-                <div class="plan-title">Concierge</div>
+                <div class="plan-title">{{ conciergeTier.name }}</div>
 
-                <!-- Plan Description -->
                 <div class="plan-description">
                   Customized solutions at scale
                 </div>
 
-                <!-- Contact Message -->
                 <div class="concierge-contact-message">
                   Contact us to learn how MTMPRO can meet your unique business
                   needs.
                 </div>
 
-                <!-- Concierge Features -->
                 <div class="flex-grow-1 mt-4">
                   <div class="concierge-features">
-                    <div class="concierge-feature-item">Concierge Setup</div>
-                    <div class="concierge-feature-item">Extended Training</div>
-                    <div class="concierge-feature-item">Dedicated Support</div>
-                    <div class="concierge-feature-item">
-                      Early Feature Access
-                    </div>
-                    <div class="concierge-feature-item">Exclusive Features</div>
-                    <div class="concierge-feature-item">
-                      Custom Development Opportunities
+                    <div
+                      v-for="(feature, i) in conciergeTier.features"
+                      :key="`concierge-${i}`"
+                      class="concierge-feature-item"
+                    >
+                      {{ feature }}
                     </div>
                   </div>
                 </div>
               </v-card-text>
             </v-card>
           </v-col>
-
-          <!-- Fallback: Show message if no plans available -->
-          <!-- <v-col
-            v-if="subscriptionPlans.length === 0"
-            cols="12"
-            class="text-center py-8"
-          >
-            <v-icon size="48" color="grey lighten-1" class="mb-4">
-              mdi-credit-card-off-outline
-            </v-icon>
-            <div class="text-h6 grey--text mb-2">
-              We don't have any plans at the moment
-            </div>
-            <div class="text-body-2 grey--text">
-              Please contact support for assistance
-            </div>
-          </v-col> -->
         </v-row>
       </v-card-text>
     </v-card>
 
-    <!-- Confirmation Modal -->
     <v-dialog v-model="showConfirmationModal" max-width="600" persistent>
       <v-card>
         <v-card-title class="text-h6">
           Confirm Subscription Upgrade
         </v-card-title>
         <v-card-text class="pt-4">
-          <!-- Loading State -->
           <div v-if="previewLoading" class="text-center py-8">
             <v-progress-circular
               indeterminate
-              color="primary"
+              color="grey lighten-1"
               :size="60"
-              :width="4"
+              :width="2"
             ></v-progress-circular>
             <div class="mt-4 text-body-2 grey--text">Loading...</div>
           </div>
 
-          <!-- Preview Data -->
           <div v-else-if="previewData">
             <div class="text-body-1 mb-4">
               You will be charged new updated rate as of
@@ -494,6 +376,57 @@
     },
     data() {
       return {
+        // ----------------------------------------------------
+        // CONFIGURE PLAN NAMES AND FEATURES HERE
+        // Define your completely unstacked checklists per tier.
+        // Keys should partially match the string coming from the API
+        // (e.g. "freemium", "standard", "premier").
+        // ----------------------------------------------------
+        tierDefinitions: {
+          freemium: {
+            name: 'Free',
+            features: ['All Business Plan Features'],
+          },
+          // Replace 'standard' with whatever name your middle tier API uses
+          business: {
+            name: 'Business',
+            features: [
+              'Unlimited Manufacturers',
+              'Customizable Order Forms',
+              'Email Order Submission',
+              'Contact Data Import',
+              'Connected Measurements',
+              'Custom Try-on Size Garments',
+              'Measurement Boundaries',
+              'Alterations Tickets and Tracking',
+              'Operations Calendar',
+            ],
+          },
+          premier: {
+            name: 'Premier',
+            features: [
+              'All Business Plan Features plus...',
+              'Master Measurement Forms',
+              'Review Process',
+              'Custom Statuses',
+              'Replicate Customer Garments',
+              'Item-Based Order Form Logic (Coming Soon)',
+            ],
+          },
+        },
+        // Distinct config for Concierge
+        conciergeTier: {
+          name: 'Concierge',
+          features: [
+            'Concierge Setup',
+            'Extended Training',
+            'Dedicated Support',
+            'Early Feature Access',
+            'Custom Development Opportunities',
+          ],
+        },
+        // ----------------------------------------------------
+
         isOpen: false,
         subscribing: null,
         planConfigs: {},
@@ -522,12 +455,10 @@
       },
 
       shouldShowConciergeOnly() {
-        // Show only concierge when locations >= 3 OR users >= 11
         return this.selectedLocations >= 3 || this.selectedUsers >= 11;
       },
 
       hasSliderChanges() {
-        // Check if user has changed sliders from their initial subscription values
         return (
           this.selectedUsers !== this.initialUsers ||
           this.selectedLocations !== this.initialLocations
@@ -535,7 +466,6 @@
       },
 
       hasAddonChanges() {
-        // Check if user has changed any addon settings from current subscription
         if (!this.currentPlan || !this.currentSubscription) return false;
 
         const currentPlanObj = this.subscriptionPlans.find(
@@ -548,7 +478,6 @@
 
         const currentEntitlement = this.currentSubscription.entitlement || {};
 
-        // Check if fabric addon setting changed
         if (
           config.fabricAddonEnabled !==
           (currentEntitlement.fabricAddonEnabled || false)
@@ -560,7 +489,6 @@
       },
 
       canUpgradeCurrentPlan() {
-        // Can upgrade if on current plan and has any changes (sliders or addons), and not on Freemium
         if (!this.currentPlan) return false;
 
         const currentPlanObj = this.subscriptionPlans.find(
@@ -610,7 +538,6 @@
     watch: {
       subscriptionPlans: {
         handler(newPlans) {
-          console.log('Plans changed:', newPlans);
           if (newPlans && newPlans.length > 0) {
             this.initializePlanConfigs();
           }
@@ -635,14 +562,58 @@
         await this.fetchSubscriptionPlans();
         await this.fetchCurrentSubscription();
 
-        // Initialize sliders from current subscription or default to 1
         this.initializeSliders();
-
         this.initializePlanConfigs();
       },
 
+      isPlanDisabled(plan) {
+        if (this.isFreemiumPlan(plan.name)) {
+          return this.selectedUsers >= 3 || this.selectedLocations > 1;
+        }
+        return false;
+      },
+
+      // Gets the mapped Display Name from data(), falls back to original API name
+      getPlanDisplayName(name) {
+        if (!name) return 'Unnamed Plan';
+        const nameLower = name.toLowerCase();
+
+        for (const key in this.tierDefinitions) {
+          if (nameLower.includes(key)) {
+            return this.tierDefinitions[key].name;
+          }
+        }
+        return name;
+      },
+
+      // Gets the mapped completely separate features array from data()
+      getPlanFeatures(plan) {
+        if (!plan || !plan.name) return [];
+        const nameLower = plan.name.toLowerCase();
+
+        for (const key in this.tierDefinitions) {
+          if (nameLower.includes(key)) {
+            return this.tierDefinitions[key].features;
+          }
+        }
+        // Ultimate fallback if no match
+        return [
+          'Unlimited Manufacturers',
+          'Connected Measurements',
+          'Measurement Boundaries',
+          'Alterations Tickets and Tracking',
+        ];
+      },
+
+      getSeatDisplay(plan) {
+        const isFreemium = this.isFreemiumPlan(plan.name);
+        const seats = isFreemium
+          ? plan.metadata.no_of_paid_seats
+          : this.selectedUsers;
+        return `${seats} seat${seats > 1 ? 's' : ''}`;
+      },
+
       initializeSliders() {
-        // Set sliders based on current subscription or default to 1
         if (this.currentSubscription && this.currentSubscription.entitlement) {
           const entitlement = this.currentSubscription.entitlement;
           this.selectedUsers = entitlement.paidSeats || 1;
@@ -652,7 +623,6 @@
           this.selectedLocations = 1;
         }
 
-        // Store initial values to compare against later
         this.initialUsers = this.selectedUsers;
         this.initialLocations = this.selectedLocations;
       },
@@ -662,7 +632,6 @@
       },
 
       openConfirmationModal() {
-        // If upgrading current plan with slider changes
         if (this.canUpgradeCurrentPlan && !this.selectedPlanForUpgrade) {
           const currentPlanObj = this.subscriptionPlans.find(
             (p) => p.id === this.currentPlan
@@ -670,7 +639,6 @@
           this.selectedPlanForUpgrade = currentPlanObj;
         }
 
-        // Fetch preview data before showing modal
         this.fetchSubscriptionPreview();
       },
 
@@ -683,7 +651,6 @@
 
         try {
           const plan = this.selectedPlanForUpgrade;
-          // const isPremierOrHigher = this.isPremierOrHigher(plan.name);
 
           const previewPayload = {
             planId: plan.id,
@@ -693,7 +660,6 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
-            // Additional seats
             if (
               this.selectedUsers > 1 &&
               plan.metadata.singleSeatPricing &&
@@ -704,7 +670,6 @@
               previewPayload.addons.no_of_paid_seats = this.selectedUsers;
             }
 
-            // Multi-location addon
             if (
               this.selectedLocations > 1 &&
               plan.metadata.locationPricing &&
@@ -717,7 +682,6 @@
                 this.selectedLocations;
             }
 
-            // Fabric ordering addon
             if (
               config.fabricAddonEnabled &&
               plan.metadata.addonPricing &&
@@ -735,7 +699,6 @@
           );
 
           if (resp.data && resp.data.success === false) {
-            // Handle API error response
             const errorMessage =
               typeof resp.data.message === 'string'
                 ? resp.data.message
@@ -754,11 +717,9 @@
           if (resp.data && resp.data.data) {
             vm.previewData = resp.data.data.confirmationValues;
 
-            // Check for validation warnings - if reducing below current usage
             const data = resp.data.data;
             let validationErrors = [];
 
-            // Determine the target seats and locations based on plan type
             const isTargetFreemium = vm.isFreemiumPlan(plan.name);
             const targetSeats = isTargetFreemium
               ? parseInt(plan.metadata.no_of_paid_seats) || 1
@@ -767,7 +728,6 @@
               ? parseInt(plan.metadata.no_of_paid_location) || 1
               : vm.selectedLocations;
 
-            // Check users/seats validation
             if (
               data.usedSeats &&
               data.permittedUsers &&
@@ -797,7 +757,6 @@
               validationErrors.push(userMessage);
             }
 
-            // Check locations validation
             if (
               data.usedLocations &&
               data.permittedLocations &&
@@ -831,7 +790,6 @@
             if (validationErrors.length > 0) {
               let finalMessage = '';
 
-              // If both validations failed, combine them more readably
               if (validationErrors.length === 2) {
                 if (isTargetFreemium) {
                   finalMessage = `Freemium plan allows ${targetSeats} user and ${targetLocations} location, but you currently have ${
@@ -885,9 +843,6 @@
             }
           }
         } catch (error) {
-          console.error('Error fetching subscription preview:', error);
-
-          // Handle error response
           let errorMessage = 'Failed to load subscription preview';
           if (error.response?.data?.message) {
             errorMessage =
@@ -929,16 +884,13 @@
       },
 
       handleSliderChange() {
-        // Recalculate totals when sliders change
         this.subscriptionPlans.forEach((plan) => {
           this.animateTotal(plan.id);
         });
       },
 
       handleAddonChange(planId) {
-        // Recalculate total and trigger reactivity for Next button
         this.animateTotal(planId);
-        // Force reactivity update for computed properties
         this.$forceUpdate();
       },
 
@@ -1020,7 +972,6 @@
 
             this.$set(this.planConfigs, plan.id, config);
 
-            // Initialize animated total
             const initialTotal = this.calculatePlanTotal(plan);
             this.$set(this.animatedTotals, plan.id, initialTotal);
           }
@@ -1063,12 +1014,10 @@
       },
 
       toggleMultiLocation(planId) {
-        console.log('Toggle multi-location for plan:', planId);
         if (this.planConfigs[planId]) {
           const newValue = !this.planConfigs[planId].multiLocationEnabled;
           this.$set(this.planConfigs[planId], 'multiLocationEnabled', newValue);
 
-          // Reset location count to 1 when disabling
           if (!newValue) {
             this.$set(this.planConfigs[planId], 'locationCount', 1);
           }
@@ -1110,10 +1059,9 @@
         if (currentTotal === targetTotal) return;
 
         const difference = Math.abs(targetTotal - currentTotal);
-        const maxDuration = 300; // Maximum 300ms regardless of price difference
+        const maxDuration = 300;
 
-        // Calculate step size based on difference to keep animation smooth but fast
-        const steps = Math.min(difference, 50); // Max 50 steps
+        const steps = Math.min(difference, 50);
         const stepDuration = maxDuration / steps;
         const increment = (targetTotal - currentTotal) / steps;
 
@@ -1141,8 +1089,6 @@
         const config = this.planConfigs[plan.id];
 
         if (config && plan.metadata) {
-          // Additional seats pricing - calculate based on selectedUsers
-          // User 1 is included by default, so charge for additional users
           if (
             this.selectedUsers > 1 &&
             plan.metadata.singleSeatPricing &&
@@ -1155,8 +1101,6 @@
             total += parseInt(seatPrice) * additionalSeats;
           }
 
-          // Multi-location addon - calculate based on selectedLocations
-          // Location 1 is included by default, so charge for additional locations
           if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
             const additionalLocations = this.selectedLocations - 1;
             const locationPrice = this.formatAmount(
@@ -1165,7 +1109,6 @@
             total += parseInt(locationPrice) * additionalLocations;
           }
 
-          // Fabric addon - get price from addonPricing
           if (
             config.fabricAddonEnabled &&
             plan.metadata.addonPricing &&
@@ -1225,8 +1168,6 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
-            // Additional seats - based on selectedUsers slider
-            // Only add if more than 1 user selected
             if (
               this.selectedUsers > 1 &&
               plan.metadata.singleSeatPricing &&
@@ -1237,8 +1178,6 @@
               subscriptionData.addons.no_of_paid_seats = this.selectedUsers;
             }
 
-            // Multi-location addon - based on selectedLocations slider
-            // Only add if more than 1 location selected
             if (
               this.selectedLocations > 1 &&
               plan.metadata.locationPricing &&
@@ -1251,7 +1190,6 @@
                 this.selectedLocations;
             }
 
-            // Fabric ordering addon - only if user enabled it (not already included)
             if (
               config.fabricAddonEnabled &&
               plan.metadata.addonPricing &&
@@ -1262,8 +1200,6 @@
                 plan.metadata.addonPricing.id;
             }
           }
-
-          console.log('Final subscription object:', subscriptionData);
 
           const resp = await this.$http.post(
             `/stripe/subscriptions/${this.$store.getters.storeId}`,
@@ -1326,6 +1262,13 @@
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   }
 
+  .disabled-plan {
+    opacity: 0.5;
+    pointer-events: none;
+    background-color: #f5f5f5;
+    border-color: #e0e0e0;
+  }
+
   .current-plan {
     border: 2px solid #1976d2;
     background: rgba(25, 118, 210, 0.02);
@@ -1336,7 +1279,6 @@
     background: rgba(25, 118, 210, 0.02);
   }
 
-  /* Concierge Card Styling */
   .concierge-card {
     background: #ffffff;
     border: 1px solid rgba(0, 0, 0, 0.12);
@@ -1371,7 +1313,6 @@
     padding: 4px 0;
   }
 
-  /* Slider Styling */
   .slider-container {
     text-align: center;
   }
@@ -1396,7 +1337,6 @@
     margin-top: 4px;
   }
 
-  /* Confirmation Modal List */
   .confirmation-list {
     padding-left: 20px;
     margin: 16px 0;
@@ -1407,7 +1347,6 @@
     line-height: 1.5;
   }
 
-  /* Plan Title */
   .plan-title {
     font-size: 20px;
     font-weight: 600;
@@ -1416,7 +1355,6 @@
     line-height: 1.2;
   }
 
-  /* Plan Description */
   .plan-description {
     font-size: 11px;
     color: #757575;
@@ -1429,7 +1367,6 @@
     text-align: center;
   }
 
-  /* Plan Pricing */
   .plan-pricing {
     margin: 20px 0;
   }
@@ -1457,7 +1394,6 @@
     margin-left: 4px;
   }
 
-  /* Coming Soon Section */
   .coming-soon-section {
     margin: 20px 0;
     display: flex;
@@ -1473,7 +1409,6 @@
     text-align: center;
   }
 
-  /* Plan Features */
   .plan-features {
     margin-top: 16px;
     margin-bottom: 20px;
@@ -1490,9 +1425,6 @@
   }
 
   .feature-item-simple {
-    font-size: 10px;
-    color: #616161;
-    line-height: 1.5;
     margin-bottom: 4px;
     padding-left: 14px;
     position: relative;
@@ -1534,7 +1466,6 @@
     line-height: 1.3;
   }
 
-  /* Buttons */
   .subscription-btn {
     font-weight: 500;
     text-transform: none;
@@ -1555,7 +1486,6 @@
     color: #2e7d32 !important;
   }
 
-  /* Tablet responsive - 2 cards per row */
   @media (max-width: 960px) and (min-width: 601px) {
     .plan-title {
       font-size: 22px;
@@ -1579,7 +1509,6 @@
     }
   }
 
-  /* Mobile responsive */
   @media (max-width: 600px) {
     .plan-title {
       font-size: 22px;
