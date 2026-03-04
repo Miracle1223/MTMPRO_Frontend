@@ -4,14 +4,13 @@
       <div class="mb-1">
         <v-icon
           class="mr-1"
-          :color="contains_lowercase ? 'success' : 'grey lighten-2'"
+          :color="contains_eight_characters ? 'success' : 'grey lighten-2'"
           :size="iconSize"
         >
           mdi-check-circle
         </v-icon>
-        1 Lowercase Letter
+        8 Characters
       </div>
-
       <div class="mb-1">
         <v-icon
           class="mr-1"
@@ -20,9 +19,18 @@
         >
           mdi-check-circle
         </v-icon>
-        1 Uppercase Letter
+        Uppercase Letter
       </div>
-
+      <div class="mb-1">
+        <v-icon
+          class="mr-1"
+          :color="contains_lowercase ? 'success' : 'grey lighten-2'"
+          :size="iconSize"
+        >
+          mdi-check-circle
+        </v-icon>
+        Lowercase Letter
+      </div>
       <div class="mb-1">
         <v-icon
           class="mr-1"
@@ -31,10 +39,9 @@
         >
           mdi-check-circle
         </v-icon>
-        1 Number
+        Number
       </div>
-
-      <div class="mb-1">
+      <div>
         <v-icon
           class="mr-1"
           :color="contains_special ? 'success' : 'grey lighten-2'"
@@ -42,18 +49,7 @@
         >
           mdi-check-circle
         </v-icon>
-        1 Special Character (!@#$%^&*)
-      </div>
-
-      <div>
-        <v-icon
-          class="mr-1"
-          :color="contains_eight_characters ? 'success' : 'grey lighten-2'"
-          :size="iconSize"
-        >
-          mdi-check-circle
-        </v-icon>
-        8 Characters
+        Special Character (!@#$%^&*)
       </div>
     </v-card-text>
   </v-card>

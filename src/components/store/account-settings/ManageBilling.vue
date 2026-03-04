@@ -1,15 +1,16 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2">Account Billing</v-card-title>
     <v-card-text>
-      <v-card>
+      <v-card outlined>
         <v-card-title>Plan Details</v-card-title>
         <v-card-text>
           <!-- Loading State -->
           <div v-if="subscriptionLoading" class="text-center py-4">
             <v-progress-circular
               indeterminate
-              color="primary"
+              color="grey lighten-1"
+              width="2"
+              size="30"
             ></v-progress-circular>
             <div class="mt-2 text-body-2 grey--text">
               Loading subscription...
@@ -43,7 +44,7 @@
               <v-list class="list-table" width="400">
                 <v-list-item>
                   <v-list-item-content>
-                    <b>Plan</b>
+                    <b>Feature Tier</b>
                   </v-list-item-content>
                   <v-list-item-content>
                     {{ currentSubscription?.subscription?.planName || '' }}
@@ -182,7 +183,7 @@
             @click="openSubscriptionModal"
             :disabled="paymentMethodsLoading"
           >
-            Update Subscription
+            Modify Subscription
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -196,10 +197,10 @@
           <v-btn class="primary">Update Subscription</v-btn>
         </v-card-actions>
       </v-card> -->
-      <v-card class="my-4">
+      <v-card class="mt-6">
         <v-card-title>Payment Methods</v-card-title>
-        <v-card-text>
-          <div class="d-flex align-center">
+        <v-card-text class="pb-6">
+          <div class="d-flex align-center mb-6">
             <v-icon size="17" class="mr-1">mdi-lock</v-icon>
             Secure payment integration by
             <img
@@ -214,7 +215,9 @@
           <div v-if="paymentMethodsLoading" class="text-center py-4">
             <v-progress-circular
               indeterminate
-              color="primary"
+              color="grey lighten-1"
+              width="2"
+              size="30"
             ></v-progress-circular>
             <div class="mt-2 text-body-2 grey--text">
               Loading payment methods...
@@ -271,6 +274,7 @@
                       :value="openMenuId === paymentMethod.id"
                       @input="openMenuId = $event ? paymentMethod.id : null"
                       :close-on-content-click="false"
+                      transition="slide-y-transition"
                     >
                       <template v-slot:activator="{ on, attrs }">
                         <v-btn
@@ -388,7 +392,7 @@
                               color="error"
                             ></v-progress-circular>
                             <v-icon v-else color="error" size="16">
-                              mdi-delete
+                              mdi-trash-can-outline
                             </v-icon>
                           </v-list-item-icon>
                           <v-list-item-content>
@@ -430,7 +434,7 @@
           </v-row>
         </v-card-text>
       </v-card>
-      <v-card>
+      <v-card class="mt-6">
         <v-card-title class="d-flex align-center">
           <span>Billing History</span>
           <v-spacer></v-spacer>
@@ -494,80 +498,6 @@
           </v-list>
         </v-card-text>
       </v-card>
-    </v-card-text>
-    <!-- <v-card-text>
-      <div class="text-body-2 mb-1">
-        Total number of seats. {{ permittedUsers }}
-      </div>
-      <div class="text-body-2 mb-1">
-        Total number of available seats. {{ remainUsers }}
-      </div>
-      <div class="text-body-2 mb-1">
-        Total number of active users. {{ users.length }}
-      </div>
-      <div class="text-body-2">
-        Total number of locations.
-        <span v-if="isMultiStoreEnabled">
-          {{ permittedLocations }}
-        </span>
-        <span v-else class="grey--text">Not enabled</span>
-      </div>
-    </v-card-text> -->
-    <v-card-text>
-      <!-- Header -->
-      <div class="d-flex justify-space-between body-2 mb-1 mt-6">
-        <span>Usage Distribution</span>
-        <span>{{ totalUsersCount }} / {{ billingTier }}</span>
-      </div>
-
-      <!-- Apex Chart -->
-      <apexchart
-        type="bar"
-        height="100"
-        :options="chartOptions"
-        :series="series"
-      />
-
-      <!-- Legend -->
-      <div class="mt-4">
-        <div class="d-flex align-center mb-2">
-          <div class="legend active mr-2"></div>
-          <div class="mr-2">Active Customers {{ activeUsersCount }}</div>
-          <div>Total Customers {{ totalUsersCount }}</div>
-        </div>
-        <div class="d-flex align-center mb-2">
-          <div class="legend inactive mr-2"></div>
-          Inactive Customers ({{ inActiveUsersCount }})
-        </div>
-        <div class="d-flex align-center">
-          <div class="legend free mr-2"></div>
-          Left ({{ freeCount }})
-        </div>
-      </div>
-    </v-card-text>
-    <v-card-text class="pt-0">
-      <p>
-        Please contact support to make changes to your subscription plan and
-        billing.
-      </p>
-      <p>
-        Email us at
-        <a href="mailto:info@mtmpro.com">info@mtmpro.com</a>
-        or call +1 571-500-2764.
-      </p>
-      <!-- <div>
-        <v-btn
-          elevation="1"
-          @click="
-            launchPortal(
-              'https://billing.mtmpro.com/p/login/14keYce073Y8de8cMM'
-            )
-          "
-        >
-          Continue
-          <v-icon right dark size="16">mdi-open-in-new</v-icon>
-        </v-btn>
-      </div> -->
     </v-card-text>
 
     <!-- Subscription Modal -->
