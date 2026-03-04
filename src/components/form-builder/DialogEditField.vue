@@ -2984,7 +2984,11 @@
           vm.trimmingLibraries = [];
           return;
         }
-        const payload: { manufacturerId: number; storeId?: number } = {
+        const payload: {
+          manufacturerId: number;
+          storeId?: number;
+          includeTemplates?: boolean;
+        } = {
           manufacturerId: vm.parentGarInfo.manufacturer.id,
         };
 
