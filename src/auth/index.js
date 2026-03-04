@@ -48,6 +48,7 @@ export const useAuth0 = ({
           {
             headers: {
               Authorization: `Bearer ${authResult.accessToken}`,
+              'X-Device-ID': localStorage.getItem('deviceId') || '',
             },
           }
         );
@@ -198,6 +199,14 @@ export const useAuth0 = ({
         localStorage.setItem('deviceId', deviceId);
       }
 
+      this._tokenChannel = new BroadcastChannel('mtmpro_auth_sync');
+      this._tokenChannel.onmessage = (event) => {
+        if (event.data.type === 'TOKEN_UPDATE') {
+          this.accessToken = event.data.token;
+          this.accessTokenClaims = jwtDecode(this.accessToken);
+        }
+      };
+
       this.auth0Client = new auth0.WebAuth({
         domain: options.domain,
         clientID: options.clientId,
@@ -215,6 +224,10 @@ export const useAuth0 = ({
             return;
           }
           await this.setData(authResult);
+          this._tokenChannel.postMessage({
+            type: 'TOKEN_UPDATE',
+            token: authResult.accessToken,
+          });
           onRedirectCallback(authResult, this);
         });
       } else {
@@ -225,6 +238,10 @@ export const useAuth0 = ({
           }
           if (authResult && authResult.accessToken && authResult.idToken) {
             await this.setData(authResult);
+            this._tokenChannel.postMessage({
+              type: 'TOKEN_UPDATE',
+              token: authResult.accessToken,
+            });
             onRedirectCallback(authResult, this);
           }
         });
