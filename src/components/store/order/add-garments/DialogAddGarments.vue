@@ -117,7 +117,7 @@
                           :key="manuIndex"
                           class="d-flex align-center manf-row"
                         >
-                          <template v-if="isGarmentShortcutEnabled">
+                          <!-- <template v-if="isGarmentShortcutEnabled">
                             <v-btn
                               small
                               icon
@@ -132,7 +132,7 @@
                                 }}
                               </v-icon>
                             </v-btn>
-                          </template>
+                          </template> -->
                           <div class="d-flex align-center">
                             {{ manu.manufacturer }}
                           </div>
@@ -191,7 +191,7 @@
                           :key="manuIndex"
                           class="d-flex align-center manf-row"
                         >
-                          <template v-if="isGarmentShortcutEnabled">
+                          <!-- <template v-if="isGarmentShortcutEnabled">
                             <v-btn
                               small
                               icon
@@ -206,7 +206,7 @@
                                 }}
                               </v-icon>
                             </v-btn>
-                          </template>
+                          </template> -->
                           <div class="d-flex align-center">
                             {{ manu.garmentType }}
                           </div>
@@ -798,7 +798,7 @@
     }
 
     .manf-row {
-      padding: 6px 0 6px 10px;
+      padding: 6px 0 6px 16px;
       &:hover {
         background: $hover-row-background-color;
       }

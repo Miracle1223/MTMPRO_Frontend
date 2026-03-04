@@ -2,8 +2,8 @@
   <div class="garment-shortcuts-root">
     <v-card
       outlined
-      class="mx-2 mt-2 px-2 garment-shortcuts-card"
-      height="284"
+      class="mx-2 px-2 garment-shortcuts-card"
+      height="278"
       :class="{ 'card-disabled': isDisabled }"
     >
       <v-card-subtitle
@@ -80,16 +80,19 @@
         </template>
 
         <template v-else>
-          <v-card-text
-            class="garment-shortcuts-empty-state pt-4 pb-4"
-            @click="openAddShortcutModalIfAllowed"
-          >
-            <div class="empty-state-plus-circle">
-              <v-icon color="white" size="70" class="empty-state-plus-icon">
-                mdi-plus
-              </v-icon>
+          <v-card-text class="pt-4 pb-4 mt-6 d-flex align-center flex-column">
+            <div class="explainer mb-4 text-center">
+              Quick access to your most frequently used garments, with style
+              templates automatically applied.
             </div>
-            <div class="empty-state-label mt-2">Create your first shortcut</div>
+            <v-btn @click="openAddShortcutModalIfAllowed" depressed>
+              <v-icon size="17" left color="blue darken-2">
+                mdi-plus-circle
+              </v-icon>
+              <span class="blue--text text--darken-3">
+                Add Your First Shortcut
+              </span>
+            </v-btn>
           </v-card-text>
         </template>
       </v-card-text>
@@ -487,6 +490,9 @@
 <style scoped lang="scss">
   .garment-shortcuts-root {
     position: relative;
+    .garment-shortcuts-card {
+      margin: 10px 0;
+    }
   }
   .garment-shortcuts-header {
     display: flex;
