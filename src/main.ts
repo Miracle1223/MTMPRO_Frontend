@@ -87,8 +87,10 @@ new Vue({
   },
   created() {
     document.title = 'MTMPRO';
+
     this.$http.interceptors.request.use((config) => {
       config.headers['Authorization'] = 'Bearer ' + this.$auth.accessToken;
+      config.headers['X-Device-ID'] = localStorage.getItem('deviceId') || '';
       return config;
     });
     this.$http.interceptors.response.use(
@@ -100,19 +102,45 @@ new Vue({
         const status = error.response ? error.response.status : null;
         if (status === 401 && this.$auth.isAuthenticated) {
           if (error.response?.data?.error_code === 'CONCURRENT_SESSION') {
+            if (!error.config._concurrentRetry) {
+              // Try refreshing the token first — if re-login happened on another tab in the
+              // same browser, getTokenSilently() will return the new token and the retry will pass.
+              // If it's a genuinely different device, the retry will also fail and we log out.
+              try {
+                this.$auth.accessToken = await this.$auth.getTokenSilently();
+                this.$auth.accessTokenClaims = jwtDecode(
+                  this.$auth.accessToken
+                );
+                this.$auth._tokenChannel.postMessage({
+                  type: 'TOKEN_UPDATE',
+                  token: this.$auth.accessToken,
+                });
+                error.config.headers['Authorization'] =
+                  'Bearer ' + this.$auth.accessToken;
+                error.config._concurrentRetry = true;
+                error.config.baseURL = undefined;
+                return this.$http.request(error.config);
+              } catch (_) {
+                // getTokenSilently failed — fall through to logout
+              }
+            }
             localStorage.removeItem('storeIdLocal');
             localStorage.removeItem('portalIdLocal');
             localStorage.removeItem('storeName');
             this.$auth.logout({
               returnTo: `${window.location.origin}/signin?reason=device_limit`,
             });
-            return Promise.reject(error);
+            return new Promise(() => {});
           }
           if (this.failureCount >= 3) {
             window.location.reload();
           }
           this.$auth.accessToken = await this.$auth.getTokenSilently();
           this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+          this.$auth._tokenChannel.postMessage({
+            type: 'TOKEN_UPDATE',
+            token: this.$auth.accessToken,
+          });
           error.config.headers['Authorization'] =
             'Bearer ' + this.$auth.accessToken;
           error.config.baseURL = undefined;

@@ -36,7 +36,19 @@
                       {{ item.icon }}
                     </v-icon>
                   </v-list-item-icon>
-                  <v-list-item-title>{{ item.title }}</v-list-item-title>
+                  <v-list-item-title>
+                    {{ item.title }}
+                    <v-chip
+                      v-if="item.title == 'Billing'"
+                      label
+                      color="blue darken-1"
+                      x-small
+                      dark
+                      class="ml-2"
+                    >
+                      New
+                    </v-chip>
+                  </v-list-item-title>
                 </v-list-item>
               </v-list-item-group>
             </v-list>

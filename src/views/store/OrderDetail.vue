@@ -777,8 +777,8 @@
                   class="empty-card d-flex align-center justify-center"
                   @click="openAddGarmentModal"
                   :ripple="{ class: 'primary--text text-lighten-2' }"
-                  v-if="!isGarmentShortcutEnabled"
                 >
+                  <!-- v-if="!isGarmentShortcutEnabled" -->
                   <div
                     class="d-flex flex-column justify-center grow"
                     style="height: 100%"
@@ -808,7 +808,6 @@
                 </v-card>
                 <!-- Shortcut Card -->
                 <GarmentShortcuts
-                  v-else
                   :store-id="storeId"
                   :pinned-garments="pinnedGarments"
                   :adding-shortcut="addingShortcut"

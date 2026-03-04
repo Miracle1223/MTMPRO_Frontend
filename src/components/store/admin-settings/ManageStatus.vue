@@ -19,13 +19,15 @@
         more easily in MTMPRO.
         <b>Dividers</b>
         can be added to visually break up your list.&nbsp;
-        <help-link to="123" content="statuses"></help-link>
-        <v-card-text>
-          <div>Custom Statuses</div>
-          Customize statuses to match your production workflow. Rename, reorder,
-          and color-code any status, or create custom ones from scratch. Add
-          dividers to organize your status list.
-        </v-card-text>
+        <help-link path="garment-statuses" content="statuses"></help-link>
+        <div v-if="!isCustomStatusEnabled" class="mt-6 mb-6">
+          <upgrade-banner
+            title="Custom Garment Statuses"
+            description="Customize statuses to match your production workflow. Add, rename,
+          reorder, and color-code any status, and add dividers to better
+          organize your list."
+          />
+        </div>
       </v-card-text>
       <v-card-text>
         <!-- Custom Statuses -->
@@ -54,13 +56,9 @@
 
           <v-menu offset-y>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                :disabled="!isCustomStatusEnabled"
-              >
+              <v-btn v-bind="attrs" v-on="on">
                 <v-icon size="17" left>mdi-eye-outline</v-icon>
-                Preview
+                Preview List
               </v-btn>
             </template>
 
@@ -256,11 +254,9 @@
                   </div>
 
                   <!-- Settings Button -->
-                  <v-btn
-                    small
-                    @click="openEditDrawer(status)"
-                    :disabled="!isCustomStatusEnabled"
-                  >
+                  <v-btn small @click="openEditDrawer(status)">
+                    <!-- :disabled="!isCustomStatusEnabled" -->
+
                     <v-icon left size="15">mdi-cog</v-icon>
                     Settings
                   </v-btn>
@@ -290,30 +286,45 @@
           <!-- Status Info Messages -->
           <v-card-text
             v-if="form.isSystemDefined"
-            class="d-flex align-start notice-info notice-info-text mt-4 px-4 py-2"
+            class="upgrade-banner d-flex align-start mt-4 px-4 py-2 white--text"
           >
-            <v-icon size="18" color="warning" class="mr-1 mt-1">
-              mdi-lightning-bolt
-            </v-icon>
-            <div>System Statuses cannot be renamed or deleted</div>
+            <v-icon color="white" class="mr-1 mt-1">mdi-lock-outline</v-icon>
+
+            <div>Some features on this page require an upgraded account</div>
           </v-card-text>
-          <v-card-title class="px-0">Status Name</v-card-title>
-          <!-- Name -->
-          <v-text-field
-            v-model="form.name"
-            required
-            hide-details
-            outlined
-            :disabled="form.isSystemDefined"
-            @input="form.name = $event.trim()"
-            class="mb-4"
-            :autofocus="!editingStatus"
-          />
+
+          <v-card flat :disabled="!isCustomStatusEnabled">
+            <v-card-text
+              v-if="form.isSystemDefined"
+              class="d-flex align-start notice-info notice-info-text mt-4 px-4 py-2"
+            >
+              <v-icon size="18" color="warning" class="mr-1 mt-1">
+                mdi-lightning-bolt
+              </v-icon>
+              <div>System Statuses cannot be renamed or deleted</div>
+            </v-card-text>
+            <v-card-title class="px-0">Status Name</v-card-title>
+            <!-- Name -->
+            <v-text-field
+              v-model="form.name"
+              required
+              hide-details
+              outlined
+              :disabled="form.isSystemDefined || !isCustomStatusEnabled"
+              @input="form.name = $event.trim()"
+              class="mb-4"
+              :autofocus="!editingStatus"
+            />
+          </v-card>
 
           <!-- Timer Section -->
           <div class="d-flex align-end justify-space-between">
             <v-card-title class="px-0">Timers</v-card-title>
-            <help-link path="123" content="timers" class="pb-3" />
+            <help-link
+              path="garment-statuses#status-timers"
+              content="timers"
+              class="pb-3"
+            />
           </div>
           <!-- Display global timer message -->
           <v-card v-if="form.isGlobalTimer" outlined class="mb-4 pa-3">
@@ -401,57 +412,63 @@
           </v-btn>
 
           <!-- Color -->
-          <v-card-title class="px-0 mt-6">Status Color</v-card-title>
-          <v-color-picker
-            v-model="form.color"
-            hide-inputs
-            class="mt-2 fixed-width-picker"
-            width="436"
-          />
+          <v-card flat :disabled="!isCustomStatusEnabled">
+            <v-card-title class="px-0 mt-6">Status Color</v-card-title>
+            <v-color-picker
+              v-model="form.color"
+              hide-inputs
+              class="mt-2 fixed-width-picker"
+              width="436"
+              :disabled="!isCustomStatusEnabled"
+            />
+          </v-card>
         </v-card-text>
 
-        <v-card-text>
-          <!-- Status Activation -->
-          <div>
-            <v-switch
-              v-model="form.isVisible"
-              label="Active"
-              inset
-              color="success"
-              class="mt-0 mb-2"
-              dense
-              hide-details
-            />
+        <v-card flat :disabled="!isCustomStatusEnabled">
+          <v-card-text>
+            <!-- Status Activation -->
             <div>
-              Making this status inactive will hide it from your status list
+              <v-switch
+                v-model="form.isVisible"
+                label="Active"
+                inset
+                color="success"
+                class="mt-0 mb-2"
+                dense
+                hide-details
+                :disabled="!isCustomStatusEnabled"
+              />
+              <div>
+                Making this status inactive will hide it from your status list
+              </div>
             </div>
-          </div>
-          <!-- Applied to garments warning -->
-          <v-card-text
-            v-if="
-              editingStatus &&
-              editingStatus.garmentCount > 0 &&
-              !form.isSystemDefined
-            "
-            class="d-flex align-start mb-4 notice-error error--text mt-6 px-4"
-          >
-            <v-icon
-              size="18"
-              color="error"
-              class="mr-2"
-              style="margin-top: 6px"
+            <!-- Applied to garments warning -->
+            <v-card-text
+              v-if="
+                editingStatus &&
+                editingStatus.garmentCount > 0 &&
+                !form.isSystemDefined
+              "
+              class="d-flex align-start mb-4 notice-error error--text mt-6 px-4"
             >
-              mdi-alert
-            </v-icon>
-            <div>
-              This status is currently applied to
-              {{ editingStatus.garmentCount }} garment{{
-                editingStatus.garmentCount !== 1 ? 's' : ''
-              }}. The status must be removed from all garments before it can be
-              deleted.
-            </div>
+              <v-icon
+                size="18"
+                color="error"
+                class="mr-2"
+                style="margin-top: 6px"
+              >
+                mdi-alert
+              </v-icon>
+              <div>
+                This status is currently applied to
+                {{ editingStatus.garmentCount }} garment{{
+                  editingStatus.garmentCount !== 1 ? 's' : ''
+                }}. The status must be removed from all garments before it can
+                be deleted.
+              </div>
+            </v-card-text>
           </v-card-text>
-        </v-card-text>
+        </v-card>
       </v-card>
       <template v-slot:append v-if="!showInputTypes">
         <v-sheet
@@ -479,7 +496,8 @@
               :disabled="
                 form.isSystemDefined ||
                 (editingStatus && editingStatus.garmentCount > 0) ||
-                !editingStatus
+                !editingStatus ||
+                !isCustomStatusEnabled
               "
             >
               <v-icon left color="error" size="17">
@@ -499,6 +517,8 @@
   import { mapGetters } from 'vuex';
   import draggable from 'vuedraggable';
   import AddTimerModal from './status/AddTimerModal.vue';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
+
   // import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
   // Import status service
   import * as statusService from '@/plugins/statusService';
@@ -508,6 +528,7 @@
     components: {
       draggable,
       AddTimerModal,
+      UpgradeBanner,
       // GarmentStatusList,
     },
     filters,
@@ -896,6 +917,22 @@
 </script>
 
 <style scoped lang="scss">
+  .upgrade-banner {
+    background: radial-gradient(
+      circle at 20% 32%,
+      #25586f,
+      #174559,
+      #1a3845,
+      #0e2935,
+      #0e1d24,
+      #0c1315,
+      #07090a,
+      #000000
+    );
+    outline: 2px solid #8bb8ce;
+    border-radius: $border-radius-root;
+    margin-bottom: 8px;
+  }
   .status-chip {
     min-width: 150px;
     height: 30px !important;
