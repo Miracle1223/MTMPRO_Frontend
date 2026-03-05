@@ -16,9 +16,13 @@
         </div>
         <v-card-text class="pa-0 ml-2 explainer">
           You've reached maximum number of manufacturers.
-          <router-link to="/settings/billing" class="underline">
+          <a
+            href="#"
+            @click="$router.push('/account?tab=billing')"
+            class="underline"
+          >
             Upgrade your account
-          </router-link>
+          </a>
           to add more.
         </v-card-text>
       </div>
