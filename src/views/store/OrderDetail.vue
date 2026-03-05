@@ -2469,22 +2469,22 @@
             obj['id'] = el.id;
             obj['garmentNumber'] = el.garmentNumber;
             obj['hasCMTFabrics'] = el.hasCMTFabrics;
-            obj['fabric_source'] = el.fabric_source;
-            obj['fabric_source_id'] = el.fabric_source_id;
-            obj['fabric_number'] = el.fabric_number;
-            obj['fabric_length'] = el.fabric_length;
+            obj['fabric_source'] = el.fabricSource;
+            obj['fabric_source_id'] = el.fabricSourceId;
+            obj['fabric_number'] = el.fabricNumber;
+            obj['fabric_length'] = el.fabricLength;
 
-            obj['fabric_source2'] = el.fabric_source2;
-            obj['fabric_source_id2'] = el.fabric_source_id2;
-            obj['fabric_number2'] = el.fabric_number2;
-            obj['fabric_length2'] = el.fabric_length2;
-            obj['fabric_image2'] = el.fabric_image2;
+            obj['fabric_source2'] = el.fabricSource2;
+            obj['fabric_source_id2'] = el.fabricSourceId2;
+            obj['fabric_number2'] = el.fabricNumber2;
+            obj['fabric_length2'] = el.fabricLength2;
+            obj['fabric_image2'] = el.fabricImage2;
 
-            obj['fabric_source3'] = el.fabric_source3;
-            obj['fabric_source_id3'] = el.fabric_source_id3;
-            obj['fabric_number3'] = el.fabric_number3;
-            obj['fabric_length3'] = el.fabric_length3;
-            obj['fabric_image3'] = el.fabric_image3;
+            obj['fabric_source3'] = el.fabricSource3;
+            obj['fabric_source_id3'] = el.fabricSourceId3;
+            obj['fabric_number3'] = el.fabricNumber3;
+            obj['fabric_length3'] = el.fabricLength3;
+            obj['fabric_image3'] = el.fabricImage3;
 
             obj['garmentImage'] = el.garmentImage;
             obj['garmentStatus'] = el.garmentStatus;
