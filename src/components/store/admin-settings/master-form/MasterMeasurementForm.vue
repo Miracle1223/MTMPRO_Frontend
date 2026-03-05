@@ -22,7 +22,7 @@
         <div v-if="!isMasterMeasurementFormEnabled" class="mt-6 mb-6">
           <upgrade-banner
             title="Master Measurements"
-            description="Create a separate, customizable measurement forms that organize measurements at a master-level, and automatically sends measurements to all of the customer's garments across different manufacturers."
+            description="Create a separate, customizable measurement form that organize measurements at a master-level, and automatically sends measurements to all of the customer's garments across different manufacturers."
           />
         </div>
       </v-card-text>

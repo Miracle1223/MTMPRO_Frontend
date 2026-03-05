@@ -90,16 +90,25 @@
                     :hide-no-data="!searchInput"
                     :filter="() => true"
                     :menu-props="addingOwnManufacturer ? { value: false } : {}"
-                    autofocus
                     item-text="name"
                     item-value="id"
                     item-disabled="isDisabled"
                     ref="selectMfr"
                     append-icon=""
                     class="mfr-search"
+                    :disabled="mfrLoading"
                   >
                     <template v-slot:prepend-inner>
-                      <v-icon v-if="!addingOwnManufacturer" class="ml-2">
+                      <v-progress-circular
+                        v-if="!addingOwnManufacturer && mfrLoading"
+                        color="grey"
+                        size="15"
+                        width="1"
+                        class="mx-1"
+                        indeterminate
+                      ></v-progress-circular>
+
+                      <v-icon v-else-if="!addingOwnManufacturer" class="ml-2">
                         mdi-magnify
                       </v-icon>
                     </template>
@@ -223,7 +232,7 @@
                     <!-- style="max-width: 450px; left: 436px; top: 12px" -->
                     <v-icon class="mr-2" size="20">
                       {{
-                        orderFormType === 'Preloaded Forms'
+                        orderFormType === 'Preloaded Custom Forms'
                           ? 'mdi-file-check-outline'
                           : orderFormType === 'Managed Forms'
                           ? 'mdi-file-lock-outline'
@@ -231,7 +240,7 @@
                       }}
                     </v-icon>
                     <!-- {{ orderFormType }} -->
-                    <div v-if="orderFormType === 'Preloaded Forms'">
+                    <div v-if="orderFormType === 'Preloaded Custom Forms'">
                       <!-- <div class="font-weight-bold">Preloaded Forms</div> -->
 
                       We'll provide you with a set of order forms specifically
@@ -1145,6 +1154,7 @@
     },
     computed: {
       ...mapGetters(['storeId', 'isMfrLimited', 'isPOEnabled']),
+
       currentLoadingText() {
         return this.loadingStrings[this.loadingTextIndex];
       },
@@ -1854,6 +1864,18 @@
       },
     },
     watch: {
+      mfrLoading(newValue, oldValue) {
+        // Only trigger when loading finishes (switches from true to false)
+        if (oldValue === true && newValue === false) {
+          this.$nextTick(() => {
+            // Accessing the Vuetify component via ref
+            if (this.$refs.selectMfr) {
+              // Vuetify components usually need the internal 'focus' method
+              this.$refs.selectMfr.focus();
+            }
+          });
+        }
+      },
       async manufacturerId(value) {
         if (typeof value === 'number') {
           const manufacturer = this.manufacturers.filter(
