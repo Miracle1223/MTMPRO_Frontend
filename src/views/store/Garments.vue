@@ -270,7 +270,7 @@
                           label="Garment Type"
                           :items="garmentTypes"
                           item-text="name"
-                          item-value="name"
+                          item-value="id"
                           v-model="curGarmentType"
                           hide-details
                           dense
