@@ -103,25 +103,28 @@ new Vue({
         if (status === 401 && this.$auth.isAuthenticated) {
           if (error.response?.data?.error_code === 'CONCURRENT_SESSION') {
             if (!error.config._concurrentRetry) {
-              // Try refreshing the token first — if re-login happened on another tab in the
-              // same browser, getTokenSilently() will return the new token and the retry will pass.
-              // If it's a genuinely different device, the retry will also fail and we log out.
+              // Only retry if BroadcastChannel has already given us a newer token
+              // (i.e. another tab on this same browser logged in and updated our token).
+              // Do NOT call getTokenSilently() — that would mint a brand-new token with a
+              // newer IAT and overwrite the other device's session, causing it to be evicted.
               try {
-                this.$auth.accessToken = await this.$auth.getTokenSilently();
-                this.$auth.accessTokenClaims = jwtDecode(
-                  this.$auth.accessToken
-                );
-                this.$auth._tokenChannel.postMessage({
-                  type: 'TOKEN_UPDATE',
-                  token: this.$auth.accessToken,
-                });
-                error.config.headers['Authorization'] =
-                  'Bearer ' + this.$auth.accessToken;
-                error.config._concurrentRetry = true;
-                error.config.baseURL = undefined;
-                return this.$http.request(error.config);
+                const failedIat = (
+                  jwtDecode(
+                    error.config.headers['Authorization'].replace('Bearer ', '')
+                  ) as any
+                ).iat;
+                const currentIat = this.$auth.accessToken
+                  ? (jwtDecode(this.$auth.accessToken) as any).iat
+                  : 0;
+                if (currentIat > failedIat) {
+                  error.config.headers['Authorization'] =
+                    'Bearer ' + this.$auth.accessToken;
+                  error.config._concurrentRetry = true;
+                  error.config.baseURL = undefined;
+                  return this.$http.request(error.config);
+                }
               } catch (_) {
-                // getTokenSilently failed — fall through to logout
+                // token decode failed — fall through to logout
               }
             }
             localStorage.removeItem('storeIdLocal');
