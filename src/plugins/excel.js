@@ -1638,7 +1638,6 @@ export class ExcelGenerator {
 
     if (vm.store) {
       payload.storeId = vm.store?.id;
-      payload.includeTemplates = true;
     }
     try {
       const resp = await http.post(`/trimming-library/all`, payload);

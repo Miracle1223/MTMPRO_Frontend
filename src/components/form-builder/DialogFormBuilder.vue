@@ -822,11 +822,9 @@
         const vm = this;
         const payload = {};
 
-        // derive manufacturer id from multiple possible sources
+        // try to derive manufacturer id from parentGarInfo or prevItem
         const manuId =
-          vm.parentGarInfo?.manufacturer?.id ||
-          vm.prevItem?.manufacturer?.id ||
-          vm.manufacturer?.id;
+          vm.parentGarInfo?.manufacturer?.id || vm.prevItem?.manufacturer?.id;
         if (manuId) {
           payload.manufacturerId = manuId;
         }
@@ -834,7 +832,6 @@
         const storeId = vm.parentGarInfo?.store?.id || vm.prevItem?.store?.id;
         if (storeId) {
           payload.storeId = storeId;
-          payload.includeTemplates = true;
         }
 
         // payload may be empty; backend will interpret that as "all global libs".
