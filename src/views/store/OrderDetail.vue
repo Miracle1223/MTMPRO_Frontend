@@ -1555,6 +1555,96 @@
         await this.fetchGarmentCards(isLoading);
         this.fetchGarmentsCount(this.storeId);
       },
+      async fetchGarmentDetail(garmentId) {
+        const vm = this;
+        if (!garmentId) {
+          return;
+        }
+
+        try {
+          const resp = await vm.$http.get(
+            `/garment/store/${vm.storeId}/${garmentId}`
+          );
+          const updatedGarment = resp.data;
+          if (!updatedGarment) {
+            return;
+          }
+
+          const index = vm.garmentCards.findIndex((g) => g.id === garmentId);
+          if (index === -1) {
+            return;
+          }
+
+          const originalCard = vm.garmentCards[index];
+
+          // Preserve UI state from existing card
+          updatedGarment.show = originalCard.show || false;
+
+          // Normalize values as done in fetchGarmentCards
+          updatedGarment.status = updatedGarment.statusWorkflow;
+          updatedGarment.garmentId = updatedGarment.id;
+          updatedGarment.statuses = vm.getStatus(updatedGarment.statusWorkflow);
+          updatedGarment.createdBy =
+            updatedGarment.storeUserPicture || originalCard.createdBy;
+          updatedGarment.created = new Date(updatedGarment.createdDate);
+          updatedGarment.garmentType = updatedGarment.form
+            ? updatedGarment.form.garmentType
+              ? updatedGarment.form.garmentType.name
+              : updatedGarment.form.compositeGarmentType?.name
+            : updatedGarment.garmentTypeName;
+
+          if (
+            updatedGarment.form &&
+            updatedGarment.form.manufacturer?.displayName?.length
+          ) {
+            updatedGarment.form.manufacturer.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                updatedGarment.form.manufacturer['showName'] = ele.displayName;
+              }
+            });
+          } else if (updatedGarment.form && updatedGarment.form.manufacturer) {
+            updatedGarment.form.manufacturer['showName'] =
+              updatedGarment.form.manufacturer.name;
+          }
+          if (
+            updatedGarment.form &&
+            !updatedGarment.form.manufacturer?.showName
+          ) {
+            updatedGarment.form.manufacturer['showName'] =
+              updatedGarment.form.manufacturer?.name;
+          }
+
+          if (
+            updatedGarment.garmentStatus === 'locked' &&
+            updatedGarment.manufacturerDisplayName
+          ) {
+            updatedGarment['lockedData'] = vm.lockedData;
+            updatedGarment.lockedData.garmentTypeName =
+              updatedGarment.garmentTypeName;
+            updatedGarment.lockedData.manufacturerDisplayName =
+              updatedGarment.manufacturerDisplayName;
+            updatedGarment.lockedData.manufacturerName =
+              updatedGarment.manufacturerName;
+          } else if (updatedGarment.garmentStatus === 'locked') {
+            updatedGarment['lockedData'] = vm.lockedData;
+            updatedGarment.lockedData.garmentTypeName =
+              updatedGarment.garmentTypeName;
+            updatedGarment.lockedData.manufacturerName =
+              updatedGarment.manufacturerName;
+          }
+
+          vm.$set(vm.garmentCards, index, updatedGarment);
+        } catch (error) {
+          const obj = {
+            message:
+              error.response?.statusText ||
+              error.message ||
+              'Failed to load garment details',
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
       async fetchAllDetails(isLoading = true) {
         this.setLoading(isLoading);
 
