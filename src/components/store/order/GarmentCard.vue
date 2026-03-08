@@ -1599,7 +1599,6 @@
       <RetailerStatusChip
         :item="garment"
         :garmentStatusTimeline="$refs.garmentStatusTimeline"
-        :statuses="statuses"
         @fetch-data="fetchData"
         @prompt="handleStatusChange"
         @prompt-cancelled="handleCancelGarment"
