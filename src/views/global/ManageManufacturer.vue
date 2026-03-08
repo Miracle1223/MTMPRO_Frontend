@@ -774,7 +774,6 @@
     <trimming-library-modal
       ref="trimmingLibraryModal"
       :manu="form"
-      :is-master="false"
       @libraryCreated="
         (newLibrary) => {
           trimmingLibraries.push(newLibrary);

@@ -418,40 +418,19 @@
             no-data-text="No trimming libraries. Click 'Add Library' to create one."
           >
             <template v-slot:[`item.action`]="{ item }">
-              <template v-if="isMasterLibrary(item)">
-                <v-tooltip bottom>
-                  <template #activator="{ on }">
-                    <!-- attach events to span rather than disabled btns -->
-                    <span v-on="on">
-                      <v-btn small elevation="1" disabled>
-                        <v-icon left size="13">mdi-pencil</v-icon>
-                        Edit
-                      </v-btn>
-                      <v-btn class="ml-2" icon small disabled>
-                        <v-icon size="15" color="error">
-                          mdi-trash-can-outline
-                        </v-icon>
-                      </v-btn>
-                    </span>
-                  </template>
-                  <span>This trimming library is managed by admin</span>
-                </v-tooltip>
-              </template>
-              <template v-else>
-                <v-btn small elevation="1" @click="editTrimmingLibrary(item)">
-                  <v-icon left size="13">mdi-pencil</v-icon>
-                  Edit
-                </v-btn>
-                <v-btn
-                  class="ml-2"
-                  icon
-                  small
-                  @click="openDeleteDialog(item)"
-                  color="error"
-                >
-                  <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </template>
+              <v-btn small elevation="1" @click="editTrimmingLibrary(item)">
+                <v-icon left size="13">mdi-pencil</v-icon>
+                Edit
+              </v-btn>
+              <v-btn
+                class="ml-2"
+                icon
+                small
+                @click="openDeleteDialog(item)"
+                color="error"
+              >
+                <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
         </v-card>
@@ -700,7 +679,6 @@
     <trimming-library-modal
       ref="trimmingLibraryModal"
       :manu="manu"
-      :is-master="false"
       @libraryCreated="
         (newLibrary) => {
           trimmingLibraries.push(newLibrary);
@@ -1125,7 +1103,6 @@
         const payload = {
           storeId: vm.storeId,
           manufacturerId: vm.manu.id,
-          includeTemplates: true,
         };
         try {
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
@@ -1158,10 +1135,6 @@
         this.itemToBeRemoved = item;
         // Open the delete modal and pass the field name to show in the dialog
         this.$refs.removeModal.open(item.name);
-      },
-      isMasterLibrary(lib) {
-        // master libraries have neither store nor manufacturer set
-        return !lib.store && !lib.manufacturer;
       },
       async removeItem() {
         const vm = this;
