@@ -52,7 +52,6 @@
         ref="garmentStatusList"
         :garmentId="item.garmentId"
         :curGarmentStatus="item.status"
-        :statuses="statuses"
         @fetch-data="$emit('fetch-data', item.garmentId)"
         @prompt="$emit('prompt', { item, ref: $refs.garmentStatusList })"
         @prompt-cancelled="

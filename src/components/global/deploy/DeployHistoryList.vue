@@ -11,38 +11,100 @@
         </v-col>
       </v-row>
     </v-card-title>
+    <v-card-text class="pb-0">
+      <v-alert dense text type="info" class="mb-0">
+        All dates are displayed in Eastern Time (ET).
+      </v-alert>
+    </v-card-text>
     <v-card-text>
       <v-data-table
         :headers="headers"
-        :items="deployHistories ? deployHistories : []"
+        :items="filteredHistories"
         :items-per-page="-1"
         sort-by="name"
+        :sort-desc="true"
         :loading="deployHistories === null"
-        no-data-text="No supplier exist"
-        :search="search"
+        no-data-text="No deploy versions found"
         :mobile-breakpoint="200"
       >
         <template v-slot:top>
           <v-toolbar flat color="white">
-            <v-col class="pa-0">
-              <v-text-field
-                v-model="search"
-                label="Search"
-                hide-details
-                outlined
-                single-line
-                dense
-              ></v-text-field>
-            </v-col>
+            <v-row dense>
+              <v-col cols="12" sm="5">
+                <v-menu
+                  v-model="fromMenu"
+                  :close-on-content-click="false"
+                  offset-y
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                      :value="dateFrom"
+                      label="From Date"
+                      prepend-inner-icon="mdi-calendar"
+                      readonly
+                      clearable
+                      outlined
+                      dense
+                      hide-details
+                      v-bind="attrs"
+                      v-on="on"
+                      @click:clear="dateFrom = null"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                    v-model="dateFrom"
+                    no-title
+                    @input="fromMenu = false"
+                  ></v-date-picker>
+                </v-menu>
+              </v-col>
+              <v-col cols="12" sm="5">
+                <v-menu
+                  v-model="toMenu"
+                  :close-on-content-click="false"
+                  offset-y
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                      :value="dateTo"
+                      label="To Date"
+                      prepend-inner-icon="mdi-calendar"
+                      readonly
+                      clearable
+                      outlined
+                      dense
+                      hide-details
+                      v-bind="attrs"
+                      v-on="on"
+                      @click:clear="dateTo = null"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                    v-model="dateTo"
+                    no-title
+                    @input="toMenu = false"
+                  ></v-date-picker>
+                </v-menu>
+              </v-col>
+              <v-col cols="12" sm="2" class="d-flex align-center">
+                <v-btn
+                  text
+                  small
+                  @click="
+                    dateFrom = null;
+                    dateTo = null;
+                  "
+                >
+                  Clear
+                </v-btn>
+              </v-col>
+            </v-row>
           </v-toolbar>
         </template>
 
-        <!-- <template v-slot:[`item.name`]="{ item }">
-        <v-avatar size="36px">
-          <img alt="Avatar" :src="item.imgUrl" />
-        </v-avatar>
-        <div class="ml-5 d-inline-block">{{ item.name }}</div>
-      </template> -->
+        <template v-slot:[`item.name`]="{ item }">
+          {{ formatDate(item.name) }}
+        </template>
 
         <template
           v-slot:[`item.action`]="{ item }"
@@ -64,18 +126,55 @@
       return {
         deployHistories: null,
         headers: [
-          { text: 'Name', value: 'name' },
+          { text: 'Date', value: 'name' },
+          { text: 'Added By', value: 'addedBy' },
           { text: '', value: 'action', align: 'right' },
         ],
-        search: '',
+        dateFrom: null,
+        dateTo: null,
+        fromMenu: false,
+        toMenu: false,
         editedIndex: -1,
         allStores: null,
       };
+    },
+    computed: {
+      filteredHistories() {
+        if (!this.deployHistories) return [];
+        return this.deployHistories.filter((item) => {
+          const itemDate = new Date(item.name);
+          if (this.dateFrom) {
+            const from = new Date(this.dateFrom + 'T00:00:00');
+            if (itemDate < from) return false;
+          }
+          if (this.dateTo) {
+            const to = new Date(this.dateTo + 'T23:59:59');
+            if (itemDate > to) return false;
+          }
+          return true;
+        });
+      },
     },
     async created() {
       await this.getData();
     },
     methods: {
+      formatDate(isoString) {
+        if (!isoString) return '';
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        }).formatToParts(new Date(isoString));
+        const get = (type) => parts.find((p) => p.type === type)?.value ?? '';
+        return `${get('day')}/${get('month')}/${get('year')} ${get(
+          'hour'
+        )}:${get('minute')} ${get('dayPeriod')}`;
+      },
       async getData() {
         this.deployHistories = null;
         const vm = this;
