@@ -10,40 +10,20 @@
         <v-card-text
           class="notice-text d-flex flex-row align-center py-3 warning--text text--darken-1 caption"
         >
-          <span v-if="showCountdown">
-            MTMPRO will automatically update in {{ secondsLeft }} seconds.
-          </span>
-          <span v-else>
-            MTMPRO has pending updates. Please update the application to prevent
-            errors. MTMPRO will automatically update if no activity is detected.
-          </span>
+          <span>MTMPRO has pending updates. {{ statusMessage }}</span>
           <v-spacer></v-spacer>
-          <!-- <router-link
-            to="/help/1"
-            class="ml-2 mr-6"
-            style="border-bottom: none"
-            target="_blank"
-          >
-            <v-btn text color="primary">
-              See what's new
-              <v-icon right size="16" color="grey" class="ml-1">
-                mdi-open-in-new
-              </v-icon>
-            </v-btn>
-          </router-link> -->
           <v-btn
             @touchstart="reload()"
-            @click="reload()"
+            @click.stop="reload()"
             color="warning"
             dark
             elevation="0"
           >
             <v-icon color="white" left size="16">mdi-refresh</v-icon>
-            Update
+            Update now
           </v-btn>
         </v-card-text>
         <v-progress-linear
-          v-if="showCountdown"
           :value="progressValue"
           height="4"
           color="warning"
@@ -59,130 +39,83 @@
 <script>
   import serviceWorkerMixin from '@/serviceWorkerMixin';
   import { mapState } from 'vuex';
+
   export default {
     mixins: [serviceWorkerMixin],
     data() {
       return {
-        showBanner: false,
+        secondsLeft: 6,
         countdown: null,
-        secondsLeft: 10,
-        showCountdown: false,
-        inactivityTimer: null,
-        inactivityTime: 60000,
-        userIsInactive: false,
-        resetInactivityTimerFn: null,
+        clickHandler: null,
       };
     },
     computed: {
-      ...mapState(['swUpdateAvailable', 'swRegistration']),
+      ...mapState(['swRegistration']),
       progressValue() {
-        const totalSeconds = 10; // match your countdown duration
-        return ((totalSeconds - this.secondsLeft) / totalSeconds) * 100;
+        return ((6 - this.secondsLeft) / 6) * 100;
       },
-    },
-    watch: {
-      swUpdateAvailable(newVal) {
-        if (newVal && !this.showBanner) {
-          this.handleUpdate();
+      statusMessage() {
+        if (this.secondsLeft > 0) {
+          return `Updating in ${this.secondsLeft}s when no windows are open.`;
         }
+        return 'Waiting for open windows to close...';
       },
     },
     mounted() {
-      if (this.swUpdateAvailable && this.swRegistration) {
-        this.handleUpdate();
-      }
+      this.startCountdown();
+      this.attachClickListener();
     },
     beforeDestroy() {
-      this.removeInactivityWatcher();
-      this.cancelCountdown();
+      this.cleanup();
     },
     methods: {
-      handleUpdate() {
-        if (!this.showBanner) {
-          this.showBanner = true;
-          this.startInactivityWatcher();
-        }
-      },
-      reload() {
-        localStorage.setItem('isReloadRequired', 'false');
-        // Use the logic from the mixin instead
-        this.refreshApp(this.swRegistration);
-        this.cancelCountdown();
-      },
-      resetInactivityWatcher() {
-        clearTimeout(this.inactivityTimer);
-        this.resetInactivityTimer();
-      },
-      startInactivityWatcher() {
-        this.resetInactivityTimerFn = () => this.resetInactivityTimer();
-
-        this.resetInactivityWatcher();
-        window.addEventListener('mousemove', this.resetInactivityTimerFn);
-        window.addEventListener('keydown', this.resetInactivityTimerFn);
-        window.addEventListener('scroll', this.resetInactivityTimerFn);
-      },
-      removeInactivityWatcher() {
-        window.removeEventListener('mousemove', this.resetInactivityTimerFn);
-        window.removeEventListener('keydown', this.resetInactivityTimerFn);
-        window.removeEventListener('scroll', this.resetInactivityTimerFn);
-        clearTimeout(this.inactivityTimer);
-        this.inactivityTimer = null;
-      },
-      resetInactivityTimer() {
-        clearTimeout(this.inactivityTimer);
-        this.cancelCountdown();
-        this.userIsInactive = false;
-        this.inactivityTimer = setTimeout(() => {
-          this.userIsInactive = true;
-          this.checkAutoUpdateConditions();
-        }, this.inactivityTime);
-      },
-      checkAutoUpdateConditions() {
-        const isModalOpen = !!document.querySelector('.v-dialog--active');
-        try {
-          var isFieldFocused = ['INPUT', 'TEXTAREA'].includes(
-            document.activeElement?.tagName || ''
-          );
-        } catch (e) {
-          console.error('Error checking active element:', e);
-        }
-        if (!isModalOpen && !isFieldFocused) {
-          this.startCountdown();
-        } else {
-          this.resetInactivityTimer();
-        }
-      },
       startCountdown() {
-        this.showCountdown = true;
-        this.secondsLeft = 10;
         this.countdown = setInterval(() => {
-          this.secondsLeft--;
+          if (this.secondsLeft > 0) {
+            this.secondsLeft--;
+          }
           if (this.secondsLeft <= 0) {
             clearInterval(this.countdown);
-            this.refreshApp();
+            this.countdown = null;
+            this.tryReload();
           }
         }, 1000);
       },
-      cancelCountdown() {
+      attachClickListener() {
+        this.clickHandler = (e) => {
+          // ignore clicks on the Update button itself (handled by @click.stop)
+          this.tryReload();
+        };
+        document.addEventListener('click', this.clickHandler);
+      },
+      tryReload() {
+        const isModalOpen = !!document.querySelector('.v-dialog--active');
+        if (!isModalOpen) {
+          this.reload();
+        }
+        // if a modal is open, do nothing — wait for the user's next click
+        // so we never interrupt an in-flight API call after modal close
+      },
+      reload() {
+        this.cleanup();
+        localStorage.setItem('isReloadRequired', 'false');
+        localStorage.setItem('justUpdated', 'true');
+        this.refreshApp(this.swRegistration);
+      },
+      cleanup() {
         if (this.countdown) {
           clearInterval(this.countdown);
           this.countdown = null;
         }
-        this.showCountdown = false;
-        this.secondsLeft = 10;
+        if (this.clickHandler) {
+          document.removeEventListener('click', this.clickHandler);
+          this.clickHandler = null;
+        }
       },
     },
-    // watch: {
-    //   // Watch for changes to showBanner property
-    //   showBanner(newValue) {
-    //     if (newValue) {
-    //       // Start countdown when update banner is shown
-    //       this.startCountdown();
-    //     }
-    //   }
-    // }
   };
 </script>
+
 <style lang="scss" scoped>
   .reload-btn {
     box-shadow:
@@ -195,7 +128,6 @@
     0% {
       box-shadow: 0 0 0 0px rgba(202, 138, 10, 0.8);
     }
-
     100% {
       box-shadow: 0 0 0 20px rgba(202, 138, 10, 0);
       border-radius: 6px !important;
