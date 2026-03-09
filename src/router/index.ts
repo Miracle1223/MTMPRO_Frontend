@@ -114,7 +114,6 @@ const router = new VueRouter({
 router.beforeEach(async (to, from, next) => {
   const isReloadRequired = (store as any).state.isReloadRequired;
   if (isReloadRequired && from.matched.length > 0) {
-    localStorage.setItem('pendingRoute', to.fullPath);
     localStorage.setItem('justUpdated', 'true');
     localStorage.setItem('isReloadRequired', 'false');
     (store as any).commit('clearSWUpdate');
@@ -123,7 +122,7 @@ router.beforeEach(async (to, from, next) => {
       await Promise.all(names.map((name) => caches.delete(name)));
     }
     sessionStorage.clear();
-    window.location.reload();
+    window.location.href = window.location.origin + to.fullPath;
     return;
   }
   next();

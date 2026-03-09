@@ -1047,11 +1047,6 @@
       this.getLatestAppVersion();
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
-        const pendingRoute = localStorage.getItem('pendingRoute');
-        if (pendingRoute) {
-          localStorage.removeItem('pendingRoute');
-          this.$router.replace(pendingRoute).catch(() => {});
-        }
         this.showCongrats = true;
         this.displayCountdown = 100;
         const duration = 8000;
