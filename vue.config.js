@@ -7,9 +7,9 @@ module.exports = {
       background_color: '#ffffff',
     },
     appleMobileWebAppCapable: 'Yes',
-    // workboxOptions: {
-    //   skipWaiting: true
-    // }
+    workboxOptions: {
+      skipWaiting: true,
+    },
   },
   configureWebpack: {
     optimization: {

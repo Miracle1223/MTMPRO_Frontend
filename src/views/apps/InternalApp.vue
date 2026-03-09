@@ -656,6 +656,33 @@
         <v-expand-transition>
           <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
         </v-expand-transition>
+        <!-- Post-update Congrats Banner -->
+        <v-expand-transition>
+          <v-container v-if="showCongrats">
+            <v-card flat class="mx-6 mt-2 mb-4">
+              <v-card-text
+                class="notice-info notice-info-text relative d-flex mt-3 mb-3 px-4 py-3"
+                style="overflow: hidden"
+              >
+                <v-icon class="mr-2 mt-0" size="17">
+                  mdi-information-outline
+                </v-icon>
+                <div class="notice-info-text">
+                  MTMPRO was recently updated! Enjoy the latest features and
+                  improvements.
+                </div>
+                <v-progress-linear
+                  :value="displayCountdown"
+                  height="3"
+                  color="#4b6e9e"
+                  stream
+                  class="absolute"
+                  style="bottom: 0; left: 0; right: 0"
+                />
+              </v-card-text>
+            </v-card>
+          </v-container>
+        </v-expand-transition>
         <!-- Main Route -->
         <router-view
           v-show="!$store.getters.isLoading"
@@ -852,6 +879,9 @@
       InternationlUserSettings,
     },
     data: () => ({
+      showCongrats: false,
+      displayCountdown: 100,
+      congratsTimer: null,
       showMainMenu: true,
       snackbarVisible: false,
       timeout: 2800,
@@ -1021,6 +1051,19 @@
       this.initializePusher(this.$auth.user.sub);
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
       this.getLatestAppVersion();
+      if (localStorage.getItem('justUpdated') === 'true') {
+        localStorage.removeItem('justUpdated');
+        this.showCongrats = true;
+        this.displayCountdown = 100;
+        const step = 100 / 6;
+        this.congratsTimer = setInterval(() => {
+          this.displayCountdown -= step;
+          if (this.displayCountdown <= 0) {
+            clearInterval(this.congratsTimer);
+            this.showCongrats = false;
+          }
+        }, 1000);
+      }
       if (
         this.portalId &&
         (this.$auth.isGlobalAdmin ||

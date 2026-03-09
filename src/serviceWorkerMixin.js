@@ -49,31 +49,28 @@ export default {
       // This gets called when you detect a new SW is available
       this.refreshApp(event.detail?.registration);
     },
-    refreshApp(registration = null) {
-      // Clear browser cache before reloading
+    async refreshApp(registration = null) {
+      // Clear all SW cache entries and await completion before reloading
       if ('caches' in window) {
-        caches.keys().then((names) => {
-          for (const name of names) {
-            caches.delete(name);
-          }
-        });
+        const names = await caches.keys();
+        await Promise.all(names.map((name) => caches.delete(name)));
       }
+
+      // Clear session storage
+      sessionStorage.clear();
 
       const reloadPage = () => {
         store.commit('clearSWUpdate');
-        setTimeout(() => {
-          window.location.reload();
-        }, 100); // slight delay to allow cache clearing
+        window.location.reload();
       };
 
       if (!registration) {
-        navigator.serviceWorker?.getRegistration().then((reg) => {
-          if (reg?.waiting) {
-            this._sendSkipWaiting(reg.waiting);
-          } else {
-            reloadPage();
-          }
-        });
+        const reg = await navigator.serviceWorker?.getRegistration();
+        if (reg?.waiting) {
+          this._sendSkipWaiting(reg.waiting);
+        } else {
+          reloadPage();
+        }
       } else if (registration.waiting) {
         this._sendSkipWaiting(registration.waiting);
       } else {
