@@ -652,10 +652,6 @@
           </div>
         </v-slide-y-reverse-transition>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
-        <!-- Reload Notification -->
-        <v-expand-transition>
-          <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
-        </v-expand-transition>
         <!-- Post-update Congrats Banner -->
         <v-expand-transition>
           <v-container v-if="showCongrats">
@@ -845,7 +841,6 @@
   import LogRocket from 'logrocket';
   import { detectAnyAdblocker } from 'vue-adblock-detector';
   import ADDetector from 'a-detector-d';
-  import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
@@ -875,7 +870,6 @@
       BillingPrompt,
       Notifications,
       PinnedOrders,
-      UpdateReloadModal,
       InternationlUserSettings,
     },
     data: () => ({
@@ -1055,14 +1049,19 @@
         localStorage.removeItem('justUpdated');
         this.showCongrats = true;
         this.displayCountdown = 100;
-        const step = 100 / 6;
-        this.congratsTimer = setInterval(() => {
-          this.displayCountdown -= step;
-          if (this.displayCountdown <= 0) {
-            clearInterval(this.congratsTimer);
+        const duration = 8000;
+        const start = performance.now();
+        const tick = (now) => {
+          const elapsed = now - start;
+          this.displayCountdown = Math.max(0, 100 - (elapsed / duration) * 100);
+          if (elapsed < duration) {
+            this.congratsTimer = requestAnimationFrame(tick);
+          } else {
             this.showCongrats = false;
+            this.congratsTimer = null;
           }
-        }, 1000);
+        };
+        this.congratsTimer = requestAnimationFrame(tick);
       }
       if (
         this.portalId &&
@@ -1094,6 +1093,10 @@
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.newCustomer);
+      if (this.congratsTimer) {
+        cancelAnimationFrame(this.congratsTimer);
+        this.congratsTimer = null;
+      }
     },
     methods: {
       ...mapActions([
@@ -1453,7 +1456,6 @@
         hasUnreadNotifications: 'hasUnreadNotifications',
         numberOfUnreadNotifications: 'numberOfUnreadNotifications',
         pinnedOrders: 'pinnedOrders',
-        isReloadRequired: 'isReloadRequired',
         pinNavDrawer: 'pinNavDrawer',
         hideGlobalUi: 'isGlobal',
         garmentsCount: 'garmentsCount',

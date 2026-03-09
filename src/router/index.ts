@@ -9,6 +9,7 @@ import { authGuard } from '../auth/authGuard';
 import { adminGuard } from '../auth/adminGuard';
 import { multiguard } from '../auth/multiguard';
 import { checkVersionSkew } from '../utils/versionChecker.js';
+import store from '@/store';
 // import { checkLoginGuard } from "../auth/checkLoginGuard";
 Vue.use(VueRouter);
 import { globalRoutes } from './globalRoutes';
@@ -108,6 +109,23 @@ const router = new VueRouter({
   scrollBehavior() {
     return { x: 0, y: 0 };
   },
+});
+
+router.beforeEach(async (to, from, next) => {
+  const isReloadRequired = (store as any).state.isReloadRequired;
+  if (isReloadRequired && from.matched.length > 0) {
+    localStorage.setItem('justUpdated', 'true');
+    localStorage.setItem('isReloadRequired', 'false');
+    (store as any).commit('clearSWUpdate');
+    if ('caches' in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((name) => caches.delete(name)));
+    }
+    sessionStorage.clear();
+    window.location.href = window.location.origin + to.fullPath;
+    return;
+  }
+  next();
 });
 
 router.afterEach(() => {
