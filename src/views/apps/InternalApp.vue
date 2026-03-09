@@ -652,9 +652,32 @@
           </div>
         </v-slide-y-reverse-transition>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
-        <!-- Reload Notification -->
+        <!-- Post-update Congrats Banner -->
         <v-expand-transition>
-          <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+          <v-container v-if="showCongrats">
+            <v-card flat class="mx-6 mt-2 mb-4">
+              <v-card-text
+                class="notice-info notice-info-text relative d-flex mt-3 mb-3 px-4 py-3"
+                style="overflow: hidden"
+              >
+                <v-icon class="mr-2 mt-0" size="17">
+                  mdi-information-outline
+                </v-icon>
+                <div class="notice-info-text">
+                  MTMPRO was recently updated! Enjoy the latest features and
+                  improvements.
+                </div>
+                <v-progress-linear
+                  :value="displayCountdown"
+                  height="3"
+                  color="#4b6e9e"
+                  stream
+                  class="absolute"
+                  style="bottom: 0; left: 0; right: 0"
+                />
+              </v-card-text>
+            </v-card>
+          </v-container>
         </v-expand-transition>
         <!-- Main Route -->
         <router-view
@@ -818,7 +841,6 @@
   import LogRocket from 'logrocket';
   import { detectAnyAdblocker } from 'vue-adblock-detector';
   import ADDetector from 'a-detector-d';
-  import UpdateReloadModal from '@/components/UpdateReloadModal.vue';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
@@ -848,10 +870,12 @@
       BillingPrompt,
       Notifications,
       PinnedOrders,
-      UpdateReloadModal,
       InternationlUserSettings,
     },
     data: () => ({
+      showCongrats: false,
+      displayCountdown: 100,
+      congratsTimer: null,
       showMainMenu: true,
       snackbarVisible: false,
       timeout: 2800,
@@ -1021,6 +1045,24 @@
       this.initializePusher(this.$auth.user.sub);
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
       this.getLatestAppVersion();
+      if (localStorage.getItem('justUpdated') === 'true') {
+        localStorage.removeItem('justUpdated');
+        this.showCongrats = true;
+        this.displayCountdown = 100;
+        const duration = 8000;
+        const start = performance.now();
+        const tick = (now) => {
+          const elapsed = now - start;
+          this.displayCountdown = Math.max(0, 100 - (elapsed / duration) * 100);
+          if (elapsed < duration) {
+            this.congratsTimer = requestAnimationFrame(tick);
+          } else {
+            this.showCongrats = false;
+            this.congratsTimer = null;
+          }
+        };
+        this.congratsTimer = requestAnimationFrame(tick);
+      }
       if (
         this.portalId &&
         (this.$auth.isGlobalAdmin ||
@@ -1051,6 +1093,10 @@
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.newCustomer);
+      if (this.congratsTimer) {
+        cancelAnimationFrame(this.congratsTimer);
+        this.congratsTimer = null;
+      }
     },
     methods: {
       ...mapActions([
@@ -1410,7 +1456,6 @@
         hasUnreadNotifications: 'hasUnreadNotifications',
         numberOfUnreadNotifications: 'numberOfUnreadNotifications',
         pinnedOrders: 'pinnedOrders',
-        isReloadRequired: 'isReloadRequired',
         pinNavDrawer: 'pinNavDrawer',
         hideGlobalUi: 'isGlobal',
         garmentsCount: 'garmentsCount',
