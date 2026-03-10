@@ -959,48 +959,6 @@
             payload.subscriptionId = this.form.isConcierge
               ? this.form.subscriptionId
               : null;
-
-            // When enabling Concierge, ensure all Business + Premium features are enabled
-            if (this.form.isConcierge) {
-              // Business features
-              payload.isGalleryEnabled = true;
-              payload.isLinkedEnabled = true;
-              payload.isAltsEnabled = true;
-              payload.isCalendarEnabled = true;
-              payload.isLogicField = true;
-              payload.isMeasurementProfileEnabled = true;
-              payload.hasAllStatuses = true;
-              payload.isMeasurementBoundary = true;
-              payload.isGarmentShortcutEnabled = true;
-              // Premium features
-              payload.isReviewProcess = true;
-              payload.isMasterMeasurementFormEnabled = true;
-              payload.isCustomStatusEnabled = true;
-              payload.isReplicateCustomerGarment = true;
-            } else if (conciergeModeChanged && !this.form.isConcierge) {
-              // When disabling Concierge, reset all Business + Premium features to false
-              // Business features
-              payload.isGalleryEnabled = false;
-              payload.isLinkedEnabled = false;
-              payload.isAltsEnabled = false;
-              payload.isCalendarEnabled = false;
-              payload.isLogicField = false;
-              payload.isMeasurementProfileEnabled = false;
-              payload.hasAllStatuses = false;
-              payload.isMeasurementBoundary = false;
-              payload.isGarmentShortcutEnabled = false;
-              // Premium features
-              payload.isReviewProcess = false;
-              payload.isMasterMeasurementFormEnabled = false;
-              payload.isCustomStatusEnabled = false;
-              payload.isReplicateCustomerGarment = false;
-              // Turn off add-ons
-              payload.isPOEnabled = false;
-              payload.isMultiStoreEnabled = false;
-              // Reset users and locations to 1
-              payload.permittedUsers = 1;
-              payload.permittedLocations = 1;
-            }
           }
           const resp = await this.$http.patch('/stores', payload);
           this.$root.openSnackbar({
@@ -1026,34 +984,10 @@
         // User confirmed - actually disable Concierge
         this.showCancelConciergeDialog = false;
         this.isConfirmingConciergeCancel = true;
+
+        // Now actually turn off Concierge
         this.form.isConcierge = false;
         this.form.subscriptionId = '';
-
-        // Reset all Business features to false
-        this.form.isGalleryEnabled = false;
-        this.form.isLinkedEnabled = false;
-        this.form.isAltsEnabled = false;
-        this.form.isCalendarEnabled = false;
-        this.form.isLogicField = false;
-        this.form.isMfrLimited = false;
-        this.form.isMeasurementProfileEnabled = false;
-        this.form.hasAllStatuses = false;
-        this.form.isMeasurementBoundary = false;
-        this.form.isGarmentShortcutEnabled = false;
-
-        // Reset all Premium features to false
-        this.form.isReviewProcess = false;
-        this.form.isMasterMeasurementFormEnabled = false;
-        this.form.isCustomStatusEnabled = false;
-        this.form.isReplicateCustomerGarment = false;
-
-        // Turn off add-ons
-        this.form.isPOEnabled = false;
-        this.form.isMultiStoreEnabled = false;
-
-        // Reset users and locations to 1
-        this.form.permittedUsers = 1;
-        this.form.permittedLocations = 1;
 
         this.$nextTick(() => {
           if (this.$refs.form) {
