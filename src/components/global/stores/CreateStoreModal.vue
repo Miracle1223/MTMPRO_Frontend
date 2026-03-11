@@ -55,33 +55,74 @@
               <v-card width="600">
                 <v-card-title>Plan</v-card-title>
                 <v-card-text>
+                  <!-- Loading State -->
+                  <div v-if="plansLoading" class="text-center py-8">
+                    <v-progress-circular
+                      indeterminate
+                      color="grey lighten-1"
+                      width="2"
+                      size="30"
+                    ></v-progress-circular>
+                    <div class="mt-2 text-body-2 grey--text">
+                      Loading subscription...
+                    </div>
+                  </div>
+
                   <div
-                    v-if="editing && !hasSubscription && !plansLoading"
+                    v-else-if="editing && !hasSubscription && !form.isConcierge"
                     class="text-center py-8"
                   >
                     <v-icon size="48" color="grey lighten-1" class="mb-4">
                       mdi-alert-circle-outline
                     </v-icon>
                     <div class="text-h6 mb-2">No Subscription Found</div>
-                    <div class="text-body-2 grey--text">
-                      This store needs to subscribe to a plan from the billing
-                      section
+                    <div class="text-body-2 grey--text mb-4">
+                      This store can subscribe to a plan from the billing
+                      section, or you can enable Concierge mode below
                     </div>
+
+                    <v-switch
+                      v-model="form.isConcierge"
+                      inset
+                      dense
+                      class="mt-4 d-inline-flex"
+                      hide-details
+                    >
+                      <template v-slot:label>
+                        <div>
+                          <span class="mr-2">Enable Concierge Plan</span>
+                          <v-chip
+                            v-if="form.isConcierge"
+                            label
+                            small
+                            dark
+                            color="purple"
+                          >
+                            Concierge
+                          </v-chip>
+                        </div>
+                      </template>
+                    </v-switch>
                   </div>
                   <v-form
-                    v-else
+                    v-if="
+                      !plansLoading &&
+                      (!editing || hasSubscription || form.isConcierge)
+                    "
                     ref="form"
                     autocomplete="off"
                     v-model="valid"
                     lazy-validation
                   >
                     <v-switch
+                      v-if="!shouldHideFreemiumAndPlan"
                       v-model="form.isFreeTier"
+                      :key="`freemium-${switchKey}`"
                       inset
                       dense
                       class="mt-0 mb-6"
                       hide-details
-                      :disabled="editing"
+                      :disabled="editing || form.isConcierge"
                     >
                       <template v-slot:label>
                         <div>
@@ -102,7 +143,71 @@
                       </template>
                     </v-switch>
 
+                    <v-switch
+                      v-if="editing"
+                      v-model="form.isConcierge"
+                      inset
+                      dense
+                      class="mt-0 mb-6"
+                      hide-details
+                    >
+                      <template v-slot:label>
+                        <div>
+                          <span class="mr-2">Concierge Plan</span>
+                          <v-chip
+                            v-if="form.isConcierge"
+                            label
+                            small
+                            dark
+                            color="purple"
+                          >
+                            Concierge
+                          </v-chip>
+                        </div>
+                      </template>
+                    </v-switch>
+
+                    <div v-if="editing && form.isConcierge" class="mb-2">
+                      <a
+                        href="https://dashboard.stripe.com/subscriptions?status=active"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-decoration-none"
+                      >
+                        <v-icon small color="primary" class="mr-1">
+                          mdi-open-in-new
+                        </v-icon>
+                        <span class="primary--text">
+                          Open Stripe Dashboard to copy Subscription ID
+                        </span>
+                      </a>
+                    </div>
+
+                    <v-text-field
+                      v-if="editing && form.isConcierge"
+                      v-model="form.subscriptionId"
+                      label="Subscription ID"
+                      outlined
+                      dense
+                      placeholder="sub_xxxxxxxxxxxxx"
+                      class="mb-4"
+                      :rules="
+                        form.isConcierge
+                          ? [
+                              (v) => !!v || 'Subscription ID is required',
+                              (v) =>
+                                (v &&
+                                  typeof v === 'string' &&
+                                  v.startsWith('sub_')) ||
+                                'Must start with sub_',
+                            ]
+                          : []
+                      "
+                      validate-on-blur
+                    ></v-text-field>
+
                     <v-select
+                      v-if="!shouldHideFreemiumAndPlan"
                       v-model="selectedTier"
                       :items="editing ? dynamicTierOptions : tierOptions"
                       label="Plan"
@@ -114,7 +219,7 @@
                     ></v-select>
 
                     <v-menu
-                      v-if="form.isFreeTier"
+                      v-if="form.isFreeTier && !form.isConcierge"
                       ref="expiringDateMenu"
                       v-model="expiringDateMenu"
                       :close-on-content-click="false"
@@ -160,7 +265,7 @@
                     </v-menu>
 
                     <v-text-field
-                      v-else
+                      v-else-if="!shouldHideFreemiumAndPlan"
                       v-model="nextBillingDate"
                       label="Next Billing"
                       outlined
@@ -173,13 +278,30 @@
                         <v-text-field
                           outlined
                           type="number"
-                          v-model="form.permittedUsers"
+                          v-model.number="form.permittedUsers"
                           label="Paid User Seats"
-                          :readonly="editing"
-                          :disabled="editing"
+                          :readonly="editing && !form.isConcierge"
+                          :disabled="editing && !form.isConcierge"
+                          :rules="[
+                            (v) => {
+                              // For Concierge in edit mode, require at least 1
+                              if (editing && form.isConcierge) {
+                                return (
+                                  v >= 1 || 'Must be at least 1 for Concierge'
+                                );
+                              }
+                              return v >= 0 || 'Cannot be negative';
+                            },
+                            (v) =>
+                              Number.isInteger(Number(v)) ||
+                              'Must be a whole number',
+                          ]"
+                          :min="editing && form.isConcierge ? 1 : 0"
+                          step="1"
+                          @keypress="preventDecimalInput"
                         ></v-text-field>
                       </v-col>
-                      <v-col cols="6">
+                      <v-col cols="6" v-if="!form.isConcierge">
                         <v-text-field
                           outlined
                           type="number"
@@ -200,7 +322,7 @@
                       dense
                       hide-details
                       class="mt-0"
-                      :disabled="editing"
+                      :disabled="editing && !form.isConcierge"
                     ></v-switch>
                     <v-switch
                       label="Multi-Store"
@@ -209,15 +331,44 @@
                       dense
                       hide-details
                       class="mt-0 mb-2"
-                      :disabled="editing"
+                      :disabled="editing && !form.isConcierge"
                     ></v-switch>
                     <v-text-field
                       outlined
                       dense
                       type="number"
-                      v-model="form.permittedLocations"
+                      v-model.number="form.permittedLocations"
                       label="Permitted Locations"
-                      :disabled="!form.isMultiStoreEnabled || editing"
+                      :disabled="
+                        !form.isMultiStoreEnabled ||
+                        (editing && !form.isConcierge)
+                      "
+                      :rules="[
+                        (v) => {
+                          // For Concierge in edit mode with Multi-Store enabled, require at least 1
+                          if (
+                            editing &&
+                            form.isConcierge &&
+                            form.isMultiStoreEnabled
+                          ) {
+                            return (
+                              v >= 1 ||
+                              'Must be at least 1 when Multi-Store is enabled'
+                            );
+                          }
+                          return v >= 0 || 'Cannot be negative';
+                        },
+                        (v) =>
+                          Number.isInteger(Number(v)) ||
+                          'Must be a whole number',
+                      ]"
+                      :min="
+                        editing && form.isConcierge && form.isMultiStoreEnabled
+                          ? 1
+                          : 0
+                      "
+                      step="1"
+                      @keypress="preventDecimalInput"
                     ></v-text-field>
                   </v-form>
                 </v-card-text>
@@ -259,7 +410,7 @@
             :color="!editing ? 'success' : 'primary'"
             dark
             :loading="crudStore"
-            :disabled="!form.name || !valid"
+            :disabled="!form.name || !isFormValid"
             @click="editing ? saveStore() : createStore()"
           >
             {{ editing ? 'Update Account' : 'Create Account' }}
@@ -268,6 +419,55 @@
         </v-card-actions>
 
         <disable-store-modal ref="disableStoreModal" @confirm="disableStore" />
+
+        <!-- Cancel Concierge Confirmation Dialog -->
+        <v-dialog
+          v-model="showCancelConciergeDialog"
+          max-width="500"
+          persistent
+        >
+          <v-card>
+            <v-card-title>Cancel Concierge Plan?</v-card-title>
+            <v-card-text class="pt-0">
+              <div class="mb-3">
+                Are you sure you want to remove this retailer from the Concierge
+                plan?
+              </div>
+              <v-alert type="info" outlined dense class="mb-0">
+                <div class="text-body-2">
+                  <strong>Note:</strong>
+                  This downgrade is only on MTMPRO. You will need to manually
+                  cancel the subscription in Stripe to stop billing.
+                </div>
+                <div class="mt-2">
+                  <a
+                    href="https://dashboard.stripe.com/subscriptions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-decoration-none"
+                  >
+                    <v-icon small color="primary" class="mr-1">
+                      mdi-open-in-new
+                    </v-icon>
+                    <span class="primary--text">Open Stripe Dashboard</span>
+                  </a>
+                </div>
+              </v-alert>
+            </v-card-text>
+            <v-card-actions class="pt-6">
+              <v-spacer></v-spacer>
+              <v-btn
+                dark
+                depressed
+                color="error"
+                @click="confirmCancelConcierge"
+              >
+                Remove Concierge
+              </v-btn>
+              <v-btn text @click="cancelConciergeCancel">Go back</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </v-container>
     </v-card>
   </v-dialog>
@@ -288,13 +488,15 @@
     state: '',
     zip: '',
     isFreeTier: true,
+    isConcierge: false,
+    subscriptionId: '',
     // Business
     isGalleryEnabled: true,
     isLinkedEnabled: true,
     isAltsEnabled: true,
     isCalendarEnabled: true,
     isLogicField: true,
-    isMfrLimited: true,
+    isMfrLimited: false,
     isMeasurementProfileEnabled: true,
     hasAllStatuses: true,
     isMeasurementBoundary: true,
@@ -340,7 +542,47 @@
         plansLoading: false,
         nextBillingDate: '',
         hasSubscription: false,
+        currentSubscription: null,
+        showCancelConciergeDialog: false,
+        isConfirmingConciergeCancel: false,
+        originalFormState: null, // Track original form state before Concierge changes
+        switchKey: 0, // Force re-render of switches when needed
       };
+    },
+    computed: {
+      isFormValid() {
+        // Basic check for account name
+        if (!this.form.name) return false;
+
+        // If Concierge is enabled, check if subscription ID is provided and valid
+        if (this.form.isConcierge) {
+          if (!this.form.subscriptionId) return false;
+          // Check if subscriptionId is a string before calling startsWith
+          if (
+            typeof this.form.subscriptionId === 'string' &&
+            !this.form.subscriptionId.startsWith('sub_')
+          ) {
+            return false;
+          }
+        }
+
+        // For non-Concierge or when Concierge requirements are met, use form's valid state
+        // But if form hasn't been validated yet (valid is true by default), allow it
+        return true;
+      },
+      wasOriginallyOnConcierge() {
+        return (
+          (this.editing &&
+            this.currentSubscription?.subscription?.metadata?.planType?.toLowerCase() ===
+              'concierge') ||
+          (this.editing &&
+            this.currentSubscription?.subscription?.planType?.toLowerCase() ===
+              'concierge')
+        );
+      },
+      shouldHideFreemiumAndPlan() {
+        return this.form.isConcierge || this.wasOriginallyOnConcierge;
+      },
     },
     watch: {
       selectedTier(val) {
@@ -352,6 +594,88 @@
       'form.isMultiStoreEnabled'(val) {
         if (!val) this.form.permittedLocations = 1;
       },
+      'form.isConcierge'(newVal, oldVal) {
+        // Skip watcher logic if we're in the middle of confirming cancellation
+        if (this.isConfirmingConciergeCancel) {
+          return;
+        }
+
+        // Check if user is turning OFF Concierge (was true, now false)
+        // AND they were originally subscribed to Concierge (not just toggling during setup)
+        if (oldVal === true && newVal === false && this.editing) {
+          // Only show confirmation if they were ALREADY on Concierge plan
+          const wasOriginallyOnConcierge =
+            this.currentSubscription?.subscription?.metadata?.planType?.toLowerCase() ===
+              'concierge' ||
+            this.currentSubscription?.subscription?.planType?.toLowerCase() ===
+              'concierge';
+
+          if (wasOriginallyOnConcierge) {
+            this.isConfirmingConciergeCancel = true;
+            this.showCancelConciergeDialog = true;
+            this.$nextTick(() => {
+              this.form.isConcierge = true;
+              this.$nextTick(() => {
+                this.isConfirmingConciergeCancel = false;
+              });
+            });
+            return;
+          }
+        }
+
+        if (newVal) {
+          // Save the original form state before enabling Concierge
+          if (this.originalFormState === null) {
+            this.originalFormState = {
+              isFreeTier: this.form.isFreeTier,
+              permittedUsers: this.form.permittedUsers,
+              permittedLocations: this.form.permittedLocations,
+              isPOEnabled: this.form.isPOEnabled,
+              isMultiStoreEnabled: this.form.isMultiStoreEnabled,
+            };
+          }
+          this.$set(this.form, 'isFreeTier', false);
+        } else {
+          // Restore the original form state when Concierge is disabled
+          if (this.originalFormState !== null) {
+            this.$set(
+              this.form,
+              'isFreeTier',
+              this.originalFormState.isFreeTier
+            );
+            this.$set(
+              this.form,
+              'permittedUsers',
+              this.originalFormState.permittedUsers
+            );
+            this.$set(
+              this.form,
+              'permittedLocations',
+              this.originalFormState.permittedLocations
+            );
+            this.$set(
+              this.form,
+              'isPOEnabled',
+              this.originalFormState.isPOEnabled
+            );
+            this.$set(
+              this.form,
+              'isMultiStoreEnabled',
+              this.originalFormState.isMultiStoreEnabled
+            );
+            this.originalFormState = null; // Reset after restoring
+            this.switchKey++; // Force re-render of switches
+          }
+          // Clear subscription ID when Concierge is disabled
+          this.form.subscriptionId = '';
+        }
+        // Reset form validation after change
+        this.$nextTick(() => {
+          if (this.$refs.form) {
+            this.$refs.form.resetValidation();
+          }
+        });
+      },
       subscriptionPlans(newPlans) {
         if (this.editing && newPlans && newPlans.length > 0) {
           this.dynamicTierOptions = newPlans.map((plan) => ({
@@ -362,9 +686,22 @@
       },
     },
     methods: {
-      preventInvalidChars(event) {
+      preventInvalidChars(event: KeyboardEvent) {
         const char = event.key;
         if (char === 'e' || char === 'E' || char === '+' || char === '-') {
+          event.preventDefault();
+        }
+      },
+
+      preventDecimalInput(event: KeyboardEvent) {
+        const char = event.key;
+        if (
+          char === 'e' ||
+          char === 'E' ||
+          char === '+' ||
+          char === '-' ||
+          char === '.'
+        ) {
           event.preventDefault();
         }
       },
@@ -375,6 +712,7 @@
 
           if (resp.data && resp.data.success === false) {
             this.hasSubscription = false;
+            this.currentSubscription = null;
             return;
           }
 
@@ -383,9 +721,23 @@
             const sub = resp.data.data.subscription;
             const ent = resp.data.data.entitlement;
 
+            // Store the current subscription for comparison
+            this.currentSubscription = resp.data.data;
+
             const isFreemiumPlan =
               sub.planName && sub.planName.toLowerCase().includes('freemium');
             this.form.isFreeTier = isFreemiumPlan;
+
+            // Check if it's a Concierge plan from metadata
+            const isConcierge =
+              sub.metadata?.planType?.toLowerCase() === 'concierge' ||
+              sub.planType?.toLowerCase() === 'concierge';
+            this.form.isConcierge = isConcierge;
+
+            // If Concierge, populate the subscription ID from the subscription object
+            if (isConcierge && sub.stripeSubscriptionId) {
+              this.form.subscriptionId = sub.stripeSubscriptionId;
+            }
 
             if (ent) {
               this.form.permittedUsers =
@@ -426,7 +778,7 @@
         this.form.isAltsEnabled = true;
         this.form.isCalendarEnabled = true;
         this.form.isLogicField = true;
-        this.form.isMfrLimited = true;
+        this.form.isMfrLimited = false;
         this.form.isMeasurementProfileEnabled = true;
         this.form.hasAllStatuses = true;
         this.form.isMeasurementBoundary = true;
@@ -484,10 +836,35 @@
 
           if (this.$refs.form) this.$refs.form.resetValidation();
         }
+
+        // Reset the original form state tracker when opening the modal
+        this.originalFormState = null;
+        this.switchKey = 0;
       },
 
       closeModal() {
         this.isOpen = false;
+
+        // Clean up form state and trackers
+        this.form = { ...DEFAULT_FORM };
+        this.originalFormState = null;
+        this.switchKey = 0;
+        this.currentSubscription = null;
+        this.hasSubscription = false;
+        this.plansLoading = false;
+        this.nextBillingDate = '';
+        this.selectedTier = 'business';
+        this.defaultFormatDate = '';
+        this.expiringDateMenu = false;
+        this.showCancelConciergeDialog = false;
+        this.isConfirmingConciergeCancel = false;
+
+        // Reset form validation
+        this.$nextTick(() => {
+          if (this.$refs.form) {
+            this.$refs.form.resetValidation();
+          }
+        });
       },
 
       formatDate(date) {
@@ -541,10 +918,24 @@
           });
           return;
         }
+
+        // Validate Concierge subscription ID
+        if (this.form.isConcierge && !this.form.subscriptionId) {
+          this.$root.openSnackbar({
+            message: 'Subscription ID is required for Concierge plan',
+            color: 'error',
+          });
+          return;
+        }
+
         this.crudStore = true;
         try {
+          // Destructure to exclude Concierge fields from the spread
+          const { isConcierge, subscriptionId, ...formWithoutConcierge } =
+            this.form;
+
           const payload = {
-            ...this.form,
+            ...formWithoutConcierge,
             permittedUsers: Number(this.form.permittedUsers),
             permittedLocations: Number(this.form.permittedLocations),
             expirationDate: this.form.expirationDate || null,
@@ -553,6 +944,64 @@
                 ? 0
                 : Number(this.form.adminDiscount),
           };
+
+          // Only include Concierge-related fields if Concierge status has changed or is active
+          const originalIsConcierge =
+            this.currentSubscription?.subscription?.metadata?.planType?.toLowerCase() ===
+              'concierge' ||
+            this.currentSubscription?.subscription?.planType?.toLowerCase() ===
+              'concierge';
+          const conciergeModeChanged =
+            this.form.isConcierge !== originalIsConcierge;
+
+          if (this.form.isConcierge || conciergeModeChanged) {
+            payload.isConcierge = this.form.isConcierge || false;
+            payload.subscriptionId = this.form.isConcierge
+              ? this.form.subscriptionId
+              : null;
+
+            // When enabling Concierge, ensure all Business + Premium features are enabled
+            if (this.form.isConcierge) {
+              // Business features
+              payload.isGalleryEnabled = true;
+              payload.isLinkedEnabled = true;
+              payload.isAltsEnabled = true;
+              payload.isCalendarEnabled = true;
+              payload.isLogicField = true;
+              payload.isMeasurementProfileEnabled = true;
+              payload.hasAllStatuses = true;
+              payload.isMeasurementBoundary = true;
+              payload.isGarmentShortcutEnabled = true;
+              // Premium features
+              payload.isReviewProcess = true;
+              payload.isMasterMeasurementFormEnabled = true;
+              payload.isCustomStatusEnabled = true;
+              payload.isReplicateCustomerGarment = true;
+            } else if (conciergeModeChanged && !this.form.isConcierge) {
+              // When disabling Concierge, reset all Business + Premium features to false
+              // Business features
+              payload.isGalleryEnabled = false;
+              payload.isLinkedEnabled = false;
+              payload.isAltsEnabled = false;
+              payload.isCalendarEnabled = false;
+              payload.isLogicField = false;
+              payload.isMeasurementProfileEnabled = false;
+              payload.hasAllStatuses = false;
+              payload.isMeasurementBoundary = false;
+              payload.isGarmentShortcutEnabled = false;
+              // Premium features
+              payload.isReviewProcess = false;
+              payload.isMasterMeasurementFormEnabled = false;
+              payload.isCustomStatusEnabled = false;
+              payload.isReplicateCustomerGarment = false;
+              // Turn off add-ons
+              payload.isPOEnabled = false;
+              payload.isMultiStoreEnabled = false;
+              // Reset users and locations to 1
+              payload.permittedUsers = 1;
+              payload.permittedLocations = 1;
+            }
+          }
           const resp = await this.$http.patch('/stores', payload);
           this.$root.openSnackbar({
             message: 'Account updated',
@@ -562,12 +1011,65 @@
           this.$emit('storeUpdated', resp.data);
         } catch (error) {
           this.$root.openSnackbar({
-            message: error.response?.statusText || 'Error',
+            message:
+              error.response?.statusText ||
+              error?.response?.data?.message ||
+              'Error',
             color: 'error',
           });
         } finally {
           this.crudStore = false;
         }
+      },
+
+      confirmCancelConcierge() {
+        // User confirmed - actually disable Concierge
+        this.showCancelConciergeDialog = false;
+        this.isConfirmingConciergeCancel = true;
+        this.form.isConcierge = false;
+        this.form.subscriptionId = '';
+
+        // Reset all Business features to false
+        this.form.isGalleryEnabled = false;
+        this.form.isLinkedEnabled = false;
+        this.form.isAltsEnabled = false;
+        this.form.isCalendarEnabled = false;
+        this.form.isLogicField = false;
+        this.form.isMfrLimited = false;
+        this.form.isMeasurementProfileEnabled = false;
+        this.form.hasAllStatuses = false;
+        this.form.isMeasurementBoundary = false;
+        this.form.isGarmentShortcutEnabled = false;
+
+        // Reset all Premium features to false
+        this.form.isReviewProcess = false;
+        this.form.isMasterMeasurementFormEnabled = false;
+        this.form.isCustomStatusEnabled = false;
+        this.form.isReplicateCustomerGarment = false;
+
+        // Turn off add-ons
+        this.form.isPOEnabled = false;
+        this.form.isMultiStoreEnabled = false;
+
+        // Reset users and locations to 1
+        this.form.permittedUsers = 1;
+        this.form.permittedLocations = 1;
+
+        this.$nextTick(() => {
+          if (this.$refs.form) {
+            this.$refs.form.resetValidation();
+          }
+          // Reset flag
+          this.isConfirmingConciergeCancel = false;
+        });
+      },
+
+      cancelConciergeCancel() {
+        // User cancelled - keep Concierge enabled
+        this.showCancelConciergeDialog = false;
+        // The toggle is already reverted to true in the watcher
+        // Just ensure the flag is reset
+        this.isConfirmingConciergeCancel = false;
       },
 
       checkDisableAccount() {
