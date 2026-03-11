@@ -18,6 +18,7 @@
                 <span v-if="selectedUsers === 11">+</span>
               </div>
               <v-slider
+                v-if="!isCurrentPlanConcierge"
                 v-model="selectedUsers"
                 :min="1"
                 :max="11"
@@ -34,9 +35,10 @@
               <div class="slider-label">Locations</div>
               <div class="slider-value">{{ selectedLocations }}</div>
               <v-slider
+                v-if="!isCurrentPlanConcierge"
                 v-model="selectedLocations"
                 :min="1"
-                :max="3"
+                :max="4"
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
@@ -460,7 +462,7 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedLocations >= 3 || this.selectedUsers >= 11;
+        return this.selectedLocations >= 4 || this.selectedUsers >= 11;
       },
 
       hasSliderChanges() {
@@ -548,6 +550,28 @@
         };
       },
 
+      isCurrentPlanConcierge() {
+        if (!this.currentSubscription || !this.currentSubscription.subscription)
+          return false;
+
+        const subscription = this.currentSubscription.subscription;
+
+        // Check subscription.planType first
+        if (subscription.planType) {
+          const planType = subscription.planType.toLowerCase();
+          return planType === 'concierge';
+        }
+
+        // Fallback to planName for backward compatibility
+        const planName = subscription.planName;
+        if (planName) {
+          const planNameLower = planName.toLowerCase();
+          return planNameLower.includes('concierge');
+        }
+
+        return false;
+      },
+
       adminDiscount() {
         return this.$store.getters.store?.adminDiscount || 0;
       },
@@ -575,12 +599,15 @@
     methods: {
       async open() {
         this.isOpen = true;
+        this.subscriptionPlansLoading = true;
 
         await this.fetchSubscriptionPlans();
         await this.fetchCurrentSubscription();
 
         this.initializeSliders();
         this.initializePlanConfigs();
+
+        this.subscriptionPlansLoading = false;
       },
 
       // Gets the mapped Display Name from data(), falls back to original API name
@@ -712,11 +739,17 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              previewPayload.addons.multi_location_enabled = true;
-              previewPayload.addons.multi_location_id =
-                plan.metadata.locationPricing.id;
-              previewPayload.addons.no_of_paid_locations =
-                this.selectedLocations;
+              const locationPricing = this.getLocationPricingTier(
+                plan.metadata.locationPricing,
+                this.selectedLocations
+              );
+
+              if (locationPricing) {
+                previewPayload.addons.multi_location_enabled = true;
+                previewPayload.addons.multi_location_id = locationPricing.id;
+                previewPayload.addons.no_of_paid_locations =
+                  this.selectedLocations;
+              }
             }
 
             if (
@@ -933,7 +966,6 @@
 
       async fetchSubscriptionPlans() {
         const vm = this;
-        vm.subscriptionPlansLoading = true;
 
         try {
           const resp = await vm.$http.get('/stripe/subscription-plans');
@@ -952,8 +984,6 @@
           };
           vm.$root.openSnackbar(obj);
           vm.subscriptionPlans = [];
-        } finally {
-          vm.subscriptionPlansLoading = false;
         }
       },
 
@@ -1150,6 +1180,19 @@
         animate();
       },
 
+      getLocationPricingTier(locationPricingArray, selectedLocations) {
+        if (!locationPricingArray || !Array.isArray(locationPricingArray)) {
+          return locationPricingArray; // return as-is if it's the old object format
+        }
+
+        // Only look for exact match
+        return locationPricingArray.find((pricing) => {
+          const locationsPerUnit =
+            parseInt(pricing.metadata?.locations_per_unit) || 1;
+          return locationsPerUnit === selectedLocations;
+        });
+      },
+
       calculatePlanTotal(plan) {
         const baseAmount = this.formatAmount(plan.totalAmount);
         let total = parseInt(baseAmount);
@@ -1170,11 +1213,15 @@
           }
 
           if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
-            const additionalLocations = this.selectedLocations - 1;
-            const locationPrice = this.formatAmount(
-              plan.metadata.locationPricing.amount
+            const locationPricing = this.getLocationPricingTier(
+              plan.metadata.locationPricing,
+              this.selectedLocations
             );
-            total += parseInt(locationPrice) * additionalLocations;
+
+            if (locationPricing) {
+              const locationPrice = this.formatAmount(locationPricing.amount);
+              total += parseInt(locationPrice);
+            }
           }
 
           if (
@@ -1221,7 +1268,7 @@
               isAltsEnabled: true,
               isCalendarEnabled: true,
               isLogicField: true,
-              isMfrLimited: true,
+              isMfrLimited: false,
               isMeasurementProfileEnabled: true,
               hasAllStatuses: true,
               isMeasurementBoundary: true,
@@ -1251,11 +1298,17 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              subscriptionData.addons.multi_location_enabled = true;
-              subscriptionData.addons.multi_location_id =
-                plan.metadata.locationPricing.id;
-              subscriptionData.addons.no_of_paid_locations =
-                this.selectedLocations;
+              const locationPricing = this.getLocationPricingTier(
+                plan.metadata.locationPricing,
+                this.selectedLocations
+              );
+
+              if (locationPricing) {
+                subscriptionData.addons.multi_location_enabled = true;
+                subscriptionData.addons.multi_location_id = locationPricing.id;
+                subscriptionData.addons.no_of_paid_locations =
+                  this.selectedLocations;
+              }
             }
 
             if (
