@@ -1439,24 +1439,12 @@
                   }
                 }
               } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
-                const gtfselArray = tempsel.value.split();
-                let selectedArray = [];
-                mapel.libraryOptions.forEach((optionsel, i) => {
-                  const valFound = gtfselArray.find(
-                    (str) => str === optionsel.id
-                  );
-                  if (valFound) {
-                    selectedArray.push(optionsel.id);
-                  }
-                });
-                mapel.selected = selectedArray[0];
-                if (selectedArray.length > 0 && tempsel.writeInContent) {
-                  const selectedOption = mapel.libraryOptions.find(
-                    (opt) => opt.id === selectedArray[0]
-                  );
-                  if (selectedOption) {
-                    selectedOption.writeInContent = tempsel.writeInContent;
-                  }
+                const selectedOption = mapel.libraryOptions.find(
+                  (opt) => opt.id == tempsel.value
+                );
+                mapel.selected = selectedOption ? selectedOption.id : undefined;
+                if (selectedOption && tempsel.writeInContent) {
+                  selectedOption.writeInContent = tempsel.writeInContent;
                 }
               } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                 const arr = getAllowance(tempsel.value);
@@ -1522,19 +1510,14 @@
                     }
                   }
                 } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
-                  const values = tempsel.value.split();
-                  const selected = [];
-                  mapel.libraryOptions.forEach((opt) => {
-                    if (values.includes(opt.value)) selected.push(opt.id);
-                  });
-                  mapel.selected = selected[0];
-                  if (selected.length > 0 && tempsel.writeInContent) {
-                    const selectedOption = mapel.libraryOptions.find(
-                      (opt) => opt.id === selected[0]
-                    );
-                    if (selectedOption) {
-                      selectedOption.writeInContent = tempsel.writeInContent;
-                    }
+                  const selectedOption = mapel.libraryOptions.find(
+                    (opt) => opt.id == tempsel.value
+                  );
+                  mapel.selected = selectedOption
+                    ? selectedOption.id
+                    : undefined;
+                  if (selectedOption && tempsel.writeInContent) {
+                    selectedOption.writeInContent = tempsel.writeInContent;
                   }
                 } else if (mapel.inputType === 'NUMERIC_ALLOWANCE') {
                   const arr = getAllowance(tempsel.value);
@@ -3422,7 +3405,7 @@
             } else if (el.inputType === 'TRIMMING_LIBRARY') {
               if ((el.selected || el.selected === 0) && el.selected != -1) {
                 const selectedOption = el.libraryOptions.find(
-                  (option) => option.id === el.selected
+                  (option) => option.id == el.selected
                 );
                 if (selectedOption) {
                   obj.value = selectedOption.id.toString();

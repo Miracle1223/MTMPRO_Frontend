@@ -531,17 +531,11 @@
           if (!selectedOptionExists) {
             this.settings = '';
           } else {
-            this.settings = this.getIdFromItem(this.item);
+            this.settings = Number(this.getIdFromItem(this.item));
           }
-          const typeOfSelectedVal = typeof this.item.selected;
-          if (typeOfSelectedVal !== 'number') {
-            // this.initialVal = this.item.selected ? this.item.selected : -1;
-            this.initialVal = -1;
-          } else {
-            this.initialVal = selectedOptionExists
-              ? this.getIdFromItem(this.item)
-              : -1;
-          }
+          this.initialVal = selectedOptionExists
+            ? Number(this.getIdFromItem(this.item))
+            : -1;
           this.$forceUpdate();
         }
       },
