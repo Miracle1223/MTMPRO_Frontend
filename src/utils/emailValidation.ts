@@ -1,9 +1,9 @@
 // src/utils/emailValidation.ts
-import freeEmailDomains from 'free-email-domains';
+import { FreeEmailDomains } from './domains';
 
 // Convert the imported array into a Set for fast lookups.
 // This runs once when the file is imported.
-const FREE_EMAIL_DOMAINS = new Set(freeEmailDomains);
+const FREE_EMAIL_DOMAINS = new Set(FreeEmailDomains);
 
 /**
  * Validates if an email is likely a business domain.
@@ -22,7 +22,7 @@ export const isBusinessEmail = (email: string): boolean => {
   if (FREE_EMAIL_DOMAINS.has(domain)) return false;
 
   // 2. Catch subdomains of free providers (e.g., mail.gmail.com)
-  const isSubdomainOfFree = freeEmailDomains.some((freeDomain) =>
+  const isSubdomainOfFree = FreeEmailDomains.some((freeDomain) =>
     domain.endsWith('.' + freeDomain)
   );
 
