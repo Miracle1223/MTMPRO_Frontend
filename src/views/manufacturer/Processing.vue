@@ -903,12 +903,12 @@
           : '100%';
       },
       filteredGarments() {
-        let status = this.selectedTab;
+        let status = this.selectedStatus;
         if (!status) {
           return this.garments;
         }
         const filtered = this.garments.filter((el) => {
-          return el.statuses.name.toLowerCase() === status.toLowerCase();
+          return el.status.toLowerCase() === status.toLowerCase();
         });
         return filtered;
       },
@@ -1186,7 +1186,6 @@
 
           const { total, garments, totalByStatus, options, extra } = resp.data;
           vm.isLoading = false;
-
           if (
             !_.isEqual(options, vm.options) ||
             !_.isEqual(extra, vm.extraOptions)
