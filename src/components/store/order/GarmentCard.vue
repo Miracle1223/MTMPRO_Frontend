@@ -3065,7 +3065,9 @@
         vm.loadingEDModal = true;
         vm.styleLoading = true;
         try {
-          vm.getTrimmingLibraries(item?.form?.manufacturer?.hasManagedForms);
+          await vm.getTrimmingLibraries(
+            item?.form?.manufacturer?.hasManagedForms
+          );
           vm.fetchTemplates(item.form.manufacturer);
           const gtfs = await vm.getGTFS();
           this.gtfsData = gtfs;
@@ -3256,6 +3258,23 @@
               }
             }
           }
+          // Expand trimming library options for all SINGLE_SELECT fields,
+          // including those with no existing saved value (not covered by the GTFS loop above).
+          const allChildFields = [
+            ...(data.garmentType?.childFields || []),
+            ...(data.compositeGarmentType?.garmentTypeData?.flatMap(
+              (gt) => gt.childFields
+            ) || []),
+          ];
+          allChildFields.forEach((mapel) => {
+            if (mapel.inputType === 'SINGLE_SELECT') {
+              mapel.options = this.expandTrimmingLibraries(
+                mapel.options,
+                this.trimmingLibraries
+              );
+            }
+          });
+
           setTimeout(() => {
             vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
           }, 0);
