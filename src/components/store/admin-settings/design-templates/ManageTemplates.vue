@@ -172,6 +172,7 @@
         :fields="fields"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
+        :trimmingLibraries="trimmingLibraries"
         @close="close"
         ref="editManageTemplates"
       />
@@ -231,6 +232,7 @@
         fields: null,
         templateDetail: {},
         templateMode: false,
+        trimmingLibraries: [],
         btnloader: false,
         deletingTemplate: {},
         loadingRemove: false,
@@ -352,6 +354,10 @@
         };
         vm.templateDetail = val;
         try {
+          await vm.getTrimmingLibraries(
+            val.manufacturer.id,
+            val.manufacturer.hasManagedForms
+          );
           const resp = await vm.$http.get(`/template/single/${val.id}`);
           const resp1 = await vm.$http.get(
             `/field?storeId=${vm.storeId}&parentGarmentTypeId=${val.garmentType.id}&parentManufacturerId=${val.manufacturer.id}`
@@ -401,6 +407,10 @@
                 });
                 mapel['selected'] = selectedArray;
               } else if (mapel.inputType === 'SINGLE_SELECT') {
+                mapel.options = vm.expandTrimmingLibraries(
+                  mapel.options,
+                  vm.trimmingLibraries
+                );
                 const selArray = mapel.selected?.split() || [];
                 let selectedArray = [];
                 mapel.options.forEach((optionsel, i) => {
@@ -421,11 +431,12 @@
                   }
                 }
               } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
-                if (mapel.writeInContent && mapel.selected) {
-                  const selectedOption = mapel.libraryOptions?.find(
+                const libraryOptions = mapel.libraryOptions || [];
+                if (mapel.selected) {
+                  const selectedOption = libraryOptions.find(
                     (option) => option.id == mapel.selected
                   );
-                  if (selectedOption) {
+                  if (selectedOption && mapel.writeInContent) {
                     selectedOption.writeInContent = mapel.writeInContent;
                   }
                 }
@@ -451,6 +462,47 @@
             val.manufacturer && val.manufacturer.id
           );
         }, 0);
+      },
+      async getTrimmingLibraries(manufacturerId, hasManagedForms) {
+        const vm = this;
+        const payload = { manufacturerId };
+        if (!hasManagedForms) {
+          payload.storeId = vm.storeId;
+        }
+        try {
+          const resp = await vm.$http.post(`/trimming-library/all`, payload);
+          vm.trimmingLibraries = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      expandTrimmingLibraries(options, libraries) {
+        const expanded = [];
+        const sortedInputOptions = [...options].sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+        for (const opt of sortedInputOptions) {
+          if (opt.itemType === 'TRIMMING_LIBRARY') {
+            const library = libraries.find((l) => l.id === opt.appendLibraryId);
+            if (!library || !Array.isArray(library.options)) continue;
+            const sortedLibOptions = [...library.options].sort(
+              (a, b) => a.displayOrder - b.displayOrder
+            );
+            for (const libOpt of sortedLibOptions) {
+              expanded.push({ ...libOpt });
+            }
+            continue;
+          }
+          expanded.push(opt);
+        }
+        return expanded.map((item, index) => ({
+          ...item,
+          displayOrder: index,
+        }));
       },
       updateData(payload) {
         const idx = this.items.findIndex((item) => item.id === payload.id);
