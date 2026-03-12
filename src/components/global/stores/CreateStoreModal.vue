@@ -370,6 +370,23 @@
                       step="1"
                       @keypress="preventDecimalInput"
                     ></v-text-field>
+
+                    <!-- Stripe Quantity Update Note -->
+                    <v-alert
+                      v-if="editing && form.isConcierge"
+                      type="info"
+                      outlined
+                      dense
+                      class="mt-2 mb-0"
+                    >
+                      <div class="text-body-2">
+                        <strong>Note:</strong>
+                        When updating user seats, locations, or add-ons, please
+                        ensure the changes are entered correctly, as they sync
+                        with your Stripe subscription. Any addition will
+                        automatically add charges to your Stripe subscription.
+                      </div>
+                    </v-alert>
                   </v-form>
                 </v-card-text>
               </v-card>
@@ -959,6 +976,48 @@
             payload.subscriptionId = this.form.isConcierge
               ? this.form.subscriptionId
               : null;
+
+            // When enabling Concierge, ensure all Business + Premium features are enabled
+            if (this.form.isConcierge) {
+              // Business features
+              payload.isGalleryEnabled = true;
+              payload.isLinkedEnabled = true;
+              payload.isAltsEnabled = true;
+              payload.isCalendarEnabled = true;
+              payload.isLogicField = true;
+              payload.isMeasurementProfileEnabled = true;
+              payload.hasAllStatuses = true;
+              payload.isMeasurementBoundary = true;
+              payload.isGarmentShortcutEnabled = true;
+              // Premium features
+              payload.isReviewProcess = true;
+              payload.isMasterMeasurementFormEnabled = true;
+              payload.isCustomStatusEnabled = true;
+              payload.isReplicateCustomerGarment = true;
+            } else if (conciergeModeChanged && !this.form.isConcierge) {
+              // When disabling Concierge, reset all Business + Premium features to false
+              // Business features
+              payload.isGalleryEnabled = false;
+              payload.isLinkedEnabled = false;
+              payload.isAltsEnabled = false;
+              payload.isCalendarEnabled = false;
+              payload.isLogicField = false;
+              payload.isMeasurementProfileEnabled = false;
+              payload.hasAllStatuses = false;
+              payload.isMeasurementBoundary = false;
+              payload.isGarmentShortcutEnabled = false;
+              // Premium features
+              payload.isReviewProcess = false;
+              payload.isMasterMeasurementFormEnabled = false;
+              payload.isCustomStatusEnabled = false;
+              payload.isReplicateCustomerGarment = false;
+              // Turn off add-ons
+              payload.isPOEnabled = false;
+              payload.isMultiStoreEnabled = false;
+              // Reset users and locations to 1
+              payload.permittedUsers = 1;
+              payload.permittedLocations = 1;
+            }
           }
           const resp = await this.$http.patch('/stores', payload);
           this.$root.openSnackbar({
@@ -978,32 +1037,6 @@
         } finally {
           this.crudStore = false;
         }
-      },
-
-      confirmCancelConcierge() {
-        // User confirmed - actually disable Concierge
-        this.showCancelConciergeDialog = false;
-        this.isConfirmingConciergeCancel = true;
-
-        // Now actually turn off Concierge
-        this.form.isConcierge = false;
-        this.form.subscriptionId = '';
-
-        this.$nextTick(() => {
-          if (this.$refs.form) {
-            this.$refs.form.resetValidation();
-          }
-          // Reset flag
-          this.isConfirmingConciergeCancel = false;
-        });
-      },
-
-      cancelConciergeCancel() {
-        // User cancelled - keep Concierge enabled
-        this.showCancelConciergeDialog = false;
-        // The toggle is already reverted to true in the watcher
-        // Just ensure the flag is reset
-        this.isConfirmingConciergeCancel = false;
       },
 
       checkDisableAccount() {
