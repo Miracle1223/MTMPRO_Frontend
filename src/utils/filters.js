@@ -54,9 +54,9 @@ const isSelectedTS = function (v) {
   const { libraryOptions, selected } = v;
   if (
     (selected || selected === 0) &&
-    libraryOptions.find((option) => option.id === selected)
+    libraryOptions.find((option) => option.id == selected)
   ) {
-    const option = libraryOptions.find((option) => option.id === selected);
+    const option = libraryOptions.find((option) => option.id == selected);
     if (option.writeInContent) {
       return `
         <div>${option.value}:</br> ${option.writeInContent}</div>

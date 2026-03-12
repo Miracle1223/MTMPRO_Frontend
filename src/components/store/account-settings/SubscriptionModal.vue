@@ -739,10 +739,7 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              const locationPricing = this.getLocationPricingTier(
-                plan.metadata.locationPricing,
-                this.selectedLocations
-              );
+              const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
                 previewPayload.addons.multi_location_enabled = true;
@@ -1213,14 +1210,12 @@
           }
 
           if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
-            const locationPricing = this.getLocationPricingTier(
-              plan.metadata.locationPricing,
-              this.selectedLocations
-            );
+            const locationPricing = plan.metadata.locationPricing;
 
             if (locationPricing) {
               const locationPrice = this.formatAmount(locationPricing.amount);
-              total += parseInt(locationPrice);
+              // Per-location pricing: multiply by total locations
+              total += parseInt(locationPrice) * this.selectedLocations;
             }
           }
 
@@ -1298,10 +1293,7 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              const locationPricing = this.getLocationPricingTier(
-                plan.metadata.locationPricing,
-                this.selectedLocations
-              );
+              const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
                 subscriptionData.addons.multi_location_enabled = true;

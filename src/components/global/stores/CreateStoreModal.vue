@@ -370,6 +370,23 @@
                       step="1"
                       @keypress="preventDecimalInput"
                     ></v-text-field>
+
+                    <!-- Stripe Quantity Update Note -->
+                    <v-alert
+                      v-if="editing && form.isConcierge"
+                      type="info"
+                      outlined
+                      dense
+                      class="mt-2 mb-0"
+                    >
+                      <div class="text-body-2">
+                        <strong>Note:</strong>
+                        When updating user seats, locations, or add-ons, please
+                        ensure the changes are entered correctly, as they sync
+                        with your Stripe subscription. Any addition will
+                        automatically add charges to your Stripe subscription.
+                      </div>
+                    </v-alert>
                   </v-form>
                 </v-card-text>
               </v-card>
@@ -1020,56 +1037,6 @@
         } finally {
           this.crudStore = false;
         }
-      },
-
-      confirmCancelConcierge() {
-        // User confirmed - actually disable Concierge
-        this.showCancelConciergeDialog = false;
-        this.isConfirmingConciergeCancel = true;
-        this.form.isConcierge = false;
-        this.form.subscriptionId = '';
-
-        // Reset all Business features to false
-        this.form.isGalleryEnabled = false;
-        this.form.isLinkedEnabled = false;
-        this.form.isAltsEnabled = false;
-        this.form.isCalendarEnabled = false;
-        this.form.isLogicField = false;
-        this.form.isMfrLimited = false;
-        this.form.isMeasurementProfileEnabled = false;
-        this.form.hasAllStatuses = false;
-        this.form.isMeasurementBoundary = false;
-        this.form.isGarmentShortcutEnabled = false;
-
-        // Reset all Premium features to false
-        this.form.isReviewProcess = false;
-        this.form.isMasterMeasurementFormEnabled = false;
-        this.form.isCustomStatusEnabled = false;
-        this.form.isReplicateCustomerGarment = false;
-
-        // Turn off add-ons
-        this.form.isPOEnabled = false;
-        this.form.isMultiStoreEnabled = false;
-
-        // Reset users and locations to 1
-        this.form.permittedUsers = 1;
-        this.form.permittedLocations = 1;
-
-        this.$nextTick(() => {
-          if (this.$refs.form) {
-            this.$refs.form.resetValidation();
-          }
-          // Reset flag
-          this.isConfirmingConciergeCancel = false;
-        });
-      },
-
-      cancelConciergeCancel() {
-        // User cancelled - keep Concierge enabled
-        this.showCancelConciergeDialog = false;
-        // The toggle is already reverted to true in the watcher
-        // Just ensure the flag is reset
-        this.isConfirmingConciergeCancel = false;
       },
 
       checkDisableAccount() {
