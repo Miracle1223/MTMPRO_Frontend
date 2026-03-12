@@ -739,10 +739,7 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              const locationPricing = this.getLocationPricingTier(
-                plan.metadata.locationPricing,
-                this.selectedLocations
-              );
+              const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
                 previewPayload.addons.multi_location_enabled = true;
@@ -1180,19 +1177,6 @@
         animate();
       },
 
-      getLocationPricingTier(locationPricingArray, selectedLocations) {
-        if (!locationPricingArray || !Array.isArray(locationPricingArray)) {
-          return locationPricingArray; // return as-is if it's the old object format
-        }
-
-        // Only look for exact match
-        return locationPricingArray.find((pricing) => {
-          const locationsPerUnit =
-            parseInt(pricing.metadata?.locations_per_unit) || 1;
-          return locationsPerUnit === selectedLocations;
-        });
-      },
-
       calculatePlanTotal(plan) {
         const baseAmount = this.formatAmount(plan.totalAmount);
         let total = parseInt(baseAmount);
@@ -1213,14 +1197,12 @@
           }
 
           if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
-            const locationPricing = this.getLocationPricingTier(
-              plan.metadata.locationPricing,
-              this.selectedLocations
-            );
+            const locationPricing = plan.metadata.locationPricing;
 
             if (locationPricing) {
               const locationPrice = this.formatAmount(locationPricing.amount);
-              total += parseInt(locationPrice);
+              // Per-location pricing: multiply by total locations
+              total += parseInt(locationPrice) * this.selectedLocations;
             }
           }
 
@@ -1298,10 +1280,7 @@
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
-              const locationPricing = this.getLocationPricingTier(
-                plan.metadata.locationPricing,
-                this.selectedLocations
-              );
+              const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
                 subscriptionData.addons.multi_location_enabled = true;

@@ -370,6 +370,23 @@
                       step="1"
                       @keypress="preventDecimalInput"
                     ></v-text-field>
+
+                    <!-- Stripe Quantity Update Note -->
+                    <v-alert
+                      v-if="editing && form.isConcierge"
+                      type="info"
+                      outlined
+                      dense
+                      class="mt-2 mb-0"
+                    >
+                      <div class="text-body-2">
+                        <strong>Note:</strong>
+                        When updating user seats, locations, or add-ons, please
+                        ensure the changes are entered correctly, as they sync
+                        with your Stripe subscription. Any addition will
+                        automatically add charges to your Stripe subscription.
+                      </div>
+                    </v-alert>
                   </v-form>
                 </v-card-text>
               </v-card>
