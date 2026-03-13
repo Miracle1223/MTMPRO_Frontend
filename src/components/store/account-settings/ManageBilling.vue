@@ -55,7 +55,7 @@
                     <b>Paid Seats</b>
                   </v-list-item-content>
                   <v-list-item-content>
-                    {{ currentSubscription.entitlement?.paidSeats || 0 }}
+                    {{ permittedUsers }}
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
@@ -63,21 +63,15 @@
                     <b>Multi-Location</b>
                   </v-list-item-content>
                   <v-list-item-content>
-                    {{
-                      currentSubscription.entitlement?.multiLocationEnabled
-                        ? 'Enabled'
-                        : 'Disabled'
-                    }}
+                    {{ isMultiStoreEnabled ? 'Enabled' : 'Disabled' }}
                   </v-list-item-content>
                 </v-list-item>
-                <v-list-item
-                  v-if="currentSubscription.entitlement?.multiLocationEnabled"
-                >
+                <v-list-item v-if="isMultiStoreEnabled">
                   <v-list-item-content>
                     <b>Paid Locations</b>
                   </v-list-item-content>
                   <v-list-item-content>
-                    {{ currentSubscription.entitlement?.paidLocations || 0 }}
+                    {{ permittedLocations }}
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
@@ -831,35 +825,20 @@
         }
       },
       getFabricAddonStatus() {
-        if (
-          !this.currentSubscription ||
-          !this.currentSubscription.entitlement
-        ) {
+        // Check if Fabric PO is enabled in store
+        const isPOEnabled = this.store?.isPOEnabled || false;
+
+        if (!isPOEnabled) {
           return 'Disabled';
         }
 
-        const entitlement = this.currentSubscription.entitlement;
-        const metadata = this.currentSubscription.subscription?.metadata;
-
-        if (!entitlement.fabricAddonEnabled) {
-          return 'Disabled';
-        }
-
-        if (
-          entitlement.fabricAddonEnabled &&
-          metadata?.fabricAddonIncludedInPlan === 'true'
-        ) {
+        // If enabled, check if it's included with plan
+        const metadata = this.currentSubscription?.subscription?.metadata;
+        if (metadata?.fabricAddonIncludedInPlan === 'true') {
           return 'Included with plan';
         }
 
-        if (
-          entitlement.fabricAddonEnabled &&
-          metadata?.fabricAddonIncludedInPlan === 'false'
-        ) {
-          return 'Enabled';
-        }
-
-        return 'Disabled';
+        return 'Enabled';
       },
       handleAddPaymentCancel() {
         // Handle when user cancels adding payment method
