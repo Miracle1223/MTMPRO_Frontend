@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="dialog" persistent max-width="550">
-    <v-card style="min-height: 470px">
+    <v-card class="pa-1">
       <v-btn
         style="position: absolute; z-index: 1; top: 18px; right: 18px"
         icon
@@ -9,9 +9,14 @@
       >
         <v-icon size="19">mdi-close</v-icon>
       </v-btn>
-      <v-card-title>Add Timer</v-card-title>
+      <v-card-title class="pb-1">Add Timer</v-card-title>
 
-      <v-stepper v-model="formStep" vertical style="box-shadow: none">
+      <v-stepper
+        v-model="formStep"
+        vertical
+        style="box-shadow: none"
+        class="mb-0"
+      >
         <!-- Step 1: Scope Selection -->
         <v-stepper-step step="1" :complete="formStep > 1">
           Timer Scope
@@ -60,14 +65,27 @@
           Manufacturers & Garments
           <v-slide-x-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">
-              <span v-if="selectedManufacturer">
+              <div v-if="selectedManufacturer">
                 {{ selectedManufacturer.name }}
-              </span>
-              <span v-if="selectedGarmentTypeIds.length" class="ml-2">
-                ({{ selectedGarmentTypeIds.length }} garment{{
-                  selectedGarmentTypeIds.length !== 1 ? 's' : ''
-                }})
-              </span>
+              </div>
+              <div>
+                <div v-if="timerScope === 'all'">
+                  This timer will apply to
+                  <strong>all garments</strong>
+                  in this status.
+                </div>
+                <div v-else class="mt-1">
+                  <v-chip
+                    v-for="garmentId in selectedGarmentTypeIds"
+                    :key="garmentId"
+                    small
+                    label
+                    class="mr-1 mb-1"
+                  >
+                    {{ getGarmentTypeName(garmentId) }}
+                  </v-chip>
+                </div>
+              </div>
             </v-card-text>
           </v-slide-x-transition>
         </v-stepper-step>
@@ -75,32 +93,35 @@
           v-if="timerScope === 'specific'"
           step="2"
           class="pt-0"
+          :style="
+            formStep === 3 && timerScope === 'specific' ? 'height: 60px' : ''
+          "
         >
           <v-fade-transition>
             <v-sheet v-if="formStep === 2">
               <v-card-text class="pa-0">
-                Select manufacturer and garment types for this timer.
+                Select a manufacturer and garment types for this timer.
               </v-card-text>
 
               <!-- Manufacturer Selection -->
               <div class="mt-4">
-                <v-card-subtitle class="px-0">Manufacturer</v-card-subtitle>
                 <v-autocomplete
                   style="max-width: 100%"
                   :items="manufacturers"
                   item-text="name"
                   item-value="id"
-                  placeholder="Select manufacturer"
+                  placeholder="Manufacturer"
                   v-model="selectedManufacturerId"
                   outlined
                   hide-details
+                  :loading="loading && !selectedManufacturerId"
                   :disabled="loading"
+                  clearable
                 ></v-autocomplete>
               </div>
 
               <!-- Garment Types Selection (Multi-select with chips) -->
               <div class="mt-4">
-                <v-card-subtitle class="px-0">Garment Types</v-card-subtitle>
                 <div class="chip-autocomplete">
                   <v-autocomplete
                     style="max-width: 100%"
@@ -108,14 +129,16 @@
                     item-text="name"
                     item-value="id"
                     item-disabled="disabled"
-                    placeholder="Select garment types"
+                    placeholder="Garment Types"
                     v-model="selectedGarmentTypeIds"
                     outlined
                     hide-details
                     deletable-chips
                     chips
                     multiple
+                    :loading="selectedManufacturerId && loading"
                     :disabled="!selectedManufacturerId || loading"
+                    clearable
                   ></v-autocomplete>
                 </div>
               </div>
@@ -142,53 +165,19 @@
         </v-stepper-content>
 
         <!-- Step 3: Timer Duration -->
-        <v-stepper-step step="3">Confirm</v-stepper-step>
+        <v-stepper-step step="3">Duration</v-stepper-step>
         <v-stepper-content step="3" class="pt-0">
           <v-card-text class="pa-0">
-            <div v-if="timerScope === 'all'">
-              This timer will apply to
-              <strong>all garments</strong>
-              in this status.
-            </div>
-            <div v-else>
-              This timer will apply to:
-              <div class="mt-2">
-                <v-chip small label class="mr-1">
-                  {{
-                    selectedManufacturer
-                      ? selectedManufacturer.name
-                      : 'Select manufacturer'
-                  }}
-                </v-chip>
-                <div class="mt-2">
-                  <v-chip
-                    v-for="garmentId in selectedGarmentTypeIds"
-                    :key="garmentId"
-                    small
-                    label
-                    class="mr-1 mb-1"
-                  >
-                    {{ getGarmentTypeName(garmentId) }}
-                  </v-chip>
-                </div>
-              </div>
-            </div>
-
-            <!-- Timer Days Input -->
-            <div class="mt-6">
-              <v-card-subtitle class="px-0">
-                Timer Duration (Days)
-              </v-card-subtitle>
-              <v-text-field
-                v-model.number="timerDays"
-                type="number"
-                min="1"
-                placeholder="Enter number of days"
-                outlined
-                dense
-                hide-details
-              ></v-text-field>
-            </div>
+            <div>Timer Duration (Days)</div>
+            <v-text-field
+              v-model.number="timerDays"
+              type="number"
+              min="1"
+              placeholder="Enter number of days"
+              outlined
+              dense
+              hide-details
+            ></v-text-field>
           </v-card-text>
           <div class="mt-4 pb-3">
             <v-btn
@@ -476,5 +465,8 @@
 
   .chip-autocomplete ::v-deep .v-select__selections .v-chip {
     margin-bottom: 4px !important; /* avoid tight stacking */
+  }
+  .v-stepper--vertical::v-deep .v-stepper__step {
+    align-items: center;
   }
 </style>
