@@ -195,8 +195,8 @@
                     elevation="0"
                     class="subscription-btn"
                     @click="selectPlan(plan)"
-                    :disabled="isFreemiumPlan(plan) && currentPlan !== null"
                   >
+                    <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
                     Select Plan
                   </v-btn>
                   <v-btn
