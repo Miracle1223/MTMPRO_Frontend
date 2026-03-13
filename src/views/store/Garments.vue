@@ -3106,29 +3106,27 @@
       async getManufacturers() {
         const vm = this;
         try {
-          // OPTIMIZED: Use new /manufacturers/with-shows endpoint (50% fewer API calls, 2x faster)
-          // Returns manufacturers with shows and displayName in single call
-          const resp = await vm.$http.get(
-            `/manufacturers/with-shows/${this.storeId}`
-          );
+          const [resp, respShows] = await Promise.all([
+            vm.$http.get(`/manufacturers?storeId=${vm.storeId}`),
+            vm.$http.get(`/manufacturers/show/${vm.storeId}`),
+          ]);
 
-          if (!resp.data || !Array.isArray(resp.data)) {
-            throw new Error(
-              'Invalid response format from manufacturers endpoint'
+          resp.data.forEach((manu) => {
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
             );
-          }
+            manu.active = manuShow ? manuShow.isShow : true;
+            if (manu.displayName && manu.displayName.length) {
+              const match = manu.displayName.find(
+                (el) => el.storeId === vm.storeId
+              );
+              manu.showName = match?.displayName || manu.name;
+            } else {
+              manu.showName = manu.name;
+            }
+          });
 
-          // Filter and map in single pass
-          vm.manufacturers = resp.data
-            .filter((manu) => {
-              // Check if show settings exist and allow display
-              return !manu.shows || manu.shows.isShow !== false;
-            })
-            .map((manu) => ({
-              ...manu,
-              active: !manu.shows || manu.shows.isShow !== false,
-              showName: manu.displayName?.[0]?.displayName || manu.name,
-            }));
+          vm.manufacturers = resp.data.filter((manu) => manu.active);
         } catch (error) {
           console.error('Failed to load manufacturers:', error);
           const obj = {
