@@ -382,9 +382,9 @@
                       <div class="text-body-2">
                         <strong>Note:</strong>
                         When updating user seats, locations, or add-ons, please
-                        ensure the changes are entered correctly, as they sync
-                        with your Stripe subscription. Any addition will
-                        automatically add charges to your Stripe subscription.
+                        ensure the changes are entered correctly and synced with
+                        your Stripe subscription. Please be aware that any
+                        incorrect entries may affect your billing.
                       </div>
                     </v-alert>
                   </v-form>
