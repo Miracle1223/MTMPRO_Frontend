@@ -285,7 +285,7 @@
         <v-card-text class="pt-0 mb-8">
           <!-- Status Info Messages -->
           <v-card-text
-            v-if="form.isSystemDefined"
+            v-if="!isCustomStatusEnabled"
             class="upgrade-banner d-flex align-start mt-4 px-4 py-2 white--text"
           >
             <v-icon color="white" class="mr-1 mt-1">mdi-lock-outline</v-icon>
@@ -555,15 +555,7 @@
       };
     },
     computed: {
-      ...mapGetters([
-        'storeId',
-        'isAltsEnabled',
-        'isPOEnabled',
-        'isCalendarEnabled',
-        'isUseReviewProcess',
-        'isAutoUpdateFabricPO',
-        'isCustomStatusEnabled',
-      ]),
+      ...mapGetters(['storeId', 'isCustomStatusEnabled']),
       previewStatuses() {
         return this.statuses.filter((a) => a.isVisible == true) || [];
       },
