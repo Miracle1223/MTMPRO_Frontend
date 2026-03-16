@@ -67,9 +67,9 @@
                           v-if="selectedLibraryIds.includes(item.id)"
                           color="primary"
                         >
-                          mdi-radiobox-marked
+                          mdi-checkbox-marked
                         </v-icon>
-                        <v-icon v-else>mdi-radiobox-blank</v-icon>
+                        <v-icon v-else>mdi-checkbox-blank-outline</v-icon>
                       </v-list-item-action>
 
                       <v-list-item-content>
