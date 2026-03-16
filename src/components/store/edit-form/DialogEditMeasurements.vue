@@ -736,7 +736,6 @@
                       <v-btn-toggle
                         v-model="cf.activeSectionId"
                         class="ml-0 mr-2"
-                        :disabled="switchingSection"
                         color="section"
                         mandatory
                       >
@@ -1463,6 +1462,9 @@
   import ItemListChip from '@/components/form-builder/ItemListChip.vue';
   import EditTrimmingSelectField from './child-fields/SelectTrimming.vue';
 
+  let _sectionSaveTimer = null;
+  let _skipSectionApiCall = false;
+
   export default {
     name: 'EditMeasurementModal',
     mixins: [mixin, checkApp],
@@ -2066,6 +2068,7 @@
               return sections.find((el) => (id ? el.id === id : el.selected));
             };
             if (
+              !_skipSectionApiCall &&
               vm.curTemplate &&
               vm.curTemplate.id &&
               sections &&
@@ -3917,13 +3920,26 @@
           this.handleUpdateSelectedMeasurementSectionForMasterForm(cf, section);
           return;
         }
-        this.handleUpdateSelectedMeasurementSection(cf, section);
+        const curCfImmediate = this.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCfImmediate) {
+          _skipSectionApiCall = true;
+          this.$set(curCfImmediate, 'activeSectionId', section.id);
+          this.refreshRequired = !this.refreshRequired;
+          _skipSectionApiCall = false;
+        }
+        clearTimeout(_sectionSaveTimer);
+        _sectionSaveTimer = setTimeout(() => {
+          this.handleUpdateSelectedMeasurementSection(cf, section);
+        }, 1000);
       },
       async handleUpdateSelectedMeasurementSection(cf, section) {
         const vm = this;
-        if (vm.switchingSection) {
-          return false;
-        }
         vm.switchingSection = true;
         try {
           const measurementSectionId = cf.measurementSection.id;
@@ -3942,12 +3958,14 @@
           );
           if (curCf) {
             curCf.measurementSection = resp.data;
-            curCf.activeSectionId = section.id;
-            const obj = {
-              message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
-              color: 'success',
-            };
-            vm.$root.openSnackbar(obj);
+            // Only sync activeSectionId from API if user hasn't already moved to another tab
+            if (curCf.activeSectionId === section.id) {
+              const obj = {
+                message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
+                color: 'success',
+              };
+              vm.$root.openSnackbar(obj);
+            }
             vm.refreshRequired = !vm.refreshRequired;
             vm.$forceUpdate();
           }
