@@ -203,53 +203,56 @@
                   </v-chip>
 
                   <!-- Description + Timer -->
-                  <div class="flex-grow-1 ml-3">
-                    <div
-                      v-if="status.isSystemDefined"
-                      class="caption mr-1 d-flex align-center"
-                      style="
-                        white-space: normal;
-                        word-break: break-word;
-                        max-width: 300px;
-                      "
-                    >
-                      <v-icon
-                        size="16"
-                        color="warning"
-                        class="mr-1"
-                        style="flex-shrink: 0"
+                  <div class="flex-grow-1 d-flex">
+                    <div style="width: 126px" class="d-flex align-center">
+                      <div
+                        v-if="status.isSystemDefined"
+                        class="caption mr-1 d-flex align-center"
+                        style="
+                          white-space: normal;
+                          word-break: break-word;
+                          max-width: 300px;
+                        "
                       >
-                        mdi-lightning-bolt
-                      </v-icon>
-                      <span v-if="status.description">
-                        <!-- {{ status.description }} -->
-                      </span>
-                      <span>System Status</span>
+                        <v-icon
+                          size="16"
+                          color="warning"
+                          class="mr-1"
+                          style="flex-shrink: 0"
+                        >
+                          mdi-lightning-bolt
+                        </v-icon>
+                        <span v-if="status.description">
+                          <!-- {{ status.description }} -->
+                        </span>
+                        <span>System Status</span>
+                      </div>
                     </div>
                     <!-- Timers -->
-                    <div
-                      v-if="status.isGlobalTimer"
-                      class="caption d-flex align-center"
-                      style="margin-top: 2px"
-                    >
-                      <v-icon size="16" color="primary" class="mr-1">
-                        mdi-timer-outline
-                      </v-icon>
-                      <span>All Garments - {{ status.timer }} days</span>
+                    <div v-if="status.isGlobalTimer">
+                      <v-chip label color="grey lighten-5">
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
+                          mdi-timer-outline
+                        </v-icon>
+                        <span class="grey--text text--darken-1">
+                          <span>All Garments: {{ status.timer }} days</span>
+                        </span>
+                      </v-chip>
                     </div>
                     <div
                       v-else-if="status.timers && status.timers.length > 0"
-                      class="caption d-flex align-center mt-1"
-                      style="margin-top: 2px"
+                      class="d-flex align-center"
                     >
-                      <v-icon size="16" color="primary" class="mr-1">
-                        mdi-timer-outline
-                      </v-icon>
-                      <span>
-                        {{ status.timers.length }} timer{{
-                          status.timers.length !== 1 ? 's' : ''
-                        }}
-                      </span>
+                      <v-chip label color="grey lighten-5">
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
+                          mdi-timer-outline
+                        </v-icon>
+                        <span class="grey--text text--darken-1">
+                          {{ status.timers.length }} timer{{
+                            status.timers.length !== 1 ? 's' : ''
+                          }}
+                        </span>
+                      </v-chip>
                     </div>
                   </div>
 
@@ -285,7 +288,7 @@
         <v-card-text class="pt-0 mb-8">
           <!-- Status Info Messages -->
           <v-card-text
-            v-if="form.isSystemDefined"
+            v-if="!isCustomStatusEnabled"
             class="upgrade-banner d-flex align-start mt-4 px-4 py-2 white--text"
           >
             <v-icon color="white" class="mr-1 mt-1">mdi-lock-outline</v-icon>
@@ -293,7 +296,7 @@
             <div>Some features on this page require an upgraded account</div>
           </v-card-text>
 
-          <v-card flat :disabled="!isCustomStatusEnabled">
+          <v-card flat tile :disabled="!isCustomStatusEnabled">
             <v-card-text
               v-if="form.isSystemDefined"
               class="d-flex align-start notice-info notice-info-text mt-4 px-4 py-2"
@@ -305,16 +308,17 @@
             </v-card-text>
             <v-card-title class="px-0">Status Name</v-card-title>
             <!-- Name -->
-            <v-text-field
-              v-model="form.name"
-              required
-              hide-details
-              outlined
-              :disabled="form.isSystemDefined || !isCustomStatusEnabled"
-              @input="form.name = $event.trim()"
-              class="mb-4"
-              :autofocus="!editingStatus"
-            />
+            <div class="mb-4">
+              <v-text-field
+                v-model="form.name"
+                required
+                hide-details
+                outlined
+                :disabled="form.isSystemDefined || !isCustomStatusEnabled"
+                @input="form.name = $event.trim()"
+                :autofocus="!editingStatus"
+              />
+            </div>
           </v-card>
 
           <!-- Timer Section -->
@@ -327,9 +331,11 @@
             />
           </div>
           <!-- Display global timer message -->
-          <v-card v-if="form.isGlobalTimer" outlined class="mb-4 pa-3">
+          <v-card v-if="form.isGlobalTimer" class="mb-4 light-shadow">
             <v-list class="py-0 list-table">
-              <v-list-item class="d-flex align-center justify-space-between">
+              <v-list-item
+                class="d-flex align-center justify-space-between px-4"
+              >
                 <v-list-item-content>All Garment</v-list-item-content>
 
                 <v-list-item-content>{{ form.timer }} days</v-list-item-content>
@@ -360,14 +366,13 @@
           <!-- Display existing timers -->
           <v-card
             v-else-if="form.timers && form.timers.length > 0"
-            outlined
-            class="mb-4 py-2 px-4"
+            class="mb-4 py-2 light-shadow"
           >
             <v-list class="py-0 list-table">
               <v-list-item
                 v-for="(timer, index) in form.timers"
                 :key="`timer-${timer.id || index}`"
-                class="d-flex align-center justify-space-between"
+                class="d-flex align-center justify-space-between px-4"
               >
                 <v-list-item-content>
                   <div class="caption">
@@ -412,7 +417,7 @@
           </v-btn>
 
           <!-- Color -->
-          <v-card flat :disabled="!isCustomStatusEnabled">
+          <v-card flat tile :disabled="!isCustomStatusEnabled">
             <v-card-title class="px-0 mt-6">Status Color</v-card-title>
             <v-color-picker
               v-model="form.color"
@@ -555,15 +560,7 @@
       };
     },
     computed: {
-      ...mapGetters([
-        'storeId',
-        'isAltsEnabled',
-        'isPOEnabled',
-        'isCalendarEnabled',
-        'isUseReviewProcess',
-        'isAutoUpdateFabricPO',
-        'isCustomStatusEnabled',
-      ]),
+      ...mapGetters(['storeId', 'isCustomStatusEnabled']),
       previewStatuses() {
         return this.statuses.filter((a) => a.isVisible == true) || [];
       },
@@ -1092,7 +1089,7 @@
     .v-color-picker__dot {
       height: 26px;
       width: 100px;
-      border-radius: 6px;
+      border-radius: 6px !important;
       position: relative;
       &::after {
         content: 'Example';

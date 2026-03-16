@@ -195,8 +195,8 @@
                     elevation="0"
                     class="subscription-btn"
                     @click="selectPlan(plan)"
-                    :disabled="isFreemiumPlan(plan) && currentPlan !== null"
                   >
+                    <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
                     Select Plan
                   </v-btn>
                   <v-btn
@@ -674,17 +674,10 @@
       },
 
       initializeSliders() {
-        // Set sliders based on current subscription or store permitted values
-        if (this.currentSubscription && this.currentSubscription.entitlement) {
-          const entitlement = this.currentSubscription.entitlement;
-          this.selectedUsers = entitlement.paidSeats || 1;
-          this.selectedLocations = entitlement.paidLocations || 1;
-        } else {
-          // No subscription - use store permitted values or default to 1
-          const store = this.$store.getters.store;
-          this.selectedUsers = store?.permittedUsers || 1;
-          this.selectedLocations = store?.permittedLocations || 1;
-        }
+        // Set sliders based on store permitted values
+        const store = this.$store.getters.store;
+        this.selectedUsers = store?.permittedUsers || 1;
+        this.selectedLocations = store?.permittedLocations || 1;
 
         // Store initial values to compare against later
         this.initialUsers = this.selectedUsers;
@@ -1019,6 +1012,8 @@
       },
 
       initializePlanConfigs() {
+        const store = this.$store.getters.store;
+
         this.subscriptionPlans.forEach((plan) => {
           if (plan.metadata) {
             let config = {
@@ -1028,16 +1023,10 @@
               fabricAddonEnabled: plan.metadata.fabric_addon === 'true',
             };
 
-            if (
-              this.isCurrentPlan(plan.id) &&
-              this.currentSubscription &&
-              this.currentSubscription.entitlement
-            ) {
-              const entitlement = this.currentSubscription.entitlement;
-              config.multiLocationEnabled =
-                entitlement.multiLocationEnabled || false;
-              config.fabricAddonEnabled =
-                entitlement.fabricAddonEnabled || false;
+            // For current plan, use store values instead of subscription entitlement
+            if (this.isCurrentPlan(plan.id)) {
+              config.multiLocationEnabled = store?.isMultiStoreEnabled || false;
+              config.fabricAddonEnabled = store?.isPOEnabled || false;
             }
 
             this.$set(this.planConfigs, plan.id, config);
