@@ -1049,7 +1049,7 @@
         localStorage.removeItem('justUpdated');
         this.showCongrats = true;
         this.displayCountdown = 100;
-        const duration = 8000;
+        const duration = 6000;
         const start = performance.now();
         const tick = (now) => {
           const elapsed = now - start;
