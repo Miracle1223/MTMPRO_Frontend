@@ -78,6 +78,31 @@
         >
           Add Managed Forms
         </v-btn>
+
+        <!-- Trimming Libraries — shown only when managed forms exist -->
+        <div v-if="portalForms.length">
+          <v-card-title class="px-0 pt-8 pb-2">Trimming Libraries</v-card-title>
+          <v-data-table
+            :headers="trimmingHeaders"
+            :items="trimmingLibraries"
+            hide-default-footer
+            :items-per-page="-1"
+            no-data-text="No trimming libraries found."
+            style="max-width: 650px"
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <div v-if="canEditTrimmingLibraries" class="d-flex justify-end">
+                <v-btn icon small @click="editTrimmingLibrary(item)">
+                  <v-icon size="18">mdi-pencil</v-icon>
+                </v-btn>
+                <v-btn icon small @click="confirmDeleteLibrary(item)">
+                  <v-icon size="18" color="error">mdi-delete</v-icon>
+                </v-btn>
+              </div>
+            </template>
+          </v-data-table>
+        </div>
+
         <AddPortalFormModal
           @continue="addForm"
           @added="fetchPortalForms"
@@ -95,6 +120,30 @@
           @closed="handleClose"
           ref="mt"
         />
+        <DialogEditManageForm
+          ref="trimmingWarningModal"
+          @edit-form="openTrimmingLibraryModal"
+        />
+        <TrimmingLibraryModal
+          ref="trimmingLibraryModal"
+          @libraryUpdated="fetchTrimmingLibraries"
+        />
+
+        <!-- Delete confirmation dialog -->
+        <v-dialog v-model="deleteDialog" max-width="400" persistent>
+          <v-card>
+            <v-card-title>Delete Trimming Library</v-card-title>
+            <v-card-text>
+              Are you sure you want to delete
+              <strong>{{ itemToDelete && itemToDelete.name }}</strong>
+              ?
+            </v-card-text>
+            <v-card-actions class="justify-end">
+              <v-btn text @click="deleteDialog = false">Cancel</v-btn>
+              <v-btn color="error" @click="deleteTrimmingLibrary">Delete</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </v-card-text>
     </v-card>
   </div>
@@ -106,6 +155,7 @@
   import FileSaver from 'file-saver';
   import DialogEditManageForm from '../status/DialogEditManageForm.vue';
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
+  import TrimmingLibraryModal from '@/components/store/admin-settings/manufacturer-options/TrimmingLibraryModal.vue';
 
   export default {
     name: 'ManageOrderForms',
@@ -113,6 +163,7 @@
       AddPortalFormModal,
       DialogEditManageForm,
       ManageTemplate,
+      TrimmingLibraryModal,
     },
     data() {
       return {
@@ -132,24 +183,36 @@
             width: 'auto',
           },
         ],
+        trimmingHeaders: [
+          { text: 'Name', value: 'name', sortable: false },
+          { text: '', value: 'action', sortable: false, align: 'end' },
+        ],
         garments: [],
         managedForms: [],
         portalForms: [],
+        trimmingLibraries: [],
         btnloader: null,
         manufacturer: null,
         garmentType: null,
         curEditForm: null,
         manufacturers: [],
+        deleteDialog: false,
+        itemToDelete: null,
+        pendingEditLibrary: null,
       };
     },
 
     computed: {
       ...mapGetters(['portalId']),
+      canEditTrimmingLibraries() {
+        return this.portalForms.some((f) => f.isEditManagedForm);
+      },
     },
     async mounted() {
       await this.getManufacturers();
       await this.fetchManagedForms();
       await this.fetchPortalForms();
+      await this.fetchTrimmingLibraries();
     },
     methods: {
       async fetchManagedForms() {
@@ -192,6 +255,53 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchTrimmingLibraries() {
+        const vm = this;
+        if (!vm.manufacturers.length) return;
+        try {
+          const results = await Promise.all(
+            vm.manufacturers.map((m) =>
+              vm.$http.post('/trimming-library/all', { manufacturerId: m.id })
+            )
+          );
+          vm.trimmingLibraries = results
+            .flatMap((r) => r.data)
+            .sort((a, b) => a.name.localeCompare(b.name));
+        } catch (error) {
+          vm.$root.openSnackbar({
+            message:
+              error.response?.statusText || 'Error loading trimming libraries',
+            color: 'error',
+          });
+        }
+      },
+      editTrimmingLibrary(item) {
+        this.pendingEditLibrary = item;
+        this.$refs.trimmingWarningModal.open();
+      },
+      openTrimmingLibraryModal() {
+        this.$refs.trimmingLibraryModal.open(this.pendingEditLibrary);
+        this.pendingEditLibrary = null;
+      },
+      confirmDeleteLibrary(item) {
+        this.itemToDelete = item;
+        this.deleteDialog = true;
+      },
+      async deleteTrimmingLibrary() {
+        const vm = this;
+        try {
+          await vm.$http.delete(`/trimming-library/${vm.itemToDelete.id}`);
+          vm.deleteDialog = false;
+          vm.itemToDelete = null;
+          await vm.fetchTrimmingLibraries();
+        } catch (error) {
+          vm.$root.openSnackbar({
+            message:
+              error.response?.statusText || 'Error deleting trimming library',
+            color: 'error',
+          });
         }
       },
       async downloadForm(item) {
