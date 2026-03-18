@@ -364,12 +364,7 @@
 <script>
   export default {
     name: 'SubscriptionModal',
-    props: {
-      selectedPlan: {
-        type: Object,
-        default: null,
-      },
-    },
+    props: {},
     data() {
       return {
         // ----------------------------------------------------
@@ -444,8 +439,8 @@
     },
     computed: {
       currentPlan() {
-        if (this.selectedPlan && this.selectedPlan.subscription) {
-          const planId = this.selectedPlan.subscription.metadata?.planId;
+        if (this.currentSubscription && this.currentSubscription.subscription) {
+          const planId = this.currentSubscription.subscription.metadata?.planId;
           return planId ? parseInt(planId) : null;
         }
         return null;
@@ -503,8 +498,9 @@
         );
         if (!currentPlanObj) return false;
 
-        const isFreemium = this.isFreemiumPlan(currentPlanObj);
-        return (this.hasSliderChanges || this.hasAddonChanges) && !isFreemium;
+        if (this.isFreemiumPlan(currentPlanObj)) return false;
+
+        return this.hasSliderChanges || this.hasAddonChanges;
       },
 
       isCurrentPlanFreemium() {
@@ -581,15 +577,6 @@
         handler(newPlans) {
           if (newPlans && newPlans.length > 0) {
             this.initializePlanConfigs();
-          }
-        },
-        immediate: true,
-        deep: true,
-      },
-      selectedPlan: {
-        handler(newPlan) {
-          if (newPlan) {
-            this.currentSubscription = newPlan;
           }
         },
         immediate: true,

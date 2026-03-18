@@ -523,7 +523,6 @@
     <!-- Subscription Modal -->
     <subscription-modal
       ref="subscriptionModal"
-      :selected-plan="currentSubscription"
       @subscriptionChanged="handleSubscriptionChanged"
     />
 
