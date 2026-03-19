@@ -206,6 +206,15 @@
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
+              <!-- display icon if billing condition -->
+              <v-icon
+                v-if="billingWarning"
+                class="ml-1 billing-warning"
+                color="error"
+                size="18"
+              >
+                mdi-alert-circle
+              </v-icon>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
@@ -873,6 +882,7 @@
       InternationlUserSettings,
     },
     data: () => ({
+      billingWarning: true, //placeholder
       showCongrats: false,
       displayCountdown: 100,
       congratsTimer: null,
@@ -1569,6 +1579,12 @@
       position: absolute;
       left: 12px;
       top: 10px;
+    }
+    .billing-warning,
+    .theme--dark.v-list-item.v-list-item--active .v-icon.billing-warning {
+      color: var(--v-error-lighten2) !important;
+      opacity: 1 !important;
+      margin-top: 2px;
     }
 
     .v-list-item__title {
