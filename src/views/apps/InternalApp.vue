@@ -143,7 +143,7 @@
                 ($auth.isGlobalAdmin && storeId)
               "
               class="px-2"
-              :to="'/help'"
+              :to="'/tutorial-sales'"
               link
             >
               <v-list-item-icon>
