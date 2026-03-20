@@ -38,7 +38,7 @@
                 v-if="!isCurrentPlanConcierge"
                 v-model="selectedLocations"
                 :min="1"
-                :max="4"
+                :max="11"
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
@@ -484,7 +484,7 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedLocations >= 4 || this.selectedUsers >= 11;
+        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
       },
 
       hasSliderChanges() {
