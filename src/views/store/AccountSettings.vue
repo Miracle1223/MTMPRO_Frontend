@@ -190,6 +190,10 @@
       this.fetchCurrentSubscription();
       this.fetchUsers();
       this.fetchLocations();
+      this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
+    },
+    beforeDestroy() {
+      this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     computed: {
       ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),

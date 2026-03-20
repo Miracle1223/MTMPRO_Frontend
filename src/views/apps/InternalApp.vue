@@ -1057,6 +1057,7 @@
       }
       this.initializePusher(this.$auth.user.sub);
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
+      this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
@@ -1110,6 +1111,7 @@
         cancelAnimationFrame(this.congratsTimer);
         this.congratsTimer = null;
       }
+      this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     methods: {
       ...mapActions([

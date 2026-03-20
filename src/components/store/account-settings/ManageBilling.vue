@@ -877,6 +877,7 @@
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
+        this.$root.$emit('subscription-updated');
       },
       async fetchCurrentSubscription() {
         const vm = this;
