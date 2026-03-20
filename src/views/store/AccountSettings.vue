@@ -10,22 +10,18 @@
 
             <div>
               <!-- condition - no subscription -->
-              <div>
-                Your account currently does not have a selected subcription.
+              <div v-if="showNoSubscriptionWarning">
+                Your account currently does not have a selected subscription.
                 Please select a subscription to prevent interruption to your
                 MTMPRO account.
               </div>
               <!-- condition - paid seats more than users -->
-              <div>
-                You currently have X paid seats, but only Y users. Please assign
-                Z additional users to the paid seats, or remove the paid seats
-                from your subscription in the billing screen.
+              <div v-if="showSeatsMismatchWarning">
+                {{ seatsMismatchMessage }}
               </div>
               <!-- condition - paid locations more than assigned -->
-              <div>
-                You currently have X paid locations, and only Y locations
-                assigned. Please assign Z additional location, or remove the
-                paid locations from the billing screen.
+              <div v-if="showLocationsMismatchWarning">
+                {{ locationsMismatchMessage }}
               </div>
             </div>
           </div>
@@ -139,6 +135,14 @@
   import ManageBilling from '@/components/store/account-settings/ManageBilling';
   import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
   import ImportCustomers from '@/components/store/admin-settings/import-customers/ImportCustomers.vue';
+  import { mapGetters } from 'vuex';
+  import {
+    hasNoSubscription,
+    hasPaidSeatsMismatch,
+    hasPaidLocationsMismatch,
+    getSeatsMismatchMessage,
+    getLocationsMismatchMessage,
+  } from '@/utils/subscriptionUtils';
 
   export default {
     name: 'AdminSettings',
@@ -153,7 +157,10 @@
     data() {
       return {
         loading: false,
-        billingWarning: true, //placeholder
+        currentSubscription: null,
+        subscriptionLoading: false,
+        users: [],
+        locations: [],
         // Menu Data Array for v-for loop
         menuItems: [
           { title: 'General', value: 'general', icon: 'mdi-cog' },
@@ -177,7 +184,66 @@
         ],
       };
     },
+    mounted() {
+      this.fetchCurrentSubscription();
+      this.fetchUsers();
+      this.fetchLocations();
+    },
     computed: {
+      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+
+      permittedUsers() {
+        return this.store?.permittedUsers || 0;
+      },
+      permittedLocations() {
+        return this.store?.permittedLocations || 0;
+      },
+      userCount() {
+        return this.users.length;
+      },
+      locationCount() {
+        return this.locations.length;
+      },
+
+      // Warning conditions
+      showNoSubscriptionWarning() {
+        return (
+          !this.subscriptionLoading &&
+          hasNoSubscription(this.currentSubscription)
+        );
+      },
+      showSeatsMismatchWarning() {
+        return (
+          !this.subscriptionLoading &&
+          !hasNoSubscription(this.currentSubscription) &&
+          hasPaidSeatsMismatch(this.permittedUsers, this.userCount)
+        );
+      },
+      showLocationsMismatchWarning() {
+        return (
+          !this.subscriptionLoading &&
+          !hasNoSubscription(this.currentSubscription) &&
+          this.isMultiStoreEnabled &&
+          hasPaidLocationsMismatch(this.permittedLocations, this.locationCount)
+        );
+      },
+      billingWarning() {
+        return (
+          this.showNoSubscriptionWarning ||
+          this.showSeatsMismatchWarning ||
+          this.showLocationsMismatchWarning
+        );
+      },
+      seatsMismatchMessage() {
+        return getSeatsMismatchMessage(this.permittedUsers, this.userCount);
+      },
+      locationsMismatchMessage() {
+        return getLocationsMismatchMessage(
+          this.permittedLocations,
+          this.locationCount
+        );
+      },
+
       // selectedItem handles the active menu state and synchronization with the route query 'tab'
       selectedItem: {
         set(val) {
@@ -196,6 +262,46 @@
       // Method to update the selected item and trigger the route change via the computed setter
       updateSelectedItem(tabValue) {
         this.selectedItem = tabValue;
+      },
+
+      async fetchCurrentSubscription() {
+        this.subscriptionLoading = true;
+        try {
+          const resp = await this.$http.get(
+            `/stripe/subscriptions/${this.storeId}`
+          );
+          if (resp.data && resp.data.success === false) {
+            this.currentSubscription = null;
+            return;
+          }
+          if (resp.data && resp.data.data) {
+            this.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+        } finally {
+          this.subscriptionLoading = false;
+        }
+      },
+
+      async fetchUsers() {
+        try {
+          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+          this.users = Array.isArray(resp.data) ? resp.data : [];
+        } catch (error) {
+          console.error('Error fetching users:', error);
+        }
+      },
+
+      async fetchLocations() {
+        try {
+          const resp = await this.$http.get(
+            `/stores/store-location/${this.storeId}`
+          );
+          this.locations = Array.isArray(resp.data) ? resp.data : [];
+        } catch (error) {
+          console.error('Error fetching locations:', error);
+        }
       },
     },
   };
