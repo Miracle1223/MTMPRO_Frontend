@@ -78,7 +78,9 @@
                       New
                     </v-chip>
                     <v-icon
-                      v-if="item.title == 'Billing' && billingWarning"
+                      v-if="
+                        item.title == 'Billing' && showNoSubscriptionWarning
+                      "
                       class="ml-1"
                       color="error"
                       size="18"

@@ -853,6 +853,7 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+  import { hasNoSubscription } from '@/utils/subscriptionUtils';
 
   // import FastClick from "fastclick";
 
@@ -882,7 +883,8 @@
       InternationlUserSettings,
     },
     data: () => ({
-      billingWarning: true, //placeholder
+      currentSubscription: null,
+      subscriptionLoading: false,
       showCongrats: false,
       displayCountdown: 100,
       congratsTimer: null,
@@ -1048,6 +1050,7 @@
       await this.getUserOption();
       if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
         await this.fetchStore();
+        await this.fetchCurrentSubscription();
         await this.getStoreNotifications();
         await this.getPinnedOrders(this.$auth.user.sub);
         await this.fetchExpectedGarments();
@@ -1450,6 +1453,29 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchCurrentSubscription() {
+        if (!this.storeId) {
+          this.currentSubscription = null;
+          return;
+        }
+        this.subscriptionLoading = true;
+        try {
+          const resp = await this.$http.get(
+            `/stripe/subscriptions/${this.storeId}`
+          );
+          if (resp.data && resp.data.success === false) {
+            this.currentSubscription = null;
+            return;
+          }
+          if (resp.data && resp.data.data) {
+            this.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+        } finally {
+          this.subscriptionLoading = false;
+        }
+      },
     },
     computed: {
       ...mapGetters({
@@ -1494,6 +1520,13 @@
         }
 
         return links;
+      },
+      billingWarning() {
+        return (
+          !this.subscriptionLoading &&
+          this.storeId &&
+          hasNoSubscription(this.currentSubscription)
+        );
       },
       setDrawer() {
         const vm = this;
@@ -1548,8 +1581,10 @@
         if (v == null) {
           this.setStore(null);
           this.setNotifications([]);
+          this.currentSubscription = null;
         } else {
           await this.fetchStore();
+          this.fetchCurrentSubscription();
           this.getStoreNotifications();
           this.getPinnedOrders(this.$auth.user.sub);
           this.fetchExpectedGarments();
