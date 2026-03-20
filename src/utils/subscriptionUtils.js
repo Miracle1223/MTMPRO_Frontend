@@ -18,7 +18,7 @@ export const hasNoSubscription = (currentSubscription) => {
  * @returns {boolean} True if users exceed permitted seats
  */
 export const hasPaidSeatsMismatch = (permittedUsers, userCount) => {
-  return userCount > (permittedUsers || 0);
+  return permittedUsers > (userCount || 0);
 };
 
 /**
@@ -28,7 +28,7 @@ export const hasPaidSeatsMismatch = (permittedUsers, userCount) => {
  * @returns {boolean} True if locations exceed permitted
  */
 export const hasPaidLocationsMismatch = (permittedLocations, locationCount) => {
-  return locationCount > (permittedLocations || 0);
+  return permittedLocations > (locationCount || 0);
 };
 
 /**
@@ -38,10 +38,10 @@ export const hasPaidLocationsMismatch = (permittedLocations, locationCount) => {
  * @returns {string} Warning message with actual values
  */
 export const getSeatsMismatchMessage = (permittedUsers, userCount) => {
-  const diff = userCount - (permittedUsers || 0);
+  const diff = permittedUsers - (userCount || 0);
   return `You currently have ${
     permittedUsers || 0
-  } paid seats, but ${userCount} users. Please remove ${diff} user(s), or add more paid seats from the billing screen.`;
+  } paid seats, but ${userCount} users. Please decrease ${diff} user(s), or add more paid seats from the billing screen.`;
 };
 
 /**
@@ -54,7 +54,7 @@ export const getLocationsMismatchMessage = (
   permittedLocations,
   locationCount
 ) => {
-  const diff = locationCount - (permittedLocations || 0);
+  const diff = permittedLocations - (locationCount || 0);
   return `You currently have ${
     permittedLocations || 0
   } paid locations, but ${locationCount} locations assigned. Please remove ${diff} location(s), or add more paid locations from the billing screen.`;
