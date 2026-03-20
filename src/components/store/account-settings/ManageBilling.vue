@@ -727,6 +727,7 @@
           freemium: 'Free',
           business: 'Business',
           premier: 'Premier',
+          concierge: 'Concierge',
         };
 
         // Check subscription.planType first (preferred method)

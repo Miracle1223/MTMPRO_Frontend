@@ -38,7 +38,7 @@
                 v-if="!isCurrentPlanConcierge"
                 v-model="selectedLocations"
                 :min="1"
-                :max="4"
+                :max="11"
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
@@ -335,6 +335,33 @@
                 Any upgrades are applied through the billing cycle
               </li>
             </ul>
+
+            <v-alert
+              v-if="customerAddonIndicator && customerAddonIndicator.show"
+              type="info"
+              outlined
+              dense
+              class="mt-4 mb-0"
+            >
+              <div>
+                Your active customers have increased to
+                <strong>{{ customerAddonIndicator.activeCustomers }}</strong>
+                . For every
+                {{ customerAddonIndicator.customersPerUnit }}
+                customers beyond the included
+                {{ customerAddonIndicator.includedCustomers }}, an additional
+                ${{
+                  formatAmount(customerAddonIndicator.addonCharge.unitAmount)
+                }}
+                is charged. Based on your current count,
+                <strong>
+                  ${{
+                    formatAmount(customerAddonIndicator.addonCharge.totalAmount)
+                  }}
+                </strong>
+                is added to your prorated charge.
+              </div>
+            </v-alert>
           </div>
         </v-card-text>
         <v-card-actions class="pa-4">
@@ -434,6 +461,7 @@
         selectedPlanForUpgrade: null,
         showConfirmationModal: false,
         previewData: null,
+        customerAddonIndicator: null,
         previewLoading: false,
       };
     },
@@ -457,7 +485,7 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedLocations >= 4 || this.selectedUsers >= 11;
+        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
       },
 
       hasSliderChanges() {
@@ -763,6 +791,8 @@
 
           if (resp.data && resp.data.data) {
             vm.previewData = resp.data.data.confirmationValues;
+            vm.customerAddonIndicator =
+              resp.data.data.activeCustomerAddonIndicator || null;
 
             const data = resp.data.data;
             let validationErrors = [];
@@ -912,6 +942,7 @@
       closeConfirmationModal() {
         this.showConfirmationModal = false;
         this.previewData = null;
+        this.customerAddonIndicator = null;
       },
 
       async confirmUpgrade() {
