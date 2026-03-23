@@ -206,6 +206,15 @@
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
+              <!-- display icon if billing condition -->
+              <v-icon
+                v-if="billingWarning"
+                class="ml-1 billing-warning"
+                color="error"
+                size="18"
+              >
+                mdi-alert-circle
+              </v-icon>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
@@ -844,6 +853,7 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+  import { hasNoSubscription } from '@/utils/subscriptionUtils';
 
   // import FastClick from "fastclick";
 
@@ -873,6 +883,8 @@
       InternationlUserSettings,
     },
     data: () => ({
+      currentSubscription: null,
+      subscriptionLoading: false,
       showCongrats: false,
       displayCountdown: 100,
       congratsTimer: null,
@@ -1038,12 +1050,14 @@
       await this.getUserOption();
       if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
         await this.fetchStore();
+        await this.fetchCurrentSubscription();
         await this.getStoreNotifications();
         await this.getPinnedOrders(this.$auth.user.sub);
         await this.fetchExpectedGarments();
       }
       this.initializePusher(this.$auth.user.sub);
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
+      this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
@@ -1097,6 +1111,7 @@
         cancelAnimationFrame(this.congratsTimer);
         this.congratsTimer = null;
       }
+      this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     methods: {
       ...mapActions([
@@ -1440,6 +1455,29 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchCurrentSubscription() {
+        if (!this.storeId) {
+          this.currentSubscription = null;
+          return;
+        }
+        this.subscriptionLoading = true;
+        try {
+          const resp = await this.$http.get(
+            `/stripe/subscriptions/${this.storeId}`
+          );
+          if (resp.data && resp.data.success === false) {
+            this.currentSubscription = null;
+            return;
+          }
+          if (resp.data && resp.data.data) {
+            this.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+        } finally {
+          this.subscriptionLoading = false;
+        }
+      },
     },
     computed: {
       ...mapGetters({
@@ -1484,6 +1522,13 @@
         }
 
         return links;
+      },
+      billingWarning() {
+        return (
+          !this.subscriptionLoading &&
+          this.storeId &&
+          hasNoSubscription(this.currentSubscription)
+        );
       },
       setDrawer() {
         const vm = this;
@@ -1538,8 +1583,10 @@
         if (v == null) {
           this.setStore(null);
           this.setNotifications([]);
+          this.currentSubscription = null;
         } else {
           await this.fetchStore();
+          this.fetchCurrentSubscription();
           this.getStoreNotifications();
           this.getPinnedOrders(this.$auth.user.sub);
           this.fetchExpectedGarments();
@@ -1569,6 +1616,12 @@
       position: absolute;
       left: 12px;
       top: 10px;
+    }
+    .billing-warning,
+    .theme--dark.v-list-item.v-list-item--active .v-icon.billing-warning {
+      color: var(--v-error-lighten2) !important;
+      opacity: 1 !important;
+      margin-top: 2px;
     }
 
     .v-list-item__title {
