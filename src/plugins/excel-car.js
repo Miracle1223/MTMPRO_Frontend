@@ -405,6 +405,13 @@ export class CarExcelGenerator {
     } finally {
       vm.loading = false;
     }
+    console.log('[ExcelCar] fetchGarmentCards completed:', {
+      garment: vm.garment,
+      customer: vm.customer,
+      store: vm.store,
+      lockedData: vm.lockedData,
+      manufacturerData: vm.manufacturerData,
+    });
   }
 
   async getTrimmingLibraries() {
@@ -833,19 +840,45 @@ export class CarExcelGenerator {
   // ============================================================================
 
   getLockedValue(fieldName) {
-    const field = this.lockedData?.find((f) =>
-      f.name?.toLowerCase().includes(fieldName.toLowerCase())
+    console.log(
+      `[ExcelCar] getLockedValue called with fieldName: ${fieldName}, lockedData:`,
+      this.lockedData
     );
-    return field?.value || '';
+    const field = this.lockedData?.find(
+      (f) => f.name?.toLowerCase() == fieldName.toLowerCase()
+    );
+    return field || null;
   }
 
-  getMeasurementValue(fieldName) {
+  getStyleValue(fieldName, garmentType, isWriteInContent = false) {
+    const field = this.lockedData?.find(
+      (f) =>
+        f.type == 'DESIGN_OPTION' &&
+        f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
+        f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
+    );
+    if (field) {
+      if (field.inputType == 'SINGLE_SELECT') {
+        if (isWriteInContent) {
+          return field.value.split('->')[1] || '';
+        }
+      }
+      return field.value.split('->')[0] || '';
+    }
+    return '';
+  }
+
+  getMeasurementValue(fieldName, garmentType) {
     const field = this.lockedData?.find(
       (f) =>
         f.type === 'MEASUREMENT' &&
-        f.name?.toLowerCase().includes(fieldName.toLowerCase())
+        f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
+        f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
     );
-    return field?.value || '';
+    if (field) {
+      return field.value || '';
+    }
+    return '';
   }
 
   mapGarmentFlags() {
@@ -857,19 +890,77 @@ export class CarExcelGenerator {
     return {
       HasJacket:
         garmentType.includes('jacket') ||
-        garmentType.includes('suit') ||
         garmentType.includes('blazer') ||
+        (garmentType.includes('suit') && !compositeType.length) ||
         compositeType.some((t) => t.name?.toLowerCase().includes('jacket')),
       HasTrousers:
         garmentType.includes('trouser') ||
         garmentType.includes('pant') ||
-        garmentType.includes('suit') ||
+        (garmentType.includes('suit') && !compositeType.length) ||
         compositeType.some((t) => t.name?.toLowerCase().includes('trouser')),
       HasVest:
         garmentType.includes('vest') ||
         garmentType.includes('waistcoat') ||
+        (garmentType.includes('suit') && !compositeType.length) ||
         compositeType.some((t) => t.name?.toLowerCase().includes('vest')),
     };
+  }
+
+  unmergeMergedCellsInRanges(sheet, ranges = []) {
+    if (!sheet || !sheet._merges) return;
+
+    let mergeRanges = [];
+    if (sheet._merges instanceof Map) {
+      mergeRanges = Array.from(sheet._merges.keys());
+    } else if (typeof sheet._merges === 'object') {
+      mergeRanges = Object.keys(sheet._merges);
+    }
+
+    mergeRanges.forEach((mergeRange) => {
+      if (!mergeRange) return;
+
+      const [startCell, endCell] = mergeRange.split(':');
+      const startRow = parseInt(startCell.match(/\d+/)?.[0], 10);
+      const endRow = endCell
+        ? parseInt(endCell.match(/\d+/)?.[0], 10)
+        : startRow;
+
+      const shouldUnmerge = ranges.some(
+        (range) => range.startRow <= endRow && range.endRow >= startRow
+      );
+
+      if (shouldUnmerge) {
+        sheet.unMergeCells(mergeRange);
+      }
+    });
+  }
+
+  clearCellsInRange(sheet, startRow, endRow) {
+    const columnCount = sheet.columnCount || 0;
+    for (let rowIndex = startRow; rowIndex <= endRow; rowIndex++) {
+      const row = sheet.getRow(rowIndex);
+      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.value = null;
+        cell.style = {};
+        cell.font = undefined;
+        cell.fill = undefined;
+        cell.border = undefined;
+        cell.alignment = undefined;
+        cell.numFmt = undefined;
+      });
+      // Also clear any empty indexes that might be outside row.eachCell scope
+      for (let colIndex = 1; colIndex <= columnCount; colIndex++) {
+        const cell = row.getCell(colIndex);
+        if (!cell.value && !cell.style) continue;
+        cell.value = null;
+        cell.style = {};
+        cell.font = undefined;
+        cell.fill = undefined;
+        cell.border = undefined;
+        cell.alignment = undefined;
+        cell.numFmt = undefined;
+      }
+    }
   }
 
   // ============================================================================
@@ -878,237 +969,26 @@ export class CarExcelGenerator {
 
   async generateExcel(byteMode = false) {
     try {
-      const workbook = new ExcelJS.Workbook();
-      const sheet = workbook.addWorksheet('Garment Report');
-      sheet.showGridLines = false;
-      sheet.properties.defaultRowHeight = 20;
-
-      // ========================================================================
-      // SET WHITE BACKGROUND FOR ALL CELLS
-      // ========================================================================
-      const whiteFill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FFFFFFFF' },
-      };
-      for (let row = 1; row <= 85; row++) {
-        for (let col = 1; col <= 25; col++) {
-          const cell = sheet.getCell(row, col);
-          cell.fill = whiteFill;
-        }
-      }
-
-      // ========================================================================
-      // SET ALL COLUMN WIDTHS TO 13
-      // ========================================================================
-      for (let col = 1; col <= 25; col++) {
-        sheet.getColumn(col).width = 13;
-      }
-
-      // ========================================================================
-      // HELPER FUNCTIONS
-      // ========================================================================
-      const addCardTitle = (title, row, startCol, mergeCount) => {
-        if (mergeCount > 1) {
-          sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
-        }
-        const cell = sheet.getCell(row, startCol);
-        cell.value = title;
-        this.setCardTitleCell(cell);
-      };
-
-      const addKeyValue = (key, value, row, keyCol, valueCol) => {
-        const keyCell = sheet.getCell(row, keyCol);
-        keyCell.value = key;
-        this.setFieldKeyCell(keyCell);
-
-        const valueCell = sheet.getCell(row, valueCol);
-        valueCell.value = value;
-        this.setFieldValueCell(valueCell);
-      };
-
-      const addMeasurementKeyValue = (
-        key,
-        value,
-        row,
-        keyCol,
-        valueStartCol,
-        valueMergeCount = 4
-      ) => {
-        const keyCell = sheet.getCell(row, keyCol);
-        keyCell.value = key;
-        this.setFieldKeyCell(keyCell);
-
-        if (valueMergeCount > 1) {
-          sheet.mergeCells(
-            row,
-            valueStartCol,
-            row,
-            valueStartCol + valueMergeCount - 1
-          );
-        }
-
-        const valueCell = sheet.getCell(row, valueStartCol);
-        valueCell.value = value;
-        this.setMeasurementValueCell(valueCell);
-      };
-
-      // ========================================================================
-      // ORDER INFORMATION SECTION (Rows 2-7)
-      // ========================================================================
-      addCardTitle('Ordine / Order Information', 2, 2, 8);
-
-      addKeyValue('Account', this.store?.name || '', 3, 2, 4);
-      addKeyValue('Order #', this.garment?.garmentNumber || '', 3, 6, 8);
-
-      addKeyValue('Ship To', this.storeLocationName, 4, 2, 4);
-      addKeyValue(
-        'Prev Order #',
-        this.garment?.previousOrderNumber || '',
-        4,
-        6,
-        8
-      );
-
-      addKeyValue(
-        'Created',
-        this.formatDisplayDate(this.garment?.createdDate),
-        5,
-        2,
-        4
-      );
-      addKeyValue('Priority', this.garment?.priority || 'Standard', 5, 6, 8);
-
-      addKeyValue(
-        'Customer',
-        `${this.customer?.firstName || ''} ${
-          this.customer?.lastName || ''
-        }`.trim(),
-        6,
-        2,
-        4
-      );
-      addKeyValue(
-        'Retailer Need-By',
-        this.formatDisplayDate(this.garment?.retNeedByDate),
-        6,
-        6,
-        8
-      );
-
-      addKeyValue(
-        'Sales Rep',
-        this.garment?.order?.storeUserFirstName || '',
-        7,
-        2,
-        4
-      );
-
-      // ========================================================================
-      // FABRIC INFORMATION SECTION (Rows 2-5, Columns K-N)
-      // ========================================================================
-      if (this.garment.isAllowFabric) {
-        addCardTitle('Tessito / Fabric Information', 2, 11, 4);
-
-        addKeyValue('Supplier', this.garment?.fabric_source || '', 3, 11, 13);
-        addKeyValue('Number', this.garment?.fabric_number || '', 4, 11, 13);
-        addKeyValue(
-          'Description',
-          this.garment?.fabric_description || '',
-          5,
-          11,
-          13
+      console.log('[ExcelCar] Starting Excel generation, byteMode:', byteMode);
+      const templateUrl = '/template/CarReportSample.xlsx';
+      const response = await fetch(templateUrl);
+      if (!response.ok) {
+        throw new Error(
+          `Could not load template: ${response.status} ${response.statusText}`
         );
       }
 
-      // ========================================================================
-      // JACKET SECTION (Starts at Row 9)
-      // ========================================================================
-      let currentRow = 9;
-      currentRow = this.drawJacketSection(sheet, currentRow);
+      const arrayBuffer = await response.arrayBuffer();
+      console.log('[ExcelCar] Template loaded, size:', arrayBuffer.byteLength);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(arrayBuffer);
+      console.log('[ExcelCar] Workbook loaded from template');
 
-      // ========================================================================
-      // TROUSERS SECTION (Conditional)
-      // ========================================================================
-      const garmentFlags = this.mapGarmentFlags();
+      const data = this.createGarmentDataObject();
+      this.modifyExcelContent(workbook, data);
 
-      if (garmentFlags.HasTrousers) {
-        currentRow++;
-
-        // Trousers Style Header
-        addCardTitle('Pantaloni / Trousers', currentRow, 2, 1);
-        addCardTitle('Pantaloni Measurements', currentRow, 11, 5);
-        currentRow += 2;
-
-        // Trousers Style Fields
-        const trousersFields = [
-          { label: 'Mod. Pantaloni / Trouser Model', key: 'Trouser Model' },
-          { label: 'Vita / Waist', key: 'Waistband Style' },
-          { label: 'Bacino / Seat', key: 'Seat' },
-          { label: 'Lung Laterale / Outseam', key: 'Outseam' },
-          { label: 'Lung Interna / Inseam', key: 'Inseam' },
-          { label: 'Fondo / Cuff Width', key: 'Cuff' },
-          { label: 'Patta / Fly', key: 'Fly' },
-          { label: 'Risvolti / Cuff', key: 'Cuff' },
-          { label: 'Squarcio / Crotch', key: 'Crotch' },
-          { label: 'Il Cavallo / Rise', key: 'Rise' },
-          { label: 'Ginocchio Finito / Finished Knee', key: 'Knee' },
-        ];
-
-        trousersFields.forEach((field) => {
-          const value = this.getLockedValue(field.key);
-          if (value) {
-            addKeyValue(field.label, value, currentRow, 2, 3);
-            currentRow++;
-          }
-        });
-
-        // Trousers Notes
-        sheet.mergeCells(currentRow, 2, currentRow, 15);
-        const tNotesCell = sheet.getCell(currentRow, 2);
-        tNotesCell.value =
-          'Note / Notes: {{ styleNotes }} + {{ measurementNotes }} + {{ tuxList(23) }}';
-        this.setNotesCell(tNotesCell);
-        currentRow += 2;
-      }
-
-      // ========================================================================
-      // VEST SECTION (Conditional)
-      // ========================================================================
-      if (garmentFlags.HasVest) {
-        currentRow++;
-
-        addCardTitle('Maglia / Vest', currentRow, 2, 1);
-        currentRow += 2;
-
-        const vestFields = [
-          { label: 'Davanti / Front Length', key: 'Front Length' },
-          { label: 'Dietro / Back Length', key: 'Back Length' },
-          { label: 'Chiusura / Closure', key: 'Closure' },
-          { label: 'Modelo / Model', key: 'Model' },
-          { label: 'Tasche / Pockets', key: 'Pockets' },
-        ];
-
-        vestFields.forEach((field) => {
-          const value = this.getLockedValue(field.key);
-          if (value) {
-            addKeyValue(field.label, value, currentRow, 2, 3);
-            currentRow++;
-          }
-        });
-
-        // Vest Notes
-        sheet.mergeCells(currentRow, 2, currentRow, 15);
-        const vNotesCell = sheet.getCell(currentRow, 2);
-        vNotesCell.value =
-          'Note / Notes: {{ styleNotes }} + {{ measurementNotes }} + {{ tuxList(2) }}';
-        this.setNotesCell(vNotesCell);
-      }
-
-      // ========================================================================
-      // WRITE BUFFER
-      // ========================================================================
       const buffer = await workbook.xlsx.writeBuffer();
+      console.log('[ExcelCar] Excel buffer written, size:', buffer.byteLength);
 
       const manufacturer = this.garment.form
         ? this.garment.form.manufacturer.name
@@ -1123,514 +1003,441 @@ export class CarExcelGenerator {
       if (byteMode) {
         const compressed = pako.gzip(new Uint8Array(buffer));
         const base64Compressed = this.uint8ToBase64(compressed);
+        console.log('[ExcelCar] Returning compressed data for byteMode');
         return { fileName: fileName, content: base64Compressed };
       } else {
         saveAs(new Blob([buffer]), fileName);
+        console.log('[ExcelCar] Excel file downloaded as:', fileName);
       }
 
+      console.log('[ExcelCar] Excel generation completed successfully');
       return true;
     } catch (error) {
-      console.error('Error generating Excel report:', error);
+      console.error('[ExcelCar] Error generating Excel report:', error);
       return false;
     }
   }
 
-  // ============================================================================
-  // JACKET SECTION DRAWING (MERGED Style + Measurements)
-  // Final v0 Layout:
-  // - Row 9: Giacca / Jacket (B1) | Giacca Measurements (K-O, 5 cols)
-  // - Row 10-25: Style fields (B-I) | Measurements (K-O)
-  // - Row 27: Note / Notes (B-O, 14 cols merged)
-  // ============================================================================
-
-  drawJacketSection(sheet, startRow) {
-    const rowHeight = 21;
-    const startRowHeight = startRow;
-
-    const titleRow = (row, label, startCol, mergeCols) => {
-      if (mergeCols > 1) {
-        sheet.mergeCells(row, startCol, row, startCol + mergeCols - 1);
-      }
-      const cell = sheet.getCell(row, startCol);
-      cell.value = label;
-      cell.font = { bold: true, size: 14 };
-      cell.alignment = {
-        vertical: 'middle',
-        horizontal: 'left',
-        wrapText: true,
-      };
+  createGarmentDataObject() {
+    const flags = this.mapGarmentFlags();
+    console.log('[ExcelCar] Garment flags:', flags);
+    return {
+      OrderInformation: {
+        AccountName: this.store?.name || '',
+        ShipTo: this.storeLocationName,
+        Created: this.formatDisplayDate(this.garment?.createdDate),
+        CustomerName: `${this.customer?.firstName || ''} ${
+          this.customer?.lastName || ''
+        }`.trim(),
+        SalesRep: this.garment?.order?.storeUserFirstName || '',
+        OrderNumber: this.garment?.garmentNumber || '',
+        PrevOrderNumber: this.garment?.previousOrderNumber || '',
+        Priority: this.garment?.priority || 'Standard',
+        RetailerNeedBy: this.formatDisplayDate(this.garment?.retNeedByDate),
+      },
+      Fabric1Information: this.garment.isAllowFabric
+        ? {
+            Supplier: this.garment?.fabric_source || '',
+            Number: this.garment?.fabric_number || '',
+            Description: this.garment?.fabric_description || '',
+            Length: this.garment?.fabric_length || '',
+          }
+        : null,
+      JacketInformation: flags.HasJacket
+        ? {
+            TryonSize: this.getStyleValue('1. Try On Size', 'Jacket'),
+            Tuxedo: this.getStyleValue('2. Tuxedo', 'Jacket'),
+            LapelWriteInContent: this.getStyleValue('4. Lapel', 'Jacket', true),
+            Lapel: this.getStyleValue('4. Lapel', 'Jacket'),
+            LapelWidth: this.getStyleValue('5. Lapel Width', 'Jacket', true),
+            Cran: this.getStyleValue('6. Cran', 'Jacket'),
+            StyleWriteInContent: this.getStyleValue('7. Style', 'Jacket', true),
+            Style: this.getStyleValue('7. Style', 'Jacket', false),
+            SleeveStyleWriteInContent: this.getStyleValue(
+              '8. Sleeve Style',
+              'Jacket',
+              true
+            ),
+            SleeveStyle: this.getStyleValue('8. Sleeve Style', 'Jacket', false),
+            VentWriteInContent: this.getStyleValue('9. Vent', 'Jacket', true),
+            Vent: this.getStyleValue('9. Vent', 'Jacket', false),
+            LowerPocketsWriteInContent: this.getStyleValue(
+              '10. Lower Pockets',
+              'Jacket',
+              true
+            ),
+            LowerPockets: this.getStyleValue(
+              '10. Lower Pockets',
+              'Jacket',
+              false
+            ),
+            Lining: this.getStyleValue('11. Lining', 'Jacket'),
+            ButtonWriteInContent: this.getStyleValue(
+              '12. Button',
+              'Jacket',
+              true
+            ),
+            Button: this.getStyleValue('12. Button', 'Jacket', false),
+            ButtonHolesWriteInContent: this.getStyleValue(
+              '13. Button Holes',
+              'Jacket',
+              true
+            ),
+            ButtonHoles: this.getStyleValue(
+              '13. Button Holes',
+              'Jacket',
+              false
+            ),
+            Chest: this.getMeasurementValue('14. Chest', 'Jacket'),
+            Stomach: this.getMeasurementValue('15. Stomach', 'Jacket'),
+            Waist: this.getMeasurementValue('16. Waist', 'Jacket'),
+            HalfBack: this.getMeasurementValue('17. Half Back', 'Jacket'),
+            CoatLength: this.getMeasurementValue('18. Coat Length', 'Jacket'),
+            Shoulder: this.getMeasurementValue('19. Shoulder', 'Jacket'),
+            SleeveLengthRight: this.getMeasurementValue(
+              '20. Sleeve Length Right',
+              'Jacket'
+            ),
+            SleeveLengthLeft: this.getMeasurementValue(
+              '21. Sleeve Length Left',
+              'Jacket'
+            ),
+            SleeveBottom: this.getMeasurementValue(
+              '22. Sleeve Bottom',
+              'Jacket'
+            ),
+            Label: this.getMeasurementValue('23. Label', 'Jacket'),
+            Monogram: this.getStyleValue('24. Monogram', 'Jacket'),
+            Closure: this.getMeasurementValue('25. Closure', 'Jacket'),
+            LiningStyleWriteInContent: this.getStyleValue(
+              '26. Lining Style',
+              'Jacket',
+              true
+            ),
+            PocketsWriteInContent: this.getStyleValue(
+              '27. Chest Pocket',
+              'Jacket',
+              true
+            ),
+            Pockets: this.getStyleValue('27. Chest Pocket', 'Jacket', false),
+            ButtonStance: this.getStyleValue(
+              '28. Button Stance',
+              'Jacket',
+              false
+            ),
+            GarmentType: this.getStyleValue(
+              '29. Passagio Nuovo Modelo',
+              'Jacket',
+              false
+            ),
+            ShoulderSlopeRight: this.getMeasurementValue(
+              '30. Shoulder Slope Right',
+              ''
+            ),
+            ShoulderSlopeLeft: this.getMeasurementValue(
+              '31. Shoulder Slope Left',
+              ''
+            ),
+            JacketStyleNote: this.getStyleValue(
+              'Jacket Style Notes',
+              'Jacket',
+              false
+            ),
+            JacketMeasurementNotes: this.getMeasurementValue(
+              'Jacket Measurements Notes',
+              'Jacket'
+            ),
+          }
+        : null,
+      TrousersInformation: flags.HasTrousers
+        ? {
+            Tuxedo: this.getStyleValue('1. Tuxedo', 'Trousers', false),
+            TrouserModelWriteInContent: this.getStyleValue(
+              '2. Trouser Model',
+              'Trousers',
+              true
+            ),
+            TrouserModel: this.getStyleValue(
+              '2. Trouser Model',
+              'Trousers',
+              false
+            ),
+            Waist: this.getMeasurementValue('3. Waist', 'Trousers'),
+            Seat: this.getMeasurementValue('4. Seat', 'Trousers'),
+            SeatFinished: this.getMeasurementValue(
+              '5. Seat Finished',
+              'Trousers'
+            ),
+            Outseam: this.getMeasurementValue('6. Outseam', 'Trousers'),
+            Inseam: this.getMeasurementValue('7. Inseam', 'Trousers'),
+            Bottom: this.getMeasurementValue('8. Bottom', 'Trousers'),
+            Fly: this.getStyleValue('9. Fly', 'Trousers', false),
+            CuffWriteInContent: this.getStyleValue(
+              '10. Cuff',
+              'Trousers',
+              true
+            ),
+            Crotch: this.getMeasurementValue('11. Crotch', 'Trousers'),
+            Rise: this.getMeasurementValue('12. Rise', 'Trousers'),
+            Knee: this.getMeasurementValue('13. Knee', 'Trousers'),
+            //TODO::
+            FrontPocketsWriteInContent:
+              this.getLockedValue('Front Pockets write in content')
+                ?.writeInContent || '',
+            //TODO::
+            FrontPockets: this.getLockedValue('Front Pockets')?.value || '',
+            BackRightPocket: this.getStyleValue(
+              '15. Back Right Pocket',
+              'Trousers',
+              false
+            ),
+            BackLeftPocket: this.getStyleValue(
+              '16. Back Left Pocket',
+              'Trousers',
+              false
+            ),
+            LiningWriteInContent: this.getStyleValue(
+              '17. Lining',
+              'Trousers',
+              true
+            ),
+            Lining: this.getStyleValue('17. Lining', 'Trousers', false),
+            BeltWriteInContent: this.getStyleValue(
+              '18. Belt',
+              'Trousers',
+              true
+            ),
+            Belt: this.getStyleValue('18. Belt', 'Trousers', false),
+            FrontClosureWriteInContent: this.getStyleValue(
+              '19. Front Closure',
+              'Trousers',
+              true
+            ),
+            FrontClosure: this.getStyleValue(
+              '19. Front Closure',
+              'Trousers',
+              false
+            ),
+            WatchPocketWriteInContent: this.getStyleValue(
+              '20. Watch Pocket',
+              'Trousers',
+              true
+            ),
+            WatchPocket: this.getStyleValue(
+              '20. Watch Pocket',
+              'Trousers',
+              false
+            ),
+            SuspenderButtons: this.getStyleValue(
+              '21. Suspender Buttons',
+              'Trousers',
+              false
+            ),
+            PantStyleNotes: this.getStyleValue(
+              'Pant Style Notes',
+              'Trousers',
+              false
+            ),
+            PantMeasurementNotes: this.getMeasurementValue(
+              'Pant Measurement Notes',
+              'Trousers'
+            ),
+          }
+        : null,
+      Vest: flags.HasVest
+        ? {
+            Tuxedo: this.getLockedValue('Tuxedo')?.value || '',
+            FrontLength: this.getMeasurementValue('Front Length', 'Vest'),
+            BackLength: this.getMeasurementValue('Back Length', 'Vest'),
+            VestWaist: this.getMeasurementValue('Vest Waist', 'Vest'),
+            ModelWriteInContent: this.getStyleValue('Model', 'Vest', true),
+            Model: this.getStyleValue('Model', 'Vest', false),
+            LowerPocketsWriteInContent: this.getStyleValue(
+              'Lower Pockets',
+              'Vest',
+              true
+            ),
+            LowerPockets: this.getStyleValue('Lower Pockets', 'Vest', false),
+            VestStyleNotes: this.getStyleValue(
+              'Vest Style Notes',
+              'Vest',
+              false
+            ),
+            VestMeasurementNotes: this.getMeasurementValue(
+              'Vest Measurement Notes',
+              'Vest'
+            ),
+          }
+        : null,
     };
-
-    const darkRow = (row, label, startCol, mergeCols) => {
-      if (mergeCols > 1) {
-        sheet.mergeCells(row, startCol, row, startCol + mergeCols - 1);
-      }
-      const cell = sheet.getCell(row, startCol);
-      cell.value = label;
-      cell.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FF213E67' },
-      };
-      cell.font = { bold: true, size: 11, color: { argb: 'FFFFFFFF' } };
-      cell.alignment = {
-        vertical: 'middle',
-        horizontal: 'left',
-        wrapText: true,
-      };
-    };
-
-    const normalCell = (row, col, value, bold = false, right = false) => {
-      const c = sheet.getCell(row, col);
-      c.value = value;
-      c.font = { bold, size: 11 };
-      c.alignment = {
-        vertical: 'middle',
-        horizontal: right ? 'right' : 'left',
-        wrapText: true,
-      };
-    };
-
-    const mergeAndFill = (row, startCol, mergeCount, value) => {
-      if (mergeCount > 1)
-        sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
-      normalCell(row, startCol, value, true);
-    };
-
-    const setValue = (row, col, value) => {
-      const c = sheet.getCell(row, col);
-      c.value = value;
-      c.font = { size: 11 };
-      c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-    };
-
-    const setMeasurement = (row, startCol, mergeCount, value) => {
-      if (mergeCount > 1)
-        sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
-      const c = sheet.getCell(row, startCol);
-      c.value = value;
-      c.font = { size: 11 };
-      c.alignment = {
-        vertical: 'middle',
-        horizontal: 'center',
-        wrapText: true,
-      };
-      c.border = {
-        top: { style: 'thin' },
-        left: { style: 'thin' },
-        bottom: { style: 'thin' },
-        right: { style: 'thin' },
-      };
-    };
-
-    const headerRow = startRow;
-
-    titleRow(headerRow, 'Giacca / Jacket', 2, 2);
-
-    let row = headerRow + 1;
-    mergeAndFill(row, 2, 1, 'Try on');
-    setValue(row, 3, this.getLockedValue('Try-on Size') || 'Test');
-    mergeAndFill(row, 4, 1, 'Tux');
-    setValue(row, 5, this.getLockedValue('Tuxedo') || 'Tuex');
-    row += 1;
-
-    // second row headings
-    darkRow(row, 'Tessito / Fabric', 2, 4);
-    darkRow(row, 'Rever / Lapel', 6, 4);
-    darkRow(row, 'Modello / Style', 10, 4);
-    darkRow(row, 'Manica / Sleeve Style', 14, 9);
-    row += 2;
-
-    setValue(row, 2, this.getLockedValue('Fabric') || 'Fabric');
-    setValue(
-      row,
-      6,
-      this.getLockedValue('Lapel_write_in_content') || 'Lapel_write_in_content'
-    );
-    setValue(row, 8, this.getLockedValue('Lapel_width') || 'Lapel_width');
-    setValue(
-      row,
-      10,
-      this.getLockedValue('style_writeInContent') || 'style_writeInContent'
-    );
-    setValue(
-      row,
-      14,
-      this.getLockedValue('Sleeve Style_writeInContent') ||
-        'Sleeve Style_writeInContent'
-    );
-    row += 1;
-    setValue(row, 6, this.getLockedValue('Lapel') || 'qweqwe');
-    setValue(row, 8, this.getLockedValue('cran') || 'qweqweqwe');
-    setValue(row, 10, this.getLockedValue('style') || 'qweqwe');
-    setValue(row, 14, this.getLockedValue('Sleeve Style') || '');
-
-    darkRow(row, 'Spacchi / Vents', 2, 2);
-    darkRow(row, 'Tasche / Pockets', 4, 2);
-    darkRow(row, 'Fodera / Lining', 6, 2);
-    darkRow(row, 'Buttoni / Button', 8, 2);
-    // skip extra field for layout
-    row += 1;
-
-    setValue(row, 2, this.getLockedValue('Vents') || '');
-    setValue(row, 4, this.getLockedValue('Pockets') || '');
-    setValue(row, 6, this.getLockedValue('Lining') || '');
-    setValue(row, 8, this.getLockedValue('Buttons') || '');
-    row += 1;
-
-    darkRow(row, 'Asole / Buttonholes', 2, 4);
-    row += 1;
-    setValue(row, 2, this.getLockedValue('Button Holes') || '');
-    row += 1;
-
-    // measurement headers
-    darkRow(row, 'Torace / Chest', 2, 2);
-    darkRow(row, 'Pancia / Stomach', 4, 2);
-    darkRow(row, 'Vita / Waist', 6, 2);
-    darkRow(row, '1/2 Schiena / Back', 8, 2);
-    row += 1;
-
-    setMeasurement(row, 2, 2, this.getMeasurementValue('Chest') || '');
-    setMeasurement(row, 4, 2, this.getMeasurementValue('Stomach') || '');
-    setMeasurement(row, 6, 2, this.getMeasurementValue('Waist') || '');
-    setMeasurement(row, 8, 2, this.getMeasurementValue('Half Back') || '');
-    row += 1;
-
-    darkRow(row, 'Lung. Giacca / Coat Length', 2, 2);
-    darkRow(row, 'Spalla In Cucitura / Shoulder', 4, 2);
-    darkRow(row, 'Lungh. Manica / Sleeve Length', 6, 2);
-    darkRow(row, '1/2 Fondo Manica / Sleeve Bottom', 8, 2);
-    row += 1;
-
-    setMeasurement(row, 2, 2, this.getMeasurementValue('Coat Length') || '');
-    setMeasurement(row, 4, 2, this.getMeasurementValue('Shoulder') || '');
-    setMeasurement(row, 6, 2, this.getMeasurementValue('Sleeve Length') || '');
-    setMeasurement(row, 8, 2, this.getMeasurementValue('Sleeve Bottom') || '');
-    row += 1;
-
-    darkRow(row, 'Etichetta / Label', 2, 2);
-    darkRow(row, 'Cifre / Monogram', 4, 2);
-    darkRow(row, 'Chiusura / Closure', 6, 2);
-    row += 1;
-
-    setMeasurement(row, 2, 2, this.getMeasurementValue('Label') || '');
-    setMeasurement(row, 4, 2, this.getMeasurementValue('Monogram') || '');
-    setMeasurement(row, 6, 2, this.getMeasurementValue('Closure') || '');
-    row += 2;
-
-    sheet.mergeCells(row, 2, row, 15);
-    const notesCell = sheet.getCell(row, 2);
-    notesCell.value =
-      'Note / Notes: {{ styleNotes }} + {{ measurementNotes }} + {{ tuxList(23) }}';
-    this.setNotesCell(notesCell);
-
-    return row + 2;
+    console.log('[ExcelCar] Created garment data object:', data);
+    return data;
   }
 
-  // ============================================================================
-  // TROUSERS SECTION DRAWING
-  // ============================================================================
+  modifyExcelContent(workbook, data) {
+    const sheet = workbook.getWorksheet(1);
+    console.log('[ExcelCar] Modifying Excel content with data:', data);
 
-  drawTrousersSection(sheet, startRow) {
-    const trousersStyleStartRow = startRow;
-    const trousersMeasureStartRow = startRow;
+    // Build replacements map
+    const replacements = {
+      // OrderInformation
+      AccountName: data.OrderInformation?.AccountName || '',
+      ShipTo: data.OrderInformation?.ShipTo || '',
+      Created: data.OrderInformation?.Created || '',
+      CustomerName: data.OrderInformation?.CustomerName || '',
+      SalesRep: data.OrderInformation?.SalesRep || '',
+      OrderNumber: data.OrderInformation?.OrderNumber || '',
+      PrevOrderNumber: data.OrderInformation?.PrevOrderNumber || '',
+      Priority: data.OrderInformation?.Priority || '',
+      RetailerNeedBy: data.OrderInformation?.RetailerNeedBy || '',
 
-    const addCardTitle = (title, row, startCol, mergeCount) => {
-      if (mergeCount > 1) {
-        sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
-      }
-      const cell = sheet.getCell(row, startCol);
-      cell.value = title;
-      this.setCardTitleCell(cell);
+      // Fabric1Information
+      Supplier: data.Fabric1Information?.Supplier || '',
+      Number: data.Fabric1Information?.Number || '',
+      Description: data.Fabric1Information?.Description || '',
+      Length: data.Fabric1Information?.Length || '',
+
+      // JacketInformation
+      TryonSize: data.JacketInformation?.TryonSize || '',
+      JacketTuxedo: data.JacketInformation?.Tuxedo || '',
+      LapelWriteInContent: data.JacketInformation?.LapelWriteInContent || '',
+      Lapel: data.JacketInformation?.Lapel || '',
+      LapelWidth: data.JacketInformation?.LapelWidth || '',
+      Cran: data.JacketInformation?.Cran || '',
+      StyleWriteInContent: data.JacketInformation?.StyleWriteInContent || '',
+      Style: data.JacketInformation?.Style || '',
+      SleeveStyleWriteInContent:
+        data.JacketInformation?.SleeveStyleWriteInContent || '',
+      SleeveStyle: data.JacketInformation?.SleeveStyle || '',
+      VentWriteInContent: data.JacketInformation?.VentWriteInContent || '',
+      Vent: data.JacketInformation?.Vent || '',
+      LowerPocketsWriteInContent:
+        data.JacketInformation?.LowerPocketsWriteInContent || '',
+      LowerPockets: data.JacketInformation?.LowerPockets || '',
+      JacketLining: data.JacketInformation?.Lining || '',
+      ButtonWriteInContent: data.JacketInformation?.ButtonWriteInContent || '',
+      Button: data.JacketInformation?.Button || '',
+      ButtonHolesWriteInContent:
+        data.JacketInformation?.ButtonHolesWriteInContent || '',
+      ButtonHoles: data.JacketInformation?.ButtonHoles || '',
+      Chest: data.JacketInformation?.Chest || '',
+      Stomach: data.JacketInformation?.Stomach || '',
+      JacketWaist: data.JacketInformation?.Waist || '',
+      HalfBack: data.JacketInformation?.HalfBack || '',
+      CoatLength: data.JacketInformation?.CoatLength || '',
+      Shoulder: data.JacketInformation?.Shoulder || '',
+      SleeveLengthRight: data.JacketInformation?.SleeveLengthRight || '',
+      SleeveLengthLeft: data.JacketInformation?.SleeveLengthLeft || '',
+      SleeveBottom: data.JacketInformation?.SleeveBottom || '',
+      Label: data.JacketInformation?.Label || '',
+      Monogram: data.JacketInformation?.Monogram || '',
+      Closure: data.JacketInformation?.Closure || '',
+      LiningStyleWriteInContent:
+        data.JacketInformation?.LiningStyleWriteInContent || '',
+      PocketsWriteInContent:
+        data.JacketInformation?.PocketsWriteInContent || '',
+      Pockets: data.JacketInformation?.Pockets || '',
+      ButtonStance: data.JacketInformation?.ButtonStance || '',
+      GarmentType: data.JacketInformation?.GarmentType || '',
+      ShoulderSlopeRight: data.JacketInformation?.ShoulderSlopeRight || '',
+      ShoulderSlopeLeft: data.JacketInformation?.ShoulderSlopeLeft || '',
+      JacketStyleNote: data.JacketInformation?.JacketStyleNote || '',
+      JacketMeasurementNotes:
+        data.JacketInformation?.JacketMeasurementNotes || '',
+
+      // TrousersInformation
+      TrousersTuxedo: data.TrousersInformation?.Tuxedo || '',
+      TrouserModelWriteInContent:
+        data.TrousersInformation?.TrouserModelWriteInContent || '',
+      TrouserModel: data.TrousersInformation?.TrouserModel || '',
+      TrousersWaist: data.TrousersInformation?.Waist || '',
+      Seat: data.TrousersInformation?.Seat || '',
+      SeatFinished: data.TrousersInformation?.SeatFinished || '',
+      Outseam: data.TrousersInformation?.Outseam || '',
+      Inseam: data.TrousersInformation?.Inseam || '',
+      Bottom: data.TrousersInformation?.Bottom || '',
+      Fly: data.TrousersInformation?.Fly || '',
+      CuffWriteInContent: data.TrousersInformation?.CuffWriteInContent || '',
+      Cuff: data.TrousersInformation?.Cuff || '',
+      Crotch: data.TrousersInformation?.Crotch || '',
+      Rise: data.TrousersInformation?.Rise || '',
+      Knee: data.TrousersInformation?.Knee || '',
+      FrontPocketsWriteInContent:
+        data.TrousersInformation?.FrontPocketsWriteInContent || '',
+      FrontPockets: data.TrousersInformation?.FrontPockets || '',
+      BackRightPocket: data.TrousersInformation?.BackRightPocket || '',
+      BackLeftPocket: data.TrousersInformation?.BackLeftPocket || '',
+      LiningWriteInContent:
+        data.TrousersInformation?.LiningWriteInContent || '',
+      TrousersLining: data.TrousersInformation?.Lining || '',
+      BeltWriteInContent: data.TrousersInformation?.BeltWriteInContent || '',
+      Belt: data.TrousersInformation?.Belt || '',
+      FrontClosureWriteInContent:
+        data.TrousersInformation?.FrontClosureWriteInContent || '',
+      FrontClosure: data.TrousersInformation?.FrontClosure || '',
+      WatchPocketWriteInContent:
+        data.TrousersInformation?.WatchPocketWriteInContent || '',
+      WatchPocket: data.TrousersInformation?.WatchPocket || '',
+      SuspenderButtons: data.TrousersInformation?.SuspenderButtons || '',
+      PantStyleNotes: data.TrousersInformation?.PantStyleNotes || '',
+      PantMeasurementNotes:
+        data.TrousersInformation?.PantMeasurementNotes || '',
+
+      // Vest
+      VestTuxedo: data.Vest?.Tuxedo || '',
+      FrontLength: data.Vest?.FrontLength || '',
+      BackLength: data.Vest?.BackLength || '',
+      VestWaist: data.Vest?.VestWaist || '',
+      ModelWriteInContent: data.Vest?.ModelWriteInContent || '',
+      VestModel: data.Vest?.Model || '',
+      LowerPocketsWriteInContent: data.Vest?.LowerPocketsWriteInContent || '',
+      VestStyleNotes: data.Vest?.VestStyleNotes || '',
+      VestMeasurementNotes: data.Vest?.VestMeasurementNotes || '',
     };
 
-    const addKeyValue = (
-      key,
-      value,
-      row,
-      keyCol,
-      valueStartCol,
-      valueMergeCount = 2
-    ) => {
-      if (!value) return;
-
-      const keyCell = sheet.getCell(row, keyCol);
-      keyCell.value = key;
-      this.setFieldKeyCell(keyCell);
-
-      if (valueMergeCount > 1) {
-        sheet.mergeCells(
-          row,
-          valueStartCol,
-          row,
-          valueStartCol + valueMergeCount - 1
-        );
-      }
-      const valueCell = sheet.getCell(row, valueStartCol);
-      valueCell.value = value;
-      this.setFieldValueCell(valueCell);
-    };
-
-    const addMeasurementKeyValue = (
-      key,
-      value,
-      row,
-      keyCol,
-      valueStartCol,
-      valueMergeCount = 4
-    ) => {
-      if (!value) return;
-
-      const keyCell = sheet.getCell(row, keyCol);
-      keyCell.value = key;
-      this.setFieldKeyCell(keyCell);
-
-      sheet.mergeCells(
-        row,
-        valueStartCol,
-        row,
-        valueStartCol + valueMergeCount - 1
-      );
-
-      const valueCell = sheet.getCell(row, valueStartCol);
-      valueCell.value = value;
-      this.setMeasurementValueCell(valueCell);
-    };
-
-    addCardTitle('Pantaloni / Trousers', trousersStyleStartRow, 2, 1);
-    addCardTitle('Pantaloni Measurements', trousersMeasureStartRow, 11, 5);
-
-    let styleRow = trousersStyleStartRow + 1;
-    let measureRow = trousersMeasureStartRow + 1;
-
-    // MOCK DATA
-    const mockTrousersStyle = {
-      tuxedo: 'No',
-      trouserModel: '1 Pleat Inverted',
-      waistbandStyle: 'Western (Jeans)',
-      seat: '25',
-      outseam: '27',
-      inseam: '28',
-      cuff: 'Unfinished',
-      fly: 'Button Fly',
-      cuffStyle: 'Unfinished',
-      crotch: '30',
-      rise: '31',
-      knee: '32',
-    };
-
-    const mockTrousersMeasurements = {
-      waist: '24',
-      seat: '25',
-      outseam: '27',
-      inseam: '28',
-      bottom: '29',
-      crotch: '30',
-      rise: '31',
-      knee: '32',
-    };
-
-    // Trousers Style Fields
-    addKeyValue(
-      'Mod. Pantaloni / Trouser Model',
-      mockTrousersStyle.trouserModel,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    addKeyValue(
-      'Vita / Waist',
-      mockTrousersStyle.waistbandStyle,
-      styleRow,
-      6,
-      8,
-      2
-    );
-    styleRow++;
-    addKeyValue('Bacino / Seat', mockTrousersStyle.seat, styleRow, 2, 4, 2);
-    addKeyValue(
-      'Lung Laterale / Outseam',
-      mockTrousersStyle.outseam,
-      styleRow,
-      6,
-      8,
-      2
-    );
-    styleRow++;
-    addKeyValue(
-      'Lung Interna / Inseam',
-      mockTrousersStyle.inseam,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    addKeyValue(
-      'Fondo / Cuff Width',
-      mockTrousersStyle.cuff,
-      styleRow,
-      6,
-      8,
-      2
-    );
-    styleRow++;
-    addKeyValue('Patta / Fly', mockTrousersStyle.fly, styleRow, 2, 4, 2);
-    addKeyValue(
-      'Risvolti / Cuff',
-      mockTrousersStyle.cuffStyle,
-      styleRow,
-      6,
-      8,
-      2
-    );
-    styleRow++;
-    addKeyValue(
-      'Squarcio / Crotch',
-      mockTrousersStyle.crotch,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    addKeyValue('Il Cavallo / Rise', mockTrousersStyle.rise, styleRow, 6, 8, 2);
-    styleRow++;
-    addKeyValue(
-      'Ginocchio Finito / Finished Knee',
-      mockTrousersStyle.knee,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    styleRow++;
-
-    // Trousers Measurements
-    const trousersMeasurements = [
-      { label: 'Vita / Waist', key: 'waist' },
-      { label: 'Bacino / Seat', key: 'seat' },
-      { label: 'Lung Laterale / Outseam', key: 'outseam' },
-      { label: 'Lung Interna / Inseam', key: 'inseam' },
-      { label: 'Fondo / Cuff Width', key: 'bottom' },
-      { label: 'Squarcio / Crotch', key: 'crotch' },
-      { label: 'Il Cavallo / Rise', key: 'rise' },
-      { label: 'Ginocchio Finito / Knee', key: 'knee' },
-    ];
-
-    trousersMeasurements.forEach((measurement) => {
-      const value = mockTrousersMeasurements[measurement.key];
-      if (value) {
-        addMeasurementKeyValue(measurement.label, value, measureRow, 11, 12, 4);
-        measureRow++;
-      }
+    console.log('[ExcelCar] Built replacements map with sample values:', {
+      AccountName: replacements.AccountName,
+      ShipTo: replacements.ShipTo,
+      TryonSize: replacements.TryonSize,
+      Chest: replacements.Chest,
     });
 
-    // Trousers Notes
-    const notesRow = Math.max(styleRow, measureRow);
-    const notesText =
-      '{{ styleNotes }} + {{ measurementNotes }} + {{ tuxList(23) }}';
+    // Replace placeholders in all cells
+    sheet.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') {
+          let text = cell.value;
+          // Replace all {{placeholder}} with values
+          text = text.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+            return replacements[key] !== undefined ? replacements[key] : match;
+          });
+          cell.value = text;
+        }
+      });
+    });
 
-    sheet.mergeCells(notesRow, 2, notesRow, 15);
-    const notesCell = sheet.getCell(notesRow, 2);
-    notesCell.value = 'Note / Notes: ' + notesText;
-    this.setNotesCell(notesCell);
+    // Remove sections for non-existent garment types, unmerging only those ranges
+    if (!data.Vest) {
+      console.log('[ExcelCar] Unmerging + removing Vest section (rows 65-82)');
+      // this.unmergeMergedCellsInRanges(sheet, [{ startRow: 65, endRow: 82 }]);
+      this.clearCellsInRange(sheet, 65, 82);
+      sheet.spliceRows(65, 18); // Remove Vest section (rows 65-82)
+    }
+    if (!data.TrousersInformation) {
+      console.log(
+        '[ExcelCar] Unmerging + removing Trousers section (rows 40-63)'
+      );
+      this.clearCellsInRange(sheet, 40, 63);
+      sheet.spliceRows(40, 24); // Remove Trousers section (rows 40-63)
+    }
+    if (!data.JacketInformation) {
+      console.log('[ExcelCar] Unmerging + removing Jacket section (rows 9-38)');
+      this.clearCellsInRange(sheet, 9, 38);
+      sheet.spliceRows(9, 30); // Remove Jacket section (rows 9-38)
+    }
 
-    return notesRow + 1;
-  }
-
-  // ============================================================================
-  // VEST SECTION DRAWING
-  // ============================================================================
-
-  drawVestSection(sheet, startRow) {
-    const vestStyleStartRow = startRow;
-
-    const addCardTitle = (title, row, startCol, mergeCount) => {
-      if (mergeCount > 1) {
-        sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
-      }
-      const cell = sheet.getCell(row, startCol);
-      cell.value = title;
-      this.setCardTitleCell(cell);
-    };
-
-    const addKeyValue = (
-      key,
-      value,
-      row,
-      keyCol,
-      valueStartCol,
-      valueMergeCount = 2
-    ) => {
-      if (!value) return;
-
-      const keyCell = sheet.getCell(row, keyCol);
-      keyCell.value = key;
-      this.setFieldKeyCell(keyCell);
-
-      if (valueMergeCount > 1) {
-        sheet.mergeCells(
-          row,
-          valueStartCol,
-          row,
-          valueStartCol + valueMergeCount - 1
-        );
-      }
-      const valueCell = sheet.getCell(row, valueStartCol);
-      valueCell.value = value;
-      this.setFieldValueCell(valueCell);
-    };
-
-    addCardTitle('Maglia / Vest', vestStyleStartRow, 2, 1);
-
-    let styleRow = vestStyleStartRow + 1;
-
-    // MOCK DATA
-    const mockVestStyle = {
-      tuxedo: 'No',
-      frontLength: '90 cm',
-      backLength: '24 cm',
-      closure: '90 cm',
-      model: 'XXXX',
-      pockets: 'Oblique Con Pattina',
-    };
-
-    addKeyValue(
-      'Davanti / Front Length',
-      mockVestStyle.frontLength,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    styleRow++;
-    addKeyValue(
-      'Dietro / Back Length',
-      mockVestStyle.backLength,
-      styleRow,
-      2,
-      4,
-      2
-    );
-    styleRow++;
-    addKeyValue('Chiusura / Closure', mockVestStyle.closure, styleRow, 2, 4, 2);
-    styleRow++;
-    addKeyValue('Modelo / Model', mockVestStyle.model, styleRow, 2, 4, 2);
-    styleRow++;
-    addKeyValue('Tasche / Pockets', mockVestStyle.pockets, styleRow, 2, 4, 2);
-    styleRow++;
-
-    // Vest Notes
-    const notesText =
-      '{{ styleNotes }} + {{ measurementNotes }} + {{ tuxList(2) }}';
-
-    sheet.mergeCells(styleRow, 2, styleRow, 15);
-    const notesCell = sheet.getCell(styleRow, 2);
-    notesCell.value = 'Note / Notes: ' + notesText;
-    this.setNotesCell(notesCell);
-    styleRow++;
-
-    return styleRow;
+    console.log('[ExcelCar] Finished modifying Excel content');
+    return workbook;
   }
 
   // ============================================================================
