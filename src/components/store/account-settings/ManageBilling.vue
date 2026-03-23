@@ -523,7 +523,6 @@
     <!-- Subscription Modal -->
     <subscription-modal
       ref="subscriptionModal"
-      :selected-plan="currentSubscription"
       @subscriptionChanged="handleSubscriptionChanged"
     />
 
@@ -728,6 +727,7 @@
           freemium: 'Free',
           business: 'Business',
           premier: 'Premier',
+          concierge: 'Concierge',
         };
 
         // Check subscription.planType first (preferred method)
@@ -878,6 +878,7 @@
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
+        this.$root.$emit('subscription-updated');
       },
       async fetchCurrentSubscription() {
         const vm = this;

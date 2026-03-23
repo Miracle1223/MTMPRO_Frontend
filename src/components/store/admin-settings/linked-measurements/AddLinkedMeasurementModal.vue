@@ -309,7 +309,17 @@
 
         // 2. Exclude items already in dataForMeasurement
         const alreadyAddedIds = new Set(
-          this.dataForMeasurement.map((item) => item.field && item.field.id)
+          this.dataForMeasurement.map((item) => item?.field?.id).filter(Boolean)
+        );
+
+        // Build a set of display-level keys (manu+garmentType+fieldName) already in the group
+        const alreadyAddedKeys = new Set(
+          this.dataForMeasurement.map((item) => {
+            const manu = item?.field?.parentManufacturer?.name || '';
+            const gt = item?.field?.parentGarmentType?.name || '';
+            const name = item?.field?.name || '';
+            return `${manu}|${gt}|${name}`;
+          })
         );
 
         const searchWords = search.split(' ');
@@ -320,8 +330,14 @@
           .filter((item) => {
             if (!item.name) return false;
 
-            // Exclude if already in manual list
+            // Exclude if already in manual list by ID
             if (alreadyAddedIds.has(item.id)) return false;
+
+            // Exclude if same manufacturer + garmentType + fieldName already in group
+            const itemKey = `${item?.parentManufacturer?.name || ''}|${
+              item?.parentGarmentType?.name || ''
+            }|${item.name}`;
+            if (alreadyAddedKeys.has(itemKey)) return false;
             const fieldName = item.name.toLowerCase();
             const fieldWords = fieldName.split(' ');
 
@@ -363,18 +379,28 @@
           });
       },
       dataforTable() {
+        const seen = new Set();
         const manual = (
           this.option == 'options'
             ? this.dataForOption
             : this.dataForMeasurement
-        ).map((item) => ({ ...item, group: null }));
+        )
+          .filter((item) => {
+            const key = `${item?.field?.parentManufacturer?.name || ''}|${
+              item?.field?.parentGarmentType?.name || ''
+            }|${item?.field?.name || ''}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .map((item) => ({ ...item, group: null }));
         return [...manual, ...this.filteredSuggestions];
       },
     },
     watch: {
-      dialog(v) {
+      async dialog(v) {
         if (v) {
-          this.init(
+          await this.init(
             this.mode === 'edit' ? this.editItem || this.curItem : null
           );
           this.getManufacturers();
@@ -511,7 +537,12 @@
         }
       },
       addMeasurement(item) {
-        this.dataForMeasurement.push(item);
+        const alreadyAdded = this.dataForMeasurement.some(
+          (d) => d.field && d.field.id === item.field.id
+        );
+        if (!alreadyAdded) {
+          this.dataForMeasurement.push(item);
+        }
       },
       addOption(item) {
         this.dataForOption.push(item);

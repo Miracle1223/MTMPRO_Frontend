@@ -1,24 +1,22 @@
 <template>
   <div>
-    <v-card v-if="!isReviewProcess" class="mt-4 notice-info" flat>
-      <v-card-title class="d-flex align-center">
-        <v-icon class="mr-2 mt-n1">mdi-lightbulb-on</v-icon>
-        This feature is in beta
-      </v-card-title>
-      <v-card-text>
-        This feature is currently in beta and has limited availability.
-        <!-- <div class="mt-3">
-            <router-link :to="'/help/3'">Learn more</router-link>
-          </div> -->
-      </v-card-text>
-    </v-card>
-    <v-card flat :disabled="!isReviewProcess">
+    <v-card flat>
       <v-card-title class="headline pb-2">Review Process</v-card-title>
       <v-card-text class="pb-3">
         The review process adds a button on the order screen that allows users
         to mark place garments in the 'Ready for Review' status. Team members
         selected below are then notified that garments are ready to be reviewed.
       </v-card-text>
+      <v-card-text v-if="!isReviewProcess">
+        <div class="mt-6 mb-6">
+          <upgrade-banner
+            title="Review Process"
+            description="Save time by updating all garments in 'Ready for Review' status with one click, and  automatically sending a notification to key members of your team."
+          />
+        </div>
+      </v-card-text>
+    </v-card>
+    <v-card flat tile :disabled="!isReviewProcess">
       <v-card-text class="pt-4 pb-10">
         <v-switch
           v-model="isUse"
@@ -119,6 +117,7 @@
 
 <script>
   import { mapGetters, mapActions } from 'vuex';
+  import UpgradeBanner from '@/components/store/UpgradeBanner.vue';
   // import AddReviewerModal from "@/components/store/admin-settings/review/AddReviewerModal";
   // import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
@@ -126,6 +125,7 @@
     components: {
       // AddReviewerModal,
       // DialogDeleteItem,
+      UpgradeBanner,
     },
     data() {
       return {
