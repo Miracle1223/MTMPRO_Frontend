@@ -34,7 +34,13 @@
                   </v-card-text>
 
                   <div>
-                    <v-btn block depressed large>
+                    <v-btn
+                      block
+                      depressed
+                      large
+                      :loading="isGoogleLoading"
+                      @click="signInWithGoogle"
+                    >
                       <img
                         src="@/assets/imgs/google-icon.png"
                         width="18"
@@ -45,6 +51,7 @@
                     </v-btn>
                     <v-expand-transition>
                       <v-card-text
+                        v-if="showFreeEmailBanner"
                         class="notice-error error--text text--darken-1 explainer mt-4 mb-5 py-3 px-4"
                       >
                         Thanks for your interest! To protect our community and
@@ -180,6 +187,7 @@
                     <v-btn
                       color="primary"
                       depressed
+                      :loading="isSendingCode"
                       @click="validateAndContinue"
                     >
                       Continue
@@ -296,25 +304,51 @@
           </div>
         </v-card-text>
 
-        <v-card-actions class="px-6 pb-6 pt-2">
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            depressed
-            :loading="isVerifying"
-            :disabled="otpCode.length !== 6"
-            @click="verifyOtp"
-          >
-            Verify Email
-          </v-btn>
-          <v-btn
-            text
-            color="grey darken-1"
-            @click="showOtpModal = false"
-            :disabled="isVerifying"
-          >
-            Cancel
-          </v-btn>
+        <v-card-actions class="px-6 pb-4 pt-0 d-block">
+          <v-alert v-if="otpError" type="error" dense text class="mb-4">
+            {{ otpError }}
+          </v-alert>
+
+          <div class="text-center mb-4">
+            <span class="grey--text text--darken-1 caption">
+              Didn't receive it?
+            </span>
+            <v-btn
+              text
+              small
+              color="primary"
+              :disabled="resendCooldown > 0 || isVerifying"
+              @click="resendOtp"
+            >
+              {{
+                resendCooldown > 0
+                  ? `Resend in ${resendCooldown}s`
+                  : 'Resend code'
+              }}
+            </v-btn>
+          </div>
+
+          <div class="d-flex">
+            <v-spacer></v-spacer>
+            <v-btn
+              color="primary"
+              depressed
+              :loading="isVerifying"
+              :disabled="otpCode.length !== 6"
+              @click="verifyOtp"
+            >
+              Verify Email
+            </v-btn>
+            <v-btn
+              text
+              color="grey darken-1"
+              class="ml-2"
+              @click="showOtpModal = false"
+              :disabled="isVerifying"
+            >
+              Cancel
+            </v-btn>
+          </div>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -360,16 +394,26 @@
         showOtpModal: false,
         otpCode: '',
         isVerifying: false,
+        otpError: '',
+        resendCooldown: 0,
+        verificationToken: null,
+        isSendingCode: false,
+        showFreeEmailBanner: false,
+        isGoogleLoading: false,
       };
     },
     watch: {
       showOtpModal(isOpen) {
         if (isOpen) {
+          this.otpError = '';
+          this.otpCode = '';
           setTimeout(() => {
             if (this.$refs.otp) {
               this.$refs.otp.focus();
             }
           }, 150);
+        } else {
+          this.stopResendTimer();
         }
       },
     },
@@ -390,6 +434,41 @@
       },
     },
     methods: {
+      signInWithGoogle() {
+        this.showFreeEmailBanner = false;
+        this.isGoogleLoading = true;
+
+        this.$auth.auth0Client.popup.authorize(
+          {
+            connection: 'google-oauth2',
+            redirectUri: window.location.origin + '/create-account',
+            responseType: 'token id_token',
+            scope: 'openid profile email',
+          },
+          (err, authResult) => {
+            this.isGoogleLoading = false;
+            if (err) {
+              if (err.error !== 'access_denied') {
+                this.$store.commit('snackbar/showMessage', {
+                  content: 'Google sign-in failed. Please try again.',
+                  color: 'error',
+                });
+              }
+              return;
+            }
+            const email = authResult.idTokenPayload?.email || '';
+            if (!isBusinessEmail(email)) {
+              this.showFreeEmailBanner = true;
+              return;
+            }
+            this.form.firstName = authResult.idTokenPayload.given_name || '';
+            this.form.lastName = authResult.idTokenPayload.family_name || '';
+            this.form.email = email;
+            this.panel = 1;
+          }
+        );
+      },
+
       clearEmailErrors() {
         this.domainError = false;
         this.errors.email = false;
@@ -430,7 +509,7 @@
         });
       },
 
-      validateAndContinue() {
+      async validateAndContinue() {
         let isValid = true;
 
         this.errors = {
@@ -469,24 +548,100 @@
           return;
         }
 
-        this.showOtpModal = true;
+        await this.sendVerificationCode();
+      },
+
+      async sendVerificationCode() {
+        this.isSendingCode = true;
+        try {
+          await this.$http.post('/stores/user/self-register/initiate', {
+            firstName: this.form.firstName,
+            lastName: this.form.lastName,
+            email: this.form.email,
+          });
+          this.showOtpModal = true;
+          this.startResendTimer();
+        } catch (err) {
+          const msg =
+            err.response?.data?.message ||
+            'Failed to send verification code. Please try again.';
+          this.$store.commit('snackbar/showMessage', {
+            content: msg,
+            color: 'error',
+          });
+        } finally {
+          this.isSendingCode = false;
+        }
+      },
+
+      startResendTimer() {
+        this.resendCooldown = 60;
+        this._resendInterval = setInterval(() => {
+          this.resendCooldown -= 1;
+          if (this.resendCooldown <= 0) {
+            this.stopResendTimer();
+          }
+        }, 1000);
+      },
+
+      stopResendTimer() {
+        if (this._resendInterval) {
+          clearInterval(this._resendInterval);
+          this._resendInterval = null;
+        }
+        this.resendCooldown = 0;
       },
 
       async verifyOtp() {
         if (this.otpCode.length !== 6) return;
 
         this.isVerifying = true;
+        this.otpError = '';
 
         try {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-
+          const res = await this.$http.post(
+            '/stores/user/self-register/verify-otp',
+            {
+              email: this.form.email,
+              code: this.otpCode,
+            }
+          );
+          this.verificationToken = res.data.token;
           this.showOtpModal = false;
-          this.otpCode = '';
           this.panel = 1;
-        } catch (error) {
-          console.error('Invalid OTP', error);
+        } catch (err) {
+          const status = err.response?.status;
+          if (status === 410) {
+            this.otpError = 'Code expired. Please request a new one.';
+          } else {
+            this.otpError =
+              err.response?.data?.message || 'Invalid code. Please try again.';
+          }
+          this.otpCode = '';
+          this.$nextTick(() => {
+            if (this.$refs.otp) this.$refs.otp.focus();
+          });
         } finally {
           this.isVerifying = false;
+        }
+      },
+
+      async resendOtp() {
+        try {
+          await this.$http.post('/stores/user/self-register/resend-otp', {
+            email: this.form.email,
+          });
+          this.otpError = '';
+          this.otpCode = '';
+          this.startResendTimer();
+          this.$store.commit('snackbar/showMessage', {
+            content: 'Verification code resent.',
+            color: 'success',
+          });
+        } catch (err) {
+          this.otpError =
+            err.response?.data?.message ||
+            'Failed to resend code. Please try again.';
         }
       },
     },
