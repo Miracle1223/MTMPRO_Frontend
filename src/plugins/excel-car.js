@@ -1246,12 +1246,30 @@ export class CarExcelGenerator {
         : null,
       Vest: flags.HasVest
         ? {
-            Tuxedo: this.getLockedValue('Tuxedo')?.value || '',
+            Tuxedo: this.getLockedValue('1. Make As Tux')?.value || '',
             FrontLength: this.getMeasurementValue('Front Length', 'Vest'),
             BackLength: this.getMeasurementValue('Back Length', 'Vest'),
             VestWaist: this.getMeasurementValue('Vest Waist', 'Vest'),
-            ModelWriteInContent: this.getStyleValue('Model', 'Vest', true),
-            Model: this.getStyleValue('Model', 'Vest', false),
+            ModelWriteInContent: this.getStyleValue('7. Model', 'Vest', true),
+            Model: this.getStyleValue('7. Model', 'Vest', false),
+            VestButtonWriteInContent: this.getStyleValue(
+              'Button',
+              'Vest',
+              true
+            ),
+            VestButton: this.getStyleValue('Button', 'Vest', false),
+            OpeningTypeWriteInContent: this.getStyleValue(
+              'Opening',
+              'Vest',
+              true
+            ),
+            OpeningType: this.getStyleValue('Opening', 'Vest', false),
+            UpperPocketsWriteInContent: this.getStyleValue(
+              'Upper Pocket',
+              'Vest',
+              true
+            ),
+            UpperPockets: this.getStyleValue('Upper Pocket', 'Vest', false),
             LowerPocketsWriteInContent: this.getStyleValue(
               'Lower Pockets',
               'Vest',
@@ -1393,6 +1411,13 @@ export class CarExcelGenerator {
       LowerPocketsWriteInContent: data.Vest?.LowerPocketsWriteInContent || '',
       VestStyleNotes: data.Vest?.VestStyleNotes || '',
       VestMeasurementNotes: data.Vest?.VestMeasurementNotes || '',
+
+      VestButtonWriteInContent: data.Vest?.VestButtonWriteInContent || '',
+      VestButton: data.Vest?.VestButton || '',
+      OpeningTypeWriteInContent: data.Vest?.OpeningTypeWriteInContent || '',
+      OpeningType: data.Vest?.OpeningType || '',
+      UpperPocketsWriteInContent: data.Vest?.UpperPocketsWriteInContent || '',
+      UpperPockets: data.Vest?.UpperPockets || '',
     };
 
     console.log('[ExcelCar] Built replacements map with sample values:', {
