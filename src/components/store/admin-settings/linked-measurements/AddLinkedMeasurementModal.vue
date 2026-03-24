@@ -675,6 +675,13 @@
             vm.suggestionData = [...fields, ...vm.suggestionData];
             // vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
           }
+          const seenUids = new Set();
+          vm.suggestionData = vm.suggestionData.filter((f) => {
+            if (!f.fieldUid) return true;
+            if (seenUids.has(f.fieldUid)) return false;
+            seenUids.add(f.fieldUid);
+            return true;
+          });
           const usedFieldIds = new Set(this.getAllFieldIds());
 
           this.suggestionData = this.suggestionData.filter(
