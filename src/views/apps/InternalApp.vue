@@ -853,7 +853,11 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
-  import { hasNoSubscription } from '@/utils/subscriptionUtils';
+  import {
+    hasNoSubscription,
+    hasPaidSeatsMismatch,
+    hasPaidLocationsMismatch,
+  } from '@/utils/subscriptionUtils';
 
   // import FastClick from "fastclick";
 
@@ -884,7 +888,12 @@
     },
     data: () => ({
       currentSubscription: null,
-      subscriptionLoading: false,
+      subscriptionLoading: true,
+      users: [],
+      locations: [],
+      usersLoading: false,
+      locationsLoading: false,
+      countsLoaded: false,
       showCongrats: false,
       displayCountdown: 100,
       congratsTimer: null,
@@ -1050,7 +1059,12 @@
       await this.getUserOption();
       if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
         await this.fetchStore();
-        await this.fetchCurrentSubscription();
+        await Promise.all([
+          this.fetchCurrentSubscription(),
+          this.fetchUsers(),
+          this.fetchLocations(),
+        ]);
+        this.countsLoaded = true;
         await this.getStoreNotifications();
         await this.getPinnedOrders(this.$auth.user.sub);
         await this.fetchExpectedGarments();
@@ -1478,11 +1492,39 @@
           this.subscriptionLoading = false;
         }
       },
+      async fetchUsers() {
+        if (!this.storeId) return;
+        this.usersLoading = true;
+        try {
+          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+          this.users = Array.isArray(resp.data) ? resp.data : [];
+        } catch (error) {
+          console.error('Error fetching users:', error);
+        } finally {
+          this.usersLoading = false;
+        }
+      },
+      async fetchLocations() {
+        if (!this.storeId) return;
+        this.locationsLoading = true;
+        try {
+          const resp = await this.$http.get(
+            `/stores/store-location/${this.storeId}`
+          );
+          this.locations = Array.isArray(resp.data) ? resp.data : [];
+        } catch (error) {
+          console.error('Error fetching locations:', error);
+        } finally {
+          this.locationsLoading = false;
+        }
+      },
     },
     computed: {
       ...mapGetters({
         storeId: 'storeId',
         storeLogo: 'storeLogo',
+        store: 'store',
+        isMultiStoreEnabled: 'isMultiStoreEnabled',
         isPOEnabled: 'isPOEnabled',
         isReviewProcess: 'isReviewProcess',
         isUseReviewProcess: 'isUseReviewProcess',
@@ -1523,12 +1565,29 @@
 
         return links;
       },
+      permittedUsers() {
+        return this.store?.permittedUsers || 0;
+      },
+      permittedLocations() {
+        return this.store?.permittedLocations || 0;
+      },
+      userCount() {
+        return this.users.length;
+      },
+      locationCount() {
+        return this.locations.length;
+      },
       billingWarning() {
-        return (
-          !this.subscriptionLoading &&
-          this.storeId &&
-          hasNoSubscription(this.currentSubscription)
-        );
+        if (!this.countsLoaded || !this.storeId) return false;
+        if (hasNoSubscription(this.currentSubscription)) return true;
+        if (hasPaidSeatsMismatch(this.permittedUsers, this.userCount))
+          return true;
+        if (
+          this.isMultiStoreEnabled &&
+          hasPaidLocationsMismatch(this.permittedLocations, this.locationCount)
+        )
+          return true;
+        return false;
       },
       setDrawer() {
         const vm = this;
@@ -1584,9 +1643,17 @@
           this.setStore(null);
           this.setNotifications([]);
           this.currentSubscription = null;
+          this.countsLoaded = false;
+          this.users = [];
+          this.locations = [];
         } else {
           await this.fetchStore();
-          this.fetchCurrentSubscription();
+          await Promise.all([
+            this.fetchCurrentSubscription(),
+            this.fetchUsers(),
+            this.fetchLocations(),
+          ]);
+          this.countsLoaded = true;
           this.getStoreNotifications();
           this.getPinnedOrders(this.$auth.user.sub);
           this.fetchExpectedGarments();
