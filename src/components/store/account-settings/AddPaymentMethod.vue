@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title>Add Card Payment Method</v-card-title>
+    <v-card-title v-if="!inline">Add Card Payment Method</v-card-title>
     <v-card-text class="px-6">
       <!-- Loading indicator -->
       <div v-if="!isStripeLoaded" class="text-center py-4">
@@ -77,7 +77,7 @@
       </div>
     </v-card-text>
 
-    <v-card-actions class="px-6">
+    <v-card-actions v-if="!inline" class="px-6">
       <v-spacer></v-spacer>
       <v-btn text @click="cancel" :disabled="loading">Cancel</v-btn>
       <v-btn
@@ -98,6 +98,13 @@
 
   export default {
     name: 'AddPaymentMethod',
+
+    props: {
+      inline: {
+        type: Boolean,
+        default: false,
+      },
+    },
 
     data() {
       return {
@@ -228,6 +235,7 @@
                   this.cardNumberError = event.error
                     ? event.error.message
                     : null;
+                  this.$emit('cardComplete', this.allFieldsComplete);
                 });
 
                 // Listen for changes on expiry
@@ -237,6 +245,7 @@
                   this.cardExpiryError = event.error
                     ? event.error.message
                     : null;
+                  this.$emit('cardComplete', this.allFieldsComplete);
                 });
 
                 // Listen for changes on CVC
@@ -244,6 +253,7 @@
                   console.log('Card CVC changed:', event);
                   this.cardCvcComplete = event.complete;
                   this.cardCvcError = event.error ? event.error.message : null;
+                  this.$emit('cardComplete', this.allFieldsComplete);
                 });
 
                 // Focus on the first field to test
@@ -359,8 +369,16 @@
             `/stripe/payment-methods/${this.$store.getters.storeId}`,
             payload
           );
+
+          if (response.data && response.data.success === false) {
+            throw new Error(
+              response.data.message || 'Unable to save card. Please try again.'
+            );
+          }
         } catch (error) {
-          throw new Error('Failed to save payment method to server');
+          throw new Error(
+            error.message || 'Failed to save payment method to server'
+          );
         }
       },
     },

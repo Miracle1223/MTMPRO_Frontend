@@ -30,7 +30,7 @@
         color="white"
         block
         class="primary--text text--darken-1 font-weight-bold"
-        @click="$router.push('/account?tab=billing')"
+        @click="openSubscriptionModal"
         :disabled="$auth.isStoreUser || $auth.isStoreAdmin"
         :style="
           $auth.isStoreUser || $auth.isStoreAdmin
@@ -39,7 +39,6 @@
         "
       >
         View Features & Pricing
-        <!-- <v-icon right color="grey lighten-1" size="16">mdi-open-in-new</v-icon> -->
       </v-btn>
       <div
         class="caption mt-1 d-flex align-center"
@@ -52,12 +51,17 @@
         Upgrading is only available to users with Owner permissions
       </div>
     </v-card-actions>
+
+    <subscription-modal ref="subscriptionModal" />
   </v-card>
 </template>
 
 <script>
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
+
   export default {
     name: 'FeatureLockedBanner',
+    components: { SubscriptionModal },
     props: {
       title: {
         type: String,
@@ -74,6 +78,11 @@
       addOn: {
         type: Boolean,
         default: null,
+      },
+    },
+    methods: {
+      openSubscriptionModal() {
+        this.$refs.subscriptionModal.open();
       },
     },
   };

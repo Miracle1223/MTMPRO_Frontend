@@ -45,6 +45,8 @@ export default new Vuex.Store({
     swUpdateAvailable: false,
     swRegistration: null,
     storeStatuses: [],
+    userCount: 0,
+    locationCount: 0,
   },
   mutations: {
     setSWUpdate(state, registration) {
@@ -204,6 +206,12 @@ export default new Vuex.Store({
     },
     setStoreStatuses(state, storeStatuses) {
       state.storeStatuses = storeStatuses;
+    },
+    setUserCount(state, count) {
+      state.userCount = count;
+    },
+    setLocationCount(state, count) {
+      state.locationCount = count;
     },
   },
   actions: {
@@ -567,6 +575,8 @@ export default new Vuex.Store({
     isMasterMeasurementFormEnabledForStore: (state) =>
       state.store && state.store.isMasterMeasurementFormEnabledForStore,
     mmUnit: (state) => state.store && state.store.mmUnit,
+    userCount: (state) => state.userCount,
+    locationCount: (state) => state.locationCount,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,
