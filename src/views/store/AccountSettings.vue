@@ -211,6 +211,7 @@
         'isMultiStoreEnabled',
         'userCount',
         'locationCount',
+        'isFreeTier',
       ]),
 
       permittedUsers() {
