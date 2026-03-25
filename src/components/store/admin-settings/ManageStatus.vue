@@ -26,6 +26,7 @@
             description="Customize statuses to match your production workflow. Add, rename,
           reorder, and color-code any status, and add dividers to better
           organize your list."
+            loomId="79e3fcdb507049b9816f488ec04c9999"
           />
         </div>
       </v-card-text>
