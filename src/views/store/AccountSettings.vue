@@ -211,6 +211,7 @@
         'isMultiStoreEnabled',
         'userCount',
         'locationCount',
+        'isFreeTier',
       ]),
 
       permittedUsers() {
@@ -245,7 +246,7 @@
       billingWarning() {
         return (
           this.showNoSubscriptionWarning ||
-          this.showSeatsMismatchWarning ||
+          (this.showSeatsMismatchWarning && !this.isFreeTier) ||
           this.showLocationsMismatchWarning
         );
       },
