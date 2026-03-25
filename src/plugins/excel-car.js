@@ -1125,6 +1125,16 @@ export class CarExcelGenerator {
               'Jacket',
               false
             ),
+            NewModelTransitionWriteInContent: this.getStyleValue(
+              '29. Passagio Nuovo Modelo',
+              'Jacket',
+              true
+            ),
+            NewModelTransition: this.getStyleValue(
+              '29. Passagio Nuovo Modelo',
+              'Jacket',
+              false
+            ),
             GarmentType: this.getStyleValue(
               '29. Passagio Nuovo Modelo',
               'Jacket',
@@ -1362,7 +1372,9 @@ export class CarExcelGenerator {
       JacketStyleNote: data.JacketInformation?.JacketStyleNote || '',
       JacketMeasurementNotes:
         data.JacketInformation?.JacketMeasurementNotes || '',
-
+      NewModelTransitionWriteInContent:
+        data.JacketInformation?.NewModelTransitionWriteInContent || '',
+      NewModelTransition: data.JacketInformation?.NewModelTransition || '',
       // TrousersInformation
       TrousersTuxedo: data.TrousersInformation?.Tuxedo || '',
       TrouserModelWriteInContent:
