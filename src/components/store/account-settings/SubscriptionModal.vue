@@ -208,7 +208,7 @@
                     block
                     elevation="0"
                     class="subscription-btn"
-                    @click="openConfirmationModal"
+                    @click="openConfirmationModal()"
                   >
                     Next
                   </v-btn>
@@ -233,7 +233,7 @@
                       block
                       elevation="0"
                       class="subscription-btn"
-                      @click="openConfirmationModal"
+                      @click="openConfirmationModal(plan)"
                     >
                       Next
                     </v-btn>
@@ -283,7 +283,11 @@
     <v-dialog v-model="showConfirmationModal" max-width="600" persistent>
       <v-card>
         <v-card-title class="text-h6">
-          Confirm Subscription Upgrade
+          {{
+            confirmationStep === 1
+              ? 'Add Payment Method'
+              : 'Confirm Subscription Upgrade'
+          }}
         </v-card-title>
         <v-card-text class="pt-4">
           <div v-if="previewLoading" class="text-center py-8">
@@ -297,71 +301,91 @@
           </div>
 
           <div v-else-if="previewData">
-            <div class="text-body-1 mb-4">
-              You will be charged new updated rate as of
-              {{ formatDate(previewData.updatedRateEffectiveDate) }} on your
-              billing method ending in ****
-              {{ previewData.billingMethod?.last4 || '****' }}
-            </div>
-            <ul class="confirmation-list">
-              <li
-                v-if="
-                  previewData.todayProratedCharge &&
-                  previewData.todayProratedCharge.amount !== null
-                "
-              >
-                Today you will be charged prorated amount of ${{
-                  formatAmount(previewData.todayProratedCharge.amount)
-                }}
-              </li>
-              <li
-                v-else-if="
-                  previewData.todayCharge &&
-                  previewData.todayCharge.amount !== null
-                "
-              >
-                Today you will be charged amount of ${{
-                  formatAmount(previewData.todayCharge.amount)
-                }}
-              </li>
-              <li v-if="previewData.nextBillingCycleCharge">
-                At the beginning of your next billing cycle ({{
-                  formatDate(previewData.nextBillingCycleCharge.date)
-                }}) you will be charged ${{
-                  formatAmount(previewData.nextBillingCycleCharge.amount)
-                }}
-              </li>
-              <li v-if="previewData.upgradesAppliedThroughBillingCycle">
-                Any upgrades are applied through the billing cycle
-              </li>
-            </ul>
-
-            <v-alert
-              v-if="customerAddonIndicator && customerAddonIndicator.show"
-              type="info"
-              outlined
-              dense
-              class="mt-4 mb-0"
-            >
-              <div>
-                Your active customers have increased to
-                <strong>{{ customerAddonIndicator.activeCustomers }}</strong>
-                . For every
-                {{ customerAddonIndicator.customersPerUnit }}
-                customers beyond the included
-                {{ customerAddonIndicator.includedCustomers }}, an additional
-                ${{
-                  formatAmount(customerAddonIndicator.addonCharge.unitAmount)
-                }}
-                is charged. Based on your current count,
-                <strong>
-                  ${{
-                    formatAmount(customerAddonIndicator.addonCharge.totalAmount)
-                  }}
-                </strong>
-                is added to your prorated charge.
+            <!-- Step 1: Card form (only shown when no payment method exists) -->
+            <div v-if="confirmationStep === 1">
+              <div class="text-body-2 grey--text mb-4">
+                Add a payment method to continue with your subscription.
               </div>
-            </v-alert>
+              <add-payment-method
+                ref="inlinePaymentForm"
+                :inline="true"
+                @cardComplete="inlineCardComplete = $event"
+                @paymentMethodAdded="onInlinePaymentMethodAdded"
+              />
+            </div>
+
+            <!-- Step 2: Charge summary -->
+            <div v-else>
+              <div class="text-body-1 mb-4">
+                You will be charged new updated rate as of
+                {{ formatDate(previewData.updatedRateEffectiveDate) }} on your
+                billing method ending in ****
+                {{
+                  previewData.billingMethod?.last4 || savedCardLast4 || '****'
+                }}
+              </div>
+              <ul class="confirmation-list">
+                <li
+                  v-if="
+                    previewData.todayProratedCharge &&
+                    previewData.todayProratedCharge.amount !== null
+                  "
+                >
+                  Today you will be charged prorated amount of ${{
+                    formatAmount(previewData.todayProratedCharge.amount)
+                  }}
+                </li>
+                <li
+                  v-else-if="
+                    previewData.todayCharge &&
+                    previewData.todayCharge.amount !== null
+                  "
+                >
+                  Today you will be charged amount of ${{
+                    formatAmount(previewData.todayCharge.amount)
+                  }}
+                </li>
+                <li v-if="previewData.nextBillingCycleCharge">
+                  At the beginning of your next billing cycle ({{
+                    formatDate(previewData.nextBillingCycleCharge.date)
+                  }}) you will be charged ${{
+                    formatAmount(previewData.nextBillingCycleCharge.amount)
+                  }}
+                </li>
+                <li v-if="previewData.upgradesAppliedThroughBillingCycle">
+                  Any upgrades are applied through the billing cycle
+                </li>
+              </ul>
+
+              <v-alert
+                v-if="customerAddonIndicator && customerAddonIndicator.show"
+                type="info"
+                outlined
+                dense
+                class="mt-4 mb-0"
+              >
+                <div>
+                  Your active customers have increased to
+                  <strong>{{ customerAddonIndicator.activeCustomers }}</strong>
+                  . For every
+                  {{ customerAddonIndicator.customersPerUnit }}
+                  customers beyond the included
+                  {{ customerAddonIndicator.includedCustomers }}, an additional
+                  ${{
+                    formatAmount(customerAddonIndicator.addonCharge.unitAmount)
+                  }}
+                  is charged. Based on your current count,
+                  <strong>
+                    ${{
+                      formatAmount(
+                        customerAddonIndicator.addonCharge.totalAmount
+                      )
+                    }}
+                  </strong>
+                  is added to your prorated charge.
+                </div>
+              </v-alert>
+            </div>
           </div>
         </v-card-text>
         <v-card-actions class="pa-4">
@@ -373,7 +397,20 @@
           >
             Cancel
           </v-btn>
+          <!-- Step 1: Save card -->
           <v-btn
+            v-if="confirmationStep === 1"
+            color="primary"
+            elevation="0"
+            @click="saveAndContinue"
+            :loading="savingCard"
+            :disabled="previewLoading || !inlineCardComplete"
+          >
+            Save and Continue
+          </v-btn>
+          <!-- Step 2: Confirm upgrade -->
+          <v-btn
+            v-else
             color="primary"
             elevation="0"
             @click="confirmUpgrade"
@@ -389,8 +426,11 @@
 </template>
 
 <script>
+  import AddPaymentMethod from './AddPaymentMethod.vue';
+
   export default {
     name: 'SubscriptionModal',
+    components: { AddPaymentMethod },
     props: {},
     data() {
       return {
@@ -463,6 +503,12 @@
         previewData: null,
         customerAddonIndicator: null,
         previewLoading: false,
+        confirmationStep: 2,
+        savingCard: false,
+        savedCardLast4: null,
+        inlineCardComplete: false,
+        paymentMethods: [],
+        paymentMethodsLoading: false,
       };
     },
     computed: {
@@ -599,6 +645,13 @@
       adminDiscount() {
         return this.$store.getters.store?.adminDiscount || 0;
       },
+
+      needsPaymentMethod() {
+        return (
+          this.paymentMethods.filter((pm) => pm && pm.id && pm.card).length ===
+          0
+        );
+      },
     },
     watch: {
       subscriptionPlans: {
@@ -616,8 +669,11 @@
         this.isOpen = true;
         this.subscriptionPlansLoading = true;
 
-        await this.fetchSubscriptionPlans();
-        await this.fetchCurrentSubscription();
+        await Promise.all([
+          this.fetchSubscriptionPlans(),
+          this.fetchCurrentSubscription(),
+          this.fetchPaymentMethods(),
+        ]);
 
         this.initializeSliders();
         this.initializePlanConfigs();
@@ -703,13 +759,19 @@
         this.selectedPlanForUpgrade = plan;
       },
 
-      openConfirmationModal() {
-        if (this.canUpgradeCurrentPlan && !this.selectedPlanForUpgrade) {
+      openConfirmationModal(planOverride) {
+        if (planOverride) {
+          this.selectedPlanForUpgrade = planOverride;
+        } else if (this.canUpgradeCurrentPlan && !this.selectedPlanForUpgrade) {
           const currentPlanObj = this.subscriptionPlans.find(
             (p) => p.id === this.currentPlan
           );
           this.selectedPlanForUpgrade = currentPlanObj;
         }
+
+        // If no payment method, start at step 1 (card form)
+        this.confirmationStep = this.needsPaymentMethod ? 1 : 2;
+        this.savedCardLast4 = null;
 
         this.fetchSubscriptionPreview();
       },
@@ -943,11 +1005,33 @@
         this.showConfirmationModal = false;
         this.previewData = null;
         this.customerAddonIndicator = null;
+        this.confirmationStep = 2;
+        this.savingCard = false;
+        this.savedCardLast4 = null;
+        this.inlineCardComplete = false;
       },
 
       async confirmUpgrade() {
         if (!this.selectedPlanForUpgrade) return;
         await this.subscribe(this.selectedPlanForUpgrade);
+      },
+
+      async saveAndContinue() {
+        if (!this.selectedPlanForUpgrade) return;
+        this.savingCard = true;
+        await this.$refs.inlinePaymentForm.savePaymentMethod();
+        this.savingCard = false;
+      },
+
+      onInlinePaymentMethodAdded(paymentMethod) {
+        this.savedCardLast4 = paymentMethod?.card?.last4 || null;
+        this.fetchPaymentMethods().then(() => {
+          // Pass the freshly fetched list to parent so it can sync without a second API call
+          if (this.$listeners && this.$listeners['paymentMethodAdded']) {
+            this.$emit('paymentMethodAdded', this.paymentMethods);
+          }
+          this.confirmationStep = 2;
+        });
       },
 
       async refreshStore() {
@@ -992,6 +1076,19 @@
           };
           vm.$root.openSnackbar(obj);
           vm.subscriptionPlans = [];
+        }
+      },
+
+      async fetchPaymentMethods() {
+        try {
+          const resp = await this.$http.get(
+            `/stripe/payment-methods/${this.$store.getters.storeId}`
+          );
+          this.paymentMethods = Array.isArray(resp.data?.data)
+            ? resp.data.data
+            : [];
+        } catch (error) {
+          this.paymentMethods = [];
         }
       },
 
@@ -1326,6 +1423,9 @@
             planId: plan.id,
             timestamp: new Date().toISOString(),
           });
+
+          // Broadcast globally so InternalApp and other listeners refresh their subscription state
+          this.$root.$emit('subscription-updated');
 
           const obj = {
             message: `Successfully subscribed to ${plan.name} plan!`,

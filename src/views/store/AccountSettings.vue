@@ -174,8 +174,6 @@
         loading: false,
         currentSubscription: null,
         subscriptionLoading: false,
-        users: [],
-        locations: [],
         // Menu Data Array for v-for loop
         menuItems: [
           { title: 'General', value: 'general', icon: 'mdi-cog' },
@@ -201,27 +199,25 @@
     },
     mounted() {
       this.fetchCurrentSubscription();
-      this.fetchUsers();
-      this.fetchLocations();
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
     },
     beforeDestroy() {
       this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     computed: {
-      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      ...mapGetters([
+        'storeId',
+        'store',
+        'isMultiStoreEnabled',
+        'userCount',
+        'locationCount',
+      ]),
 
       permittedUsers() {
         return this.store?.permittedUsers || 0;
       },
       permittedLocations() {
         return this.store?.permittedLocations || 0;
-      },
-      userCount() {
-        return this.users.length;
-      },
-      locationCount() {
-        return this.locations.length;
       },
 
       // Warning conditions
@@ -300,26 +296,6 @@
           console.error('Error fetching subscription:', error);
         } finally {
           this.subscriptionLoading = false;
-        }
-      },
-
-      async fetchUsers() {
-        try {
-          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
-          this.users = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching users:', error);
-        }
-      },
-
-      async fetchLocations() {
-        try {
-          const resp = await this.$http.get(
-            `/stores/store-location/${this.storeId}`
-          );
-          this.locations = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching locations:', error);
         }
       },
     },

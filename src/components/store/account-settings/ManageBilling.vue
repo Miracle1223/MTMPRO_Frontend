@@ -537,6 +537,7 @@
     <subscription-modal
       ref="subscriptionModal"
       @subscriptionChanged="handleSubscriptionChanged"
+      @paymentMethodAdded="handlePaymentMethodsSync"
     />
 
     <!-- Delete Payment Method Dialog -->
@@ -876,22 +877,17 @@
         this.showAddPaymentMethod = !this.showAddPaymentMethod;
       },
       openSubscriptionModal() {
-        // Check if payment methods exist
-        if (this.validPaymentMethods.length === 0) {
-          const obj = {
-            message: 'Please add a payment method first',
-            color: 'warning',
-          };
-          this.$root.openSnackbar(obj);
-          return;
-        }
-
+        this.showAddPaymentMethod = false;
         this.$refs.subscriptionModal.open();
       },
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
-        this.$root.$emit('subscription-updated');
+      },
+      handlePaymentMethodsSync(updatedMethods) {
+        if (Array.isArray(updatedMethods)) {
+          this.paymentMethods = updatedMethods;
+        }
       },
       async fetchCurrentSubscription() {
         const vm = this;
@@ -1003,14 +999,28 @@
         }
       },
       openDeleteDialog(paymentMethod) {
+        // Block deletion if active subscription and this is the only card
+        if (
+          this.currentSubscription?.subscription &&
+          this.validPaymentMethods.length === 1
+        ) {
+          const obj = {
+            message:
+              'You have an active subscription. Please add another card before deleting this one.',
+            color: 'warning',
+            timeout: 5000,
+          };
+          this.$root.openSnackbar(obj);
+          this.openMenuId = null;
+          return;
+        }
+
         this.paymentMethodToDelete = paymentMethod;
-        this.currentAction = 'delete'; // Track delete action
+        this.currentAction = 'delete';
         const cardInfo = `${this.getCardBrandName(
           paymentMethod.card?.brand
         )} ending in ${paymentMethod.card?.last4}`;
         this.$refs.deletePaymentMethodModal.open(cardInfo);
-
-        // Close the menu when opening delete dialog
         this.openMenuId = null;
       },
       confirmDeletePaymentMethod() {
