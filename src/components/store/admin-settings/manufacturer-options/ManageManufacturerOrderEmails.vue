@@ -170,11 +170,21 @@
                 Attaches a PDF document for each garment to the email. Includes
                 photographs of fabrics, styles, and the customer.
               </div>
-              <v-radio label="Excel Sheet without Images" value="xls"></v-radio>
+              <v-radio
+                label="Excel Sheet without Images (Standard Format)"
+                value="xls"
+              ></v-radio>
               <div class="caption mt-n2 ml-6 mb-4">
-                Attaches a streamlined Excel sheet for each garment to the
-                email. Does not include any photographs. This process may be
-                more efficient for internal email confirmations.
+                Attaches a streamlined Excel sheet for each garment in standard
+                format. Does not include any photographs.
+              </div>
+              <v-radio
+                label="Excel Sheet without Images (Caraciollo Format)"
+                value="xls-car"
+              ></v-radio>
+              <div class="caption mt-n2 ml-6 mb-4">
+                Attaches a streamlined Excel sheet for each garment in
+                Caraciollo format. Does not include any photographs.
               </div>
               <v-radio label="No Email Attachments" value="none"></v-radio>
               <div class="caption mt-n2 ml-6 mb-4">
