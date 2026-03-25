@@ -15,7 +15,7 @@
             !(!currentSubscription || !currentSubscription.subscription)
           "
         >
-          Plan Details
+          Subscription Details
         </v-card-title>
         <v-card-text>
           <!-- Loading State -->
@@ -30,30 +30,32 @@
               Loading subscription...
             </div>
           </div>
-          <div
-            v-if="!currentSubscription || !currentSubscription.subscription"
-            class="text-center py-8"
-          >
-            <v-icon size="64" color="grey lighten-2">
-              mdi-credit-card-outline
-            </v-icon>
-            <v-card-title class="pb-0 text-center justify-center">
-              No Active Subscription
-            </v-card-title>
-            <div class="grey--text mb-4">
-              Activate your subscription to manage forms, customers, and orders
-            </div>
-            <v-btn
-              color="primary"
-              @click="openSubscriptionModal"
-              :disabled="paymentMethodsLoading"
-              large
-            >
-              Subscribe Now
-            </v-btn>
-          </div>
+
           <div v-else>
-            <div>
+            <div
+              v-if="!currentSubscription || !currentSubscription.subscription"
+              class="text-center py-8"
+            >
+              <v-icon size="64" color="grey lighten-2">
+                mdi-credit-card-outline
+              </v-icon>
+              <v-card-title class="pb-0 text-center justify-center">
+                No Active Subscription
+              </v-card-title>
+              <div class="grey--text mb-4">
+                Activate your subscription to manage forms, customers, and
+                orders
+              </div>
+              <v-btn
+                color="primary"
+                @click="openSubscriptionModal"
+                :disabled="paymentMethodsLoading"
+                large
+              >
+                Subscribe Now
+              </v-btn>
+            </div>
+            <div v-else>
               <v-list class="list-table" width="400">
                 <v-list-item>
                   <v-list-item-content>

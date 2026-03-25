@@ -209,7 +209,7 @@
       this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     computed: {
-      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled', 'isFreeTier']),
 
       permittedUsers() {
         return this.store?.permittedUsers || 0;
@@ -249,7 +249,7 @@
       billingWarning() {
         return (
           this.showNoSubscriptionWarning ||
-          this.showSeatsMismatchWarning ||
+          (this.showSeatsMismatchWarning && !this.isFreeTier) ||
           this.showLocationsMismatchWarning
         );
       },
