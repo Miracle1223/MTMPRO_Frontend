@@ -318,7 +318,8 @@
             const manu = item?.field?.parentManufacturer?.name || '';
             const gt = item?.field?.parentGarmentType?.name || '';
             const name = item?.field?.name || '';
-            return `${manu}|${gt}|${name}`;
+            const uuid = item?.field?.fieldUid;
+            return `${manu}|${gt}|${name}|${uuid}`;
           })
         );
 
@@ -336,7 +337,7 @@
             // Exclude if same manufacturer + garmentType + fieldName already in group
             const itemKey = `${item?.parentManufacturer?.name || ''}|${
               item?.parentGarmentType?.name || ''
-            }|${item.name}`;
+            }|${item.name}|${item.fieldUid}`;
             if (alreadyAddedKeys.has(itemKey)) return false;
             const fieldName = item.name.toLowerCase();
             const fieldWords = fieldName.split(' ');
@@ -388,7 +389,7 @@
           .filter((item) => {
             const key = `${item?.field?.parentManufacturer?.name || ''}|${
               item?.field?.parentGarmentType?.name || ''
-            }|${item?.field?.name || ''}`;
+            }|${item?.field?.name || ''}|${item.field.fieldUid}`;
             if (seen.has(key)) return false;
             seen.add(key);
             return true;
@@ -537,10 +538,19 @@
         }
       },
       addMeasurement(item) {
-        const alreadyAdded = this.dataForMeasurement.some(
-          (d) => d.field && d.field.id === item.field.id
+        const alreadyAddedKeys = new Set(
+          this.dataForMeasurement.map((item) => {
+            const manu = item?.field?.parentManufacturer?.name || '';
+            const gt = item?.field?.parentGarmentType?.name || '';
+            const name = item?.field?.name || '';
+            const uuid = item?.field?.fieldUid;
+            return `${manu}|${gt}|${name}|${uuid}`;
+          })
         );
-        if (!alreadyAdded) {
+        const key = `${item?.field?.parentManufacturer?.name || ''}|${
+          item?.field?.parentGarmentType?.name || ''
+        }|${item?.field?.name || ''}|${item.field.fieldUid}`;
+        if (!alreadyAddedKeys.has(key)) {
           this.dataForMeasurement.push(item);
         }
       },
@@ -706,6 +716,13 @@
             vm.suggestionData = [...fields, ...vm.suggestionData];
             // vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
           }
+          const seenUids = new Set();
+          vm.suggestionData = vm.suggestionData.filter((f) => {
+            if (!f.fieldUid) return true;
+            if (seenUids.has(f.fieldUid)) return false;
+            seenUids.add(f.fieldUid);
+            return true;
+          });
           const usedFieldIds = new Set(this.getAllFieldIds());
 
           this.suggestionData = this.suggestionData.filter(

@@ -1,31 +1,42 @@
 <template>
   <v-container v-if="$auth.isGlobalAdmin || $auth.isStoreOwner">
     <v-card flat v-if="billingWarning">
-      <v-card-text>
-        <v-card-text class="pt-0 mt-n2">
-          <div
-            class="notice-error notice--text px-4 py-4 mt-4 mb-3 d-flex flex-row align-start"
-          >
-            <v-icon color="error" class="mr-3 mt-1">mdi-alert-circle</v-icon>
+      <v-card-text class="px-8 pt-0">
+        <div
+          class="notice-error notice--text px-4 py-4 mt-4 mb-3 d-flex flex-row align-start"
+        >
+          <v-icon color="error" class="mr-3" style="margin-top: 6px">
+            mdi-alert-circle
+          </v-icon>
 
-            <div>
-              <!-- condition - no subscription -->
-              <div v-if="showNoSubscriptionWarning">
-                Your account currently does not have a selected subscription.
-                Please select a subscription to prevent interruption to your
-                MTMPRO account.
-              </div>
-              <!-- condition - paid seats more than users -->
-              <div v-if="showSeatsMismatchWarning">
-                {{ seatsMismatchMessage }}
-              </div>
-              <!-- condition - paid locations more than assigned -->
-              <div v-if="showLocationsMismatchWarning">
-                {{ locationsMismatchMessage }}
-              </div>
+          <div class="pt-1">
+            <div v-if="showNoSubscriptionWarning" class="error--text">
+              Your account currently does not have a subscription. Please add a
+              subscription to avoid any interruption to your service.
+            </div>
+
+            <div
+              v-if="showSeatsMismatchWarning"
+              class="error--text"
+              :class="{ 'mt-4': showNoSubscriptionWarning }"
+            >
+              {{ seatsMismatchMessage }}
+            </div>
+
+            <div
+              v-if="showLocationsMismatchWarning"
+              class="error--text"
+              :class="{
+                'mt-4': showNoSubscriptionWarning || showSeatsMismatchWarning,
+              }"
+            >
+              {{ locationsMismatchMessage }}
             </div>
           </div>
-        </v-card-text>
+          <div class="ml-auto px-2">
+            <v-btn @click="updateSelectedItem('billing')">Go to Billing</v-btn>
+          </div>
+        </div>
       </v-card-text>
     </v-card>
     <v-card flat class="mt-2">
@@ -68,7 +79,9 @@
                     <div>{{ item.title }}</div>
 
                     <v-chip
-                      v-if="item.title == 'Billing'"
+                      v-if="
+                        item.title == 'Billing' && !showNoSubscriptionWarning
+                      "
                       label
                       color="blue darken-2"
                       x-small
@@ -161,8 +174,6 @@
         loading: false,
         currentSubscription: null,
         subscriptionLoading: false,
-        users: [],
-        locations: [],
         // Menu Data Array for v-for loop
         menuItems: [
           { title: 'General', value: 'general', icon: 'mdi-cog' },
@@ -188,27 +199,26 @@
     },
     mounted() {
       this.fetchCurrentSubscription();
-      this.fetchUsers();
-      this.fetchLocations();
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
     },
     beforeDestroy() {
       this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     computed: {
-      ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
+      ...mapGetters([
+        'storeId',
+        'store',
+        'isMultiStoreEnabled',
+        'userCount',
+        'locationCount',
+        'isFreeTier',
+      ]),
 
       permittedUsers() {
         return this.store?.permittedUsers || 0;
       },
       permittedLocations() {
         return this.store?.permittedLocations || 0;
-      },
-      userCount() {
-        return this.users.length;
-      },
-      locationCount() {
-        return this.locations.length;
       },
 
       // Warning conditions
@@ -236,7 +246,7 @@
       billingWarning() {
         return (
           this.showNoSubscriptionWarning ||
-          this.showSeatsMismatchWarning ||
+          (this.showSeatsMismatchWarning && !this.isFreeTier) ||
           this.showLocationsMismatchWarning
         );
       },
@@ -287,26 +297,6 @@
           console.error('Error fetching subscription:', error);
         } finally {
           this.subscriptionLoading = false;
-        }
-      },
-
-      async fetchUsers() {
-        try {
-          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
-          this.users = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching users:', error);
-        }
-      },
-
-      async fetchLocations() {
-        try {
-          const resp = await this.$http.get(
-            `/stores/store-location/${this.storeId}`
-          );
-          this.locations = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching locations:', error);
         }
       },
     },

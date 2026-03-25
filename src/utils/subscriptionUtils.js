@@ -39,9 +39,9 @@ export const hasPaidLocationsMismatch = (permittedLocations, locationCount) => {
  */
 export const getSeatsMismatchMessage = (permittedUsers, userCount) => {
   const diff = permittedUsers - (userCount || 0);
-  return `You currently have ${
+  return `You currently have ${userCount} users, but are paying for ${
     permittedUsers || 0
-  } paid seats, but ${userCount} users. Please decrease ${diff} user(s), or add more paid seats from the billing screen.`;
+  } seat(s) in your subscription. Adjust your subscription by removing ${diff} unnecessary seats to lower your monthly subscription cost.`;
 };
 
 /**
@@ -55,7 +55,7 @@ export const getLocationsMismatchMessage = (
   locationCount
 ) => {
   const diff = permittedLocations - (locationCount || 0);
-  return `You currently have ${
+  return `You currently have ${locationCount} location(s), but are paying for ${
     permittedLocations || 0
-  } paid locations, but ${locationCount} locations assigned. Please remove ${diff} location(s), or add more paid locations from the billing screen.`;
+  } in your subscription. Adjust your subscription by removing ${diff} locations to lower your monthly subscription cost.`;
 };
