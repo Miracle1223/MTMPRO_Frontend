@@ -229,6 +229,7 @@
           } else {
             vm.locationId = null;
           }
+          vm.$store.commit('setLocationCount', vm.locations.length);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

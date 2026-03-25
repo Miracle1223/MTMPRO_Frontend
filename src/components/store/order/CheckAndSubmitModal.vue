@@ -925,6 +925,7 @@
   import { filters } from '@/utils/filters';
   import { INITIAL_ORDER_SUBMITTING_STATUS, STATUS } from '@/utils/constant';
   import { ExcelGenerator } from '@/plugins/excel';
+  import { CarExcelGenerator } from '@/plugins/excel-car';
   import _ from 'lodash';
 
   export default {
@@ -1234,6 +1235,25 @@
                 for (let i = 0; i < filteredGarments.length; i++) {
                   const garmentId = filteredGarments[i].garmentId;
                   let excelExport = new ExcelGenerator(
+                    this.storeId,
+                    '',
+                    garmentId,
+                    this.$auth.accessToken
+                  );
+                  let excelData = await excelExport.process(true);
+                  if (excelData) {
+                    excelByteStr.push(excelData);
+                  } else {
+                    this.submittingStatus.compilingAndEmailingFailureCount++;
+                  }
+                }
+              } else if (
+                this.companyMails &&
+                this.companyMails.fileType === 'xls-car'
+              ) {
+                for (let i = 0; i < filteredGarments.length; i++) {
+                  const garmentId = filteredGarments[i].garmentId;
+                  let excelExport = new CarExcelGenerator(
                     this.storeId,
                     '',
                     garmentId,
@@ -1924,36 +1944,45 @@
     margin-right: -6px;
     margin-top: 0;
   }
+
   .v-icon.check-color-match::v-deep {
     color: rgba(0, 0, 0, 0.46);
+
     &.v-icon--disabled {
       color: #d7d7d7 !important;
     }
   }
+
   .v-input.check-color-match::v-deep {
     .theme--light.v-icon {
       color: rgba(0, 0, 0, 0.46);
     }
+
     &.v-input--is-disabled {
       color: #d7d7d7 !important;
     }
   }
+
   .notice-error p:last-of-type {
     margin-bottom: 2px !important;
   }
+
   .submit-button::v-deep {
     border: none !important;
 
     &:not(.v-btn--disabled) * {
       color: white !important;
     }
+
     &.mobile {
       height: fit-content;
       padding: 9px 0 10px;
     }
+
     .v-btn__content {
       z-index: 1;
     }
+
     &:not(.v-btn--disabled)::before,
     &:not(.v-btn--disabled):hover::before {
       content: '';
@@ -1974,6 +2003,7 @@
       // animation: gradient 5s ease infinite;
       // background-size: 400% 100%;
     }
+
     &:hover::after {
       content: '';
       position: absolute;
@@ -1987,14 +2017,17 @@
 
     &.success {
       background-color: transparent !important;
+
       &::after {
         opacity: 1;
       }
     }
   }
+
   .notice-info i {
     margin: auto;
   }
+
   .confirm-checkbox::v-deep .v-icon {
     &::before,
     &::after {
@@ -2006,6 +2039,7 @@
   .select-all::v-deep {
     padding-left: 6px;
     padding-right: 6px;
+
     .v-input--selection-controls__input {
       margin-bottom: 8px !important;
     }
@@ -2035,15 +2069,20 @@
     .v-data-table-header__sort-badge {
       display: none;
     }
+
     .v-row-group__header {
       background: none !important;
+
       td {
         height: 72px !important;
+
         .group-header {
           height: 72px !important;
+
           .group-title {
             margin-left: 140px;
             font-size: 1.04rem !important;
+
             &.title-no-fabric {
               margin-left: 78px;
             }
@@ -2051,34 +2090,42 @@
         }
       }
     }
+
     tr:not(.v-data-table__expanded__content):not(.v-row-group__header) {
       cursor: pointer;
+
       //expand row
       td:first-of-type {
         display: none;
       }
+
       // checkboxes
       td:nth-of-type(2) {
         width: 1%;
       }
+
       // garment type
       td:nth-of-type(3) {
         width: 22%;
       }
+
       // fabric images
       td:nth-of-type(4) {
         width: fit-content;
         max-width: 82px;
       }
+
       // fabric images
       td:nth-of-type(5) {
         width: 36%;
       }
+
       // garment #
       td:last-of-type {
         width: 25% !important;
       }
     }
+
     tr.v-data-table__expanded__content {
       box-shadow: none !important;
       -webkit-box-shadow: none !important;

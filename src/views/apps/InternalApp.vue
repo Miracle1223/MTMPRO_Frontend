@@ -889,10 +889,6 @@
     data: () => ({
       currentSubscription: null,
       subscriptionLoading: true,
-      users: [],
-      locations: [],
-      usersLoading: false,
-      locationsLoading: false,
       countsLoaded: false,
       showCongrats: false,
       displayCountdown: 100,
@@ -1469,6 +1465,30 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchUsers() {
+        if (!this.storeId) return;
+        try {
+          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+          const users = Array.isArray(resp.data)
+            ? resp.data.filter((u) => !u.blocked)
+            : [];
+          this.$store.commit('setUserCount', users.length);
+        } catch (error) {
+          console.error('Error fetching users:', error);
+        }
+      },
+      async fetchLocations() {
+        if (!this.storeId) return;
+        try {
+          const resp = await this.$http.get(
+            `/stores/store-location/${this.storeId}`
+          );
+          const locations = Array.isArray(resp.data) ? resp.data : [];
+          this.$store.commit('setLocationCount', locations.length);
+        } catch (error) {
+          console.error('Error fetching locations:', error);
+        }
+      },
       async fetchCurrentSubscription() {
         if (!this.storeId) {
           this.currentSubscription = null;
@@ -1492,32 +1512,6 @@
           this.subscriptionLoading = false;
         }
       },
-      async fetchUsers() {
-        if (!this.storeId) return;
-        this.usersLoading = true;
-        try {
-          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
-          this.users = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching users:', error);
-        } finally {
-          this.usersLoading = false;
-        }
-      },
-      async fetchLocations() {
-        if (!this.storeId) return;
-        this.locationsLoading = true;
-        try {
-          const resp = await this.$http.get(
-            `/stores/store-location/${this.storeId}`
-          );
-          this.locations = Array.isArray(resp.data) ? resp.data : [];
-        } catch (error) {
-          console.error('Error fetching locations:', error);
-        } finally {
-          this.locationsLoading = false;
-        }
-      },
     },
     computed: {
       ...mapGetters({
@@ -1525,6 +1519,8 @@
         storeLogo: 'storeLogo',
         store: 'store',
         isMultiStoreEnabled: 'isMultiStoreEnabled',
+        userCount: 'userCount',
+        locationCount: 'locationCount',
         isPOEnabled: 'isPOEnabled',
         isReviewProcess: 'isReviewProcess',
         isUseReviewProcess: 'isUseReviewProcess',
@@ -1570,12 +1566,6 @@
       },
       permittedLocations() {
         return this.store?.permittedLocations || 0;
-      },
-      userCount() {
-        return this.users.length;
-      },
-      locationCount() {
-        return this.locations.length;
       },
       billingWarning() {
         if (!this.countsLoaded || !this.storeId) return false;
@@ -1644,8 +1634,8 @@
           this.setNotifications([]);
           this.currentSubscription = null;
           this.countsLoaded = false;
-          this.users = [];
-          this.locations = [];
+          this.$store.commit('setUserCount', 0);
+          this.$store.commit('setLocationCount', 0);
         } else {
           await this.fetchStore();
           await Promise.all([
