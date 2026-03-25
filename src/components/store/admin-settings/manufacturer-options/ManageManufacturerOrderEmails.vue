@@ -179,10 +179,11 @@
                 format. Does not include any photographs.
               </div>
               <v-radio
+                v-if="isCaraciolloEnabled"
                 label="Excel Sheet without Images (Caraciollo Format)"
                 value="xls-car"
               ></v-radio>
-              <div class="caption mt-n2 ml-6 mb-4">
+              <div v-if="isCaraciolloEnabled" class="caption mt-n2 ml-6 mb-4">
                 Attaches a streamlined Excel sheet for each garment in
                 Caraciollo format. Does not include any photographs.
               </div>
@@ -231,6 +232,17 @@
       ...mapGetters(['storeId']),
       isConnectedToPortal() {
         if (this.manufacturer && this.manufacturer.portal) {
+          return true;
+        }
+        return false;
+      },
+      isCaraciolloEnabled() {
+        if (
+          this.manufacturer &&
+          this.manufacturer.name &&
+          this.manufacturer.name.toLowerCase() == 'caracciolo' &&
+          this.manufacturer.id == 199
+        ) {
           return true;
         }
         return false;
@@ -474,6 +486,7 @@
       margin-top: -20px;
     }
   }
+
   .fix-radio-align ::v-deep .v-input--selection-controls__input {
     margin-top: 0 !important;
   }
