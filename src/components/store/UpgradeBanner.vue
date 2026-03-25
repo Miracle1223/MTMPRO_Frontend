@@ -14,6 +14,25 @@
       </div>
 
       <help-link v-if="helpLinkUrl" theme="ad" :path="helpLinkUrl" />
+      <!-- embed video -->
+      <div
+        v-if="loomId"
+        style="
+          position: relative;
+          padding-bottom: 48.22627037392138%;
+          height: 0;
+        "
+        class="mt-4"
+      >
+        <iframe
+          :src="`https://www.loom.com/embed/${loomId}`"
+          frameborder="0"
+          webkitallowfullscreen
+          mozallowfullscreen
+          allowfullscreen
+          style="position: absolute; top: 0; left: 0; width: 100%; height: 100%"
+        ></iframe>
+      </div>
       <div class="mt-4" v-if="addOn">
         This feature is available as an add-on.
       </div>
@@ -72,6 +91,10 @@
         required: true,
       },
       helpLinkUrl: {
+        type: String,
+        default: null,
+      },
+      loomId: {
         type: String,
         default: null,
       },

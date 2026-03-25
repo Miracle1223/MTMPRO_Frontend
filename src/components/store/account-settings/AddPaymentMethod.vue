@@ -71,15 +71,11 @@
             </div>
           </div>
         </div>
-
-        <!-- Divider Line -->
-        <v-divider class="my-4"></v-divider>
       </div>
     </v-card-text>
 
     <v-card-actions v-if="!inline" class="px-6">
       <v-spacer></v-spacer>
-      <v-btn text @click="cancel" :disabled="loading">Cancel</v-btn>
       <v-btn
         color="primary"
         @click="savePaymentMethod"
@@ -89,6 +85,7 @@
       >
         Save Card
       </v-btn>
+      <v-btn text @click="cancel" :disabled="loading">Cancel</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -385,7 +382,7 @@
   };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
   .field-row {
     margin-bottom: 16px;
   }
@@ -440,54 +437,44 @@
     }
   }
 
-  .stripe-field-input {
-    border: 1px solid rgba(0, 0, 0, 0.38);
-    border-radius: 4px;
-    padding: 16px;
+  .stripe-field-input::v-deep {
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: $border-radius-root;
+    padding: 18px 12px;
+    height: 47px !important;
     background: white;
     transition: border-color 0.3s ease;
     min-height: 56px;
     width: 100%;
     position: relative;
-  }
+    outline: solid 3px transparent;
 
-  /* Ensure Stripe elements can render properly */
-  .stripe-field-input .StripeElement {
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
-  }
-
-  .stripe-field-input .StripeElement--focus {
-    outline: none;
-  }
-
-  .stripe-field-input.small-field {
-    max-width: 200px;
-  }
-
-  .stripe-field-input:hover {
-    border-color: rgba(0, 0, 0, 0.87);
-  }
-
-  .stripe-field-input:focus-within {
-    border-color: #1976d2;
-    border-width: 2px;
-  }
-
-  .stripe-field-input.stripe-field-error {
-    border-color: #f44336;
-  }
-
-  .stripe-error-message {
-    color: #f44336;
-    font-size: 12px;
-  }
-
-  .text-uppercase {
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    .StripeElement {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .StripeElement--focus {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
+    }
+    &.small-field {
+      max-width: 200px;
+    }
+    &:hover {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
+    }
+    &:focus-within {
+      border-color: #1976d2;
+      border-width: 2px;
+    }
+    &.stripe-field-error {
+      border-color: #f44336;
+    }
+    .text-uppercase {
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
   }
 </style>
