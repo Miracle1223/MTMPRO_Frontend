@@ -295,6 +295,7 @@
         if (this.companyFileType) {
           try {
             const payload = {
+              storeId: this.storeId,
               attachFileType: this.companyFileType,
             };
             const resp = await this.$http.put(
@@ -321,7 +322,9 @@
         // get all manufacturers
         const vm = this;
         try {
-          const resp = await vm.$http.get(`/manufacturers/${vm.manu.id}`);
+          const resp = await vm.$http.get(
+            `/manufacturers/${vm.manu.id}?storeId=${vm.storeId}`
+          );
           const el = resp.data;
           this.companyFileType = resp.data.attachFileType || 'pdf';
           const emails = await vm.getAllEmails(el.id);

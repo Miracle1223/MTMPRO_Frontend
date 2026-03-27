@@ -1080,6 +1080,18 @@
           }
         }
       },
+      getManufacturerAttachFileType(manufacturerId) {
+        const manufacturer = this.manufacturers.find(
+          (m) => m.id === manufacturerId
+        );
+
+        if (manufacturer && manufacturer.attachFileType) {
+          return manufacturer.attachFileType;
+        }
+
+        return 'pdf';
+      },
+
       async getManufacturers() {
         const vm = this;
         try {
@@ -1231,7 +1243,9 @@
 
               // make excel and attach excel file as base64 string
               let excelByteStr = [];
-              if (this.companyMails && this.companyMails.fileType === 'xls') {
+              const manufacturerFileType =
+                this.getManufacturerAttachFileType(data);
+              if (manufacturerFileType === 'xls') {
                 for (let i = 0; i < filteredGarments.length; i++) {
                   const garmentId = filteredGarments[i].garmentId;
                   let excelExport = new ExcelGenerator(
@@ -1247,10 +1261,7 @@
                     this.submittingStatus.compilingAndEmailingFailureCount++;
                   }
                 }
-              } else if (
-                this.companyMails &&
-                this.companyMails.fileType === 'xls-car'
-              ) {
+              } else if (manufacturerFileType === 'xls-car') {
                 for (let i = 0; i < filteredGarments.length; i++) {
                   const garmentId = filteredGarments[i].garmentId;
                   let excelExport = new CarExcelGenerator(
@@ -1269,9 +1280,7 @@
               }
               const payload = {
                 replyEmail: this.companyMails ? this.companyMails.email : '--',
-                replyFileType: this.companyMails
-                  ? this.companyMails.fileType
-                  : 'pdf',
+                replyFileType: manufacturerFileType,
                 location: window.location.origin,
                 to: filteredOnlyEmails,
                 carbonType: this.carbonType,
@@ -1296,13 +1305,28 @@
                 'Content-Type': 'application/json',
                 Authorization: 'Bearer ' + this.$auth.accessToken,
               };
+
+              const isLocalEnvironment =
+                process.env.VUE_APP_BASE_API_URL &&
+                (process.env.VUE_APP_BASE_API_URL.includes('localhost') ||
+                  process.env.VUE_APP_BASE_API_URL.includes('127.0.0.1') ||
+                  process.env.VUE_APP_BASE_API_URL.includes('local'));
+
               try {
-                await this.$http.post(
-                  `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-                  payload,
-                  { headers: headers }
-                );
-                this.submittingStatus.compilingAndEmailingSuccessCount++;
+                if (isLocalEnvironment) {
+                  console.log(
+                    '[LOCAL ENV] Skipping email send. Payload logged below:',
+                    JSON.stringify(payload, null, 2)
+                  );
+                  this.submittingStatus.compilingAndEmailingSuccessCount++;
+                } else {
+                  await this.$http.post(
+                    `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+                    payload,
+                    { headers: headers }
+                  );
+                  this.submittingStatus.compilingAndEmailingSuccessCount++;
+                }
               } catch (error) {
                 console.error('email', error);
                 this.submittingStatus.compilingAndEmailingFailureCount++;
