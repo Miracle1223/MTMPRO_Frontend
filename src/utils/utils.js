@@ -289,10 +289,10 @@ const formInputRules = {
     return pattern.test(value) || 'Invalid phone number';
   },
   email: (value) => {
-    if (value === '' || !value) return true;
+    if (!value || value.trim() === '') return true;
     const pattern =
       /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return pattern.test(value) || 'Invalid email';
+    return pattern.test(value.trim()) || 'Invalid email';
   },
   zip: (value) => {
     if (value === '' || !value) return true;
