@@ -860,7 +860,7 @@ export class CarExcelGenerator {
     if (field) {
       if (field.inputType == 'SINGLE_SELECT') {
         if (isWriteInContent) {
-          return field.value.split('->')[1] || '';
+          return field.value.split('->')[1] || field.writeInContent || '';
         }
       }
       return field.value.split('->')[0] || '';
@@ -869,12 +869,21 @@ export class CarExcelGenerator {
   }
 
   getMeasurementValue(fieldName, garmentType) {
-    const field = this.lockedData?.find(
-      (f) =>
-        f.type === 'MEASUREMENT' &&
-        f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
-        f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
-    );
+    let field = null;
+    if (garmentType) {
+      field = this.lockedData?.find(
+        (f) =>
+          f.type === 'MEASUREMENT' &&
+          f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
+          f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
+      );
+    } else {
+      field = this.lockedData?.find(
+        (f) =>
+          f.type === 'MEASUREMENT' &&
+          f.name?.toLowerCase().includes(fieldName.toLowerCase())
+      );
+    }
     if (field) {
       return field.value || '';
     }
@@ -1072,6 +1081,11 @@ export class CarExcelGenerator {
               false
             ),
             Lining: this.getStyleValue('11. Lining', 'Jacket'),
+            LiningWriteInContent: this.getStyleValue(
+              '11. Lining',
+              'Jacket',
+              true
+            ),
             ButtonWriteInContent: this.getStyleValue(
               '12. Button',
               'Jacket',
@@ -1106,7 +1120,7 @@ export class CarExcelGenerator {
               '22. Sleeve Bottom',
               'Jacket'
             ),
-            Label: this.getMeasurementValue('23. Label', 'Jacket'),
+            Label: this.getStyleValue('23. Label', 'Jacket'),
             Monogram: this.getStyleValue('24. Monogram', 'Jacket'),
             Closure: this.getMeasurementValue('25. Closure', 'Jacket'),
             LiningStyleWriteInContent: this.getStyleValue(
@@ -1126,12 +1140,12 @@ export class CarExcelGenerator {
               false
             ),
             NewModelTransitionWriteInContent: this.getStyleValue(
-              '29. Passagio Nuovo Modelo',
+              '29. New Pattern',
               'Jacket',
               true
             ),
             NewModelTransition: this.getStyleValue(
-              '29. Passagio Nuovo Modelo',
+              '29. New Pattern',
               'Jacket',
               false
             ),
@@ -1174,10 +1188,7 @@ export class CarExcelGenerator {
             ),
             Waist: this.getMeasurementValue('3. Waist', 'Trousers'),
             Seat: this.getMeasurementValue('4. Seat', 'Trousers'),
-            SeatFinished: this.getMeasurementValue(
-              '5. Seat Finished',
-              'Trousers'
-            ),
+            SeatFinished: this.getMeasurementValue('5. Seat', 'Trousers'),
             Outseam: this.getMeasurementValue('6. Outseam', 'Trousers'),
             Inseam: this.getMeasurementValue('7. Inseam', 'Trousers'),
             Bottom: this.getMeasurementValue('8. Bottom', 'Trousers'),
@@ -1197,7 +1208,7 @@ export class CarExcelGenerator {
             //TODO::
             FrontPockets: this.getLockedValue('Front Pockets')?.value || '',
             BackRightPocket: this.getStyleValue(
-              '15. Back Right Pocket',
+              '16. Back Right Pocket',
               'Trousers',
               false
             ),
@@ -1328,6 +1339,10 @@ export class CarExcelGenerator {
       // JacketInformation
       TryonSize: data.JacketInformation?.TryonSize || '',
       JacketTuxedo: data.JacketInformation?.Tuxedo || '',
+      JacketFabric:
+        (data.Fabric1Information?.Supplier || '') +
+        ' ' +
+        (data.Fabric1Information?.Number || ''),
       LapelWriteInContent: data.JacketInformation?.LapelWriteInContent || '',
       Lapel: data.JacketInformation?.Lapel || '',
       LapelWidth: data.JacketInformation?.LapelWidth || '',
@@ -1343,6 +1358,8 @@ export class CarExcelGenerator {
         data.JacketInformation?.LowerPocketsWriteInContent || '',
       LowerPockets: data.JacketInformation?.LowerPockets || '',
       JacketLining: data.JacketInformation?.Lining || '',
+      JacketLiningWriteInContent:
+        data.JacketInformation?.LiningWriteInContent || '',
       ButtonWriteInContent: data.JacketInformation?.ButtonWriteInContent || '',
       Button: data.JacketInformation?.Button || '',
       ButtonHolesWriteInContent:
@@ -1357,7 +1374,7 @@ export class CarExcelGenerator {
       SleeveLengthRight: data.JacketInformation?.SleeveLengthRight || '',
       SleeveLengthLeft: data.JacketInformation?.SleeveLengthLeft || '',
       SleeveBottom: data.JacketInformation?.SleeveBottom || '',
-      Label: data.JacketInformation?.Label || '',
+      JacketLabel: data.JacketInformation?.Label || '',
       Monogram: data.JacketInformation?.Monogram || '',
       Closure: data.JacketInformation?.Closure || '',
       LiningStyleWriteInContent:
@@ -1420,7 +1437,9 @@ export class CarExcelGenerator {
       VestWaist: data.Vest?.VestWaist || '',
       ModelWriteInContent: data.Vest?.ModelWriteInContent || '',
       VestModel: data.Vest?.Model || '',
-      LowerPocketsWriteInContent: data.Vest?.LowerPocketsWriteInContent || '',
+      VestLowerPocketsWriteInContent:
+        data.Vest?.LowerPocketsWriteInContent || '',
+      VestLowerPockets: data.Vest?.LowerPockets || '',
       VestStyleNotes: data.Vest?.VestStyleNotes || '',
       VestMeasurementNotes: data.Vest?.VestMeasurementNotes || '',
 
