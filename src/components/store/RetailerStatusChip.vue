@@ -1,6 +1,6 @@
 <template>
   <v-chip
-    v-if="canChangeStatus"
+    v-if="getGarmentStatus() && !isPortalSubmittedGarment(item)"
     class="px-0 status-chip"
     dark
     small
@@ -150,70 +150,40 @@
         return status;
       },
       isPortalSubmittedGarment(garment) {
-        console.log(
-          'isPortalSubmittedGarment called for garment:',
-          garment.id || garment.garmentId
-        );
         if (!garment.form || !garment.form.manufacturer) {
-          console.log('No form or manufacturer, returning false');
           return false;
         }
         if (
           this.isShippedGarment(garment) ||
           this.isCancelledGarment(garment)
         ) {
-          console.log('Garment is shipped or cancelled, returning false');
           return false;
         }
         const manufacturer = garment.form.manufacturer;
-        console.log('Manufacturer:', manufacturer);
         if (manufacturer.portal && manufacturer.connectedDate) {
           const connDate = new Date(manufacturer.connectedDate);
           const createdDate = garment.created;
-          console.log(
-            'Connected date:',
-            connDate,
-            'Created date:',
-            createdDate
-          );
           if (createdDate.getTime() <= connDate.getTime()) {
-            console.log('Created before connected, returning false');
             return false;
           }
         }
         if (garment.submittedDate && manufacturer.portal) {
-          console.log('Has submittedDate and portal, returning true');
           return true;
         }
-        console.log('No conditions met, returning false');
         return false;
       },
       isShippedGarment(garment) {
         const { garmentWorkflowStatusHistory } = garment;
-        const result = garmentWorkflowStatusHistory.some(
+        return garmentWorkflowStatusHistory.some(
           (el) =>
             el.statusWorkflow.toUpperCase() === 'Shipped from Mfr'.toUpperCase()
         );
-        console.log(
-          'isShippedGarment result:',
-          result,
-          'for history:',
-          garmentWorkflowStatusHistory
-        );
-        return result;
       },
       isCancelledGarment(garment) {
         const { garmentWorkflowStatusHistory } = garment;
-        const result = garmentWorkflowStatusHistory.some(
+        return garmentWorkflowStatusHistory.some(
           (el) => el.statusWorkflow.toUpperCase() === 'Cancelled'.toUpperCase()
         );
-        console.log(
-          'isCancelledGarment result:',
-          result,
-          'for history:',
-          garmentWorkflowStatusHistory
-        );
-        return result;
       },
       handleMenuOpen(v) {
         if (v) {
@@ -222,59 +192,19 @@
         }
       },
       getGarmentStatus() {
-        console.log(
-          'getGarmentStatus called, item.statusId:',
-          this.item.statusId,
-          'item.status:',
-          this.item.status
-        );
         if (this.item.statusId) {
-          const status = this.storeStatuses.find(
+          return this.storeStatuses.find(
             (status) =>
               status.id === this.item.statusId ||
               status.name.toLowerCase() == this.item.status.toLowerCase()
           );
-          console.log('Found status by statusId:', status);
-          return status;
         } else {
-          console.log(
-            'No statusId, returning item.statuses:',
-            this.item.statuses
-          );
           return this.item.statuses;
         }
       },
     },
     computed: {
       ...mapGetters(['storeStatuses']),
-      canChangeStatus() {
-        const garmentStatus = this.getGarmentStatus();
-        const isPortalSubmitted = this.isPortalSubmittedGarment(this.item);
-        const editableStatuses = ['Draft', 'Ready for Review', 'New'];
-        const isEditableStatus =
-          garmentStatus && editableStatuses.includes(garmentStatus.name);
-        console.log(
-          'RetailerStatusChip Debug - Item ID:',
-          this.item.id || this.item.garmentId
-        );
-        console.log(
-          'RetailerStatusChip Debug - getGarmentStatus():',
-          garmentStatus
-        );
-        console.log(
-          'RetailerStatusChip Debug - isPortalSubmittedGarment():',
-          isPortalSubmitted
-        );
-        console.log(
-          'RetailerStatusChip Debug - isEditableStatus:',
-          isEditableStatus
-        );
-        console.log(
-          'RetailerStatusChip Debug - canChangeStatus result:',
-          garmentStatus && (!isPortalSubmitted || isEditableStatus)
-        );
-        return garmentStatus && (!isPortalSubmitted || isEditableStatus);
-      },
     },
   };
 </script>
