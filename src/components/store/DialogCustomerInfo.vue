@@ -6,6 +6,13 @@
     :fullscreen="$vuetify.breakpoint.xsOnly"
   >
     <v-card class="pa-1">
+      <v-progress-linear
+        :active="saving"
+        indeterminate
+        color="primary"
+        absolute
+        top
+      ></v-progress-linear>
       <v-card-title class="d-flex align-center">
         <div class="mr-auto">{{ editing ? 'Edit' : 'Add' }} Customer</div>
 
@@ -235,7 +242,7 @@
                   v-model="form.email"
                   :rules="[rules.email]"
                   tabindex="6"
-                  hide-details
+                  hide-details="auto"
                   class="mb-4"
                 ></v-text-field>
               </v-col>
@@ -483,6 +490,7 @@
             v-if="$auth.isAuthenticated && storeId"
             transition="slide-y-reverse-transition"
             :close-on-content-click="false"
+            v-model="saveMenuOpen"
           >
             <!--  Save Button Menu -->
             <template v-slot:activator="{ on, attrs }">
@@ -492,7 +500,7 @@
                 v-bind="attrs"
                 v-on="on"
                 :loading="saving"
-                :disabled="!form.firstName || !form.lastName"
+                :disabled="!form.firstName || !form.lastName || !valid"
                 id="save-customer"
                 class="pl-1"
               >
@@ -507,9 +515,12 @@
               <v-list dense class="save-menu pt-0">
                 <template v-for="(item, index) in saveMenuItems">
                   <v-list-item
-                    :key="index"
+                    :key="`item-${index}`"
                     selectable
-                    @click="item.action"
+                    @click="
+                      saveMenuOpen = false;
+                      item.action();
+                    "
                     v-if="item.show()"
                   >
                     <v-list-item-title>{{ item.title }}</v-list-item-title>
@@ -525,7 +536,7 @@
                     </v-list-item-action-text>
                   </v-list-item>
                   <v-divider
-                    :key="index"
+                    :key="`divider-${index}`"
                     v-if="item.lineBreak"
                     class="my-1"
                   ></v-divider>
@@ -617,6 +628,7 @@
       form: Object.assign({}, defaultForm),
       saving: false,
       saving1: false,
+      saveMenuOpen: false,
       isOpen: false,
       phoneType: ['Mobile', 'Work', 'Home', 'Other'],
       extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
