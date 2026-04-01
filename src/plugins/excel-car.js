@@ -144,6 +144,77 @@ export class CarExcelGenerator {
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
   }
 
+  // Utility to strip HTML tags and get plain text with proper formatting
+  stripHtml(html) {
+    if (!html || typeof html !== 'string') return '';
+    // Use DOMParser for safe HTML parsing
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.body;
+
+    // Function to recursively process nodes
+    function processNode(node) {
+      let result = '';
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.textContent.trim();
+      }
+
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tagName = node.tagName.toLowerCase();
+
+        switch (tagName) {
+          case 'p':
+            return processChildren(node) + '\n\n';
+          case 'br':
+            return '\n';
+          case 'ol':
+            let olResult = '';
+            let counter = 1;
+            for (let child of node.children) {
+              if (child.tagName && child.tagName.toLowerCase() === 'li') {
+                olResult += `${counter}. ${processChildren(child)}\n`;
+                counter++;
+              }
+            }
+            return olResult + '\n';
+          case 'ul':
+            let ulResult = '';
+            for (let child of node.children) {
+              if (child.tagName && child.tagName.toLowerCase() === 'li') {
+                ulResult += `- ${processChildren(child)}\n`;
+              }
+            }
+            return ulResult + '\n';
+          case 'li':
+            return processChildren(node) + '\n';
+          case 'strong':
+          case 'b':
+            return processChildren(node); // Keep text as is
+          case 'em':
+          case 'i':
+            return processChildren(node); // Keep text as is
+          default:
+            return processChildren(node);
+        }
+      }
+
+      return result;
+    }
+
+    function processChildren(node) {
+      let result = '';
+      for (let child of node.childNodes) {
+        result += processNode(child);
+      }
+      return result;
+    }
+
+    let text = processChildren(body).trim();
+    // Clean up multiple newlines
+    text = text.replace(/\n{3,}/g, '\n\n');
+    return text;
+  }
+
   mergeAndSetValue(sheet, row, startCol, mergeCount, text) {
     if (mergeCount > 1) {
       sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
@@ -860,7 +931,7 @@ export class CarExcelGenerator {
     if (field) {
       if (field.inputType == 'SINGLE_SELECT') {
         if (isWriteInContent) {
-          return field.value.split('->')[1] || '';
+          return field.value.split('->')[1] || field.writeInContent || '';
         }
       }
       return field.value.split('->')[0] || '';
@@ -869,12 +940,21 @@ export class CarExcelGenerator {
   }
 
   getMeasurementValue(fieldName, garmentType) {
-    const field = this.lockedData?.find(
-      (f) =>
-        f.type === 'MEASUREMENT' &&
-        f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
-        f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
-    );
+    let field = null;
+    if (garmentType) {
+      field = this.lockedData?.find(
+        (f) =>
+          f.type === 'MEASUREMENT' &&
+          f.name?.toLowerCase().includes(fieldName.toLowerCase()) &&
+          f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
+      );
+    } else {
+      field = this.lockedData?.find(
+        (f) =>
+          f.type === 'MEASUREMENT' &&
+          f.name?.toLowerCase().includes(fieldName.toLowerCase())
+      );
+    }
     if (field) {
       return field.value || '';
     }
@@ -1072,6 +1152,11 @@ export class CarExcelGenerator {
               false
             ),
             Lining: this.getStyleValue('11. Lining', 'Jacket'),
+            LiningWriteInContent: this.getStyleValue(
+              '11. Lining',
+              'Jacket',
+              true
+            ),
             ButtonWriteInContent: this.getStyleValue(
               '12. Button',
               'Jacket',
@@ -1106,7 +1191,7 @@ export class CarExcelGenerator {
               '22. Sleeve Bottom',
               'Jacket'
             ),
-            Label: this.getMeasurementValue('23. Label', 'Jacket'),
+            Label: this.getStyleValue('23. Label', 'Jacket'),
             Monogram: this.getStyleValue('24. Monogram', 'Jacket'),
             Closure: this.getMeasurementValue('25. Closure', 'Jacket'),
             LiningStyleWriteInContent: this.getStyleValue(
@@ -1126,12 +1211,12 @@ export class CarExcelGenerator {
               false
             ),
             NewModelTransitionWriteInContent: this.getStyleValue(
-              '29. Passagio Nuovo Modelo',
+              '29. New Pattern',
               'Jacket',
               true
             ),
             NewModelTransition: this.getStyleValue(
-              '29. Passagio Nuovo Modelo',
+              '29. New Pattern',
               'Jacket',
               false
             ),
@@ -1148,14 +1233,11 @@ export class CarExcelGenerator {
               '31. Shoulder Slope Left',
               ''
             ),
-            JacketStyleNote: this.getStyleValue(
-              'Jacket Style Notes',
-              'Jacket',
-              false
+            JacketStyleNote: this.stripHtml(
+              this.getStyleValue('Jacket Style Notes', 'Jacket', false)
             ),
-            JacketMeasurementNotes: this.getMeasurementValue(
-              'Jacket Measurements Notes',
-              'Jacket'
+            JacketMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Jacket Measurements Notes', 'Jacket')
             ),
           }
         : null,
@@ -1174,10 +1256,7 @@ export class CarExcelGenerator {
             ),
             Waist: this.getMeasurementValue('3. Waist', 'Trousers'),
             Seat: this.getMeasurementValue('4. Seat', 'Trousers'),
-            SeatFinished: this.getMeasurementValue(
-              '5. Seat Finished',
-              'Trousers'
-            ),
+            SeatFinished: this.getMeasurementValue('5. Seat', 'Trousers'),
             Outseam: this.getMeasurementValue('6. Outseam', 'Trousers'),
             Inseam: this.getMeasurementValue('7. Inseam', 'Trousers'),
             Bottom: this.getMeasurementValue('8. Bottom', 'Trousers'),
@@ -1197,7 +1276,7 @@ export class CarExcelGenerator {
             //TODO::
             FrontPockets: this.getLockedValue('Front Pockets')?.value || '',
             BackRightPocket: this.getStyleValue(
-              '15. Back Right Pocket',
+              '16. Back Right Pocket',
               'Trousers',
               false
             ),
@@ -1243,14 +1322,11 @@ export class CarExcelGenerator {
               'Trousers',
               false
             ),
-            PantStyleNotes: this.getStyleValue(
-              'Pant Style Notes',
-              'Trousers',
-              false
+            PantStyleNotes: this.stripHtml(
+              this.getStyleValue('Pant Style Notes', 'Trousers', false)
             ),
-            PantMeasurementNotes: this.getMeasurementValue(
-              'Pant Measurement Notes',
-              'Trousers'
+            PantMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Pant Measurement Notes', 'Trousers')
             ),
           }
         : null,
@@ -1286,14 +1362,11 @@ export class CarExcelGenerator {
               true
             ),
             LowerPockets: this.getStyleValue('Lower Pockets', 'Vest', false),
-            VestStyleNotes: this.getStyleValue(
-              'Vest Style Notes',
-              'Vest',
-              false
+            VestStyleNotes: this.stripHtml(
+              this.getStyleValue('Vest Style Notes', 'Vest', false)
             ),
-            VestMeasurementNotes: this.getMeasurementValue(
-              'Vest Measurement Notes',
-              'Vest'
+            VestMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Vest Measurement Notes', 'Vest')
             ),
           }
         : null,
@@ -1328,6 +1401,10 @@ export class CarExcelGenerator {
       // JacketInformation
       TryonSize: data.JacketInformation?.TryonSize || '',
       JacketTuxedo: data.JacketInformation?.Tuxedo || '',
+      JacketFabric:
+        (data.Fabric1Information?.Supplier || '') +
+        ' ' +
+        (data.Fabric1Information?.Number || ''),
       LapelWriteInContent: data.JacketInformation?.LapelWriteInContent || '',
       Lapel: data.JacketInformation?.Lapel || '',
       LapelWidth: data.JacketInformation?.LapelWidth || '',
@@ -1343,6 +1420,8 @@ export class CarExcelGenerator {
         data.JacketInformation?.LowerPocketsWriteInContent || '',
       LowerPockets: data.JacketInformation?.LowerPockets || '',
       JacketLining: data.JacketInformation?.Lining || '',
+      JacketLiningWriteInContent:
+        data.JacketInformation?.LiningWriteInContent || '',
       ButtonWriteInContent: data.JacketInformation?.ButtonWriteInContent || '',
       Button: data.JacketInformation?.Button || '',
       ButtonHolesWriteInContent:
@@ -1357,7 +1436,7 @@ export class CarExcelGenerator {
       SleeveLengthRight: data.JacketInformation?.SleeveLengthRight || '',
       SleeveLengthLeft: data.JacketInformation?.SleeveLengthLeft || '',
       SleeveBottom: data.JacketInformation?.SleeveBottom || '',
-      Label: data.JacketInformation?.Label || '',
+      JacketLabel: data.JacketInformation?.Label || '',
       Monogram: data.JacketInformation?.Monogram || '',
       Closure: data.JacketInformation?.Closure || '',
       LiningStyleWriteInContent:
@@ -1420,7 +1499,9 @@ export class CarExcelGenerator {
       VestWaist: data.Vest?.VestWaist || '',
       ModelWriteInContent: data.Vest?.ModelWriteInContent || '',
       VestModel: data.Vest?.Model || '',
-      LowerPocketsWriteInContent: data.Vest?.LowerPocketsWriteInContent || '',
+      VestLowerPocketsWriteInContent:
+        data.Vest?.LowerPocketsWriteInContent || '',
+      VestLowerPockets: data.Vest?.LowerPockets || '',
       VestStyleNotes: data.Vest?.VestStyleNotes || '',
       VestMeasurementNotes: data.Vest?.VestMeasurementNotes || '',
 
@@ -1449,6 +1530,37 @@ export class CarExcelGenerator {
             return replacements[key] !== undefined ? replacements[key] : match;
           });
           cell.value = text;
+        }
+      });
+    });
+
+    // Apply text wrapping to notes cells
+    const notesFields = [
+      'JacketStyleNote',
+      'JacketMeasurementNotes',
+      'PantStyleNotes',
+      'PantMeasurementNotes',
+      'VestStyleNotes',
+      'VestMeasurementNotes',
+    ];
+
+    sheet.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') {
+          // Check if this cell contains a notes value
+          for (const field of notesFields) {
+            if (
+              replacements[field] &&
+              cell.value.includes(replacements[field])
+            ) {
+              cell.alignment = {
+                vertical: 'top',
+                horizontal: 'left',
+                wrapText: true,
+              };
+              break; // Apply to first matching field
+            }
+          }
         }
       });
     });
