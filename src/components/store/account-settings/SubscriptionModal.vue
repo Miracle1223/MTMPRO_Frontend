@@ -546,9 +546,24 @@
 
       filteredSubscriptionPlans() {
         // Filter out Free plan if user selects 3+ users or 2+ locations
+        // OR if they have more than 2 manufacturers or 50 customers
         return this.subscriptionPlans.filter((plan) => {
           if (this.isFreemiumPlan(plan)) {
-            return this.selectedUsers < 3 && this.selectedLocations <= 1;
+            // Check slider selections
+            if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
+              return false;
+            }
+
+            // Check usage summary limits
+            if (this.usageSummary) {
+              const activeManufacturers =
+                this.usageSummary.activeManufacturers || 0;
+              const activeCustomers = this.usageSummary.activeCustomers || 0;
+              // Hide free tier if exceeds limits
+              if (activeManufacturers > 2 || activeCustomers > 50) {
+                return false;
+              }
+            }
           }
           return true;
         });
