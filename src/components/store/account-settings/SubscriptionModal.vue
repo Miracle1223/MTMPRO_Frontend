@@ -49,6 +49,25 @@
           </v-col>
         </v-row>
 
+        <!-- Combined Validation Alert -->
+        <v-row
+          v-if="validationErrorMessage && !subscriptionPlansLoading"
+          justify="center"
+        >
+          <v-col cols="12" sm="10" md="8">
+            <div
+              class="notice-error notice--text px-4 py-4 mt-2 mb-3 d-flex flex-row align-start"
+            >
+              <v-icon color="error" class="mr-3" style="margin-top: 2px">
+                mdi-alert-circle
+              </v-icon>
+              <div class="pt-1 error--text">
+                {{ validationErrorMessage }}
+              </div>
+            </div>
+          </v-col>
+        </v-row>
+
         <div v-if="subscriptionPlansLoading" class="text-center py-8">
           <v-progress-circular
             indeterminate
@@ -194,6 +213,7 @@
                     block
                     elevation="0"
                     class="subscription-btn"
+                    :disabled="hasValidationErrors"
                     @click="selectPlan(plan)"
                   >
                     <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
@@ -208,6 +228,7 @@
                     block
                     elevation="0"
                     class="subscription-btn"
+                    :disabled="hasValidationErrors"
                     @click="openConfirmationModal()"
                   >
                     Next
@@ -233,6 +254,7 @@
                       block
                       elevation="0"
                       class="subscription-btn"
+                      :disabled="hasValidationErrors"
                       @click="openConfirmationModal(plan)"
                     >
                       Next
@@ -509,6 +531,8 @@
         inlineCardComplete: false,
         paymentMethods: [],
         paymentMethodsLoading: false,
+        usageSummary: null,
+        usageSummaryLoading: false,
       };
     },
     computed: {
@@ -522,9 +546,24 @@
 
       filteredSubscriptionPlans() {
         // Filter out Free plan if user selects 3+ users or 2+ locations
+        // OR if they have more than 2 manufacturers or 50 customers
         return this.subscriptionPlans.filter((plan) => {
           if (this.isFreemiumPlan(plan)) {
-            return this.selectedUsers < 3 && this.selectedLocations <= 1;
+            // Check slider selections
+            if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
+              return false;
+            }
+
+            // Check usage summary limits
+            if (this.usageSummary) {
+              const activeManufacturers =
+                this.usageSummary.activeManufacturers || 0;
+              const activeCustomers = this.usageSummary.activeCustomers || 0;
+              // Hide free tier if exceeds limits
+              if (activeManufacturers > 2 || activeCustomers > 50) {
+                return false;
+              }
+            }
           }
           return true;
         });
@@ -652,6 +691,68 @@
           0
         );
       },
+
+      // Combined validation error message
+      validationErrorMessage() {
+        if (!this.usageSummary) return null;
+
+        const activeUsers = this.usageSummary.activeUsers || 0;
+        const activeLocations = this.usageSummary.activeLocations || 0;
+
+        const hasUserError = this.selectedUsers < activeUsers;
+        const hasLocationError = this.selectedLocations < activeLocations;
+
+        if (!hasUserError && !hasLocationError) return null;
+
+        // Both errors
+        if (hasUserError && hasLocationError) {
+          const needToDeactivateUsers = activeUsers - this.selectedUsers;
+          const needToDeleteLocations =
+            activeLocations - this.selectedLocations;
+          const userWord = needToDeactivateUsers === 1 ? 'user' : 'users';
+          const locationWord =
+            needToDeleteLocations === 1 ? 'location' : 'locations';
+
+          return `You have ${activeUsers} active ${
+            activeUsers === 1 ? 'user' : 'users'
+          } and ${activeLocations} active ${
+            activeLocations === 1 ? 'location' : 'locations'
+          }, but selected ${this.selectedUsers} ${
+            this.selectedUsers === 1 ? 'user' : 'users'
+          } and ${this.selectedLocations} ${
+            this.selectedLocations === 1 ? 'location' : 'locations'
+          }. Please deactivate ${needToDeactivateUsers} ${userWord} and delete ${needToDeleteLocations} ${locationWord}, or increase your selection.`;
+        }
+
+        // Only user error
+        if (hasUserError) {
+          const needToDeactivate = activeUsers - this.selectedUsers;
+          const userWord = needToDeactivate === 1 ? 'user' : 'users';
+          return `You have ${activeUsers} active ${
+            activeUsers === 1 ? 'user' : 'users'
+          }, but selected ${
+            this.selectedUsers
+          }. Please deactivate ${needToDeactivate} ${userWord} or increase your selection.`;
+        }
+
+        // Only location error
+        if (hasLocationError) {
+          const needToDelete = activeLocations - this.selectedLocations;
+          const locationWord = needToDelete === 1 ? 'location' : 'locations';
+          return `You have ${activeLocations} active ${
+            activeLocations === 1 ? 'location' : 'locations'
+          }, but selected ${
+            this.selectedLocations
+          }. Please delete ${needToDelete} ${locationWord} or increase your selection.`;
+        }
+
+        return null;
+      },
+
+      // Check if there are any validation errors
+      hasValidationErrors() {
+        return !!this.validationErrorMessage;
+      },
     },
     watch: {
       subscriptionPlans: {
@@ -673,6 +774,7 @@
           this.fetchSubscriptionPlans(),
           this.fetchCurrentSubscription(),
           this.fetchPaymentMethods(),
+          this.fetchUsageSummary(),
         ]);
 
         this.initializeSliders();
@@ -855,131 +957,6 @@
             vm.previewData = resp.data.data.confirmationValues;
             vm.customerAddonIndicator =
               resp.data.data.activeCustomerAddonIndicator || null;
-
-            const data = resp.data.data;
-            let validationErrors = [];
-
-            const isTargetFreemium = vm.isFreemiumPlan(plan);
-            const targetSeats = isTargetFreemium
-              ? parseInt(plan.metadata.no_of_paid_seats) || 1
-              : vm.selectedUsers;
-            const targetLocations = isTargetFreemium
-              ? parseInt(plan.metadata.no_of_paid_location) || 1
-              : vm.selectedLocations;
-
-            if (
-              data.usedSeats &&
-              data.permittedUsers &&
-              targetSeats < data.usedSeats
-            ) {
-              const needToDeactivate = data.usedSeats - targetSeats;
-              const userWord = needToDeactivate === 1 ? 'user' : 'users';
-
-              let userMessage = '';
-
-              if (isTargetFreemium) {
-                userMessage = `Freemium plan allows ${targetSeats} ${
-                  targetSeats === 1 ? 'user' : 'users'
-                }, but you currently have ${data.usedSeats} ${
-                  data.usedSeats === 1 ? 'user' : 'users'
-                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section before proceeding.`;
-              } else {
-                userMessage = `You have selected ${targetSeats} ${
-                  targetSeats === 1 ? 'user' : 'users'
-                }, but you currently have ${data.usedSeats} ${
-                  data.usedSeats === 1 ? 'user' : 'users'
-                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section or increase users to ${
-                  data.usedSeats
-                } before proceeding.`;
-              }
-
-              validationErrors.push(userMessage);
-            }
-
-            if (
-              data.usedLocations &&
-              data.permittedLocations &&
-              targetLocations < data.usedLocations
-            ) {
-              const needToDelete = data.usedLocations - targetLocations;
-              const locationWord =
-                needToDelete === 1 ? 'location' : 'locations';
-
-              let locationMessage = '';
-
-              if (isTargetFreemium) {
-                locationMessage = `Freemium plan allows ${targetLocations} ${
-                  targetLocations === 1 ? 'location' : 'locations'
-                }, but you currently have ${data.usedLocations} ${
-                  data.usedLocations === 1 ? 'location' : 'locations'
-                }. Please delete ${needToDelete} ${locationWord} from Locations section before proceeding.`;
-              } else {
-                locationMessage = `You have selected ${targetLocations} ${
-                  targetLocations === 1 ? 'location' : 'locations'
-                }, but you currently have ${data.usedLocations} ${
-                  data.usedLocations === 1 ? 'location' : 'locations'
-                }. Please delete ${needToDelete} ${locationWord} from Locations section or increase locations to ${
-                  data.usedLocations
-                } before proceeding.`;
-              }
-
-              validationErrors.push(locationMessage);
-            }
-
-            if (validationErrors.length > 0) {
-              let finalMessage = '';
-
-              if (validationErrors.length === 2) {
-                if (isTargetFreemium) {
-                  finalMessage = `Freemium plan allows ${targetSeats} user and ${targetLocations} location, but you currently have ${
-                    data.usedSeats
-                  } users and ${
-                    data.usedLocations
-                  } locations. Please deactivate/delete ${
-                    data.usedSeats - targetSeats
-                  } ${
-                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
-                  } in Users & Permission section and delete ${
-                    data.usedLocations - targetLocations
-                  } ${
-                    data.usedLocations - targetLocations === 1
-                      ? 'location'
-                      : 'locations'
-                  } from Locations section before proceeding.`;
-                } else {
-                  finalMessage = `You have selected ${targetSeats} ${
-                    targetSeats === 1 ? 'user' : 'users'
-                  } and ${targetLocations} ${
-                    targetLocations === 1 ? 'location' : 'locations'
-                  }, but you currently have ${data.usedSeats} ${
-                    data.usedSeats === 1 ? 'user' : 'users'
-                  } and ${data.usedLocations} ${
-                    data.usedLocations === 1 ? 'location' : 'locations'
-                  }. Please deactivate/delete ${data.usedSeats - targetSeats} ${
-                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
-                  } in Users & Permission section and delete ${
-                    data.usedLocations - targetLocations
-                  } ${
-                    data.usedLocations - targetLocations === 1
-                      ? 'location'
-                      : 'locations'
-                  } from Locations section, or increase users to ${
-                    data.usedSeats
-                  } and locations to ${data.usedLocations} before proceeding.`;
-                }
-              } else {
-                finalMessage = validationErrors[0];
-              }
-
-              const obj = {
-                message: finalMessage,
-                color: 'warning',
-                timeout: 4000,
-              };
-              vm.$root.openSnackbar(obj);
-              vm.closeConfirmationModal();
-              return;
-            }
           }
         } catch (error) {
           let errorMessage = 'Failed to load subscription preview';
@@ -1112,6 +1089,25 @@
           vm.$root.openSnackbar(obj);
         } finally {
           vm.subscriptionLoading = false;
+        }
+      },
+
+      async fetchUsageSummary() {
+        const vm = this;
+        vm.usageSummaryLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stores/usage-summary/${vm.$store.getters.storeId}`
+          );
+
+          if (resp.data) {
+            vm.usageSummary = resp.data;
+          }
+        } catch (error) {
+          vm.usageSummary = null;
+        } finally {
+          vm.usageSummaryLoading = false;
         }
       },
 
