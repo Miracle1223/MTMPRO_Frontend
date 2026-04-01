@@ -144,6 +144,77 @@ export class CarExcelGenerator {
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
   }
 
+  // Utility to strip HTML tags and get plain text with proper formatting
+  stripHtml(html) {
+    if (!html || typeof html !== 'string') return '';
+    // Use DOMParser for safe HTML parsing
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.body;
+
+    // Function to recursively process nodes
+    function processNode(node) {
+      let result = '';
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.textContent.trim();
+      }
+
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tagName = node.tagName.toLowerCase();
+
+        switch (tagName) {
+          case 'p':
+            return processChildren(node) + '\n\n';
+          case 'br':
+            return '\n';
+          case 'ol':
+            let olResult = '';
+            let counter = 1;
+            for (let child of node.children) {
+              if (child.tagName && child.tagName.toLowerCase() === 'li') {
+                olResult += `${counter}. ${processChildren(child)}\n`;
+                counter++;
+              }
+            }
+            return olResult + '\n';
+          case 'ul':
+            let ulResult = '';
+            for (let child of node.children) {
+              if (child.tagName && child.tagName.toLowerCase() === 'li') {
+                ulResult += `- ${processChildren(child)}\n`;
+              }
+            }
+            return ulResult + '\n';
+          case 'li':
+            return processChildren(node) + '\n';
+          case 'strong':
+          case 'b':
+            return processChildren(node); // Keep text as is
+          case 'em':
+          case 'i':
+            return processChildren(node); // Keep text as is
+          default:
+            return processChildren(node);
+        }
+      }
+
+      return result;
+    }
+
+    function processChildren(node) {
+      let result = '';
+      for (let child of node.childNodes) {
+        result += processNode(child);
+      }
+      return result;
+    }
+
+    let text = processChildren(body).trim();
+    // Clean up multiple newlines
+    text = text.replace(/\n{3,}/g, '\n\n');
+    return text;
+  }
+
   mergeAndSetValue(sheet, row, startCol, mergeCount, text) {
     if (mergeCount > 1) {
       sheet.mergeCells(row, startCol, row, startCol + mergeCount - 1);
@@ -1162,14 +1233,11 @@ export class CarExcelGenerator {
               '31. Shoulder Slope Left',
               ''
             ),
-            JacketStyleNote: this.getStyleValue(
-              'Jacket Style Notes',
-              'Jacket',
-              false
+            JacketStyleNote: this.stripHtml(
+              this.getStyleValue('Jacket Style Notes', 'Jacket', false)
             ),
-            JacketMeasurementNotes: this.getMeasurementValue(
-              'Jacket Measurements Notes',
-              'Jacket'
+            JacketMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Jacket Measurements Notes', 'Jacket')
             ),
           }
         : null,
@@ -1254,14 +1322,11 @@ export class CarExcelGenerator {
               'Trousers',
               false
             ),
-            PantStyleNotes: this.getStyleValue(
-              'Pant Style Notes',
-              'Trousers',
-              false
+            PantStyleNotes: this.stripHtml(
+              this.getStyleValue('Pant Style Notes', 'Trousers', false)
             ),
-            PantMeasurementNotes: this.getMeasurementValue(
-              'Pant Measurement Notes',
-              'Trousers'
+            PantMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Pant Measurement Notes', 'Trousers')
             ),
           }
         : null,
@@ -1297,14 +1362,11 @@ export class CarExcelGenerator {
               true
             ),
             LowerPockets: this.getStyleValue('Lower Pockets', 'Vest', false),
-            VestStyleNotes: this.getStyleValue(
-              'Vest Style Notes',
-              'Vest',
-              false
+            VestStyleNotes: this.stripHtml(
+              this.getStyleValue('Vest Style Notes', 'Vest', false)
             ),
-            VestMeasurementNotes: this.getMeasurementValue(
-              'Vest Measurement Notes',
-              'Vest'
+            VestMeasurementNotes: this.stripHtml(
+              this.getMeasurementValue('Vest Measurement Notes', 'Vest')
             ),
           }
         : null,
@@ -1468,6 +1530,37 @@ export class CarExcelGenerator {
             return replacements[key] !== undefined ? replacements[key] : match;
           });
           cell.value = text;
+        }
+      });
+    });
+
+    // Apply text wrapping to notes cells
+    const notesFields = [
+      'JacketStyleNote',
+      'JacketMeasurementNotes',
+      'PantStyleNotes',
+      'PantMeasurementNotes',
+      'VestStyleNotes',
+      'VestMeasurementNotes',
+    ];
+
+    sheet.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') {
+          // Check if this cell contains a notes value
+          for (const field of notesFields) {
+            if (
+              replacements[field] &&
+              cell.value.includes(replacements[field])
+            ) {
+              cell.alignment = {
+                vertical: 'top',
+                horizontal: 'left',
+                wrapText: true,
+              };
+              break; // Apply to first matching field
+            }
+          }
         }
       });
     });
