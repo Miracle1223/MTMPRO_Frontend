@@ -4350,7 +4350,7 @@
         return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
       },
       fetchData() {
-        this.$emit('updateCard');
+        this.$emit('updateCard', this.garment.id);
       },
       expandTrimmingLibraries(options, libraries) {
         const expanded = [];
