@@ -748,7 +748,7 @@
                     :statuses="statuses"
                     @delete="deleteCard"
                     @closeEditDesign="fetchAllDetails(false)"
-                    @updateCard="updateCard(false)"
+                    @updateCard="handleSingleCardUpdate"
                     @updateCards="fetchAllDetails(false)"
                     @updateActiveProfileIds="updateActiveProfileIds"
                     @reviewed="handleReviewed"
@@ -1553,6 +1553,14 @@
       },
       async updateCard(isLoading = true) {
         await this.fetchGarmentCards(isLoading);
+        this.fetchGarmentsCount(this.storeId);
+      },
+      async handleSingleCardUpdate(garmentId) {
+        if (garmentId) {
+          await this.fetchGarmentDetail(garmentId);
+        } else {
+          await this.fetchGarmentCards();
+        }
         this.fetchGarmentsCount(this.storeId);
       },
       async fetchGarmentDetail(garmentId) {
