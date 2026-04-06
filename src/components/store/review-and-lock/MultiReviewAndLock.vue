@@ -1109,6 +1109,7 @@
             el['measurementType'] = el.field.measurementType;
             el['logic'] = el.field.logic;
             el['fieldId'] = el.field.id;
+            el['options'] = el.field.options;
             el['locked'] = true;
           }
           if (el.type === 'MEASUREMENT') {
