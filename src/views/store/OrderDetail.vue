@@ -748,7 +748,7 @@
                     :statuses="statuses"
                     @delete="deleteCard"
                     @closeEditDesign="fetchAllDetails(false)"
-                    @updateCard="updateCard(false)"
+                    @updateCard="handleSingleCardUpdate"
                     @updateCards="fetchAllDetails(false)"
                     @updateActiveProfileIds="updateActiveProfileIds"
                     @reviewed="handleReviewed"
@@ -1314,25 +1314,18 @@
           el.focus();
         }, 100);
       },
-      async changedOrder(param) {
+      async changedOrder() {
         const vm = this;
-        let movingStatus;
-        if (param.moved.oldIndex < param.moved.newIndex) {
-          movingStatus = 'DOWN';
-        } else {
-          movingStatus = 'UP';
-        }
         try {
-          const payload = {
-            garmentId: param.moved.element.id,
-            movingStatus: movingStatus,
-            cardOrder: param.moved.newIndex,
+          const garmentIds = vm.garmentCards.map((g) => g.id);
+          await vm.$http.put('/garment/reorder', {
+            garmentIds,
             orderId: vm.orderId,
-          };
-          const resp = await vm.$http.post('/garment/change/order', payload);
+          });
         } catch (error) {
+          await vm.fetchGarmentCards();
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText || 'Failed to reorder'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -1553,6 +1546,14 @@
       },
       async updateCard(isLoading = true) {
         await this.fetchGarmentCards(isLoading);
+        this.fetchGarmentsCount(this.storeId);
+      },
+      async handleSingleCardUpdate(garmentId) {
+        if (garmentId) {
+          await this.fetchGarmentDetail(garmentId);
+        } else {
+          await this.fetchGarmentCards();
+        }
         this.fetchGarmentsCount(this.storeId);
       },
       async fetchGarmentDetail(garmentId) {
