@@ -1572,6 +1572,42 @@
               (el) => el.field.type === 'MEASUREMENT'
             );
             childFields_UGF = childFields_UGF.concat(lockedMeasurements);
+          } else if (this.MMdata && this.MMdata.length) {
+            const existingIds = new Set(childFields_UGF.map((f) => f.id));
+            const bookendNames = [
+              'Height',
+              'Weight',
+              'Photo 1 (Front)',
+              'Photo 2',
+              'Photo 3',
+              'Photo 4',
+              'Photo 1',
+              'Photo 5',
+              'Photo 6',
+              'Photo 7',
+              'Photo 8',
+            ];
+            const manuId = this.garment.form.manufacturer
+              ? this.garment.form.manufacturer.id
+              : null;
+            const garmentTypeId = this.garment.form.garmentType
+              ? this.garment.form.garmentType.id
+              : null;
+            this.MMdata.forEach((mm) => {
+              if (existingIds.has(mm.field.id)) return;
+              if (bookendNames.includes(mm.field.name)) return;
+              if (mm.field.inputType === 'IMAGE') return;
+              if (mm.manufacturer && manuId && mm.manufacturer.id !== manuId)
+                return;
+              if (
+                mm.parentGarmentType &&
+                garmentTypeId &&
+                mm.parentGarmentType.id !== garmentTypeId
+              )
+                return;
+              existingIds.add(mm.field.id);
+              childFields_UGF.push(mm.field);
+            });
           }
         }
         if (this.fields.compositeGarmentType) {
@@ -1603,6 +1639,45 @@
                   return el;
                 });
               childFields_UGF = childFields_UGF.concat(lockedMeasurements);
+            } else if (this.MMdata && this.MMdata.length) {
+              const existingIds = new Set(childFields_UGF.map((f) => f.id));
+              const bookendNames = [
+                'Height',
+                'Weight',
+                'Photo 1 (Front)',
+                'Photo 2',
+                'Photo 3',
+                'Photo 4',
+                'Photo 1',
+                'Photo 5',
+                'Photo 6',
+                'Photo 7',
+                'Photo 8',
+              ];
+              const manuId = this.garment.form.manufacturer
+                ? this.garment.form.manufacturer.id
+                : null;
+              this.MMdata.forEach((mm) => {
+                if (existingIds.has(mm.field.id)) return;
+                if (bookendNames.includes(mm.field.name)) return;
+                if (mm.field.inputType === 'IMAGE') return;
+                if (mm.manufacturer && manuId && mm.manufacturer.id !== manuId)
+                  return;
+                if (
+                  mm.parentGarmentType &&
+                  mm.parentGarmentType.id !== element.id
+                )
+                  return;
+                if (!mm.parentGarmentType) return; // skip global fields for composite sub-types
+                existingIds.add(mm.field.id);
+                const field = { ...mm.field };
+                field['garmentName'] = element.value
+                  ? element.value[0]
+                  : element.name;
+                field['gType'] = element.name;
+                field['gTypeId'] = element.id;
+                childFields_UGF.push(field);
+              });
             }
           });
         }
