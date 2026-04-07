@@ -1,14 +1,22 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="1200">
-    <v-card class="pa-1">
-      <v-card-title class="d-flex align-center pb-0">
-        <div class="mr-auto">Update Your Subscription Plan</div>
-        <v-btn small icon @click="close">
-          <v-icon size="20">mdi-close</v-icon>
+  <v-dialog v-model="isOpen" persistent fullscreen>
+    <v-card class="pa-1 d-flex flex-column" style="height: 100%">
+      <v-toolbar
+        flat
+        class="px-2"
+        style="border-bottom: 1px solid #e0e0e0; flex: none"
+        height="64"
+      >
+        <v-toolbar-title class="font-weight-medium">
+          Update Your Subscription Plan
+        </v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-btn icon @click="close">
+          <v-icon>mdi-close</v-icon>
         </v-btn>
-      </v-card-title>
+      </v-toolbar>
 
-      <v-card-text class="px-6">
+      <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
         <v-row v-if="!subscriptionPlansLoading" justify="center">
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
@@ -68,7 +76,11 @@
           </v-col>
         </v-row>
 
-        <div v-if="subscriptionPlansLoading" class="text-center py-8">
+        <div
+          v-if="subscriptionPlansLoading"
+          class="d-flex align-center justify-center"
+          style="height: calc(100vh - 100px)"
+        >
           <v-progress-circular
             indeterminate
             color="grey lighten-1"
@@ -91,9 +103,7 @@
                 outlined
                 class="subscription-plan-card flex-grow-1 d-flex flex-column"
                 :class="{
-                  'selected-plan':
-                    selectedPlanForUpgrade?.id === plan.id &&
-                    currentPlan !== plan.id,
+                  'selected-plan': currentPlan === plan.id,
                 }"
               >
                 <v-card-text
@@ -205,10 +215,7 @@
 
                 <v-card-actions class="pa-6 pt-0 mt-auto">
                   <v-btn
-                    v-if="
-                      currentPlan !== plan.id &&
-                      selectedPlanForUpgrade?.id !== plan.id
-                    "
+                    v-if="currentPlan !== plan.id"
                     color="primary"
                     block
                     elevation="0"
@@ -216,22 +223,7 @@
                     :disabled="hasValidationErrors"
                     @click="selectPlan(plan)"
                   >
-                    <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
                     Select Plan
-                  </v-btn>
-                  <v-btn
-                    v-else-if="
-                      selectedPlanForUpgrade?.id === plan.id &&
-                      currentPlan !== plan.id
-                    "
-                    color="primary"
-                    block
-                    elevation="0"
-                    class="subscription-btn"
-                    :disabled="hasValidationErrors"
-                    @click="openConfirmationModal()"
-                  >
-                    Next
                   </v-btn>
                   <div
                     v-else
@@ -257,7 +249,7 @@
                       :disabled="hasValidationErrors"
                       @click="openConfirmationModal(plan)"
                     >
-                      Next
+                      Update Plan
                     </v-btn>
                   </div>
                 </v-card-actions>
@@ -847,18 +839,27 @@
       },
 
       initializeSliders() {
-        // Set sliders based on store permitted values
         const store = this.$store.getters.store;
-        this.selectedUsers = store?.permittedUsers || 1;
-        this.selectedLocations = store?.permittedLocations || 1;
+        const permittedUsers = store?.permittedUsers || 1;
+        const permittedLocations = store?.permittedLocations || 1;
+        const activeUsers = this.usageSummary?.activeUsers || 0;
+        const activeLocations = this.usageSummary?.activeLocations || 0;
 
-        // Store initial values to compare against later
+        // If active count exceeds permitted, default to active count to avoid immediate error
+        this.selectedUsers =
+          activeUsers > permittedUsers ? activeUsers : permittedUsers;
+        this.selectedLocations =
+          activeLocations > permittedLocations
+            ? activeLocations
+            : permittedLocations;
+
         this.initialUsers = this.selectedUsers;
         this.initialLocations = this.selectedLocations;
       },
 
       selectPlan(plan) {
         this.selectedPlanForUpgrade = plan;
+        this.openConfirmationModal();
       },
 
       openConfirmationModal(planOverride) {
