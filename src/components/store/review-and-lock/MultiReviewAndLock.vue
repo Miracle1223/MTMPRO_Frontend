@@ -57,7 +57,7 @@
                 </span>
               </div>
               <!-- Mfr Name -->
-              <div class="grey--text">
+              <!-- <div class="grey--text">
                 {{
                   garment.form
                     ? garment.form.manufacturer.showName
@@ -65,7 +65,7 @@
                     ? garment.lockedData.manufacturerDisplayName
                     : garment.lockedData.manufacturerName
                 }}
-              </div>
+              </div> -->
               <div class="grey--text">{{ garment.garmentNumber }}</div>
             </div>
           </v-tab>

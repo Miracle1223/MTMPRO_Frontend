@@ -14,13 +14,13 @@
         color="grey darken-4"
       >
         <v-toolbar-title class="ml-3 d-none d-sm-flex white--text">
-          {{
+          <!-- {{
             garment.form
               ? garment.form.manufacturer.showName
               : garment.lockedData.manufacturerDisplayName
               ? garment.lockedData.manufacturerDisplayName
               : garment.lockedData.manufacturerName
-          }}
+          }} -->
           <span v-if="garment.form && garment.form.garmentType" class="ml-2">
             {{ garment.form.garmentType.name }}
           </span>
