@@ -1,18 +1,15 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="1200">
-    <v-card class="pa-1">
-      <v-card-title class="d-flex align-center pb-0">
-        <div class="mr-auto">Update Your Subscription Plan</div>
-        <v-btn small icon @click="close">
-          <v-icon size="20">mdi-close</v-icon>
-        </v-btn>
-      </v-card-title>
+  <v-dialog v-model="isOpen" persistent fullscreen>
+    <v-card class="pa-1 d-flex flex-column" style="height: 100%">
+      <v-btn icon @click="close" absolute top right>
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
 
-      <v-card-text class="px-6">
+      <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
         <v-row v-if="!subscriptionPlansLoading" justify="center">
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
-              <div class="slider-label">Users</div>
+              <v-card-title class="justify-center">Users</v-card-title>
               <div class="slider-value">
                 {{ selectedUsers }}
                 <span v-if="selectedUsers === 11">+</span>
@@ -32,7 +29,7 @@
           </v-col>
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
-              <div class="slider-label">Locations</div>
+              <v-card-title class="justify-center">Locations</v-card-title>
               <div class="slider-value">{{ selectedLocations }}</div>
               <v-slider
                 v-if="!isCurrentPlanConcierge"
@@ -68,7 +65,11 @@
           </v-col>
         </v-row>
 
-        <div v-if="subscriptionPlansLoading" class="text-center py-8">
+        <div
+          v-if="subscriptionPlansLoading"
+          class="d-flex align-center justify-center"
+          style="height: calc(100vh - 100px)"
+        >
           <v-progress-circular
             indeterminate
             color="grey lighten-1"
@@ -91,9 +92,7 @@
                 outlined
                 class="subscription-plan-card flex-grow-1 d-flex flex-column"
                 :class="{
-                  'selected-plan':
-                    selectedPlanForUpgrade?.id === plan.id &&
-                    currentPlan !== plan.id,
+                  'selected-plan': currentPlan === plan.id,
                 }"
               >
                 <v-card-text
@@ -205,10 +204,7 @@
 
                 <v-card-actions class="pa-6 pt-0 mt-auto">
                   <v-btn
-                    v-if="
-                      currentPlan !== plan.id &&
-                      selectedPlanForUpgrade?.id !== plan.id
-                    "
+                    v-if="currentPlan !== plan.id"
                     color="primary"
                     block
                     elevation="0"
@@ -216,22 +212,7 @@
                     :disabled="hasValidationErrors"
                     @click="selectPlan(plan)"
                   >
-                    <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
                     Select Plan
-                  </v-btn>
-                  <v-btn
-                    v-else-if="
-                      selectedPlanForUpgrade?.id === plan.id &&
-                      currentPlan !== plan.id
-                    "
-                    color="primary"
-                    block
-                    elevation="0"
-                    class="subscription-btn"
-                    :disabled="hasValidationErrors"
-                    @click="openConfirmationModal()"
-                  >
-                    Next
                   </v-btn>
                   <div
                     v-else
@@ -257,7 +238,7 @@
                       :disabled="hasValidationErrors"
                       @click="openConfirmationModal(plan)"
                     >
-                      Next
+                      Update Plan
                     </v-btn>
                   </div>
                 </v-card-actions>
@@ -273,7 +254,9 @@
               <v-card-text
                 class="text-center pa-6 flex-grow-1 d-flex flex-column"
               >
-                <div class="plan-title">{{ conciergeTier.name }}</div>
+                <v-card-title class="pa-0 justify-center">
+                  {{ conciergeTier.name }}
+                </v-card-title>
 
                 <div class="plan-description">
                   Customized solutions at scale
@@ -304,11 +287,11 @@
 
     <v-dialog v-model="showConfirmationModal" max-width="600" persistent>
       <v-card>
-        <v-card-title class="text-h6">
+        <v-card-title>
           {{
             confirmationStep === 1
               ? 'Add Payment Method'
-              : 'Confirm Subscription Upgrade'
+              : 'Confirm Subscription Update'
           }}
         </v-card-title>
         <v-card-text class="pt-4">
@@ -847,18 +830,27 @@
       },
 
       initializeSliders() {
-        // Set sliders based on store permitted values
         const store = this.$store.getters.store;
-        this.selectedUsers = store?.permittedUsers || 1;
-        this.selectedLocations = store?.permittedLocations || 1;
+        const permittedUsers = store?.permittedUsers || 1;
+        const permittedLocations = store?.permittedLocations || 1;
+        const activeUsers = this.usageSummary?.activeUsers || 0;
+        const activeLocations = this.usageSummary?.activeLocations || 0;
 
-        // Store initial values to compare against later
+        // If active count exceeds permitted, default to active count to avoid immediate error
+        this.selectedUsers =
+          activeUsers > permittedUsers ? activeUsers : permittedUsers;
+        this.selectedLocations =
+          activeLocations > permittedLocations
+            ? activeLocations
+            : permittedLocations;
+
         this.initialUsers = this.selectedUsers;
         this.initialLocations = this.selectedLocations;
       },
 
       selectPlan(plan) {
         this.selectedPlanForUpgrade = plan;
+        this.openConfirmationModal();
       },
 
       openConfirmationModal(planOverride) {
@@ -1531,13 +1523,6 @@
 
   .slider-container {
     text-align: center;
-  }
-
-  .slider-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #212121;
-    margin-bottom: 8px;
   }
 
   .slider-value {

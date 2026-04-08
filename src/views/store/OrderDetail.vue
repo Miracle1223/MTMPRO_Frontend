@@ -11,7 +11,9 @@
           "
         >
           <v-card-title class="pa-0 headline">
-            <span v-if="!hideDetails">Order</span>
+            <span v-if="!hideDetails">
+              Order {{ `${storeId}${order.aliasId}` }}
+            </span>
             <span v-else>{{ customer | name }}</span>
           </v-card-title>
           <div :class="{ 'ml-auto': $vuetify.breakpoint.mdAndUp }">
@@ -38,9 +40,9 @@
             </v-btn>
           </div>
         </div>
-        <v-card-text v-if="!hideDetails">
-          <v-row class="mx-n6">
-            <v-col class="col-12 col-xs-12 col-sm-6 col-md-4 px-6">
+        <v-card-text v-if="!hideDetails" class="pt-3">
+          <v-row class="d-flex gx-6">
+            <v-col class="col-12 col-xs-12 col-sm-6 col-md-3">
               <!-- :class="
                 isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
                   ? 'col-md-4'
@@ -322,9 +324,8 @@
             </v-col>
             <!-- Middle Col -->
             <v-col
-              v-if="$vuetify.breakpoint.mdAndUp"
-              class="col-12 col-xs-12 px-6"
-              :class="!isMultiStoreEnabled ? 'col-md-3' : 'col-md-4 col-sm-4'"
+              v-if="$vuetify.breakpoint.mdAndUp && isMultiStoreEnabled"
+              class="col-12 col-xs-12 col-md-3"
             >
               <!-- Location -->
               <v-list
@@ -469,80 +470,90 @@
               </v-list>
             </v-col>
             <v-col
-              class="col-12 col-xs-12 col-sm-6 pt-2 px-6"
-              :class="isMultiStoreEnabled ? 'col-md-4' : 'col-md-5'"
+              class="col-12 col-xs-12 col-sm-6 pt-2 ml-auto"
+              :class="isMultiStoreEnabled ? 'col-md-5' : 'col-md-6'"
             >
-              <v-hover v-slot="{ hover }">
-                <v-card
-                  :outlined="!isFocused"
-                  :flat="isFocused"
-                  :class="
-                    ($vuetify.breakpoint.mdAndUp
-                      ? 'ml-4'
-                      : $vuetify.breakpoint.sm
-                      ? 'ml-0'
-                      : '') && !isFocused
-                      ? 'hover-card-border'
-                      : isFocused
-                      ? 'tiptap-focus-div'
-                      : ''
-                  "
-                  height="100%"
-                >
-                  <!-- When inactive -->
-                  <div
-                    v-show="!isFocused"
-                    @click="focusNotes()"
-                    class="notes-text"
-                    style="height: 100%"
+              <div class="pt-4">
+                <v-hover v-slot="{ hover }">
+                  <v-card
+                    :outlined="!isFocused"
+                    :flat="isFocused"
+                    class="notes-card"
+                    :class="
+                      ($vuetify.breakpoint.mdAndUp
+                        ? 'ml-4'
+                        : $vuetify.breakpoint.sm
+                        ? 'ml-0'
+                        : '') && !isFocused
+                        ? 'hover-card-border'
+                        : isFocused
+                        ? 'tiptap-focus-div'
+                        : ''
+                    "
+                    height="100%"
                   >
-                    <v-card-text
-                      style="
-                        max-height: 198px;
-                        overflow: auto;
-                        min-height: 106px;
-                      "
-                      class="custom-scroll pt-y"
+                    <!-- When inactive -->
+                    <div
+                      v-show="!isFocused"
+                      @click="focusNotes()"
+                      class="notes-text"
+                      style="height: 100%"
                     >
-                      <div v-if="notes" v-html="notes"></div>
-                      <div v-else>
-                        <div
-                          class="grey--text"
-                          :class="!hover ? 'text--lighten-1' : 'text--darken-2'"
-                          style="transition: all 0.3s ease"
-                        >
-                          Add Internal Note
-                        </div>
-                        <v-fade-transition>
-                          <div v-if="hover" class="grey--text text--lighten-1">
-                            Only you and your team can see this.
+                      <v-card-text
+                        style="
+                          max-height: 198px;
+                          overflow: auto;
+                          min-height: 106px;
+                        "
+                        class="custom-scroll pt-y"
+                      >
+                        <div v-if="notes" v-html="notes"></div>
+                        <div v-else>
+                          <div
+                            class="grey--text"
+                            :class="
+                              !hover ? 'text--lighten-1' : 'text--darken-2'
+                            "
+                          >
+                            Add Internal Notes
                           </div>
-                        </v-fade-transition>
-                      </div>
-                    </v-card-text>
-                  </div>
-                  <!-- When active -->
-                  <div v-show="isFocused">
-                    <tiptap-vuetify
-                      :card-props="{ flat: true }"
-                      ref="tipTap"
-                      placeholder=""
-                      :extensions="extensions"
-                      v-model="notes"
-                      @blur="saveNotes"
-                    ></tiptap-vuetify>
-                    <div style="position: absolute; bottom: 10px; left: 12px">
-                      <v-btn small depressed color="primary" @click="saveNotes">
-                        Save
-                      </v-btn>
+                          <div v-if="hover" class="caption">
+                            Only you and your team can see this
+                          </div>
+                        </div>
+                      </v-card-text>
                     </div>
-                  </div>
-                </v-card>
-              </v-hover>
+                    <!-- When active -->
+                    <div v-show="isFocused">
+                      <tiptap-vuetify
+                        :card-props="{ flat: true }"
+                        ref="tipTap"
+                        placeholder=""
+                        :extensions="extensions"
+                        v-model="notes"
+                        @blur="saveNotes"
+                      ></tiptap-vuetify>
+                      <div style="position: absolute; bottom: 10px; left: 12px">
+                        <v-btn
+                          small
+                          depressed
+                          color="primary"
+                          @click="saveNotes"
+                        >
+                          Save
+                        </v-btn>
+                      </div>
+                    </div>
+                  </v-card>
+                </v-hover>
+              </div>
             </v-col>
           </v-row>
           <!-- Customer Photos Component -->
-          <div class="mt-8">
+          <div class="mt-4">
+            <div class="font-weight-bold" style="margin-bottom: 6px">
+              Customer Photos
+            </div>
             <customer-photos
               v-if="customer"
               ref="CustomerPhotos"
@@ -567,7 +578,7 @@
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3 pl-3'
+                    : 'mr-2 pl-3'
                 "
                 :loading="isloadingCO"
                 :disabled="isFreeTier && garmentsCount >= 10"
@@ -594,7 +605,7 @@
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-2'
                 "
               >
                 <v-icon left size="16">mdi-calculator</v-icon>
@@ -647,7 +658,7 @@
                     ? 'd-block w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-2'
                 "
                 @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
@@ -3030,6 +3041,9 @@
 </script>
 
 <style scoped lang="scss">
+  .notes-card {
+    border-radius: $border-radius-root;
+  }
   .pin-active {
     background: #c8a73c !important;
   }
@@ -3042,12 +3056,13 @@
 
   .tiptap-focus-div {
     outline-color: var(--v-primary-base);
-    outline-width: 2px;
+    outline-width: 1px;
     outline-style: solid;
   }
 
   .tiptap-vuetify-editor::v-deep .v-card {
     outline: none !important;
+    border: none !important;
   }
 
   .tiptap-vuetify-editor::v-deep {

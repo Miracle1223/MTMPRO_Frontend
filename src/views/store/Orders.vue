@@ -1,21 +1,11 @@
 <template>
   <v-container>
-    <v-card flat>
-      <v-card-title class="pt-2">Orders</v-card-title>
+    <v-sheet>
+      <v-card-title class="pt-2 headline">Orders</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-2"
+        class="pb-0 pt-2"
       >
-        <v-btn
-          color="primary"
-          dark
-          @click="$refs.DialogAddOrder.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-8' : 'mb-3'"
-        >
-          <v-icon dark left size="16">mdi-plus</v-icon>
-          Add Order
-        </v-btn>
         <v-text-field
           placeholder="Search Orders"
           v-model="search"
@@ -26,7 +16,19 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:200px' : ''"
           autoCorrect="off"
           autoComplete="off"
+          autofocus
         ></v-text-field>
+        <v-btn
+          color="primary"
+          dark
+          @click="$refs.DialogAddOrder.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-3'"
+          class="ml-auto"
+        >
+          <v-icon dark left size="16">mdi-plus</v-icon>
+          Add Order
+        </v-btn>
       </v-card-text>
       <v-card-text>
         <v-data-table
@@ -121,7 +123,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-    </v-card>
+    </v-sheet>
     <DialogAddOrder ref="DialogAddOrder" />
   </v-container>
 </template>
