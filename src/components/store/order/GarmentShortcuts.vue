@@ -46,7 +46,7 @@
                     <div class="caption grey--text">
                       {{ item.manufacturer }}
                     </div>
-                    <div class="pinned-garment-type">
+                    <div class="pinned-garment-type font-weight-medium">
                       {{ item.garmentType }}
                     </div>
 
@@ -57,15 +57,16 @@
                       <v-chip
                         v-for="(name, i) in getResolvedTemplateNames(item)"
                         :key="`${item.formId}-${i}-${name}`"
-                        class="text-capitalize grey--text px-2"
-                        color="grey lighten-4"
+                        class="text-capitalize px-2 template-chip"
                         label
                         small
                       >
-                        <v-icon size="16" class="mr-1">
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
                           mdi-palette-swatch-outline
                         </v-icon>
-                        {{ name || '…' }}
+                        <span class="grey--text text--darken-1">
+                          {{ name || '…' }}
+                        </span>
                       </v-chip>
                     </div>
                   </div>
@@ -143,22 +144,24 @@
                     <div class="caption grey--text">
                       {{ item.manufacturer }}
                     </div>
-                    <div class="pinned-garment-type">
+                    <div class="pinned-garment-type font-weight-medium">
                       {{ item.garmentType }}
                     </div>
 
                     <div
                       v-if="hasTemplateChip(item)"
-                      class="shortcut-template-chips mt-1"
+                      class="shortcut-template-chips"
                     >
                       <v-chip
                         v-for="(name, i) in getResolvedTemplateNames(item)"
                         :key="`${item.formId}-${i}-${name}`"
-                        class="text-capitalize px-2"
-                        color="grey lighten-5"
+                        class="text-capitalize px-2 template-chip"
                         label
                         small
                       >
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
+                          mdi-palette-swatch-outline
+                        </v-icon>
                         <span class="grey--text text--darken-1">
                           {{ name || '…' }}
                         </span>
@@ -493,6 +496,9 @@
 </script>
 
 <style scoped lang="scss">
+  .pinned-garment-type {
+    color: rgba(0, 0, 0, 0.68) !important;
+  }
   .garment-shortcuts-root {
     position: relative;
     .garment-shortcuts-card {
@@ -568,11 +574,20 @@
   }
 
   .shortcut-template-chips {
+    padding-top: 6px;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    * {
+      cursor: pointer;
+    }
   }
-
+  .template-chip::v-deep {
+    background: rgba(0, 0, 0, 0.03) !important;
+    &::before {
+      opacity: 0 !important;
+    }
+  }
   /* Drag handle: force ns-resize arrow for hover and active drag */
   .handle.move,
   .handle.move.v-icon {
