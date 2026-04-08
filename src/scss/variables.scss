@@ -41,13 +41,13 @@ $toolbar-elevation: 0 !default; //4 default
 $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
-$btn-border-radius: 6px;
+$btn-border-radius: 7px;
 $btn-font-weight: 400;
-$btn-letter-spacing: 0.03rem;
+$btn-letter-spacing: 0.02rem;
 $btn-text-transform: none !default;
 $btn-outline-border-width: 1px !default;
-$btn-focus-opacity: 0.3 !default; //.24 default
-$btn-font-size: 0.8749rem !default; //0.875rem default
+$btn-focus-opacity: 0.2 !default; //.24 default
+$btn-font-size: 0.842rem !default; //0.875rem default
 
 //ICONS
 $icon-size: 19px !default;
@@ -65,7 +65,7 @@ $tooltip-padding: 4px 8px !default;
 // $text-field-label-font-weight: 400 !default; //500 default
 // $text-field-label-letter-spacing: 0.014rem !default; //0.014rem
 
-$list-item-font-size: 0.8749rem !default; //0.875rem default
+$list-item-font-size: 0.842rem !default; //0.875rem default
 $list-item-font-weight: 400 !default; //500 default
 $list-item-letter-spacing: -0.014rem !default; //0.014rem
 
@@ -76,7 +76,7 @@ $card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;
 
-$card-text-font-size: 0.8749rem; //card text
+$card-text-font-size: 0.842rem; //card text
 $card-text-letter-spacing: -0.014rem;
 $card-text-line-height: 1.6rem;
 $card-text-color: rgba(0, 0, 0, 0.56) !default;
