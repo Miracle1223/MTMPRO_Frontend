@@ -3,7 +3,8 @@
   line-height: 1rem;
   font-weight: 500;
   font-size: 20px;
-  font-family: 'Roboto', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC' !important;
+  font-family: 'Roboto', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC',
+    'Noto Sans TC' !important;
 }
 
 //Fields
@@ -227,9 +228,10 @@
       min-width: 40% !important;
 
       .math-symbol {
-        font-size: 1.06rem;
+        font-size: 0.9rem;
         margin: 0 4px;
         max-width: min-content;
+        color: rgba(0, 0, 0, 0.38) !important;
       }
     }
   }
@@ -357,7 +359,8 @@
   font-weight: 400;
   line-height: 1.25rem;
   letter-spacing: 0.0333333333em !important;
-  font-family: 'Lato', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC' !important;
+  font-family: 'Lato', sans-serif, 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC',
+    'Noto Sans TC' !important;
 }
 
 .bg-custom-profile {

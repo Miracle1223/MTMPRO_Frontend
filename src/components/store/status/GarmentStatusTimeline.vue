@@ -681,11 +681,11 @@
       // height: 34px !important;
       // width: 34px !important;
       // margin: 0 !important;
-      .v-timeline-item__inner-dot {
-        // height: auto;
-        // width: auto;
-        // margin: 0;
-      }
+      // .v-timeline-item__inner-dot {
+      //   height: auto;
+      //   width: auto;
+      //   margin: 0;
+      // }
 
       &.v-timeline-item__dot--small .v-timeline-item__inner-dot {
         height: 12px;

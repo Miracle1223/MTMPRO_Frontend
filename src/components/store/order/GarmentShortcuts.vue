@@ -62,6 +62,9 @@
                         label
                         small
                       >
+                        <v-icon size="16" class="mr-1">
+                          mdi-palette-swatch-outline
+                        </v-icon>
                         {{ name || '…' }}
                       </v-chip>
                     </div>
@@ -151,12 +154,14 @@
                       <v-chip
                         v-for="(name, i) in getResolvedTemplateNames(item)"
                         :key="`${item.formId}-${i}-${name}`"
-                        class="text-capitalize grey--text px-2"
-                        color="grey lighten-4"
+                        class="text-capitalize px-2"
+                        color="grey lighten-5"
                         label
                         small
                       >
-                        {{ name || '…' }}
+                        <span class="grey--text text--darken-1">
+                          {{ name || '…' }}
+                        </span>
                       </v-chip>
                     </div>
                   </div>

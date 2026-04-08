@@ -17,6 +17,7 @@
       "
       :mmMeasureLoading="mmMeasureLoading"
       @open-mm-form="handleOpenMasterMeasurementForm"
+      class="mt-2"
     />
 
     <!-- Current Customer Photos -->
