@@ -4,7 +4,7 @@
       color="primary"
       id="add-orders-button"
       @click="$refs.createModal.open()"
-      class="btn-xs-100 mb-9"
+      class="btn-xs-100 mb-6 mt-2"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Ticket

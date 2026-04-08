@@ -1,36 +1,36 @@
 <template>
-  <div
-    class="d-flex flex-column"
-    style="width: fit-content"
-    :class="{ 'photos-wrapper': !isIos && !isMobile }"
-  >
-    <div
-      :class="{ 'mobile-wrapper custom-scroll': $vuetify.breakpoint.smAndDown }"
-    >
-      <div class="d-flex flex-row">
-        <div v-for="i in count" :key="i">
-          <v-card
-            height="80px"
-            width="50px"
-            :outlined="!measurementImages[i - 1]"
-            class="mr-3 img-card-empty d-flex align-center justify-center"
-            :class="
-              !measurementImages[i - 1]
-                ? 'hover-card-outline'
-                : 'image-displayed'
-            "
-            @click="handleClickUpload(i - 1)"
-            :img="measurementImages[i - 1]"
-            :disabled="shouldDisableCard(i - 1)"
-          >
-            <v-icon
-              v-if="!measurementImages[i - 1]"
-              size="17"
-              class="plus-icon"
+  <div class="d-flex flex-column" style="width: fit-content">
+    <div :class="{ 'photos-wrapper': !isIos && !isMobile }">
+      <div
+        :class="{
+          'mobile-wrapper custom-scroll': $vuetify.breakpoint.smAndDown,
+        }"
+      >
+        <div class="d-flex flex-row">
+          <div v-for="i in count" :key="i">
+            <v-card
+              height="80px"
+              width="50px"
+              :outlined="!measurementImages[i - 1]"
+              class="img-card-empty d-flex align-center justify-center"
+              :class="
+                !measurementImages[i - 1]
+                  ? 'hover-card-outline'
+                  : 'image-displayed'
+              "
+              @click="handleClickUpload(i - 1)"
+              :img="measurementImages[i - 1]"
+              :disabled="shouldDisableCard(i - 1)"
             >
-              mdi-plus
-            </v-icon>
-          </v-card>
+              <v-icon
+                v-if="!measurementImages[i - 1]"
+                size="17"
+                class="plus-icon"
+              >
+                mdi-plus
+              </v-icon>
+            </v-card>
+          </div>
         </div>
       </div>
     </div>
@@ -41,8 +41,8 @@
             <v-icon
               left
               color="grey darken-1"
-              :size="option === 'camera' ? 17 : option === 'file' ? 17 : 19"
-              :style="option ? 'margin-top:3px' : ''"
+              :size="option === 'camera' ? 15 : option === 'file' ? 15 : 16"
+              :style="option ? 'margin-top:1px' : ''"
             >
               {{
                 option === 'camera'
@@ -54,21 +54,27 @@
             </v-icon>
             {{
               option === 'camera'
-                ? 'Camera'
+                ? 'Input: Camera'
                 : option === 'file'
-                ? 'Upload File'
+                ? 'Input: Upload File'
                 : 'Select Input'
             }}
           </v-btn>
         </template>
         <v-card flat>
-          <v-list class="py-1 padded" dense>
+          <v-card-subtitle class="caps px-4 pt-2 pb-0">
+            Photo Input
+          </v-card-subtitle>
+          <v-list class="padded" dense>
             <v-list-item
               selectable
               class="px-2"
               :class="option === 'file' ? 'selected' : ''"
               @click="handleChange('file')"
             >
+              <v-list-item-icon>
+                <v-icon>mdi-folder-outline</v-icon>
+              </v-list-item-icon>
               <v-list-item-content>
                 <v-list-item-title>Upload File</v-list-item-title>
               </v-list-item-content>
@@ -80,6 +86,9 @@
               :disabled="!hasCameraWorking"
               @click="handleChange('camera')"
             >
+              <v-list-item-icon>
+                <v-icon>mdi-camera-outline</v-icon>
+              </v-list-item-icon>
               <v-list-item-content>
                 <v-list-item-title>Camera</v-list-item-title>
               </v-list-item-content>
@@ -449,7 +458,7 @@
     }
   }
   .v-sheet--outlined::v-deep {
-    border: thin solid rgba(0, 0, 0, 0.45);
+    border: thin solid rgba(0, 0, 0, 0.3);
     &.v-card--disabled {
       opacity: 0.34;
     }
@@ -457,6 +466,7 @@
   .img-card,
   .img-card-empty {
     border-radius: $border-radius-root;
+    margin-right: 10px;
   }
   .image-displayed {
     filter: brightness(1.04) saturate(0.8);

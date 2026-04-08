@@ -200,6 +200,16 @@
                       )
                     </span>
                   </div>
+                  <div
+                    v-if="
+                      currentSubscription.subscription.isPlanChangeScheduled
+                    "
+                    class="caption mt-1"
+                  >
+                    <v-icon size="12">mdi-calendar-clock</v-icon>
+                    Plan change scheduled — switching to
+                    <strong>{{ getScheduledPlanDisplayName() }}</strong>
+                  </div>
                 </v-card-text>
               </v-card>
             </div>
@@ -214,10 +224,11 @@
           class="pb-6"
         >
           <v-btn
-            class="primary"
+            class="primary pl-1"
             @click="openSubscriptionModal"
             :disabled="paymentMethodsLoading"
           >
+            <v-icon left size="16">mdi-currency-usd</v-icon>
             Modify Subscription
           </v-btn>
         </v-card-actions>
@@ -746,7 +757,6 @@
           concierge: 'Concierge',
         };
 
-        // Check subscription.planType first (preferred method)
         if (subscription.planType) {
           const planType = subscription.planType.toLowerCase();
           if (tierDefinitions[planType]) {
@@ -754,7 +764,6 @@
           }
         }
 
-        // Fallback to planName for backward compatibility
         const planName = subscription.planName;
         if (!planName) return '';
 
@@ -766,6 +775,25 @@
         }
 
         return planName;
+      },
+
+      getScheduledPlanDisplayName() {
+        const sub = this.currentSubscription?.subscription;
+        if (!sub) return '';
+
+        const tierDefinitions = {
+          freemium: 'Free',
+          business: 'Business',
+          premier: 'Premier',
+          concierge: 'Concierge',
+        };
+
+        if (sub.scheduledPlanType) {
+          const mapped = tierDefinitions[sub.scheduledPlanType.toLowerCase()];
+          if (mapped) return mapped;
+        }
+
+        return sub.scheduledPlanName || '';
       },
       async getBarData() {
         const vm = this;

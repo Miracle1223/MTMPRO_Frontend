@@ -112,16 +112,6 @@
             <GeneralSettings ref="general"></GeneralSettings>
           </div>
 
-          <div
-            v-if="
-              selectedItem === 'account_options' &&
-              ($auth.isGlobalAdmin || $auth.isStoreOwner)
-            "
-            class="mb-10"
-          >
-            <manage-account-option ref="accountOptions"></manage-account-option>
-          </div>
-
           <div v-if="selectedItem === 'users'" class="mb-10">
             <Users ref="users"></Users>
           </div>
@@ -146,7 +136,6 @@
 <script>
   import Users from '@/components/store/admin-settings/users/ManageUsers';
   import MultiStores from '@/components/store/admin-settings/multi-stores/MultiStores';
-  import ManageAccountOption from '@/components/store/admin-settings/account-options/ManageAccountOption';
   import ManageBilling from '@/components/store/account-settings/ManageBilling';
   import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
   import ImportCustomers from '@/components/store/admin-settings/import-customers/ImportCustomers.vue';
@@ -164,7 +153,6 @@
     components: {
       Users,
       MultiStores,
-      ManageAccountOption,
       ManageBilling,
       GeneralSettings,
       ImportCustomers,
@@ -177,18 +165,17 @@
         // Menu Data Array for v-for loop
         menuItems: [
           { title: 'General', value: 'general', icon: 'mdi-cog' },
+          { title: 'Billing', value: 'billing', icon: 'mdi-credit-card' },
           {
             title: 'Users & Permissions',
             value: 'users',
             icon: 'mdi-account-group',
           },
-          { title: 'Billing', value: 'billing', icon: 'mdi-credit-card' },
           {
             title: 'Locations',
             value: 'multi_stores',
             icon: 'mdi-map-marker-multiple',
           },
-          { title: 'Branding', value: 'account_options', icon: 'mdi-palette' },
           {
             title: 'Import Customers',
             value: 'import_customers',
@@ -198,6 +185,11 @@
       };
     },
     mounted() {
+      if (this.$route.query.tab === 'account_options') {
+        this.$router
+          .replace({ query: { ...this.$route.query, tab: 'general' } })
+          .catch(() => {});
+      }
       this.fetchCurrentSubscription();
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
     },
