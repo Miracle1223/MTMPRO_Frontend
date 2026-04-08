@@ -1551,7 +1551,7 @@
     <!--Manufacturer Name and Garment Number-->
     <v-card-text class="py-0 d-flex flex-row align-center caption">
       <span v-if="garment.form && garment.form.manufacturer">
-        <!-- {{ garment.form.manufacturer.showName }} -->
+        {{ garment.form.manufacturer.showName }}
       </span>
       <span
         v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
