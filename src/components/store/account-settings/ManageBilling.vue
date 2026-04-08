@@ -214,10 +214,11 @@
           class="pb-6"
         >
           <v-btn
-            class="primary"
+            class="primary pl-1"
             @click="openSubscriptionModal"
             :disabled="paymentMethodsLoading"
           >
+            <v-icon left size="16">mdi-currency-usd</v-icon>
             Modify Subscription
           </v-btn>
         </v-card-actions>

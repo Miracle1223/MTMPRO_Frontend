@@ -1,10 +1,10 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="pt-2 pb-0">Customers</v-card-title>
+      <v-card-title class="pt-2 headline">Customers</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pt-4 pb-1"
+        class="pb-0 pt-2"
       >
         <v-text-field
           placeholder="Search Customers"
