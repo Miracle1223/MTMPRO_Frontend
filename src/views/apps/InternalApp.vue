@@ -714,8 +714,16 @@
                 :src="storeLogo"
                 max-height="180px"
                 max-width="400px"
-                contain
+                color="black"
               ></v-img>
+              <v-progress-circular
+                class="mt-10"
+                indeterminate
+                color="black"
+                style="opacity: 0.08"
+                width="3"
+                size="36"
+              ></v-progress-circular>
               <!-- <v-progress-circular
                 indeterminate
                 color="black"

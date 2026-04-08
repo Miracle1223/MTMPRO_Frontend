@@ -2210,7 +2210,7 @@ tr {
   padding: 0 14px;
   height: 32px;
 
-  i {
+  i:not(.v-icon--right) {
     margin-right: 6px !important;
   }
 }
