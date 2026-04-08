@@ -132,9 +132,7 @@
             </template>
 
             <div class="status-overline d-flex align-center">
-              <v-card-text
-                class="d-flex align-center pa-0 font-weight-bold explainer"
-              >
+              <v-card-text class="d-flex align-center pa-0 caption">
                 <date-span :date="workflowStatus.createdDate" showTime />
                 <span
                   class="text-sep grey--text"
@@ -142,7 +140,7 @@
                 >
                   ·
                 </span>
-                <span class="grey--text">
+                <span>
                   {{ parseCreatedBy(workflowStatus.createdBy).name }}
                 </span>
               </v-card-text>
@@ -258,7 +256,7 @@
                 isEmptyNote(workflowStatus.note)
               "
               class="pl-0 d-inline-block"
-              style="margin: 2px 0 0 4px"
+              style="margin: 4px 0 0 4px"
             >
               <v-btn
                 @click="
@@ -268,7 +266,7 @@
                 text
                 plain
               >
-                <v-icon size="19" left>mdi-text-box-outline</v-icon>
+                <v-icon size="17" left>mdi-text-box-outline</v-icon>
                 Add note
               </v-btn>
             </div>
