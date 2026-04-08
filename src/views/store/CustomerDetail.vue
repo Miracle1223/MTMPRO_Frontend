@@ -23,7 +23,6 @@
               "
             >
               <v-card
-                flat
                 class="panel-shadow"
                 :style="
                   $vuetify.breakpoint.smOnly

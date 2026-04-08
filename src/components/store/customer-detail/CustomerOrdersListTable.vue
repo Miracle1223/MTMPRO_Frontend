@@ -5,7 +5,7 @@
       :loading="isloadingCO"
       id="add-orders-button"
       @click="createOrder()"
-      class="btn-xs-100 mb-6"
+      class="btn-xs-100 mb-6 mt-4"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Order
