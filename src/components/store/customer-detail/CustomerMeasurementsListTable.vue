@@ -3,7 +3,7 @@
     <v-btn
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
-      class="btn-xs-100 mr-3"
+      class="btn-xs-100 mr-3 mt-2"
       style="z-index: 2"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
@@ -20,7 +20,7 @@
     />
 
     <!-- Current Customer Photos -->
-    <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
+    <div class="mt-8 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
       <customer-photos
         @updateOngoingCustomer="$emit('updateOngoingCustomer')"

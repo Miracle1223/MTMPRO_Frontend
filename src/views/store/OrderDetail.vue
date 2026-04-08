@@ -41,7 +41,7 @@
           </div>
         </div>
         <v-card-text v-if="!hideDetails" class="pt-3">
-          <v-row class="d-flex">
+          <v-row class="d-flex gx-6">
             <v-col class="col-12 col-xs-12 col-sm-6 col-md-3">
               <!-- :class="
                 isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
@@ -471,7 +471,7 @@
             </v-col>
             <v-col
               class="col-12 col-xs-12 col-sm-6 pt-2 ml-auto"
-              :class="isMultiStoreEnabled ? 'col-md-6' : 'col-md-6'"
+              :class="isMultiStoreEnabled ? 'col-md-5' : 'col-md-6'"
             >
               <div class="pt-4">
                 <v-hover v-slot="{ hover }">
@@ -3056,12 +3056,13 @@
 
   .tiptap-focus-div {
     outline-color: var(--v-primary-base);
-    outline-width: 2px;
+    outline-width: 1px;
     outline-style: solid;
   }
 
   .tiptap-vuetify-editor::v-deep .v-card {
     outline: none !important;
+    border: none !important;
   }
 
   .tiptap-vuetify-editor::v-deep {
