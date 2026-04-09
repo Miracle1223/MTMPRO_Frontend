@@ -1,6 +1,9 @@
 import { getValues, isNullish } from '@/utils/utils';
 
 const checkEmpty = function (field) {
+  if (field.inputType === 'FIXED_VALUE') {
+    return false;
+  }
   const value =
     field.selectedItem ||
     (field.inputType != 'MULTI_SELECT' && field.value) ||
