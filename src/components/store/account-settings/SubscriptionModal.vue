@@ -11,7 +11,11 @@
           Update Your Subscription Plan
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn icon @click="close">
+        <v-btn
+          v-if="!$store.getters.store?.isPaywallActivated"
+          icon
+          @click="close"
+        >
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-toolbar>

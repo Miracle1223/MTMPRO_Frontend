@@ -831,11 +831,13 @@
     />
     <DialogAddOrder ref="DialogAddOrder" />
     <BillingPrompt ref="BillingPrompt" />
+    <subscription-modal ref="SubscriptionModal" />
   </div>
 </template>
 
 <script lang="ts">
   import BillingPrompt from '@/components/store/BillingPromptModal.vue';
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo.vue';
   import DialogAddOrder from '@/components/store/DialogAddOrder.vue';
   import Notifications from '@/components/Notifications.vue';
@@ -882,6 +884,7 @@
       DialogCustomerInfo,
       DialogAddOrder,
       BillingPrompt,
+      SubscriptionModal,
       Notifications,
       PinnedOrders,
       InternationlUserSettings,
@@ -1537,6 +1540,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
       }),
+      isPaywallActivated() {
+        return this.$store.getters.store?.isPaywallActivated || false;
+      },
       routerKey() {
         if (this.$route.name === 'orders-details') {
           return this.$route.path;
@@ -1628,6 +1634,18 @@
       },
     },
     watch: {
+      isPaywallActivated(val) {
+        if (val) {
+          this.$nextTick(() => this.$refs.SubscriptionModal?.open());
+        } else {
+          this.$refs.SubscriptionModal?.close();
+        }
+      },
+      $route() {
+        if (this.isPaywallActivated) {
+          this.$nextTick(() => this.$refs.SubscriptionModal?.open());
+        }
+      },
       async storeId(v) {
         if (v == null) {
           this.setStore(null);
