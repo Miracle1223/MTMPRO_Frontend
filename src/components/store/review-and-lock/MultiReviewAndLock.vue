@@ -1111,6 +1111,9 @@
             el['fieldId'] = el.field.id;
             el['options'] = el.field.options;
             el['locked'] = true;
+            if (el.inputType === 'FIXED_VALUE') {
+              el['hint'] = el.field.hint;
+            }
           }
           if (el.type === 'MEASUREMENT') {
             if (el.inputType === 'IMAGE') {
@@ -1607,6 +1610,10 @@
           });
         }
         childFields_UGF.map((el) => {
+          if (el.inputType === 'FIXED_VALUE') {
+            el['selectedItem'] = el.hint || '';
+            return el;
+          }
           let found = {};
           if (
             this.garment.statusMeasurement === 'MODIFIED' &&

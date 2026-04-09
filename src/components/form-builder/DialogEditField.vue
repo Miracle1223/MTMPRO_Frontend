@@ -544,7 +544,10 @@
                 >
                   <v-card-title class="px-0 mb-2">Logic</v-card-title>
                   <template v-if="field.logic">
-                    <LogicDescription :logicObj="logicObj" :fields="fields" />
+                    <LogicDescription
+                      :logicObj="logicObj"
+                      :fields="filteredFields"
+                    />
                     <div class="mt-4">
                       <v-btn
                         tabindex="14"

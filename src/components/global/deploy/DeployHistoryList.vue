@@ -1,33 +1,29 @@
 <template>
   <v-card>
-    <v-card-title class="headline">
-      <v-row>
-        <v-col>Deploy versions</v-col>
-        <v-spacer></v-spacer>
-        <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn color="primary" @click="addNewDeployVersion">
-            Add New Deploy Version
-          </v-btn>
-        </v-col>
-      </v-row>
-    </v-card-title>
+    <div class="d-flex align-center">
+      <v-card-title class="headline w-100">Deployment Updates</v-card-title>
+      <div class="ml-auto pt-4 pr-6">
+        <v-btn color="primary" @click="addNewDeployVersion">
+          <v-icon left size="16">mdi-cloud-check-outline</v-icon>
+          Add Deployment Update
+        </v-btn>
+      </div>
+    </div>
     <v-card-text class="pb-0">
-      <v-alert dense text type="info" class="mb-0">
-        All dates are displayed in Eastern Time (ET).
-      </v-alert>
+      All dates are displayed in Eastern Time (ET).
     </v-card-text>
     <v-card-text>
       <v-data-table
         :headers="headers"
         :items="filteredHistories"
-        :items-per-page="-1"
+        :items-per-page="10"
         sort-by="name"
         :sort-desc="true"
         :loading="deployHistories === null"
         no-data-text="No deploy versions found"
         :mobile-breakpoint="200"
       >
-        <template v-slot:top>
+        <!-- <template v-slot:top>
           <v-toolbar flat color="white">
             <v-row dense>
               <v-col cols="12" sm="5">
@@ -100,7 +96,7 @@
               </v-col>
             </v-row>
           </v-toolbar>
-        </template>
+        </template> -->
 
         <template v-slot:[`item.name`]="{ item }">
           {{ formatDate(item.name) }}

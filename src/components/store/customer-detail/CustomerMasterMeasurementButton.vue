@@ -26,7 +26,7 @@
                 :key="1"
                 size="18"
                 v-if="masterMeasurementFormStatus.toLowerCase() === 'empty'"
-                color="grey"
+                color="grey lighten-1"
               >
                 <!-- // !garment.isSavedMeasurement -->
                 mdi-plus-circle-outline
@@ -58,7 +58,7 @@
         </v-scroll-y-reverse-transition>
       </v-fade-transition>
 
-      <span class="button-text">Master Measurements</span>
+      <span>Master Measurements</span>
     </div>
   </v-btn>
 </template>
@@ -87,8 +87,4 @@
     methods: {},
   };
 </script>
-<style scoped lang="scss">
-  .button-text {
-    margin: 2px 0 0 6px;
-  }
-</style>
+<style scoped lang="scss"></style>

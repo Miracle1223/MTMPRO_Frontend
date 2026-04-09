@@ -23,7 +23,6 @@
               "
             >
               <v-card
-                flat
                 class="panel-shadow"
                 :style="
                   $vuetify.breakpoint.smOnly
@@ -31,17 +30,6 @@
                     : ''
                 "
               >
-                <!-- Edit Button -->
-                <v-btn
-                  depressed
-                  icon
-                  small
-                  class="absolute"
-                  style="top: 12px; right: 8px"
-                  @click="$refs.DialogCustomerInfo.open(customer)"
-                >
-                  <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
-                </v-btn>
                 <!-- Avatar -->
                 <div class="pt-8 px-6 text-center">
                   <v-avatar
@@ -54,7 +42,7 @@
                   <v-icon
                     v-else
                     size="76"
-                    class="mr-3 d-flex"
+                    class="d-flex"
                     color="grey lighten-2"
                     style="margin-top: -1px; margin-left: -4px"
                   >
@@ -374,6 +362,11 @@
                       </div>
                     </v-list-item>
                   </v-list>
+                  <!-- Edit Button -->
+                  <v-btn small @click="$refs.DialogCustomerInfo.open(customer)">
+                    <v-icon size="15" left>mdi-pencil</v-icon>
+                    Edit Customer
+                  </v-btn>
                 </v-card-text>
               </v-card>
             </v-col>

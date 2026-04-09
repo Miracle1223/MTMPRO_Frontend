@@ -21,7 +21,10 @@
               ></v-text-field>
             </div>
             <!-- Bulk Actions -->
-            <div id="bulk-actions" class="d-flex align-center function-group">
+            <div
+              id="bulk-actions"
+              class="d-flex align-center function-group border"
+            >
               <div
                 class="mr-2 d-flex grey--text"
                 :class="{ 'text--darken-4': selectedGarments.length >= 1 }"
@@ -590,9 +593,6 @@
                     <v-spacer></v-spacer>
                     <v-btn
                       v-if="!filterAdded"
-                      small
-                      outlined
-                      color="primary"
                       :disabled="!numberOfConditions"
                       @click="saveFilter"
                       class="pl-1"
@@ -3803,7 +3803,9 @@
 
 <style scoped lang="scss">
   .function-group {
-    border: 1px solid #e4e4e4;
+    &.border {
+      border: 1px solid #e4e4e4;
+    }
     border-radius: $border-radius-root;
     padding: 6px 10px;
     margin-left: 28px;

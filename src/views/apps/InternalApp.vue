@@ -430,6 +430,9 @@
           </template>
           <v-list dense>
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+              <v-list-item-icon>
+                <v-icon>mdi-account-circle</v-icon>
+              </v-list-item-icon>
               <v-list-item-title>
                 Customer
                 <v-chip
@@ -443,6 +446,9 @@
               </v-list-item-title>
             </v-list-item>
             <v-list-item @click="$refs.DialogAddOrder.open()">
+              <v-list-item-icon>
+                <v-icon>mdi-folder-open</v-icon>
+              </v-list-item-icon>
               <v-list-item-title>Order</v-list-item-title>
             </v-list-item>
 
@@ -708,8 +714,16 @@
                 :src="storeLogo"
                 max-height="180px"
                 max-width="400px"
-                contain
+                color="black"
               ></v-img>
+              <v-progress-circular
+                class="mt-10"
+                indeterminate
+                color="black"
+                style="opacity: 0.08"
+                width="3"
+                size="36"
+              ></v-progress-circular>
               <!-- <v-progress-circular
                 indeterminate
                 color="black"
