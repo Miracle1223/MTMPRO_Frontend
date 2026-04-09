@@ -110,6 +110,17 @@
             {{ item.manufacturer ? item.manufacturer.name : '' }}
           </template>
 
+          <template v-slot:[`item.subscription`]="{ item }">
+            <v-chip
+              small
+              :color="getSubscriptionColor(item)"
+              text-color="white"
+              class="font-weight-medium"
+            >
+              {{ getSubscriptionLabel(item) }}
+            </v-chip>
+          </template>
+
           <template v-slot:[`item.action`]="{ item }">
             <div class="float-right">
               <v-btn small elevation="1" @click="editManu(item)" class="mr-2">
@@ -155,6 +166,7 @@
           { text: 'ID', value: 'id' },
           { text: 'Store Name', value: 'name' },
           { text: 'Permitted Users', value: 'permittedUsers' },
+          { text: 'Subscription', value: 'subscription' },
           { text: 'Parent Mfr', value: 'manufacturer' },
           // { text: "City", value: "city" },
           // { text: "State", value: "state" },
@@ -258,6 +270,38 @@
         this.editedIndex = this.stores.indexOf(param);
         const editingManu = Object.assign({}, param);
         this.$refs.modal.open(editingManu);
+      },
+
+      getSubscriptionLabel(store) {
+        if (!store.subscription) {
+          return 'No Subscription';
+        }
+
+        const planType =
+          store.subscription.planType?.toLowerCase() ||
+          store.subscription.planName?.toLowerCase();
+
+        const map = {
+          freemium: 'Free',
+          free: 'Free',
+          business: 'Business',
+          premier: 'Premier',
+          concierge: 'Concierge',
+        };
+
+        for (const key in map) {
+          if (planType?.includes(key)) return map[key];
+        }
+
+        return store.subscription.planName || 'No Subscription';
+      },
+
+      getSubscriptionColor(store) {
+        const label = this.getSubscriptionLabel(store);
+        if (label === 'No Subscription') return 'grey';
+        if (label === 'Free') return 'blue';
+        if (label === 'Concierge') return 'purple';
+        return 'success';
       },
     },
   };

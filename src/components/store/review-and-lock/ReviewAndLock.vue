@@ -14,13 +14,13 @@
         color="grey darken-4"
       >
         <v-toolbar-title class="ml-3 d-none d-sm-flex white--text">
-          <!-- {{
+          {{
             garment.form
               ? garment.form.manufacturer.showName
               : garment.lockedData.manufacturerDisplayName
               ? garment.lockedData.manufacturerDisplayName
               : garment.lockedData.manufacturerName
-          }} -->
+          }}
           <span v-if="garment.form && garment.form.garmentType" class="ml-2">
             {{ garment.form.garmentType.name }}
           </span>
@@ -1003,6 +1003,9 @@
             el['logic'] = el.field.logic;
             el['fieldId'] = el.field.id;
             el['locked'] = true;
+            if (el.inputType === 'FIXED_VALUE') {
+              el['hint'] = el.field.hint;
+            }
           }
           if (el.type === 'MEASUREMENT') {
             if (el.inputType === 'IMAGE') {
@@ -1486,6 +1489,10 @@
           });
         }
         childFields_UGF.map((el) => {
+          if (el.inputType === 'FIXED_VALUE') {
+            el['selectedItem'] = el.hint || '';
+            return el;
+          }
           let found = {};
           if (
             this.garment.statusMeasurement === 'MODIFIED' &&

@@ -1,10 +1,26 @@
 <template>
-  <v-dialog v-model="isOpen" persistent fullscreen>
+  <v-dialog v-model="isOpen" persistent fullscreen transition="none" eager>
     <v-card class="pa-1 d-flex flex-column" style="height: 100%">
-      <v-btn icon @click="close" absolute top right>
+      <v-btn
+        v-if="!$store.getters.store?.isPaywallActivated"
+        icon
+        @click="close"
+        absolute
+        top
+        right
+      >
         <v-icon>mdi-close</v-icon>
       </v-btn>
-
+      <v-card-title v-if="!$store.getters.store?.isPaywallActivated">
+        Update Your Subscription Plan
+      </v-card-title>
+      <div v-else>
+        <v-card-title class="justify-center">Select A Plan</v-card-title>
+        <v-card-text class="text-center grey--text">
+          To continue using MTMPRO, please select a plan that works for your
+          business. You can update or cancel your subscription at any time.
+        </v-card-text>
+      </div>
       <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
         <v-row v-if="!subscriptionPlansLoading" justify="center">
           <v-col cols="12" sm="5" md="4">
@@ -291,7 +307,7 @@
           {{
             confirmationStep === 1
               ? 'Add Payment Method'
-              : 'Confirm Subscription Update'
+              : 'Confirm Subscription'
           }}
         </v-card-title>
         <v-card-text class="pt-4">
