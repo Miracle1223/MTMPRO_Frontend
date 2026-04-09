@@ -1,9 +1,24 @@
 <template>
   <v-dialog v-model="isOpen" persistent fullscreen>
     <v-card class="pa-1 d-flex flex-column" style="height: 100%">
-      <v-btn icon @click="close" absolute top right>
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
+      <v-toolbar
+        flat
+        class="px-2"
+        style="border-bottom: 1px solid #e0e0e0; flex: none"
+        height="64"
+      >
+        <v-toolbar-title class="font-weight-medium">
+          Update Your Subscription Plan
+        </v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-btn
+          v-if="!$store.getters.store?.isPaywallActivated"
+          icon
+          @click="close"
+        >
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </v-toolbar>
 
       <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
         <v-row v-if="!subscriptionPlansLoading" justify="center">
