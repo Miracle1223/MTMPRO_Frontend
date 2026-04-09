@@ -99,6 +99,7 @@
                       <v-avatar
                         v-if="$vuetify.breakpoint.smAndUp"
                         size="24"
+                        class="user-avatar"
                         :class="{ primary: !order.storeUserNickName }"
                       >
                         <img
@@ -1481,11 +1482,17 @@
             const originalCard = originalCards.find(
               (card) => card.id === el.id
             );
-            el.show = originalCard?.show || false;
-            setTimeout(() => {
+            // First page load: show cards immediately so the list enter transition does not run.
+            // Later loads: stagger show=true to keep the slide-in transition for new/updated cards.
+            if (vm.isInitialLoad) {
               el.show = true;
-              vm.garmentCards = [...vm.garmentCards];
-            }, 50);
+            } else {
+              el.show = originalCard?.show || false;
+              setTimeout(() => {
+                el.show = true;
+                vm.garmentCards = [...vm.garmentCards];
+              }, 50);
+            }
             el.status = el.statusWorkflow;
             el.garmentId = el.id;
             el.statuses = this.getStatus(el.statusWorkflow);
