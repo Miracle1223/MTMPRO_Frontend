@@ -173,7 +173,7 @@
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
                 :logicObj="logicObj(field)"
-                :fields="fields"
+                :fields="topFields"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"

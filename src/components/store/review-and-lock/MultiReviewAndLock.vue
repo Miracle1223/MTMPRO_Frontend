@@ -57,7 +57,7 @@
                 </span>
               </div>
               <!-- Mfr Name -->
-              <!-- <div class="grey--text">
+              <div class="grey--text">
                 {{
                   garment.form
                     ? garment.form.manufacturer.showName
@@ -65,7 +65,7 @@
                     ? garment.lockedData.manufacturerDisplayName
                     : garment.lockedData.manufacturerName
                 }}
-              </div> -->
+              </div>
               <div class="grey--text">{{ garment.garmentNumber }}</div>
             </div>
           </v-tab>
@@ -1111,6 +1111,9 @@
             el['fieldId'] = el.field.id;
             el['options'] = el.field.options;
             el['locked'] = true;
+            if (el.inputType === 'FIXED_VALUE') {
+              el['hint'] = el.field.hint;
+            }
           }
           if (el.type === 'MEASUREMENT') {
             if (el.inputType === 'IMAGE') {
@@ -1607,6 +1610,10 @@
           });
         }
         childFields_UGF.map((el) => {
+          if (el.inputType === 'FIXED_VALUE') {
+            el['selectedItem'] = el.hint || '';
+            return el;
+          }
           let found = {};
           if (
             this.garment.statusMeasurement === 'MODIFIED' &&

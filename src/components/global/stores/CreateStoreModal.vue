@@ -414,6 +414,28 @@
                     step="0.01"
                     @keypress="preventInvalidChars"
                   ></v-text-field>
+                  <v-switch
+                    v-model="form.isPaywallActivated"
+                    inset
+                    dense
+                    hide-details
+                    class="mt-0"
+                  >
+                    <template v-slot:label>
+                      <div>
+                        <span class="mr-2">Paywall Activated</span>
+                        <v-chip
+                          v-if="form.isPaywallActivated"
+                          label
+                          small
+                          dark
+                          color="error"
+                        >
+                          Active
+                        </v-chip>
+                      </div>
+                    </template>
+                  </v-switch>
                 </v-card-text>
               </v-card>
             </v-col>
@@ -528,6 +550,7 @@
     isMultiStoreEnabled: false,
     permittedLocations: 1,
     adminDiscount: 0,
+    isPaywallActivated: false,
   });
 
   export default {

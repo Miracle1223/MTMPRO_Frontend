@@ -3841,9 +3841,6 @@
     }
   }
   /* 1. UTILITIES & GENERAL CLASSES */
-  .user-avatar {
-    border-radius: $border-radius-root;
-  }
   .nowrap {
     white-space: nowrap !important;
   }
