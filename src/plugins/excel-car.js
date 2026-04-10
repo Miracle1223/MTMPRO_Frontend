@@ -1270,11 +1270,17 @@ export class CarExcelGenerator {
             Rise: this.getMeasurementValue('12. Rise', 'Trousers'),
             Knee: this.getMeasurementValue('13. Knee', 'Trousers'),
             //TODO::
-            FrontPocketsWriteInContent:
-              this.getLockedValue('Front Pockets write in content')
-                ?.writeInContent || '',
+            FrontPocketsWriteInContent: this.getStyleValue(
+              'Front Pockets',
+              'Trousers',
+              true
+            ),
             //TODO::
-            FrontPockets: this.getLockedValue('Front Pockets')?.value || '',
+            FrontPockets: this.getStyleValue(
+              'Front Pockets',
+              'Trousers',
+              false
+            ),
             BackRightPocket: this.getStyleValue(
               '16. Back Right Pocket',
               'Trousers',
