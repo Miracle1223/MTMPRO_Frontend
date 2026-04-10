@@ -1112,6 +1112,10 @@
 
       if (!primary) {
         this.tabBlocked = true;
+        // Still load order data so the page under the scrim shows which order this is
+        // (read-only GETs; tab lock only prevents concurrent editing in two tabs).
+        this.fetchAllDetails(false);
+        this.fetchStoreStatuses(this.storeId);
         if (watchForRelease) {
           this.tabLockWatchCancel = watchForRelease((newRelease) => {
             // The primary tab closed — we are now the primary holder.
