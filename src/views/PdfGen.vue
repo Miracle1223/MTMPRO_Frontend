@@ -4163,20 +4163,14 @@
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return (
-              this.getSingleValueFromItem(el.field.options, el.selected) !==
-              item.value.value
-            );
+            return this.getSingleValueFromItem(el) !== item.value.value;
           } else if (item.inputType === 'TRIMMING_LIBRARY') {
             if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
               return false;
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return (
-              this.getSingleValueFromItem(el.field.options, el.selected) !==
-              item.value.value
-            );
+            return this.getSingleValueFromItem(el) !== item.value.value;
           } else {
             return el.selected !== item.value;
           }

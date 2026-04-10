@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card>
-      <v-card-title>Add Boundaries</v-card-title>
+      <v-card-title>Add Boundary</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-select

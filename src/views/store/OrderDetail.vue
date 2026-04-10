@@ -911,37 +911,6 @@
         :last-name="customer?.lastName || ''"
       />
     </v-container>
-
-    <v-dialog v-model="tabBlocked" persistent max-width="500">
-      <v-card>
-        <v-card-title class="pb-1">Order Open in Another Tab</v-card-title>
-        <v-card-text class="pt-1 d-flex">
-          <div class="mb-4">
-            <img
-              src="@/assets/imgs/tabs.png"
-              alt="duplicate tabs"
-              style="width: 100%; width: 200px"
-            />
-          </div>
-          <div class="ml-4">
-            This order is currently open in another tab on your browser. To
-            avoid conflicts, please close this tab or go back to the previous
-            page.
-          </div>
-        </v-card-text>
-        <v-card-actions class="pt-0">
-          <v-spacer></v-spacer>
-          <v-btn v-if="canUseBrowserBack" text @click="$router.go(-1)">
-            <v-icon size="16" left>mdi-arrow-left</v-icon>
-            Go Back
-          </v-btn>
-          <v-btn elevation="0" color="primary" @click="closeTab">
-            <v-icon size="16" left>mdi-close</v-icon>
-            Close Tab
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </div>
 </template>
 
@@ -980,7 +949,6 @@
   import checkApp from '@/utils/checkApp';
   import DialogOldOrderWarning from '@/components/store/order/DialogOldOrderWarning.vue';
   import GarmentShortcuts from '@/components/store/order/GarmentShortcuts.vue';
-  import { acquireOrderDetailTabLock } from '@/utils/orderDetailSingleTabLock';
 
   // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
   import {
@@ -1089,12 +1057,9 @@
         pinnedGarments: [],
         addingShortcut: null,
         isloadingCO: false,
-        tabBlocked: false,
-        tabLockRelease: null,
-        tabLockWatchCancel: null,
       };
     },
-    async created() {
+    created() {
       this.importantStatuses = this.importantStatuses.filter((status) => {
         if (status === 'Fabric Ordered' && !this.isPOEnabled) {
           return false;
@@ -1104,31 +1069,6 @@
         }
         return true;
       });
-
-      const orderKey = `${this.storeId}/${this.$route.params.aliasid}`;
-      const { primary, release, watchForRelease } =
-        await acquireOrderDetailTabLock(orderKey);
-      this.tabLockRelease = release;
-
-      if (!primary) {
-        this.tabBlocked = true;
-        // Still load order data so the page under the scrim shows which order this is
-        // (read-only GETs; tab lock only prevents concurrent editing in two tabs).
-        this.fetchAllDetails(false);
-        this.fetchStoreStatuses(this.storeId);
-        if (watchForRelease) {
-          this.tabLockWatchCancel = watchForRelease((newRelease) => {
-            // The primary tab closed — we are now the primary holder.
-            this.tabLockRelease = newRelease;
-            this.tabLockWatchCancel = null;
-            this.tabBlocked = false;
-            this.fetchAllDetails();
-            this.fetchStoreStatuses(this.storeId);
-          });
-        }
-        return;
-      }
-
       this.fetchAllDetails();
       this.fetchStoreStatuses(this.storeId);
     },
@@ -1138,12 +1078,6 @@
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
-      if (this.tabLockWatchCancel) {
-        this.tabLockWatchCancel();
-      }
-      if (this.tabLockRelease) {
-        this.tabLockRelease();
-      }
     },
     watch: {
       notes(val) {
@@ -1168,9 +1102,6 @@
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
       ]),
-      canUseBrowserBack() {
-        return window.history.length > 1;
-      },
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
       },
@@ -1242,9 +1173,6 @@
         fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       getPronoun,
-      closeTab() {
-        window.close();
-      },
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
@@ -2132,8 +2060,16 @@
         const customerId = this.ongoingCustomer.id;
         this.fetchCustomerWithNoLoading({ customerId });
       },
-      async handleReviewed(garmentId) {
-        await this.handleSingleCardUpdate(garmentId);
+      async handleReviewed() {
+        this.setLoading(true);
+        const customerId = this.ongoingCustomer.id;
+        await this.fetchCustomerWithNoLoading({ customerId });
+        await this.fetchGarmentType();
+        // await this.fetchOrders();
+        await this.fetchGarmentCards();
+        this.setLoading(false);
+        this.setAvailableMM();
+        this.setGarForMeasurements();
       },
       async saveIndividual(item) {
         try {
