@@ -1494,8 +1494,6 @@
             submittedUser: this.$auth.user.sub,
             submittedDate: new Date(),
             ids: idArray,
-            storeId: this.storeId,
-            createdBy: this.$auth.user.picture,
           };
           await this.$http.post('/garment/prodStatus', payload);
           return true;
