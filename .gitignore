@@ -1,11 +1,13 @@
 .DS_Store
 node_modules
 /dist
+.env
 
 /tests/e2e/videos/
 /tests/e2e/screenshots/
 
 # local env files
+.env.local
 .env.*.local
 
 # Log files
@@ -24,4 +26,3 @@ yarn-error.log*
 
 
 auth_config.json
-config.bat
