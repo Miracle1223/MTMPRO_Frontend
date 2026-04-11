@@ -81,7 +81,7 @@
           <v-icon left size="18">mdi-file-excel-outline</v-icon>
           Download Excel
         </v-btn>
-        <v-btn
+        <!-- <v-btn
           dark
           depressed
           @click="downloadCaraciolloExcel"
@@ -91,7 +91,7 @@
         >
           <v-icon left size="18">mdi-file-excel-outline</v-icon>
           Download Excel(Car)
-        </v-btn>
+        </v-btn> -->
         <!-- Close Button -->
         <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
