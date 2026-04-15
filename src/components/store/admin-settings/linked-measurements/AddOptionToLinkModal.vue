@@ -454,7 +454,7 @@
           return;
         }
         const curManu = this.manufacturers[this.curManuIndex];
-        const curGarmentType = this.forms[this.curGarmentTypeIndex];
+        const curGarmentType = this.curForms[this.curGarmentTypeIndex];
         const curField = this.curFields[this.curFieldIndex];
         const curOption = this.curOptions[this.curOptionIndex];
         if (!curManu) {
