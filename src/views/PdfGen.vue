@@ -4163,14 +4163,20 @@
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return this.getSingleValueFromItem(el) !== item.value.value;
+            return (
+              this.getSingleValueFromItem(el.field.options, el.selected) !==
+              item.value.value
+            );
           } else if (item.inputType === 'TRIMMING_LIBRARY') {
             if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
               return false;
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return this.getSingleValueFromItem(el) !== item.value.value;
+            return (
+              this.getSingleValueFromItem(el.field.options, el.selected) !==
+              item.value.value
+            );
           } else {
             return el.selected !== item.value;
           }
@@ -4331,6 +4337,9 @@
               el['logic'] = el.field.logic;
               el['fieldId'] = el.field.id;
               el['locked'] = true;
+              if (el.inputType === 'FIXED_VALUE') {
+                el['hint'] = el.field.hint;
+              }
             }
           });
           vm.fabricSourceName = vm.garment.fabric_source;

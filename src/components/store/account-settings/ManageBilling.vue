@@ -1,8 +1,22 @@
 <template>
   <v-card flat>
     <v-card-text>
-      <v-card outlined>
-        <v-card-title>Plan Details</v-card-title>
+      <v-card
+        :class="
+          !subscriptionLoading &
+          (!currentSubscription || !currentSubscription.subscription)
+            ? 'no-subscription-card'
+            : ''
+        "
+      >
+        <v-card-title
+          v-if="
+            !subscriptionLoading &&
+            !(!currentSubscription || !currentSubscription.subscription)
+          "
+        >
+          Subscription Details
+        </v-card-title>
         <v-card-text>
           <!-- Loading State -->
           <div v-if="subscriptionLoading" class="text-center py-4">
@@ -18,28 +32,29 @@
           </div>
 
           <div v-else>
-            <!-- No Subscription State -->
             <div
               v-if="!currentSubscription || !currentSubscription.subscription"
               class="text-center py-8"
             >
-              <v-icon size="64" color="grey lighten-1" class="mb-4">
+              <v-icon size="64" color="grey lighten-2">
                 mdi-credit-card-outline
               </v-icon>
-              <div class="text-h6 mb-2">No Active Subscription</div>
-              <div class="text-body-2 grey--text mb-4">
-                Subscribe to a plan to unlock all features
+              <v-card-title class="pb-0 text-center justify-center">
+                No Active Subscription
+              </v-card-title>
+              <div class="grey--text mb-4">
+                Activate your subscription to manage forms, customers, and
+                orders
               </div>
               <v-btn
                 color="primary"
                 @click="openSubscriptionModal"
                 :disabled="paymentMethodsLoading"
+                large
               >
                 Subscribe Now
               </v-btn>
             </div>
-
-            <!-- Subscription Details -->
             <div v-else>
               <v-list class="list-table" width="400">
                 <v-list-item>
@@ -185,6 +200,16 @@
                       )
                     </span>
                   </div>
+                  <div
+                    v-if="
+                      currentSubscription.subscription.isPlanChangeScheduled
+                    "
+                    class="caption mt-1"
+                  >
+                    <v-icon size="12">mdi-calendar-clock</v-icon>
+                    Plan change scheduled — switching to
+                    <strong>{{ getScheduledPlanDisplayName() }}</strong>
+                  </div>
                 </v-card-text>
               </v-card>
             </div>
@@ -199,11 +224,12 @@
           class="pb-6"
         >
           <v-btn
-            class="primary"
+            class="primary pl-1"
             @click="openSubscriptionModal"
             :disabled="paymentMethodsLoading"
           >
-            Modify Subscription
+            <v-icon left size="16">mdi-currency-usd</v-icon>
+            Change Plan
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -222,7 +248,7 @@
         <v-card-text class="pb-6">
           <div class="d-flex align-center mb-6">
             <v-icon size="17" class="mr-1">mdi-lock</v-icon>
-            Secure payment integration by
+            Secure payments powered by
             <img
               src="@/assets/imgs/stripe.png"
               alt="Stripe"
@@ -509,11 +535,11 @@
                   Status: {{ formatInvoiceStatus(invoice.status) }}
                 </v-list-item-subtitle>
               </v-list-item-content>
-              <v-list-action>
+              <v-list-item-action>
                 <v-btn text small @click="downloadInvoice(invoice)">
                   Download
                 </v-btn>
-              </v-list-action>
+              </v-list-item-action>
             </v-list-item>
           </v-list>
         </v-card-text>
@@ -523,8 +549,8 @@
     <!-- Subscription Modal -->
     <subscription-modal
       ref="subscriptionModal"
-      :selected-plan="currentSubscription"
       @subscriptionChanged="handleSubscriptionChanged"
+      @paymentMethodAdded="handlePaymentMethodsSync"
     />
 
     <!-- Delete Payment Method Dialog -->
@@ -728,9 +754,9 @@
           freemium: 'Free',
           business: 'Business',
           premier: 'Premier',
+          concierge: 'Concierge',
         };
 
-        // Check subscription.planType first (preferred method)
         if (subscription.planType) {
           const planType = subscription.planType.toLowerCase();
           if (tierDefinitions[planType]) {
@@ -738,7 +764,6 @@
           }
         }
 
-        // Fallback to planName for backward compatibility
         const planName = subscription.planName;
         if (!planName) return '';
 
@@ -750,6 +775,25 @@
         }
 
         return planName;
+      },
+
+      getScheduledPlanDisplayName() {
+        const sub = this.currentSubscription?.subscription;
+        if (!sub) return '';
+
+        const tierDefinitions = {
+          freemium: 'Free',
+          business: 'Business',
+          premier: 'Premier',
+          concierge: 'Concierge',
+        };
+
+        if (sub.scheduledPlanType) {
+          const mapped = tierDefinitions[sub.scheduledPlanType.toLowerCase()];
+          if (mapped) return mapped;
+        }
+
+        return sub.scheduledPlanName || '';
       },
       async getBarData() {
         const vm = this;
@@ -863,21 +907,17 @@
         this.showAddPaymentMethod = !this.showAddPaymentMethod;
       },
       openSubscriptionModal() {
-        // Check if payment methods exist
-        if (this.validPaymentMethods.length === 0) {
-          const obj = {
-            message: 'Please add a payment method first',
-            color: 'warning',
-          };
-          this.$root.openSnackbar(obj);
-          return;
-        }
-
+        this.showAddPaymentMethod = false;
         this.$refs.subscriptionModal.open();
       },
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
+      },
+      handlePaymentMethodsSync(updatedMethods) {
+        if (Array.isArray(updatedMethods)) {
+          this.paymentMethods = updatedMethods;
+        }
       },
       async fetchCurrentSubscription() {
         const vm = this;
@@ -989,14 +1029,28 @@
         }
       },
       openDeleteDialog(paymentMethod) {
+        // Block deletion if active subscription and this is the only card
+        if (
+          this.currentSubscription?.subscription &&
+          this.validPaymentMethods.length === 1
+        ) {
+          const obj = {
+            message:
+              'You have an active subscription. Please add another card before deleting this one.',
+            color: 'warning',
+            timeout: 5000,
+          };
+          this.$root.openSnackbar(obj);
+          this.openMenuId = null;
+          return;
+        }
+
         this.paymentMethodToDelete = paymentMethod;
-        this.currentAction = 'delete'; // Track delete action
+        this.currentAction = 'delete';
         const cardInfo = `${this.getCardBrandName(
           paymentMethod.card?.brand
         )} ending in ${paymentMethod.card?.last4}`;
         this.$refs.deletePaymentMethodModal.open(cardInfo);
-
-        // Close the menu when opening delete dialog
         this.openMenuId = null;
       },
       confirmDeletePaymentMethod() {
@@ -1114,6 +1168,9 @@
 </script>
 
 <style lang="scss" scoped>
+  .no-subscription-card {
+    border: 3px solid var(--v-error-base);
+  }
   /* Main Bar Container */
   .legend {
     width: 22px;

@@ -1,18 +1,31 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="1200">
-    <v-card class="pa-1">
-      <v-card-title class="d-flex align-center pb-0">
-        <div class="mr-auto">Update Your Subscription Plan</div>
-        <v-btn small icon @click="close">
-          <v-icon size="20">mdi-close</v-icon>
-        </v-btn>
+  <v-dialog v-model="isOpen" persistent fullscreen transition="none" eager>
+    <v-card class="pa-1 d-flex flex-column" style="height: 100%">
+      <v-btn
+        v-if="!$store.getters.store?.isPaywallActivated"
+        icon
+        @click="close"
+        absolute
+        top
+        right
+      >
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
+      <v-card-title v-if="!$store.getters.store?.isPaywallActivated">
+        Update Your Subscription Plan
       </v-card-title>
-
-      <v-card-text class="px-6">
+      <div v-else>
+        <v-card-title class="justify-center">Select A Plan</v-card-title>
+        <v-card-text class="text-center grey--text">
+          To continue using MTMPRO, please select a plan that works for your
+          business. You can update or cancel your subscription at any time.
+        </v-card-text>
+      </div>
+      <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
         <v-row v-if="!subscriptionPlansLoading" justify="center">
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
-              <div class="slider-label">Users</div>
+              <v-card-title class="justify-center">Users</v-card-title>
               <div class="slider-value">
                 {{ selectedUsers }}
                 <span v-if="selectedUsers === 11">+</span>
@@ -32,13 +45,13 @@
           </v-col>
           <v-col cols="12" sm="5" md="4">
             <div class="slider-container">
-              <div class="slider-label">Locations</div>
+              <v-card-title class="justify-center">Locations</v-card-title>
               <div class="slider-value">{{ selectedLocations }}</div>
               <v-slider
                 v-if="!isCurrentPlanConcierge"
                 v-model="selectedLocations"
                 :min="1"
-                :max="4"
+                :max="11"
                 :step="1"
                 color="primary"
                 track-color="grey lighten-2"
@@ -49,7 +62,30 @@
           </v-col>
         </v-row>
 
-        <div v-if="subscriptionPlansLoading" class="text-center py-8">
+        <!-- Combined Validation Alert -->
+        <v-row
+          v-if="validationErrorMessage && !subscriptionPlansLoading"
+          justify="center"
+        >
+          <v-col cols="12" sm="10" md="8">
+            <div
+              class="notice-error notice--text px-4 py-4 mt-2 mb-3 d-flex flex-row align-start"
+            >
+              <v-icon color="error" class="mr-3" style="margin-top: 2px">
+                mdi-alert-circle
+              </v-icon>
+              <div class="pt-1 error--text">
+                {{ validationErrorMessage }}
+              </div>
+            </div>
+          </v-col>
+        </v-row>
+
+        <div
+          v-if="subscriptionPlansLoading"
+          class="d-flex align-center justify-center"
+          style="height: calc(100vh - 100px)"
+        >
           <v-progress-circular
             indeterminate
             color="grey lighten-1"
@@ -72,9 +108,7 @@
                 outlined
                 class="subscription-plan-card flex-grow-1 d-flex flex-column"
                 :class="{
-                  'selected-plan':
-                    selectedPlanForUpgrade?.id === plan.id &&
-                    currentPlan !== plan.id,
+                  'selected-plan': currentPlan === plan.id,
                 }"
               >
                 <v-card-text
@@ -186,31 +220,15 @@
 
                 <v-card-actions class="pa-6 pt-0 mt-auto">
                   <v-btn
-                    v-if="
-                      currentPlan !== plan.id &&
-                      selectedPlanForUpgrade?.id !== plan.id
-                    "
+                    v-if="currentPlan !== plan.id"
                     color="primary"
                     block
                     elevation="0"
                     class="subscription-btn"
+                    :disabled="hasValidationErrors"
                     @click="selectPlan(plan)"
                   >
-                    <!-- :disabled="isFreemiumPlan(plan) && currentPlan !== null" -->
                     Select Plan
-                  </v-btn>
-                  <v-btn
-                    v-else-if="
-                      selectedPlanForUpgrade?.id === plan.id &&
-                      currentPlan !== plan.id
-                    "
-                    color="primary"
-                    block
-                    elevation="0"
-                    class="subscription-btn"
-                    @click="openConfirmationModal"
-                  >
-                    Next
                   </v-btn>
                   <div
                     v-else
@@ -233,9 +251,10 @@
                       block
                       elevation="0"
                       class="subscription-btn"
-                      @click="openConfirmationModal"
+                      :disabled="hasValidationErrors"
+                      @click="openConfirmationModal(plan)"
                     >
-                      Next
+                      Update Plan
                     </v-btn>
                   </div>
                 </v-card-actions>
@@ -251,7 +270,9 @@
               <v-card-text
                 class="text-center pa-6 flex-grow-1 d-flex flex-column"
               >
-                <div class="plan-title">{{ conciergeTier.name }}</div>
+                <v-card-title class="pa-0 justify-center">
+                  {{ conciergeTier.name }}
+                </v-card-title>
 
                 <div class="plan-description">
                   Customized solutions at scale
@@ -282,8 +303,12 @@
 
     <v-dialog v-model="showConfirmationModal" max-width="600" persistent>
       <v-card>
-        <v-card-title class="text-h6">
-          Confirm Subscription Upgrade
+        <v-card-title>
+          {{
+            confirmationStep === 1
+              ? 'Add Payment Method'
+              : 'Confirm Subscription'
+          }}
         </v-card-title>
         <v-card-text class="pt-4">
           <div v-if="previewLoading" class="text-center py-8">
@@ -297,44 +322,91 @@
           </div>
 
           <div v-else-if="previewData">
-            <div class="text-body-1 mb-4">
-              You will be charged new updated rate as of
-              {{ formatDate(previewData.updatedRateEffectiveDate) }} on your
-              billing method ending in ****
-              {{ previewData.billingMethod?.last4 || '****' }}
+            <!-- Step 1: Card form (only shown when no payment method exists) -->
+            <div v-if="confirmationStep === 1">
+              <div class="text-body-2 grey--text mb-4">
+                Add a payment method to continue with your subscription.
+              </div>
+              <add-payment-method
+                ref="inlinePaymentForm"
+                :inline="true"
+                @cardComplete="inlineCardComplete = $event"
+                @paymentMethodAdded="onInlinePaymentMethodAdded"
+              />
             </div>
-            <ul class="confirmation-list">
-              <li
-                v-if="
-                  previewData.todayProratedCharge &&
-                  previewData.todayProratedCharge.amount !== null
-                "
+
+            <!-- Step 2: Charge summary -->
+            <div v-else>
+              <div class="text-body-1 mb-4">
+                You will be charged new updated rate as of
+                {{ formatDate(previewData.updatedRateEffectiveDate) }} on your
+                billing method ending in ****
+                {{
+                  previewData.billingMethod?.last4 || savedCardLast4 || '****'
+                }}
+              </div>
+              <ul class="confirmation-list">
+                <li
+                  v-if="
+                    previewData.todayProratedCharge &&
+                    previewData.todayProratedCharge.amount !== null
+                  "
+                >
+                  Today you will be charged prorated amount of ${{
+                    formatAmount(previewData.todayProratedCharge.amount)
+                  }}
+                </li>
+                <li
+                  v-else-if="
+                    previewData.todayCharge &&
+                    previewData.todayCharge.amount !== null
+                  "
+                >
+                  Today you will be charged amount of ${{
+                    formatAmount(previewData.todayCharge.amount)
+                  }}
+                </li>
+                <li v-if="previewData.nextBillingCycleCharge">
+                  At the beginning of your next billing cycle ({{
+                    formatDate(previewData.nextBillingCycleCharge.date)
+                  }}) you will be charged ${{
+                    formatAmount(previewData.nextBillingCycleCharge.amount)
+                  }}
+                </li>
+                <li v-if="previewData.upgradesAppliedThroughBillingCycle">
+                  Any upgrades are applied through the billing cycle
+                </li>
+              </ul>
+
+              <v-alert
+                v-if="customerAddonIndicator && customerAddonIndicator.show"
+                type="info"
+                outlined
+                dense
+                class="mt-4 mb-0"
               >
-                Today you will be charged prorated amount of ${{
-                  formatAmount(previewData.todayProratedCharge.amount)
-                }}
-              </li>
-              <li
-                v-else-if="
-                  previewData.todayCharge &&
-                  previewData.todayCharge.amount !== null
-                "
-              >
-                Today you will be charged amount of ${{
-                  formatAmount(previewData.todayCharge.amount)
-                }}
-              </li>
-              <li v-if="previewData.nextBillingCycleCharge">
-                At the beginning of your next billing cycle ({{
-                  formatDate(previewData.nextBillingCycleCharge.date)
-                }}) you will be charged ${{
-                  formatAmount(previewData.nextBillingCycleCharge.amount)
-                }}
-              </li>
-              <li v-if="previewData.upgradesAppliedThroughBillingCycle">
-                Any upgrades are applied through the billing cycle
-              </li>
-            </ul>
+                <div>
+                  Your active customers have increased to
+                  <strong>{{ customerAddonIndicator.activeCustomers }}</strong>
+                  . For every
+                  {{ customerAddonIndicator.customersPerUnit }}
+                  customers beyond the included
+                  {{ customerAddonIndicator.includedCustomers }}, an additional
+                  ${{
+                    formatAmount(customerAddonIndicator.addonCharge.unitAmount)
+                  }}
+                  is charged. Based on your current count,
+                  <strong>
+                    ${{
+                      formatAmount(
+                        customerAddonIndicator.addonCharge.totalAmount
+                      )
+                    }}
+                  </strong>
+                  is added to your prorated charge.
+                </div>
+              </v-alert>
+            </div>
           </div>
         </v-card-text>
         <v-card-actions class="pa-4">
@@ -346,7 +418,20 @@
           >
             Cancel
           </v-btn>
+          <!-- Step 1: Save card -->
           <v-btn
+            v-if="confirmationStep === 1"
+            color="primary"
+            elevation="0"
+            @click="saveAndContinue"
+            :loading="savingCard"
+            :disabled="previewLoading || !inlineCardComplete"
+          >
+            Save and Continue
+          </v-btn>
+          <!-- Step 2: Confirm upgrade -->
+          <v-btn
+            v-else
             color="primary"
             elevation="0"
             @click="confirmUpgrade"
@@ -362,14 +447,12 @@
 </template>
 
 <script>
+  import AddPaymentMethod from './AddPaymentMethod.vue';
+
   export default {
     name: 'SubscriptionModal',
-    props: {
-      selectedPlan: {
-        type: Object,
-        default: null,
-      },
-    },
+    components: { AddPaymentMethod },
+    props: {},
     data() {
       return {
         // ----------------------------------------------------
@@ -439,13 +522,22 @@
         selectedPlanForUpgrade: null,
         showConfirmationModal: false,
         previewData: null,
+        customerAddonIndicator: null,
         previewLoading: false,
+        confirmationStep: 2,
+        savingCard: false,
+        savedCardLast4: null,
+        inlineCardComplete: false,
+        paymentMethods: [],
+        paymentMethodsLoading: false,
+        usageSummary: null,
+        usageSummaryLoading: false,
       };
     },
     computed: {
       currentPlan() {
-        if (this.selectedPlan && this.selectedPlan.subscription) {
-          const planId = this.selectedPlan.subscription.metadata?.planId;
+        if (this.currentSubscription && this.currentSubscription.subscription) {
+          const planId = this.currentSubscription.subscription.metadata?.planId;
           return planId ? parseInt(planId) : null;
         }
         return null;
@@ -453,16 +545,31 @@
 
       filteredSubscriptionPlans() {
         // Filter out Free plan if user selects 3+ users or 2+ locations
+        // OR if they have more than 2 manufacturers or 50 customers
         return this.subscriptionPlans.filter((plan) => {
           if (this.isFreemiumPlan(plan)) {
-            return this.selectedUsers < 3 && this.selectedLocations <= 1;
+            // Check slider selections
+            if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
+              return false;
+            }
+
+            // Check usage summary limits
+            if (this.usageSummary) {
+              const activeManufacturers =
+                this.usageSummary.activeManufacturers || 0;
+              const activeCustomers = this.usageSummary.activeCustomers || 0;
+              // Hide free tier if exceeds limits
+              if (activeManufacturers > 2 || activeCustomers > 50) {
+                return false;
+              }
+            }
           }
           return true;
         });
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedLocations >= 4 || this.selectedUsers >= 11;
+        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
       },
 
       hasSliderChanges() {
@@ -503,8 +610,9 @@
         );
         if (!currentPlanObj) return false;
 
-        const isFreemium = this.isFreemiumPlan(currentPlanObj);
-        return (this.hasSliderChanges || this.hasAddonChanges) && !isFreemium;
+        if (this.isFreemiumPlan(currentPlanObj)) return false;
+
+        return this.hasSliderChanges || this.hasAddonChanges;
       },
 
       isCurrentPlanFreemium() {
@@ -575,6 +683,75 @@
       adminDiscount() {
         return this.$store.getters.store?.adminDiscount || 0;
       },
+
+      needsPaymentMethod() {
+        return (
+          this.paymentMethods.filter((pm) => pm && pm.id && pm.card).length ===
+          0
+        );
+      },
+
+      // Combined validation error message
+      validationErrorMessage() {
+        if (!this.usageSummary) return null;
+
+        const activeUsers = this.usageSummary.activeUsers || 0;
+        const activeLocations = this.usageSummary.activeLocations || 0;
+
+        const hasUserError = this.selectedUsers < activeUsers;
+        const hasLocationError = this.selectedLocations < activeLocations;
+
+        if (!hasUserError && !hasLocationError) return null;
+
+        // Both errors
+        if (hasUserError && hasLocationError) {
+          const needToDeactivateUsers = activeUsers - this.selectedUsers;
+          const needToDeleteLocations =
+            activeLocations - this.selectedLocations;
+          const userWord = needToDeactivateUsers === 1 ? 'user' : 'users';
+          const locationWord =
+            needToDeleteLocations === 1 ? 'location' : 'locations';
+
+          return `You have ${activeUsers} active ${
+            activeUsers === 1 ? 'user' : 'users'
+          } and ${activeLocations} active ${
+            activeLocations === 1 ? 'location' : 'locations'
+          }, but selected ${this.selectedUsers} ${
+            this.selectedUsers === 1 ? 'user' : 'users'
+          } and ${this.selectedLocations} ${
+            this.selectedLocations === 1 ? 'location' : 'locations'
+          }. Please deactivate ${needToDeactivateUsers} ${userWord} and delete ${needToDeleteLocations} ${locationWord}, or increase your selection.`;
+        }
+
+        // Only user error
+        if (hasUserError) {
+          const needToDeactivate = activeUsers - this.selectedUsers;
+          const userWord = needToDeactivate === 1 ? 'user' : 'users';
+          return `You have ${activeUsers} active ${
+            activeUsers === 1 ? 'user' : 'users'
+          }, but selected ${
+            this.selectedUsers
+          }. Please deactivate ${needToDeactivate} ${userWord} or increase your selection.`;
+        }
+
+        // Only location error
+        if (hasLocationError) {
+          const needToDelete = activeLocations - this.selectedLocations;
+          const locationWord = needToDelete === 1 ? 'location' : 'locations';
+          return `You have ${activeLocations} active ${
+            activeLocations === 1 ? 'location' : 'locations'
+          }, but selected ${
+            this.selectedLocations
+          }. Please delete ${needToDelete} ${locationWord} or increase your selection.`;
+        }
+
+        return null;
+      },
+
+      // Check if there are any validation errors
+      hasValidationErrors() {
+        return !!this.validationErrorMessage;
+      },
     },
     watch: {
       subscriptionPlans: {
@@ -586,23 +763,18 @@
         immediate: true,
         deep: true,
       },
-      selectedPlan: {
-        handler(newPlan) {
-          if (newPlan) {
-            this.currentSubscription = newPlan;
-          }
-        },
-        immediate: true,
-        deep: true,
-      },
     },
     methods: {
       async open() {
         this.isOpen = true;
         this.subscriptionPlansLoading = true;
 
-        await this.fetchSubscriptionPlans();
-        await this.fetchCurrentSubscription();
+        await Promise.all([
+          this.fetchSubscriptionPlans(),
+          this.fetchCurrentSubscription(),
+          this.fetchPaymentMethods(),
+          this.fetchUsageSummary(),
+        ]);
 
         this.initializeSliders();
         this.initializePlanConfigs();
@@ -674,27 +846,42 @@
       },
 
       initializeSliders() {
-        // Set sliders based on store permitted values
         const store = this.$store.getters.store;
-        this.selectedUsers = store?.permittedUsers || 1;
-        this.selectedLocations = store?.permittedLocations || 1;
+        const permittedUsers = store?.permittedUsers || 1;
+        const permittedLocations = store?.permittedLocations || 1;
+        const activeUsers = this.usageSummary?.activeUsers || 0;
+        const activeLocations = this.usageSummary?.activeLocations || 0;
 
-        // Store initial values to compare against later
+        // If active count exceeds permitted, default to active count to avoid immediate error
+        this.selectedUsers =
+          activeUsers > permittedUsers ? activeUsers : permittedUsers;
+        this.selectedLocations =
+          activeLocations > permittedLocations
+            ? activeLocations
+            : permittedLocations;
+
         this.initialUsers = this.selectedUsers;
         this.initialLocations = this.selectedLocations;
       },
 
       selectPlan(plan) {
         this.selectedPlanForUpgrade = plan;
+        this.openConfirmationModal();
       },
 
-      openConfirmationModal() {
-        if (this.canUpgradeCurrentPlan && !this.selectedPlanForUpgrade) {
+      openConfirmationModal(planOverride) {
+        if (planOverride) {
+          this.selectedPlanForUpgrade = planOverride;
+        } else if (this.canUpgradeCurrentPlan && !this.selectedPlanForUpgrade) {
           const currentPlanObj = this.subscriptionPlans.find(
             (p) => p.id === this.currentPlan
           );
           this.selectedPlanForUpgrade = currentPlanObj;
         }
+
+        // If no payment method, start at step 1 (card form)
+        this.confirmationStep = this.needsPaymentMethod ? 1 : 2;
+        this.savedCardLast4 = null;
 
         this.fetchSubscriptionPreview();
       },
@@ -776,131 +963,8 @@
 
           if (resp.data && resp.data.data) {
             vm.previewData = resp.data.data.confirmationValues;
-
-            const data = resp.data.data;
-            let validationErrors = [];
-
-            const isTargetFreemium = vm.isFreemiumPlan(plan);
-            const targetSeats = isTargetFreemium
-              ? parseInt(plan.metadata.no_of_paid_seats) || 1
-              : vm.selectedUsers;
-            const targetLocations = isTargetFreemium
-              ? parseInt(plan.metadata.no_of_paid_location) || 1
-              : vm.selectedLocations;
-
-            if (
-              data.usedSeats &&
-              data.permittedUsers &&
-              targetSeats < data.usedSeats
-            ) {
-              const needToDeactivate = data.usedSeats - targetSeats;
-              const userWord = needToDeactivate === 1 ? 'user' : 'users';
-
-              let userMessage = '';
-
-              if (isTargetFreemium) {
-                userMessage = `Freemium plan allows ${targetSeats} ${
-                  targetSeats === 1 ? 'user' : 'users'
-                }, but you currently have ${data.usedSeats} ${
-                  data.usedSeats === 1 ? 'user' : 'users'
-                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section before proceeding.`;
-              } else {
-                userMessage = `You have selected ${targetSeats} ${
-                  targetSeats === 1 ? 'user' : 'users'
-                }, but you currently have ${data.usedSeats} ${
-                  data.usedSeats === 1 ? 'user' : 'users'
-                }. Please deactivate/delete ${needToDeactivate} ${userWord} in Users & Permission section or increase users to ${
-                  data.usedSeats
-                } before proceeding.`;
-              }
-
-              validationErrors.push(userMessage);
-            }
-
-            if (
-              data.usedLocations &&
-              data.permittedLocations &&
-              targetLocations < data.usedLocations
-            ) {
-              const needToDelete = data.usedLocations - targetLocations;
-              const locationWord =
-                needToDelete === 1 ? 'location' : 'locations';
-
-              let locationMessage = '';
-
-              if (isTargetFreemium) {
-                locationMessage = `Freemium plan allows ${targetLocations} ${
-                  targetLocations === 1 ? 'location' : 'locations'
-                }, but you currently have ${data.usedLocations} ${
-                  data.usedLocations === 1 ? 'location' : 'locations'
-                }. Please delete ${needToDelete} ${locationWord} from Locations section before proceeding.`;
-              } else {
-                locationMessage = `You have selected ${targetLocations} ${
-                  targetLocations === 1 ? 'location' : 'locations'
-                }, but you currently have ${data.usedLocations} ${
-                  data.usedLocations === 1 ? 'location' : 'locations'
-                }. Please delete ${needToDelete} ${locationWord} from Locations section or increase locations to ${
-                  data.usedLocations
-                } before proceeding.`;
-              }
-
-              validationErrors.push(locationMessage);
-            }
-
-            if (validationErrors.length > 0) {
-              let finalMessage = '';
-
-              if (validationErrors.length === 2) {
-                if (isTargetFreemium) {
-                  finalMessage = `Freemium plan allows ${targetSeats} user and ${targetLocations} location, but you currently have ${
-                    data.usedSeats
-                  } users and ${
-                    data.usedLocations
-                  } locations. Please deactivate/delete ${
-                    data.usedSeats - targetSeats
-                  } ${
-                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
-                  } in Users & Permission section and delete ${
-                    data.usedLocations - targetLocations
-                  } ${
-                    data.usedLocations - targetLocations === 1
-                      ? 'location'
-                      : 'locations'
-                  } from Locations section before proceeding.`;
-                } else {
-                  finalMessage = `You have selected ${targetSeats} ${
-                    targetSeats === 1 ? 'user' : 'users'
-                  } and ${targetLocations} ${
-                    targetLocations === 1 ? 'location' : 'locations'
-                  }, but you currently have ${data.usedSeats} ${
-                    data.usedSeats === 1 ? 'user' : 'users'
-                  } and ${data.usedLocations} ${
-                    data.usedLocations === 1 ? 'location' : 'locations'
-                  }. Please deactivate/delete ${data.usedSeats - targetSeats} ${
-                    data.usedSeats - targetSeats === 1 ? 'user' : 'users'
-                  } in Users & Permission section and delete ${
-                    data.usedLocations - targetLocations
-                  } ${
-                    data.usedLocations - targetLocations === 1
-                      ? 'location'
-                      : 'locations'
-                  } from Locations section, or increase users to ${
-                    data.usedSeats
-                  } and locations to ${data.usedLocations} before proceeding.`;
-                }
-              } else {
-                finalMessage = validationErrors[0];
-              }
-
-              const obj = {
-                message: finalMessage,
-                color: 'warning',
-                timeout: 4000,
-              };
-              vm.$root.openSnackbar(obj);
-              vm.closeConfirmationModal();
-              return;
-            }
+            vm.customerAddonIndicator =
+              resp.data.data.activeCustomerAddonIndicator || null;
           }
         } catch (error) {
           let errorMessage = 'Failed to load subscription preview';
@@ -925,11 +989,34 @@
       closeConfirmationModal() {
         this.showConfirmationModal = false;
         this.previewData = null;
+        this.customerAddonIndicator = null;
+        this.confirmationStep = 2;
+        this.savingCard = false;
+        this.savedCardLast4 = null;
+        this.inlineCardComplete = false;
       },
 
       async confirmUpgrade() {
         if (!this.selectedPlanForUpgrade) return;
         await this.subscribe(this.selectedPlanForUpgrade);
+      },
+
+      async saveAndContinue() {
+        if (!this.selectedPlanForUpgrade) return;
+        this.savingCard = true;
+        await this.$refs.inlinePaymentForm.savePaymentMethod();
+        this.savingCard = false;
+      },
+
+      onInlinePaymentMethodAdded(paymentMethod) {
+        this.savedCardLast4 = paymentMethod?.card?.last4 || null;
+        this.fetchPaymentMethods().then(() => {
+          // Pass the freshly fetched list to parent so it can sync without a second API call
+          if (this.$listeners && this.$listeners['paymentMethodAdded']) {
+            this.$emit('paymentMethodAdded', this.paymentMethods);
+          }
+          this.confirmationStep = 2;
+        });
       },
 
       async refreshStore() {
@@ -977,6 +1064,19 @@
         }
       },
 
+      async fetchPaymentMethods() {
+        try {
+          const resp = await this.$http.get(
+            `/stripe/payment-methods/${this.$store.getters.storeId}`
+          );
+          this.paymentMethods = Array.isArray(resp.data?.data)
+            ? resp.data.data
+            : [];
+        } catch (error) {
+          this.paymentMethods = [];
+        }
+      },
+
       async fetchCurrentSubscription() {
         const vm = this;
         vm.subscriptionLoading = true;
@@ -997,6 +1097,25 @@
           vm.$root.openSnackbar(obj);
         } finally {
           vm.subscriptionLoading = false;
+        }
+      },
+
+      async fetchUsageSummary() {
+        const vm = this;
+        vm.usageSummaryLoading = true;
+
+        try {
+          const resp = await vm.$http.get(
+            `/stores/usage-summary/${vm.$store.getters.storeId}`
+          );
+
+          if (resp.data) {
+            vm.usageSummary = resp.data;
+          }
+        } catch (error) {
+          vm.usageSummary = null;
+        } finally {
+          vm.usageSummaryLoading = false;
         }
       },
 
@@ -1309,6 +1428,9 @@
             timestamp: new Date().toISOString(),
           });
 
+          // Broadcast globally so InternalApp and other listeners refresh their subscription state
+          this.$root.$emit('subscription-updated');
+
           const obj = {
             message: `Successfully subscribed to ${plan.name} plan!`,
             color: 'success',
@@ -1404,13 +1526,6 @@
 
   .slider-container {
     text-align: center;
-  }
-
-  .slider-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #212121;
-    margin-bottom: 8px;
   }
 
   .slider-value {

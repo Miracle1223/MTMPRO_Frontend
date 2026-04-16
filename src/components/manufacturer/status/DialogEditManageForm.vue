@@ -91,9 +91,13 @@
       };
     },
     methods: {
-      open(formId: number) {
+      open(formId?: number) {
         this.isOpen = true;
-        this.getProgressCount(formId);
+        if (formId) {
+          this.getProgressCount(formId);
+        } else {
+          this.impactCount = 0;
+        }
       },
       cancel() {
         this.isOpen = false;

@@ -1,10 +1,10 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="pt-2 pb-0">Customers</v-card-title>
+      <v-card-title class="pt-2 headline">Customers</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pt-4 pb-1"
+        class="pb-0 pt-2"
       >
         <v-text-field
           placeholder="Search Customers"
@@ -172,7 +172,7 @@
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <div>
               <div class="d-flex align-center justify-start">
-                <div style="width: 112px">{{ item.phonePrimary }}</div>
+                <div>{{ item.phonePrimary }}</div>
                 <v-chip
                   v-if="item.phonePrimaryType"
                   color="grey lighten-4"
@@ -188,8 +188,8 @@
                   </span>
                 </v-chip>
               </div>
-              <div v-if="item.phoneSecondary" class="d-flex align-center">
-                <div style="width: 112px">{{ item.phoneSecondary }}</div>
+              <div v-if="item.phoneSecondary" class="d-flex align-center mt-1">
+                <div>{{ item.phoneSecondary }}</div>
                 <v-chip
                   v-if="item.phoneSecondaryType"
                   color="grey lighten-4"
@@ -563,7 +563,7 @@
   }
 
   .v-chip.phone-chip::v-deep {
-    // margin-left: 16px;
+    margin-left: 16px;
     margin-top: -1px;
     padding-left: 6px;
     padding-right: 6px;

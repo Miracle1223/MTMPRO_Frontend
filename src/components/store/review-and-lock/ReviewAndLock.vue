@@ -599,6 +599,7 @@
   import _ from 'lodash';
   import DateSpan from '@/components/utility/DateSpan.vue';
   import { ExcelGenerator } from '@/plugins/excel';
+  import { CarExcelGenerator } from '@/plugins/excel-car';
 
   export default {
     name: 'ReviewAndLock',
@@ -708,13 +709,23 @@
           this.userGeneratedFormFieldsMeasurement
         ) {
           const design = this.sortedDesignFields;
+          const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+            (el) => el.parentGarmentType == null
+          );
+          this.userGeneratedFormFieldsMeasurement =
+            this.userGeneratedFormFieldsMeasurement.filter(
+              (el) => el.parentGarmentType
+            );
           const measurement = this.userGeneratedFormFieldsMeasurement;
           design.forEach((el, index) => {
             let findGarmentmatch = measurement.filter(
               (ele) => ele.gType === el.gType
             );
+            if (topFieldsData && findGarmentmatch[0]?.form && index == 0) {
+              findGarmentmatch[0].form.push(...topFieldsData.form);
+            }
             const tryonSizeField = this.tryonSizeFields.find(
-              (ele) => ele.garmentTypeId == el.parentGarmentType.id
+              (ele) => ele.garmentTypeId == el.parentGarmentType?.id
             );
             if (tryonSizeField && findGarmentmatch[0]?.form) {
               const lockedTryonSizeField =
@@ -775,7 +786,7 @@
         return compositeParentArray;
       },
       storeLocationName() {
-        return this.garment.order && this.garment.order.storeLocation
+        return this.garment?.order?.storeLocation
           ? this.garment.order.storeLocation.location
           : '';
       },
@@ -797,6 +808,7 @@
         return arr;
       },
       isDisplayPostureField() {
+        if (!this.garment) return false;
         if (this.garment.form.compositeGarmentType) {
           return true;
         }
@@ -807,28 +819,28 @@
         }
       },
       hasCollectionField() {
-        const fabricFieldOption = this.garment.fabricFieldOption;
+        const fabricFieldOption = this.garment?.fabricFieldOption;
         if (!fabricFieldOption) {
           return false;
         }
         return fabricFieldOption && fabricFieldOption.fabCollection;
       },
       hasDescriptionField() {
-        const fabricFieldOption = this.garment.fabricFieldOption;
+        const fabricFieldOption = this.garment?.fabricFieldOption;
         if (!fabricFieldOption) {
           return true;
         }
         return fabricFieldOption && fabricFieldOption.fabDesc;
       },
       hasCompositionField() {
-        const fabricFieldOption = this.garment.fabricFieldOption;
+        const fabricFieldOption = this.garment?.fabricFieldOption;
         if (!fabricFieldOption) {
           return false;
         }
         return fabricFieldOption && fabricFieldOption.fabComposition;
       },
       hasLengthField() {
-        const fabricFieldOption = this.garment.fabricFieldOption;
+        const fabricFieldOption = this.garment?.fabricFieldOption;
         if (!fabricFieldOption) {
           return true;
         }
@@ -902,7 +914,7 @@
             img.onerror = () => reject();
             img.src = url;
           } catch (err) {
-            console.log(err);
+            console.error(err);
           }
         });
       },
@@ -924,7 +936,24 @@
           });
         }
       },
+      async initialize() {
+        const vm = this;
+        const garmentStatus = vm.garment.garmentStatus;
+        if (garmentStatus === 'locked') {
+          const manufacturerID =
+            this.garment.form && this.garment.form.manufacturer
+              ? this.garment.form.manufacturer.id
+              : this.garment.manufacturerId;
+          const data = await vm.getFieldsData({ id: manufacturerID });
+          vm.viewReport = data;
+        } else {
+          const data = await vm.getFieldsData(this.garment.form.manufacturer);
+          vm.fields = data;
+          vm.gtfsData = await vm.getGTFS();
+        }
+      },
       async open(isRetailer = true) {
+        console.log('aaa', this.garment);
         this.fabricRotate = null;
         this.fabricRotate2 = null;
         this.fabricRotate3 = null;
@@ -990,7 +1019,11 @@
             el['measurementType'] = el.field.measurementType;
             el['logic'] = el.field.logic;
             el['fieldId'] = el.field.id;
+            el['options'] = el.field.options;
             el['locked'] = true;
+            if (el.inputType === 'FIXED_VALUE') {
+              el['hint'] = el.field.hint;
+            }
           }
           if (el.type === 'MEASUREMENT') {
             if (el.inputType === 'IMAGE') {
@@ -1124,20 +1157,22 @@
               }
               return a;
             }, []);
-          const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
-            (el) => el.parentGarmentType == null
-          );
-          this.userGeneratedFormFieldsMeasurement =
-            this.userGeneratedFormFieldsMeasurement.filter(
-              (el) => el.parentGarmentType
-            );
-          if (topFieldsData) {
-            if (this.userGeneratedFormFieldsMeasurement.length) {
-              this.userGeneratedFormFieldsMeasurement[0].form.push(
-                ...topFieldsData.form
-              );
-            }
-          }
+          // const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+          //   (el) => el.parentGarmentType == null
+          // );
+          // console.log('topfields', topFieldsData)
+          // this.userGeneratedFormFieldsMeasurement =
+          //   this.userGeneratedFormFieldsMeasurement.filter(
+          //     (el) => el.parentGarmentType
+          //   );
+          // if (topFieldsData) {
+          //   if (this.userGeneratedFormFieldsMeasurement.length) {
+          //     this.userGeneratedFormFieldsMeasurement[0].form.push(
+          //       ...topFieldsData.form
+          //     );
+          //     console.log('yes', this.userGeneratedFormFieldsMeasurement)
+          //   }
+          // }
 
           // if (this.tryonSizeFields.length && this.garment.form.garmentType) {
           //   const tryonSizeField = this.tryonSizeFields[0];
@@ -1323,6 +1358,7 @@
                 }
               });
               el['selected'] = selectedArray;
+              el['writeInContent'] = found.writeInContent;
             } else if (el.inputType === 'SINGLE_SELECT' && found) {
               const gtfselArray = found.value.split();
               let selectedArray = [];
@@ -1362,7 +1398,17 @@
               return el;
             }
           });
-          this.designBookendGarmentInfoAndGeneralInfo = childFields_BDT;
+          console.log('childFields_BDT', childFields_BDT);
+          const uniqueBDT = childFields_BDT.reduce((acc, item) => {
+            const existingIndex = acc.findIndex((el) => el.name === item.name);
+            if (existingIndex === -1) {
+              acc.push(item);
+            } else if (item.selected && !acc[existingIndex].selected) {
+              acc[existingIndex] = item;
+            }
+            return acc;
+          }, []);
+          this.designBookendGarmentInfoAndGeneralInfo = uniqueBDT;
         }
       },
       setItemMeasurementBasicInfo() {
@@ -1474,6 +1520,10 @@
           });
         }
         childFields_UGF.map((el) => {
+          if (el.inputType === 'FIXED_VALUE') {
+            el['selectedItem'] = el.hint || '';
+            return el;
+          }
           let found = {};
           if (
             this.garment.statusMeasurement === 'MODIFIED' &&
@@ -1583,6 +1633,7 @@
                 })
                 .filter((el) => el !== undefined);
               el['selected'] = result;
+              el['writeInContent'] = found.writeInContent;
               parseWriteInContentForMultiSelect(el, found);
             } else {
               found['selected'] = found && found.value ? found.value : '';
@@ -1989,13 +2040,13 @@
                 if (
                   getValue[0] &&
                   getValue[0].match(letterNumber) &&
-                  el.options.length > +getValue[0]
+                  el.libraryOptions.length > +getValue[0]
                 ) {
-                  obj.value = el.options[getValue[0]].mfCode
-                    ? `${el.options[getValue[0]].value}->${
-                        el.options[getValue[0]].mfCode
+                  obj.value = el.libraryOptions[getValue[0]].mfCode
+                    ? `${el.libraryOptions[getValue[0]].value}->${
+                        el.libraryOptions[getValue[0]].mfCode
                       }`
-                    : el.options[getValue[0]].value.toString();
+                    : el.libraryOptions[getValue[0]].value.toString();
                 } else {
                   obj.value = el.selectedItem ? el.selectedItem : '';
                 }
@@ -2153,16 +2204,21 @@
             vm.garment.form.compositeGarmentType &&
             vm.garment.form.compositeGarmentType.garmentTypeData
           ) {
-            vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
-              (el) => {
+            const gtData = vm.garment.form.compositeGarmentType.garmentTypeData;
+            if (
+              gtData[0] &&
+              gtData[0].availableMMBookend &&
+              gtData[0].availableMMBookend.length
+            ) {
+              gtData[0].availableMMBookend.forEach((el) => {
                 let obj = {};
                 obj['value'] = el.field.selectedItem
                   ? el.field.selectedItem
                   : '';
                 obj['fieldId'] = el.field.id;
                 data.push(obj);
-              }
-            );
+              });
+            }
           }
         }
 
@@ -2291,6 +2347,27 @@
         const storeId = this.storeId;
         const location = window.location.origin;
         let excelExport = new ExcelGenerator(
+          storeId,
+          location,
+          garmentId,
+          this.$auth.accessToken
+        );
+        excelExport.process();
+      },
+      async downloadCaraciolloExcel() {
+        let garmentId = null;
+        if (
+          this.viewReport &&
+          this.viewReport.length &&
+          this.viewReport[0].garment
+        ) {
+          garmentId = this.viewReport[0].garment.id;
+        } else {
+          garmentId = this.garment.id;
+        }
+        const storeId = this.storeId;
+        const location = window.location.origin;
+        let excelExport = new CarExcelGenerator(
           storeId,
           location,
           garmentId,
@@ -2541,6 +2618,7 @@
           );
           vm.isShowConversions = resp.data.bShowConversion;
         } catch (error) {
+          console.error(error);
           const obj = {
             message: `${error.response.statusText}`,
             color: 'error',
@@ -2626,6 +2704,132 @@
               );
             });
         }
+      },
+      async fetchFabricSourceInfo() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/garment/fabric-source/${vm.garment.id}`
+          );
+
+          const { first, second, third } = resp.data;
+
+          if (first) {
+            if (first.isStockFabric) {
+              this.fabric.fabric_source = first.id + '#stock';
+            } else {
+              this.fabric.fabric_source = first.id;
+            }
+            this.fabric.fabric_unit = first.fabric_unit;
+            this.fabric.fabric_target_unit = first.fabric_target_unit;
+            this.fabric.isStockFabric = first.isStockFabric;
+          } else {
+            this.fabric.fabric_source = 0;
+            this.fabric.isStockFabric = false;
+          }
+
+          if (second) {
+            if (second.isStockFabric) {
+              this.fabric2.fabric_source = second.id + '#stock';
+            } else {
+              this.fabric2.fabric_source = second.id;
+            }
+            this.fabric2.fabric_unit = second.fabric_unit;
+            this.fabric2.fabric_image = second.fabric_image;
+            this.fabric2.fabric_collection = second.fabric_collection;
+            this.fabric2.fabric_number = second.fabric_number;
+            this.fabric2.fabric_description = second.fabric_description;
+            this.fabric2.fabric_composition = second.fabric_composition;
+            this.fabric2.fabric_length = second.fabric_length;
+            this.fabric2.fabric_target_unit = second.fabric_target_unit;
+            this.fabric2.isStockFabric = second.isStockFabric;
+            this.secondFabric = true;
+          } else {
+            this.fabric2.fabric_source = 0;
+            this.fabric2.fabric_unit = 0;
+            this.fabric2.fabric_target_unit = 0;
+            this.fabric2.fabric_image = '';
+            this.fabric2.fabric_collection = '';
+            this.fabric2.fabric_number = '';
+            this.fabric2.fabric_description = '';
+            this.fabric2.fabric_composition = '';
+            this.fabric2.fabric_length = '';
+            this.fabric2.isStockFabric = false;
+            this.secondFabric = false;
+          }
+
+          if (third) {
+            if (third.isStockFabric) {
+              this.fabric3.fabric_source = third.id + '#stock';
+            } else {
+              this.fabric3.fabric_source = third.id;
+            }
+            this.fabric3.fabric_unit = third.fabric_unit;
+            this.fabric3.fabric_image = third.fabric_image;
+            this.fabric3.fabric_collection = third.fabric_collection;
+            this.fabric3.fabric_number = third.fabric_number;
+            this.fabric3.fabric_description = third.fabric_description;
+            this.fabric3.fabric_composition = third.fabric_composition;
+            this.fabric3.fabric_length = third.fabric_length;
+            this.fabric3.fabric_target_unit = third.fabric_target_unit;
+            this.fabric3.isStockFabric = third.isStockFabric;
+            this.thirdFabric = true;
+          } else {
+            this.fabric3.fabric_source = 0;
+            this.fabric3.fabric_unit = 0;
+            this.fabric3.fabric_target_unit = 0;
+            this.fabric3.fabric_image = '';
+            this.fabric3.fabric_collection = '';
+            this.fabric3.fabric_number = '';
+            this.fabric3.fabric_description = '';
+            this.fabric3.fabric_composition = '';
+            this.fabric3.fabric_length = '';
+            this.fabric3.isStockFabric = false;
+            this.thirdFabric = false;
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getFieldsData(param) {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+          );
+          return resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      async getGTFS() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+          return resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      handleSwitchGarment(garmentId) {
+        if (this.garment?.id === garmentId) return;
+        const garment = this.garments.find((g) => g.id === garmentId);
+        if (!garment) return;
+        this.open(garment);
       },
     },
   };

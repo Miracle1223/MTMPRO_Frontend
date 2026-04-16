@@ -1109,7 +1109,11 @@
             el['measurementType'] = el.field.measurementType;
             el['logic'] = el.field.logic;
             el['fieldId'] = el.field.id;
+            el['options'] = el.field.options;
             el['locked'] = true;
+            if (el.inputType === 'FIXED_VALUE') {
+              el['hint'] = el.field.hint;
+            }
           }
           if (el.type === 'MEASUREMENT') {
             if (el.inputType === 'IMAGE') {
@@ -1606,6 +1610,10 @@
           });
         }
         childFields_UGF.map((el) => {
+          if (el.inputType === 'FIXED_VALUE') {
+            el['selectedItem'] = el.hint || '';
+            return el;
+          }
           let found = {};
           if (
             this.garment.statusMeasurement === 'MODIFIED' &&
@@ -2292,16 +2300,21 @@
             vm.garment.form.compositeGarmentType &&
             vm.garment.form.compositeGarmentType.garmentTypeData
           ) {
-            vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
-              (el) => {
+            const gtData = vm.garment.form.compositeGarmentType.garmentTypeData;
+            if (
+              gtData[0] &&
+              gtData[0].availableMMBookend &&
+              gtData[0].availableMMBookend.length
+            ) {
+              gtData[0].availableMMBookend.forEach((el) => {
                 let obj = {};
                 obj['value'] = el.field.selectedItem
                   ? el.field.selectedItem
                   : '';
                 obj['fieldId'] = el.field.id;
                 data.push(obj);
-              }
-            );
+              });
+            }
           }
         }
 

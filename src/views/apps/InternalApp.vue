@@ -143,7 +143,7 @@
                 ($auth.isGlobalAdmin && storeId)
               "
               class="px-2"
-              :to="'/help'"
+              :to="'/tutorial-sales'"
               link
             >
               <v-list-item-icon>
@@ -206,6 +206,15 @@
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
+              <!-- display icon if billing condition -->
+              <v-icon
+                v-if="billingWarning"
+                class="ml-1 billing-warning"
+                color="error"
+                size="18"
+              >
+                mdi-alert-circle
+              </v-icon>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
@@ -421,6 +430,9 @@
           </template>
           <v-list dense>
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+              <v-list-item-icon>
+                <v-icon>mdi-account-circle</v-icon>
+              </v-list-item-icon>
               <v-list-item-title>
                 Customer
                 <v-chip
@@ -434,6 +446,9 @@
               </v-list-item-title>
             </v-list-item>
             <v-list-item @click="$refs.DialogAddOrder.open()">
+              <v-list-item-icon>
+                <v-icon>mdi-folder-open</v-icon>
+              </v-list-item-icon>
               <v-list-item-title>Order</v-list-item-title>
             </v-list-item>
 
@@ -699,8 +714,16 @@
                 :src="storeLogo"
                 max-height="180px"
                 max-width="400px"
-                contain
+                color="black"
               ></v-img>
+              <v-progress-circular
+                class="mt-10"
+                indeterminate
+                color="black"
+                style="opacity: 0.08"
+                width="3"
+                size="36"
+              ></v-progress-circular>
               <!-- <v-progress-circular
                 indeterminate
                 color="black"
@@ -822,11 +845,13 @@
     />
     <DialogAddOrder ref="DialogAddOrder" />
     <BillingPrompt ref="BillingPrompt" />
+    <subscription-modal ref="SubscriptionModal" />
   </div>
 </template>
 
 <script lang="ts">
   import BillingPrompt from '@/components/store/BillingPromptModal.vue';
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo.vue';
   import DialogAddOrder from '@/components/store/DialogAddOrder.vue';
   import Notifications from '@/components/Notifications.vue';
@@ -844,6 +869,11 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+  import {
+    hasNoSubscription,
+    hasPaidSeatsMismatch,
+    hasPaidLocationsMismatch,
+  } from '@/utils/subscriptionUtils';
 
   // import FastClick from "fastclick";
 
@@ -868,11 +898,15 @@
       DialogCustomerInfo,
       DialogAddOrder,
       BillingPrompt,
+      SubscriptionModal,
       Notifications,
       PinnedOrders,
       InternationlUserSettings,
     },
     data: () => ({
+      currentSubscription: null,
+      subscriptionLoading: true,
+      countsLoaded: false,
       showCongrats: false,
       displayCountdown: 100,
       congratsTimer: null,
@@ -1038,12 +1072,19 @@
       await this.getUserOption();
       if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
         await this.fetchStore();
+        await Promise.all([
+          this.fetchCurrentSubscription(),
+          this.fetchUsers(),
+          this.fetchLocations(),
+        ]);
+        this.countsLoaded = true;
         await this.getStoreNotifications();
         await this.getPinnedOrders(this.$auth.user.sub);
         await this.fetchExpectedGarments();
       }
       this.initializePusher(this.$auth.user.sub);
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
+      this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
@@ -1097,6 +1138,7 @@
         cancelAnimationFrame(this.congratsTimer);
         this.congratsTimer = null;
       }
+      this.$root.$off('subscription-updated', this.fetchCurrentSubscription);
     },
     methods: {
       ...mapActions([
@@ -1440,11 +1482,62 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      async fetchUsers() {
+        if (!this.storeId) return;
+        try {
+          const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+          const users = Array.isArray(resp.data)
+            ? resp.data.filter((u) => !u.blocked)
+            : [];
+          this.$store.commit('setUserCount', users.length);
+        } catch (error) {
+          console.error('Error fetching users:', error);
+        }
+      },
+      async fetchLocations() {
+        if (!this.storeId) return;
+        try {
+          const resp = await this.$http.get(
+            `/stores/store-location/${this.storeId}`
+          );
+          const locations = Array.isArray(resp.data) ? resp.data : [];
+          this.$store.commit('setLocationCount', locations.length);
+        } catch (error) {
+          console.error('Error fetching locations:', error);
+        }
+      },
+      async fetchCurrentSubscription() {
+        if (!this.storeId) {
+          this.currentSubscription = null;
+          return;
+        }
+        this.subscriptionLoading = true;
+        try {
+          const resp = await this.$http.get(
+            `/stripe/subscriptions/${this.storeId}`
+          );
+          if (resp.data && resp.data.success === false) {
+            this.currentSubscription = null;
+            return;
+          }
+          if (resp.data && resp.data.data) {
+            this.currentSubscription = resp.data.data;
+          }
+        } catch (error) {
+          console.error('Error fetching subscription:', error);
+        } finally {
+          this.subscriptionLoading = false;
+        }
+      },
     },
     computed: {
       ...mapGetters({
         storeId: 'storeId',
         storeLogo: 'storeLogo',
+        store: 'store',
+        isMultiStoreEnabled: 'isMultiStoreEnabled',
+        userCount: 'userCount',
+        locationCount: 'locationCount',
         isPOEnabled: 'isPOEnabled',
         isReviewProcess: 'isReviewProcess',
         isUseReviewProcess: 'isUseReviewProcess',
@@ -1461,6 +1554,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
       }),
+      isPaywallActivated() {
+        return this.$store.getters.store?.isPaywallActivated || false;
+      },
       routerKey() {
         if (this.$route.name === 'orders-details') {
           return this.$route.path;
@@ -1484,6 +1580,24 @@
         }
 
         return links;
+      },
+      permittedUsers() {
+        return this.store?.permittedUsers || 0;
+      },
+      permittedLocations() {
+        return this.store?.permittedLocations || 0;
+      },
+      billingWarning() {
+        if (!this.countsLoaded || !this.storeId) return false;
+        if (hasNoSubscription(this.currentSubscription)) return true;
+        if (hasPaidSeatsMismatch(this.permittedUsers, this.userCount))
+          return true;
+        if (
+          this.isMultiStoreEnabled &&
+          hasPaidLocationsMismatch(this.permittedLocations, this.locationCount)
+        )
+          return true;
+        return false;
       },
       setDrawer() {
         const vm = this;
@@ -1534,12 +1648,34 @@
       },
     },
     watch: {
+      isPaywallActivated(val) {
+        if (val) {
+          this.$nextTick(() => this.$refs.SubscriptionModal?.open());
+        } else {
+          this.$refs.SubscriptionModal?.close();
+        }
+      },
+      $route() {
+        if (this.isPaywallActivated) {
+          this.$nextTick(() => this.$refs.SubscriptionModal?.open());
+        }
+      },
       async storeId(v) {
         if (v == null) {
           this.setStore(null);
           this.setNotifications([]);
+          this.currentSubscription = null;
+          this.countsLoaded = false;
+          this.$store.commit('setUserCount', 0);
+          this.$store.commit('setLocationCount', 0);
         } else {
           await this.fetchStore();
+          await Promise.all([
+            this.fetchCurrentSubscription(),
+            this.fetchUsers(),
+            this.fetchLocations(),
+          ]);
+          this.countsLoaded = true;
           this.getStoreNotifications();
           this.getPinnedOrders(this.$auth.user.sub);
           this.fetchExpectedGarments();
@@ -1569,6 +1705,12 @@
       position: absolute;
       left: 12px;
       top: 10px;
+    }
+    .billing-warning,
+    .theme--dark.v-list-item.v-list-item--active .v-icon.billing-warning {
+      color: var(--v-error-lighten2) !important;
+      opacity: 1 !important;
+      margin-top: 2px;
     }
 
     .v-list-item__title {

@@ -42,10 +42,6 @@
                           !isMeasurementBoundary
                         ) &&
                         !(
-                          menuItem.title === 'Review Process' &&
-                          !isReviewProcess
-                        ) &&
-                        !(
                           menuItem.title === 'Master Form' &&
                           !isMasterMeasurementFormEnabled
                         )
@@ -77,7 +73,9 @@
                             (menuItem.title == 'Garment Statuses' &&
                               !isCustomStatusEnabled) ||
                             (menuItem.title == 'Purchase Orders' &&
-                              !isPOEnabled)
+                              !isPOEnabled) ||
+                            (menuItem.title == 'Review Process' &&
+                              !isReviewProcess)
                           "
                         >
                           mdi-arrow-up-bold-circle
@@ -352,11 +350,6 @@
             icon: 'mdi-timeline-check-outline',
           },
           {
-            title: 'Groups',
-            path: 'groups',
-            icon: 'mdi-account-group-outline',
-          },
-          {
             title: 'Review Process',
             path: 'reviewProcess',
             icon: 'mdi-clipboard-check-outline',
@@ -365,6 +358,11 @@
             title: 'Alterations',
             path: 'alterations',
             icon: 'mdi-scissors-cutting',
+          },
+          {
+            title: 'Groups',
+            path: 'groups',
+            icon: 'mdi-account-group-outline',
           },
         ],
       };

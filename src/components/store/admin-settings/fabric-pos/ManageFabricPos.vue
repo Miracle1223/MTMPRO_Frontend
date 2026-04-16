@@ -6,7 +6,7 @@
       <v-card-text v-if="!isPOEnabled" class="py-4">
         <upgrade-banner
           title="Fabric Purchase Orders"
-          description="Automatically generate and send fabric purchase orders to your existing mills and distributors. Orders can be manually batched, or sent out on daily or weekly timers. Receive in-app confirmations when orders are received. Includes a tool to order one-off individual cuts lengths. Optionally ship specific supplier fabrics to routing hubs before being forwarded to your manufacturer."
+          description="Automatically generate and send fabric purchase orders to your existing mills and distributors. Orders can be manually batched, or sent out on daily or weekly timers. Receive in-app confirmations when orders are received. Includes a tool to order one-off individual cut lengths. Optionally ship specific supplier fabrics to routing hubs before being forwarded to your manufacturer."
           :addOn="true"
         />
       </v-card-text>

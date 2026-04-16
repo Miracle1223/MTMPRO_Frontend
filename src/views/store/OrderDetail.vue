@@ -11,7 +11,9 @@
           "
         >
           <v-card-title class="pa-0 headline">
-            <span v-if="!hideDetails">Order</span>
+            <span v-if="!hideDetails">
+              Order {{ `${storeId}${order.aliasId}` }}
+            </span>
             <span v-else>{{ customer | name }}</span>
           </v-card-title>
           <div :class="{ 'ml-auto': $vuetify.breakpoint.mdAndUp }">
@@ -38,9 +40,9 @@
             </v-btn>
           </div>
         </div>
-        <v-card-text v-if="!hideDetails">
-          <v-row class="mx-n6">
-            <v-col class="col-12 col-xs-12 col-sm-6 col-md-4 px-6">
+        <v-card-text v-if="!hideDetails" class="pt-3">
+          <v-row class="d-flex gx-6">
+            <v-col class="col-12 col-xs-12 col-sm-6 col-md-3">
               <!-- :class="
                 isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
                   ? 'col-md-4'
@@ -97,6 +99,7 @@
                       <v-avatar
                         v-if="$vuetify.breakpoint.smAndUp"
                         size="24"
+                        class="user-avatar"
                         :class="{ primary: !order.storeUserNickName }"
                       >
                         <img
@@ -322,9 +325,8 @@
             </v-col>
             <!-- Middle Col -->
             <v-col
-              v-if="$vuetify.breakpoint.mdAndUp"
-              class="col-12 col-xs-12 px-6"
-              :class="!isMultiStoreEnabled ? 'col-md-3' : 'col-md-4 col-sm-4'"
+              v-if="$vuetify.breakpoint.mdAndUp && isMultiStoreEnabled"
+              class="col-12 col-xs-12 col-md-3"
             >
               <!-- Location -->
               <v-list
@@ -469,80 +471,90 @@
               </v-list>
             </v-col>
             <v-col
-              class="col-12 col-xs-12 col-sm-6 pt-2 px-6"
-              :class="isMultiStoreEnabled ? 'col-md-4' : 'col-md-5'"
+              class="col-12 col-xs-12 col-sm-6 pt-2 ml-auto"
+              :class="isMultiStoreEnabled ? 'col-md-5' : 'col-md-6'"
             >
-              <v-hover v-slot="{ hover }">
-                <v-card
-                  :outlined="!isFocused"
-                  :flat="isFocused"
-                  :class="
-                    ($vuetify.breakpoint.mdAndUp
-                      ? 'ml-4'
-                      : $vuetify.breakpoint.sm
-                      ? 'ml-0'
-                      : '') && !isFocused
-                      ? 'hover-card-border'
-                      : isFocused
-                      ? 'tiptap-focus-div'
-                      : ''
-                  "
-                  height="100%"
-                >
-                  <!-- When inactive -->
-                  <div
-                    v-show="!isFocused"
-                    @click="focusNotes()"
-                    class="notes-text"
-                    style="height: 100%"
+              <div class="pt-4">
+                <v-hover v-slot="{ hover }">
+                  <v-card
+                    :outlined="!isFocused"
+                    :flat="isFocused"
+                    class="notes-card"
+                    :class="
+                      ($vuetify.breakpoint.mdAndUp
+                        ? 'ml-4'
+                        : $vuetify.breakpoint.sm
+                        ? 'ml-0'
+                        : '') && !isFocused
+                        ? 'hover-card-border'
+                        : isFocused
+                        ? 'tiptap-focus-div'
+                        : ''
+                    "
+                    height="100%"
                   >
-                    <v-card-text
-                      style="
-                        max-height: 198px;
-                        overflow: auto;
-                        min-height: 106px;
-                      "
-                      class="custom-scroll pt-y"
+                    <!-- When inactive -->
+                    <div
+                      v-show="!isFocused"
+                      @click="focusNotes()"
+                      class="notes-text"
+                      style="height: 100%"
                     >
-                      <div v-if="notes" v-html="notes"></div>
-                      <div v-else>
-                        <div
-                          class="grey--text"
-                          :class="!hover ? 'text--lighten-1' : 'text--darken-2'"
-                          style="transition: all 0.3s ease"
-                        >
-                          Add Internal Note
-                        </div>
-                        <v-fade-transition>
-                          <div v-if="hover" class="grey--text text--lighten-1">
-                            Only you and your team can see this.
+                      <v-card-text
+                        style="
+                          max-height: 198px;
+                          overflow: auto;
+                          min-height: 106px;
+                        "
+                        class="custom-scroll pt-y"
+                      >
+                        <div v-if="notes" v-html="notes"></div>
+                        <div v-else>
+                          <div
+                            class="grey--text"
+                            :class="
+                              !hover ? 'text--lighten-1' : 'text--darken-2'
+                            "
+                          >
+                            Add Internal Notes
                           </div>
-                        </v-fade-transition>
-                      </div>
-                    </v-card-text>
-                  </div>
-                  <!-- When active -->
-                  <div v-show="isFocused">
-                    <tiptap-vuetify
-                      :card-props="{ flat: true }"
-                      ref="tipTap"
-                      placeholder=""
-                      :extensions="extensions"
-                      v-model="notes"
-                      @blur="saveNotes"
-                    ></tiptap-vuetify>
-                    <div style="position: absolute; bottom: 10px; left: 12px">
-                      <v-btn small depressed color="primary" @click="saveNotes">
-                        Save
-                      </v-btn>
+                          <div v-if="hover" class="caption">
+                            Only you and your team can see this
+                          </div>
+                        </div>
+                      </v-card-text>
                     </div>
-                  </div>
-                </v-card>
-              </v-hover>
+                    <!-- When active -->
+                    <div v-show="isFocused">
+                      <tiptap-vuetify
+                        :card-props="{ flat: true }"
+                        ref="tipTap"
+                        placeholder=""
+                        :extensions="extensions"
+                        v-model="notes"
+                        @blur="saveNotes"
+                      ></tiptap-vuetify>
+                      <div style="position: absolute; bottom: 10px; left: 12px">
+                        <v-btn
+                          small
+                          depressed
+                          color="primary"
+                          @click="saveNotes"
+                        >
+                          Save
+                        </v-btn>
+                      </div>
+                    </div>
+                  </v-card>
+                </v-hover>
+              </div>
             </v-col>
           </v-row>
           <!-- Customer Photos Component -->
-          <div class="mt-8">
+          <div class="mt-4">
+            <div class="font-weight-bold" style="margin-bottom: 6px">
+              Customer Photos
+            </div>
             <customer-photos
               v-if="customer"
               ref="CustomerPhotos"
@@ -567,7 +579,7 @@
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3 pl-3'
+                    : 'mr-2 pl-3'
                 "
                 :loading="isloadingCO"
                 :disabled="isFreeTier && garmentsCount >= 10"
@@ -594,7 +606,7 @@
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-2'
                 "
               >
                 <v-icon left size="16">mdi-calculator</v-icon>
@@ -647,7 +659,7 @@
                     ? 'd-block w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-2'
                 "
                 @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
@@ -748,7 +760,7 @@
                     :statuses="statuses"
                     @delete="deleteCard"
                     @closeEditDesign="fetchAllDetails(false)"
-                    @updateCard="updateCard(false)"
+                    @updateCard="handleSingleCardUpdate"
                     @updateCards="fetchAllDetails(false)"
                     @updateActiveProfileIds="updateActiveProfileIds"
                     @reviewed="handleReviewed"
@@ -899,6 +911,37 @@
         :last-name="customer?.lastName || ''"
       />
     </v-container>
+
+    <v-dialog v-model="tabBlocked" persistent max-width="500">
+      <v-card>
+        <v-card-title class="pb-1">Order Open in Another Tab</v-card-title>
+        <v-card-text class="pt-1 d-flex">
+          <div class="mb-4">
+            <img
+              src="@/assets/imgs/tabs.png"
+              alt="duplicate tabs"
+              style="width: 100%; width: 200px"
+            />
+          </div>
+          <div class="ml-4">
+            This order is currently open in another tab on your browser. To
+            avoid conflicts, please close this tab or go back to the previous
+            page.
+          </div>
+        </v-card-text>
+        <v-card-actions class="pt-0">
+          <v-spacer></v-spacer>
+          <v-btn v-if="canUseBrowserBack" text @click="$router.go(-1)">
+            <v-icon size="16" left>mdi-arrow-left</v-icon>
+            Go Back
+          </v-btn>
+          <v-btn elevation="0" color="primary" @click="closeTab">
+            <v-icon size="16" left>mdi-close</v-icon>
+            Close Tab
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -937,6 +980,7 @@
   import checkApp from '@/utils/checkApp';
   import DialogOldOrderWarning from '@/components/store/order/DialogOldOrderWarning.vue';
   import GarmentShortcuts from '@/components/store/order/GarmentShortcuts.vue';
+  import { acquireOrderDetailTabLock } from '@/utils/orderDetailSingleTabLock';
 
   // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
   import {
@@ -1045,9 +1089,12 @@
         pinnedGarments: [],
         addingShortcut: null,
         isloadingCO: false,
+        tabBlocked: false,
+        tabLockRelease: null,
+        tabLockWatchCancel: null,
       };
     },
-    created() {
+    async created() {
       this.importantStatuses = this.importantStatuses.filter((status) => {
         if (status === 'Fabric Ordered' && !this.isPOEnabled) {
           return false;
@@ -1057,6 +1104,31 @@
         }
         return true;
       });
+
+      const orderKey = `${this.storeId}/${this.$route.params.aliasid}`;
+      const { primary, release, watchForRelease } =
+        await acquireOrderDetailTabLock(orderKey);
+      this.tabLockRelease = release;
+
+      if (!primary) {
+        this.tabBlocked = true;
+        // Still load order data so the page under the scrim shows which order this is
+        // (read-only GETs; tab lock only prevents concurrent editing in two tabs).
+        this.fetchAllDetails(false);
+        this.fetchStoreStatuses(this.storeId);
+        if (watchForRelease) {
+          this.tabLockWatchCancel = watchForRelease((newRelease) => {
+            // The primary tab closed — we are now the primary holder.
+            this.tabLockRelease = newRelease;
+            this.tabLockWatchCancel = null;
+            this.tabBlocked = false;
+            this.fetchAllDetails();
+            this.fetchStoreStatuses(this.storeId);
+          });
+        }
+        return;
+      }
+
       this.fetchAllDetails();
       this.fetchStoreStatuses(this.storeId);
     },
@@ -1066,6 +1138,12 @@
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
+      if (this.tabLockWatchCancel) {
+        this.tabLockWatchCancel();
+      }
+      if (this.tabLockRelease) {
+        this.tabLockRelease();
+      }
     },
     watch: {
       notes(val) {
@@ -1090,6 +1168,9 @@
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
       ]),
+      canUseBrowserBack() {
+        return window.history.length > 1;
+      },
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
       },
@@ -1161,6 +1242,9 @@
         fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       getPronoun,
+      closeTab() {
+        window.close();
+      },
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
@@ -1314,25 +1398,18 @@
           el.focus();
         }, 100);
       },
-      async changedOrder(param) {
+      async changedOrder() {
         const vm = this;
-        let movingStatus;
-        if (param.moved.oldIndex < param.moved.newIndex) {
-          movingStatus = 'DOWN';
-        } else {
-          movingStatus = 'UP';
-        }
         try {
-          const payload = {
-            garmentId: param.moved.element.id,
-            movingStatus: movingStatus,
-            cardOrder: param.moved.newIndex,
+          const garmentIds = vm.garmentCards.map((g) => g.id);
+          await vm.$http.put('/garment/reorder', {
+            garmentIds,
             orderId: vm.orderId,
-          };
-          const resp = await vm.$http.post('/garment/change/order', payload);
+          });
         } catch (error) {
+          await vm.fetchGarmentCards();
           const obj = {
-            message: `${error.response.statusText}`,
+            message: `${error.response?.statusText || 'Failed to reorder'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -1477,11 +1554,17 @@
             const originalCard = originalCards.find(
               (card) => card.id === el.id
             );
-            el.show = originalCard?.show || false;
-            setTimeout(() => {
+            // First page load: show cards immediately so the list enter transition does not run.
+            // Later loads: stagger show=true to keep the slide-in transition for new/updated cards.
+            if (vm.isInitialLoad) {
               el.show = true;
-              vm.garmentCards = [...vm.garmentCards];
-            }, 50);
+            } else {
+              el.show = originalCard?.show || false;
+              setTimeout(() => {
+                el.show = true;
+                vm.garmentCards = [...vm.garmentCards];
+              }, 50);
+            }
             el.status = el.statusWorkflow;
             el.garmentId = el.id;
             el.statuses = this.getStatus(el.statusWorkflow);
@@ -1553,6 +1636,14 @@
       },
       async updateCard(isLoading = true) {
         await this.fetchGarmentCards(isLoading);
+        this.fetchGarmentsCount(this.storeId);
+      },
+      async handleSingleCardUpdate(garmentId) {
+        if (garmentId) {
+          await this.fetchGarmentDetail(garmentId);
+        } else {
+          await this.fetchGarmentCards();
+        }
         this.fetchGarmentsCount(this.storeId);
       },
       async fetchGarmentDetail(garmentId) {
@@ -2041,16 +2132,8 @@
         const customerId = this.ongoingCustomer.id;
         this.fetchCustomerWithNoLoading({ customerId });
       },
-      async handleReviewed() {
-        this.setLoading(true);
-        const customerId = this.ongoingCustomer.id;
-        await this.fetchCustomerWithNoLoading({ customerId });
-        await this.fetchGarmentType();
-        // await this.fetchOrders();
-        await this.fetchGarmentCards();
-        this.setLoading(false);
-        this.setAvailableMM();
-        this.setGarForMeasurements();
+      async handleReviewed(garmentId) {
+        await this.handleSingleCardUpdate(garmentId);
       },
       async saveIndividual(item) {
         try {
@@ -3029,6 +3112,9 @@
 </script>
 
 <style scoped lang="scss">
+  .notes-card {
+    border-radius: $border-radius-root;
+  }
   .pin-active {
     background: #c8a73c !important;
   }
@@ -3041,12 +3127,13 @@
 
   .tiptap-focus-div {
     outline-color: var(--v-primary-base);
-    outline-width: 2px;
+    outline-width: 1px;
     outline-style: solid;
   }
 
   .tiptap-vuetify-editor::v-deep .v-card {
     outline: none !important;
+    border: none !important;
   }
 
   .tiptap-vuetify-editor::v-deep {

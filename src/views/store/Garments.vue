@@ -21,7 +21,10 @@
               ></v-text-field>
             </div>
             <!-- Bulk Actions -->
-            <div id="bulk-actions" class="d-flex align-center function-group">
+            <div
+              id="bulk-actions"
+              class="d-flex align-center function-group border"
+            >
               <div
                 class="mr-2 d-flex grey--text"
                 :class="{ 'text--darken-4': selectedGarments.length >= 1 }"
@@ -590,9 +593,6 @@
                     <v-spacer></v-spacer>
                     <v-btn
                       v-if="!filterAdded"
-                      small
-                      outlined
-                      color="primary"
                       :disabled="!numberOfConditions"
                       @click="saveFilter"
                       class="pl-1"
@@ -1633,6 +1633,7 @@
         },
         resetSavedFilter: 0,
         isSubmitPromptModalLoading: false,
+        formCache: new Map(), // Cache for complete form data to avoid re-fetching
       };
     },
     watch: {
@@ -2001,6 +2002,67 @@
       },
     },
     methods: {
+      // Check if form data and order/store context are complete
+      isFormDataComplete(garment) {
+        if (!garment || !garment.form) return false;
+        const manu = garment.form.manufacturer;
+        const hasManufacturerDetails =
+          manu &&
+          typeof manu === 'object' &&
+          ('displayName' in manu || 'portal' in manu);
+        const hasFormType =
+          garment.form.garmentType || garment.form.compositeGarmentType;
+        const hasStore = garment.order?.store?.name;
+        const hasStoreLocation = garment.order?.storeLocation?.location;
+        return (
+          hasManufacturerDetails && hasFormType && hasStore && hasStoreLocation
+        );
+      },
+
+      // Fetch complete form data if form is incomplete
+      // Caches result to avoid repeated API calls
+      async ensureCompleteFormData(garment) {
+        const vm = this;
+
+        if (!garment) return garment;
+
+        // Check cache first
+        if (garment.form?.id && vm.formCache.has(garment.form.id)) {
+          const cachedForm = vm.formCache.get(garment.form.id);
+          garment.form = cachedForm;
+          return garment;
+        }
+
+        // Check if form and order context are already complete
+        if (vm.isFormDataComplete(garment)) {
+          if (garment.form?.id) {
+            vm.formCache.set(garment.form.id, garment.form);
+          }
+          return garment;
+        }
+
+        // Form is incomplete - fetch complete version
+        try {
+          const resp = await vm.$http.get(
+            `/garment/complete-form/${garment.id}`
+          );
+          if (resp && resp.data) {
+            const completeGarment = resp.data;
+            if (completeGarment.form) {
+              garment.form = completeGarment.form;
+              if (garment.form?.id) {
+                vm.formCache.set(garment.form.id, garment.form);
+              }
+            }
+            Object.assign(garment, completeGarment);
+          }
+        } catch (_error) {
+          // Continue anyway - use partial form
+          // getFieldsData() should still work with just manufacturerId
+        }
+        return garment;
+      },
+
       //hover class on mouseover
       // getClass(item) {
       //   if (item === this.hoveredItem) {
@@ -2765,6 +2827,8 @@
       },
       async openReviewLock(item) {
         const vm = this;
+
+        item = await vm.ensureCompleteFormData(item);
 
         await vm.handleUpdateOngoingCustomer(item.customer_id);
         if (vm.garment.garmentStatus === 'locked') {
@@ -3803,7 +3867,9 @@
 
 <style scoped lang="scss">
   .function-group {
-    border: 1px solid #e4e4e4;
+    &.border {
+      border: 1px solid #e4e4e4;
+    }
     border-radius: $border-radius-root;
     padding: 6px 10px;
     margin-left: 28px;
@@ -3839,9 +3905,6 @@
     }
   }
   /* 1. UTILITIES & GENERAL CLASSES */
-  .user-avatar {
-    border-radius: $border-radius-root;
-  }
   .nowrap {
     white-space: nowrap !important;
   }

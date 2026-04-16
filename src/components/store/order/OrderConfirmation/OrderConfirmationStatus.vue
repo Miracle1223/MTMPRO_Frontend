@@ -18,37 +18,43 @@
         <div class="status-icon-blank" v-else></div>
       </div>
       <v-card-text
-        class="py-0 px-0"
-        :class="status === STATUS.INITIAL ? 'grey--text' : 'line-item-label'"
+        class="pa-0"
+        :class="
+          status === STATUS.INITIAL
+            ? 'grey--text'
+            : status === STATUS.LOADING
+            ? 'line-item-label shimmer-text'
+            : 'line-item-label'
+        "
       >
         {{ label }}
       </v-card-text>
     </div>
-    <v-slide-y-reverse-transition mode="out-in">
-      <div
-        v-if="successCount || failureCount"
-        class="status-detail caption"
-        key="1"
-      >
-        <span v-if="successCount" class="success-label">
-          {{ successCount }} manufacturer{{ successCount === 1 ? '' : 's' }}
-          successful
-        </span>
-        <span v-if="failureCount" class="failure-label">
-          {{ failureCount }} manufacturer{{ failureCount === 1 ? '' : 's' }}
-          failed
-        </span>
-      </div>
-      <div
-        v-else-if="showLoadingMessage && !successCount && !failureCount"
-        class="status-detail caption"
-        key="2"
-      >
-        <span class="grey--text text--lighten-1 font-italic">
-          Processing...
-        </span>
-      </div>
-    </v-slide-y-reverse-transition>
+    <v-card-text class="pa-0">
+      <v-slide-y-reverse-transition mode="out-in">
+        <div
+          v-if="successCount || failureCount"
+          class="status-detail caption"
+          key="1"
+        >
+          <span v-if="successCount" class="success-label">
+            {{ successCount }} manufacturer{{ successCount === 1 ? '' : 's' }}
+            successful
+          </span>
+          <span v-if="failureCount" class="failure-label">
+            {{ failureCount }} manufacturer{{ failureCount === 1 ? '' : 's' }}
+            failed
+          </span>
+        </div>
+        <div
+          v-else-if="showLoadingMessage && !successCount && !failureCount"
+          class="status-detail"
+          key="2"
+        >
+          <span class="grey--text shimmer-text">Processing...</span>
+        </div>
+      </v-slide-y-reverse-transition>
+    </v-card-text>
   </div>
 </template>
 

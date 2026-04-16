@@ -285,6 +285,7 @@
 
           vm.users = filteredData.filter((el) => !el.blocked);
           vm.diabledUsers = filteredData.filter((el) => el.blocked);
+          vm.$store.commit('setUserCount', vm.users.length);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

@@ -3347,7 +3347,7 @@
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.reviewAndLock.close();
-          vm.$emit('reviewed');
+          vm.$emit('reviewed', vm.garment.id);
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
@@ -4350,7 +4350,7 @@
         return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
       },
       fetchData() {
-        this.$emit('updateCard');
+        this.$emit('updateCard', this.garment.id);
       },
       expandTrimmingLibraries(options, libraries) {
         const expanded = [];
