@@ -156,18 +156,22 @@
             <div>
               {{ item.fieldName }}
               <div
-                v-if="item.field && item.field.measurementType"
+                v-if="
+                  item.field &&
+                  item.field.inputType === 'NUMERIC' &&
+                  item.field.measurementType &&
+                  item.field.measurementType !== 'Other'
+                "
                 class="caption grey--text"
                 style="text-transform: capitalize"
               >
                 {{ item.field.measurementType }}
               </div>
               <div
-                class="caption grey--text"
                 v-else-if="
-                  item.field.inputType === 'NUMERIC_ALLOWANCE' &&
-                  selectedMeasurementType === 'Skin'
+                  item.field && item.field.inputType === 'NUMERIC_ALLOWANCE'
                 "
+                class="caption grey--text"
               >
                 Skin + Allowance
               </div>

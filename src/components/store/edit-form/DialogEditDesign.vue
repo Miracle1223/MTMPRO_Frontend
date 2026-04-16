@@ -3332,7 +3332,13 @@
           vm.templateData = resp.data;
           vm.useTemplate = true;
           vm.templateGarmentName = param.garmentType.name;
-          vm.handleDone({ loading: false }, true);
+          await vm.handleDone({ loading: false }, true);
+          if (vm.selectedChildElement) {
+            vm.showComponent = false;
+            vm.$nextTick(() => {
+              vm.showComponent = true;
+            });
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

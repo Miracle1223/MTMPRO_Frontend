@@ -152,7 +152,7 @@
                     v-if="currentSubscription?.subscription?.currentPeriodEnd"
                     class="caption"
                   >
-                    Next billing on
+                    Next bill date:
                     {{
                       formatInvoiceDate(
                         currentSubscription?.subscription?.currentPeriodEnd
@@ -163,7 +163,7 @@
                         currentSubscription?.subscription?.nextRenewalBreakdown
                       "
                     >
-                      (
+                      for
                       <template
                         v-if="
                           currentSubscription.subscription.nextRenewalBreakdown
@@ -197,7 +197,6 @@
                           )
                         }}
                       </template>
-                      )
                     </span>
                   </div>
                   <div
@@ -224,7 +223,7 @@
           class="pb-6"
         >
           <v-btn
-            class="primary pl-1"
+            class="primary"
             @click="openSubscriptionModal"
             :disabled="paymentMethodsLoading"
           >
