@@ -20,7 +20,7 @@
           color="primary"
         >
           <v-icon left size="16" dark>mdi-plus</v-icon>
-          Add Boundaries
+          Add Boundary
         </v-btn>
         <v-text-field
           placeholder="Search Templates"
