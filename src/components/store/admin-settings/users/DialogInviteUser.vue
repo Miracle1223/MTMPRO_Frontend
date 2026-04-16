@@ -89,7 +89,28 @@
                 @change="errors.role = false"
               >
                 <div v-for="(item, i) in accountType" :key="i">
-                  <v-radio :value="item.value" class="permission-label">
+                  <v-card-text
+                    v-if="isFreeTier && item.value === 'admin'"
+                    class="notice-info notice-info-text explainer mb-4 py-3 px-4"
+                  >
+                    You are on the free tier, the following permissions are only
+                    available on paid plans.
+                    <a
+                      href="#"
+                      class="underline"
+                      @click.prevent="$router.push('/account?tab=billing')"
+                    >
+                      Click here to upgrade.
+                    </a>
+                  </v-card-text>
+                  <v-radio
+                    :value="item.value"
+                    class="permission-label"
+                    :disabled="
+                      isFreeTier &&
+                      (item.value === 'admin' || item.value === 'nonAdmin')
+                    "
+                  >
                     <template v-slot:label>
                       <v-card-text
                         class="pa-0 mb-4"
@@ -102,30 +123,42 @@
                           remove other users.
                         </div>
                       </v-card-text>
-                      <v-card-text
-                        class="pa-0 mb-4"
+                      <v-card
                         v-else-if="item.value === 'admin'"
+                        flat
+                        class="mb-4"
+                        :disabled="isFreeTier"
                       >
-                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                        <div class="explainer">
-                          Has access to all customers, administrative settings,
-                          and CMT fabric ordering. Does not have access to
-                          account settings.
-                        </div>
-                      </v-card-text>
-                      <v-card-text
-                        class="pa-0 mb-4"
-                        v-if="item.value == 'nonAdmin'"
+                        <v-card-text class="pa-0">
+                          <div class="font-weight-bold mb-1">
+                            {{ item.text }}
+                          </div>
+                          <div class="explainer">
+                            Has access to all customers, administrative
+                            settings, and CMT fabric ordering. Does not have
+                            access to account settings.
+                          </div>
+                        </v-card-text>
+                      </v-card>
+                      <v-card
+                        v-else-if="item.value == 'nonAdmin'"
+                        flat
+                        class="mb-4"
+                        :disabled="isFreeTier"
                       >
-                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                        <div class="explainer">
-                          Has access to customers and orders with optional
-                          permissions to view only their own customers or
-                          prevent order submissions. Does not have access to
-                          administrative settings, CMT fabric ordering, or
-                          account settings.
-                        </div>
-                      </v-card-text>
+                        <v-card-text class="pa-0">
+                          <div class="font-weight-bold mb-1">
+                            {{ item.text }}
+                          </div>
+                          <div class="explainer">
+                            Has access to customers and orders with optional
+                            permissions to only view their assigned customers,
+                            and prevent them from submitting orders. Does not
+                            have access to administrative settings, CMT fabric
+                            ordering, or account settings.
+                          </div>
+                        </v-card-text>
+                      </v-card>
                     </template>
                   </v-radio>
                 </div>
@@ -349,7 +382,7 @@
       },
     },
     computed: {
-      ...mapGetters(['storeId', 'isMultiStoreEnabled']),
+      ...mapGetters(['storeId', 'isMultiStoreEnabled', 'isFreeTier']),
       isExistingEmail() {
         if (!this.userEmail || !this.existingEmailAddresses?.length) {
           return false;
