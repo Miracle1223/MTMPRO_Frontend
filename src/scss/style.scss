@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 
-//SHORTCUTS
+// SHORTCUTS
 .w-100 {
   width: 100%;
 }
@@ -43,16 +43,16 @@
   max-width: fit-content;
 }
 
-//GOOGLE TRANSLATION
+// GOOGLE TRANSLATION
 
-//* Target the Google Translate hover box */
+// Target the Google Translate hover box
 [class^='VIpgJd'][class*='sn54Q'] {
   background-color: transparent !important;
   box-shadow: none !important;
   position: static !important;
 }
 
-//LAYOUT
+// LAYOUT
 html,
 body,
 .v-application {
@@ -74,25 +74,7 @@ html {
   touch-action: manipulation;
 }
 
-// .container {
-//   padding-top: 20px;
-//   // &.with-help-bar {
-//   //   padding-top: 16px;
-//   // }
-//   // &:not(.with-help-bar) {
-//   // }
-// }
-
 .v-overlay--active:not(.transparent) {
-  // -webkit-backface-visibility: hidden;
-  // -webkit-perspective: 1000;
-  // -webkit-transform: translate3d(0, 0, 0);
-  // -webkit-transform: translateZ(0);
-  // backface-visibility: hidden;
-  // perspective: 1000;
-  // transform: translate3d(0, 0, 0);
-  // transform: translateZ(0);
-
   &::after {
     content: '';
     left: 0;
@@ -101,8 +83,6 @@ html {
     bottom: 0;
     position: absolute;
     background: rgba(0, 0, 0, 0.32);
-    // backdrop-filter: blur(4px);
-    // -webkit-filter: blur(2px);
   }
 }
 
@@ -111,7 +91,6 @@ html {
 }
 
 .container {
-  // padding-top: 20px;
   padding: 8px 0 0 0;
 }
 
@@ -119,7 +98,7 @@ html {
   color: rgba(0, 0, 0, 0.68);
 }
 
-//container overwrites vuetify.css
+// container overwrites vuetify.css
 @media (min-width: 960px) {
   .container:not(.container--fluid) {
     max-width: 1280px;
@@ -132,10 +111,9 @@ html {
   }
 }
 
-//global background color
+// global background color
 .background {
   background: var(--v-background-base) !important;
-  // background: url(../assets/imgs/fabric_bg.png);
 }
 
 .v-list-item__content {
@@ -144,7 +122,7 @@ html {
   }
 }
 
-//image sharpen custom class
+// image sharpen custom class
 .img-optimize {
   image-rendering: -webkit-optimize-contrast;
   filter: brightness(1.05);
@@ -157,7 +135,6 @@ html {
 }
 
 .v-application {
-  // This is where we'll add all the md-typography classes
   font-size: 20px;
 }
 
@@ -174,12 +151,10 @@ html {
 }
 
 .elevation-half {
-  box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important; // rgba(33, 35, 38, .6) 0px 5px 3px -5px
+  box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important;
 }
 
-//container for table and text area links
-
-//HOVER LINK CLASS FOR EXCEPTIONS
+// HOVER LINK CLASS FOR EXCEPTIONS
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
   text-decoration: none !important;
@@ -200,7 +175,6 @@ a.back-link {
   font-size: 0.8749rem;
   font-weight: 400;
   line-height: 1.375rem;
-  // letter-spacing: 0.0071428571em;
   text-decoration: none !important;
   border-bottom: none !important;
 
@@ -218,13 +192,6 @@ a.back-link {
   }
 }
 
-// titles
-// .v-card__text {
-//   color: rgba(0, 0, 0, 0.68) !important;
-//   line-height: 1.5rem !important;
-//   letter-spacing: normal !important;
-// }
-
 .v-card__subtitle {
   color: rgba(0, 0, 0, 0.9) !important;
 
@@ -233,9 +200,7 @@ a.back-link {
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     letter-spacing: 0.1rem !important;
-    // word-spacing: 0.12rem;
     color: rgba(0, 0, 0, 0.48) !important;
-    // font-family: 'Montserrat';
   }
 }
 
@@ -266,13 +231,14 @@ a.back-link {
     background-position: -200% center;
   }
 }
+
 // ELEMENTS
 
 .user-avatar {
   border-radius: $border-radius-root !important;
 }
 
-//fullscreen card
+// fullscreen card
 .v-dialog--fullscreen > .v-card {
   border-radius: 0 !important;
 }
@@ -281,18 +247,16 @@ a.back-link {
   border: thin solid rgba(0, 0, 0, 0.1);
 }
 
-//card element padding
+// card element padding
 .v-card__subtitle,
 .v-card__text {
   padding: 16px 24px;
 }
 
 .v-card__title {
-  //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
   font-size: 1.14rem !important;
-  // font-size: 1.14rem !important;
   letter-spacing: 0.014rem;
   font-family: $header-font-family !important;
   font-weight: 400;
@@ -303,16 +267,12 @@ a.back-link {
   }
 
   &.headline {
-    // font-size: 1.7rem !important;
     font-size: 1.2rem !important;
     font-weight: 400;
     line-height: 2.4rem;
     text-transform: uppercase;
     letter-spacing: 0.2rem !important;
-    // letter-spacing: -.02rem !important;
     font-family: $header-font-family !important;
-    // letter-spacing: 0.1rem !important;
-    // text-transform: uppercase;
   }
 }
 
@@ -320,18 +280,9 @@ a.back-link {
   padding: 8px 24px 18px 24px !important;
 }
 
-// .v-card__subtitle {
-//     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
-//     font-weight: 500 !important;
-//     text-transform: uppercase;
-// 	font-size: 1.07rem !important;
-// 	letter-spacing: .03rem;
-// 	color: rgba(0, 0, 0, 0.72) !important;
-// }
 .v-toolbar__title {
-  //TOOLBAR
+  // TOOLBAR
   font-family: $header-font-family;
-  // font-size: 1.3rem;
   font-size: 1.4rem;
   font-weight: 300;
   color: rgba(0, 0, 0, 0.72);
@@ -408,14 +359,14 @@ a.back-link {
     opacity: 0.062;
   }
 
-  //aligns icon vertical center by default
+  // aligns icon vertical center by default
   .v-list-item__icon {
     margin-right: 14px !important;
     min-width: auto;
 
     i.v-icon {
       margin-top: 2px;
-      color: rgba(0, 0, 0, 0.4); //default icon color on list
+      color: rgba(0, 0, 0, 0.4); // default icon color on list
     }
   }
 }
@@ -483,15 +434,7 @@ a.back-link {
       font-size: 17px;
     }
   }
-
-  // i {
-  //   margin-top: -5px;
-  // }
 }
-
-// .list-item-border-bottom {
-//   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-// }
 
 // List Table
 .v-list.list-table {
@@ -501,7 +444,7 @@ a.back-link {
     padding-right: 0;
     height: 38px;
     min-height: 38px;
-    color: rgba(0, 0, 0, 0.68) !important; //same as v-card-text
+    color: rgba(0, 0, 0, 0.68) !important; // same as v-card-text
   }
 }
 
@@ -514,11 +457,6 @@ a.v-list-item {
 .v-list-item__content > *:not(:last-child) {
   margin-bottom: auto;
 }
-
-// .v-list-item.v-list-item--disabled.item-opacity {
-//   opacity: .5;
-// }
-// opacity lightens header sections in edit forms
 
 // Vertical Menu Tabs (List)
 .vertical-menu-tabs .v-list-item {
@@ -539,11 +477,6 @@ a.v-list-item {
   &.v-list-item--active {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-    // background: linear-gradient(
-    //   90deg,
-    //   rgba(0, 0, 0, 0.03) 50%,
-    //   rgba(255, 255, 255, 0) 100%
-    // ) !important;
 
     &::before {
       border-top-left-radius: 0;
@@ -584,28 +517,22 @@ a.v-list-item {
 }
 
 .v-card.panel-shadow {
-  // box-shadow:
-  //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
-  //   rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
-  // box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 15px -3px,
-  //   rgba(0, 0, 0, 0.08) 0px 4px 6px -2px !important;
-  // box-shadow: rgba(0, 0, 0, 0.07) 0px 1px 2px, rgba(0, 0, 0, 0.07) 0px 2px 4px, rgba(0, 0, 0, 0.07) 0px 4px 8px, rgba(0, 0, 0, 0.07) 0px 8px 16px, rgba(0, 0, 0, 0.07) 0px 16px 26px !important;
   box-shadow: rgba(17, 17, 26, 0.1) 0px 0px 16px !important;
 }
 
-//top swatch for fabric avatar display
+// top swatch for fabric avatar display
 .top-swatch {
   z-index: 2;
   box-shadow: 0 0 0 2px white;
   margin-right: -4px;
 }
 
-//btn icons make square not round
+// btn icons make square not round
 .v-btn.v-btn--icon {
   border-radius: $border-radius-root !important;
 }
 
-//glow icons
+// glow icons
 .glow-green {
   text-shadow: 0 0 4px #2fb84d;
 }
@@ -615,7 +542,6 @@ a.v-list-item {
 }
 
 // Hover card outline
-
 .hover-card-border {
   transition: border 0 none !important;
 
@@ -628,7 +554,6 @@ a.v-list-item {
   transition: all 0 none !important;
 
   &:hover {
-    // outline: 1px solid rgba(0, 0, 0, 0.36) !important;
     outline: solid 3px rgba(0, 0, 0, 0.08) !important;
   }
 
@@ -638,7 +563,7 @@ a.v-list-item {
   }
 }
 
-//table loading
+// table loading
 .v-progress-linear__buffer {
   height: 2px !important;
   border-bottom: none;
@@ -655,18 +580,14 @@ a.v-list-item {
   -webkit-box-shadow: none;
 }
 
-// .v-data-table__progress .v-progress-linear {
-//   position: relative !important;
-// }
-
-//background for fabric on order cards and wardrobe
+// background for fabric on order cards and wardrobe
 .fabric-gradient {
   background: rgba(255, 255, 255, 0.8) !important;
   height: 28px;
   width: 100%;
 }
 
-//custom garment cards - wardrobe and orderDetail
+// custom garment cards - wardrobe and orderDetail
 .fabric-text {
   margin-top: 2px;
   font-size: 0.82rem;
@@ -674,25 +595,20 @@ a.v-list-item {
   color: rgba(0, 0, 0, 0.74) !important;
 }
 
-//custom breadcrumb
+// custom breadcrumb
 .breadcrumb {
   z-index: 1;
   top: 0;
   background: #f7f7f7;
-  // margin-bottom: -12px;
 }
 
-//tooltip
+// tooltip
 .v-tooltip__content {
-  border-radius: 4px; //$card-border-radius;
+  border-radius: 4px;
   font-size: 0.82rem;
-  line-height: 1.2rem;
-  padding: 8px 12px !important;
   line-height: 1.3rem;
+  padding: 8px 12px !important;
   font-weight: 400;
-  // background-color: #585858 !important;
-  // opacity: 1 !important;
-
   letter-spacing: 0.009em;
 }
 
@@ -717,6 +633,14 @@ $notice-background-red: #f8f2f2;
     #121339,
     #050b2b
   ) !important;
+}
+
+.trial-timer-notice {
+  border-top-right-radius: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-right-radius: $border-radius-root !important;
+  border-bottom-left-radius: $border-radius-root !important;
+  background: #f0f0f0 !important;
 }
 
 .free-tier-chip {
@@ -819,22 +743,21 @@ $notice-background-red: #f8f2f2;
   }
 }
 
-//button counter
+// button counter
 .item-count {
   display: flex;
   justify-content: center;
-  padding-top: 2px;
   margin-left: 10px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
   height: 22px;
   width: 22px;
-  margin-top: 0px;
+  margin-top: 0;
   font-size: 0.75rem;
   padding-top: 3px;
 }
 
-//snackbar
+// snackbar
 .v-snack__wrapper {
   background-color: rgba(68, 68, 68, 0.9) !important;
   max-width: 600px;
@@ -845,14 +768,12 @@ $notice-background-red: #f8f2f2;
     padding: 12px 22px;
     font-size: 0.82rem;
     color: white;
-    // letter-spacing: .02rem;
   }
 }
 
 .v-chip.v-size--x-small.keyboard-hint {
   letter-spacing: 0.03rem;
   background-color: rgba(255, 255, 255, 0.2) !important;
-  // color: white !important;
   padding: 4px 6px !important;
   max-height: 20px !important;
   font-size: 0.65rem !important;
@@ -860,7 +781,6 @@ $notice-background-red: #f8f2f2;
 
   &.hint-light {
     background-color: rgba(0, 0, 0, 0.06) !important;
-    // color: inherit !important;
   }
 
   &:before {
@@ -873,7 +793,6 @@ $notice-background-red: #f8f2f2;
 }
 
 // custom scrollbar
-// universal variables for scrollbar also in forms for selector menus
 $custom-scrollbar-color: rgba(0, 0, 0, 0.2);
 $custom-scrollbar-hover-color: rgba(0, 0, 0, 0.3);
 $custom-scrollbar-width: 18px;
@@ -881,7 +800,7 @@ $custom-scrollbar-width: 18px;
 .custom-scroll::-webkit-scrollbar,
 .custom-scroll > .v-navigation-drawer__content::-webkit-scrollbar,
 .custom-scroll > .v-data-table__wrapper::-webkit-scrollbar {
-  height: 18px; //ajust horizontal height scrollbar to match vertical width
+  height: 18px; // adjust horizontal height scrollbar to match vertical width
 }
 
 .custom-scroll,
@@ -889,7 +808,7 @@ $custom-scrollbar-width: 18px;
 .custom-scroll > .v-data-table__wrapper {
   &::-webkit-scrollbar {
     width: $custom-scrollbar-width;
-    -webkit-appearance: none; //show on MacOS
+    -webkit-appearance: none; // show on MacOS
   }
 
   &::-webkit-scrollbar-track {
@@ -920,9 +839,8 @@ $custom-scrollbar-width: 18px;
   }
 }
 
-//Order Detail Notes areas
+// Order Detail Notes areas
 .notes-text {
-  //   color: #444 !important;
   min-height: inherit;
 
   p {
@@ -930,7 +848,7 @@ $custom-scrollbar-width: 18px;
   }
 }
 
-//text seperator
+// text separator
 .text-sep {
   display: inline-block;
   font-size: 23px;
@@ -941,13 +859,13 @@ $custom-scrollbar-width: 18px;
   opacity: 0.6;
 }
 
-//clear fonts on nav drawers
+// clear fonts on nav drawers
 nav.v-navigation-drawer {
   will-change: auto;
   height: 100% !important;
 }
 
-//router button to preserve vuetify formatting
+// router button to preserve vuetify formatting
 .router-btn {
   text-decoration: none;
 }
@@ -984,7 +902,6 @@ nav.v-navigation-drawer {
 
 .v-expansion-panel-header--active {
   transition: all 0.3s ease-out;
-  // background-color: var(--v-primary-base);
   background-color: #333;
   color: white;
 
@@ -996,11 +913,6 @@ nav.v-navigation-drawer {
     opacity: 0 !important;
   }
 }
-
-// .v-expansion-panel--active:not(:first-child),
-// .v-expansion-panel--active + .v-expansion-panel {
-//   margin-top: 24px !important;
-// }
 
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(
     .v-expansion-panels--tile
@@ -1015,15 +927,11 @@ nav.v-navigation-drawer {
   border: none !important;
 }
 
-//:not(.v-item--active)
 .v-expansion-panel {
   &:not(.v-expansion-panel--active) {
     border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
   }
 
-  // &:not(.v-expansion-panel--active) {
-  //   border-bottom: none !important;
-  // }
   &:before {
     -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
@@ -1047,12 +955,11 @@ nav.v-navigation-drawer {
 // Tabs
 .v-tabs {
   .v-tab {
-    letter-spacing: normal;
-    font-size: $card-text-font-size; //card text
+    font-size: $card-text-font-size; // card text
     letter-spacing: $card-text-letter-spacing;
     text-transform: none;
     font-weight: 400;
-    margin-top: 0px;
+    margin-top: 0;
     transition: all 0.3s ease;
     color: rgba(0, 0, 0, 0.87) !important;
 
@@ -1061,7 +968,7 @@ nav.v-navigation-drawer {
     }
 
     i {
-      //adjust all icons
+      // adjust all icons
       margin-bottom: -2px;
     }
 
@@ -1073,19 +980,9 @@ nav.v-navigation-drawer {
       transition: none;
     }
 
-    // &.v-tab--active {
-    // 	background: rgba(0, 0, 0, 0.03);
-    // }
     &.v-tab--active {
-      // color: #333 !important;
-      // color: var(--v-primary-base) !important;
-
-      // background: linear-gradient(0deg, rgba(250, 250, 250, 1) 0%, rgba(255, 255, 255, 1) 100%) !important;
-
       > .theme--light.v-icon {
-        // color: var(--v-primary-base) !important;
         color: #444;
-        // color: #333 !important;
       }
 
       &:before {
@@ -1098,7 +995,7 @@ nav.v-navigation-drawer {
     }
   }
 
-  //horizontal tabs
+  // horizontal tabs
   $tab-height: 41px;
 
   &:not(.v-tabs--vertical) {
@@ -1108,7 +1005,7 @@ nav.v-navigation-drawer {
       margin-bottom: 24px !important;
 
       .v-tabs-bar__content {
-        margin-top: 0px !important;
+        margin-top: 0 !important;
       }
     }
 
@@ -1126,7 +1023,7 @@ nav.v-navigation-drawer {
         border-top-right-radius: $border-radius-root;
         border-bottom-right-radius: 0 !important;
         border-bottom-left-radius: 0 !important;
-        padding-bottom: 0px;
+        padding-bottom: 0;
       }
     }
 
@@ -1135,7 +1032,6 @@ nav.v-navigation-drawer {
 
       .v-tabs-slider {
         background-color: var(--v-primary-base) !important;
-        // border-radius: 3px;
       }
     }
 
@@ -1163,14 +1059,9 @@ nav.v-navigation-drawer {
       height: auto;
       padding: 12px 20px 12px 20px;
       justify-content: left;
-      // min-width: 250px;
       border-bottom-right-radius: $border-radius-root;
       border-top-right-radius: $border-radius-root;
 
-      // &::before {
-      // border-bottom-right-radius: 5px;
-      // border-top-right-radius: 5px;
-      // }
       &:before {
         border-radius: $border-radius-root;
       }
@@ -1179,7 +1070,7 @@ nav.v-navigation-drawer {
 }
 
 .v-tabs-items {
-  //first v-card-item height
+  // first v-card-item height
   > .v-window__container > .v-window-item {
     .v-card__title:first-of-type,
     .v-card__text:first-of-type,
@@ -1274,11 +1165,9 @@ nav.v-navigation-drawer {
 .v-stepper__step--inactive,
 .v-stepper__label {
   color: rgba(0, 0, 0, 0.26) !important;
-  // font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
   text-shadow: none !important;
   font-weight: 600;
   font-size: 0.8749rem;
-  // letter-spacing: 0.0071428571em;
 }
 
 .theme--light.v-stepper .v-stepper__step--active .v-stepper__label {
@@ -1333,19 +1222,12 @@ nav.v-navigation-drawer {
   border-radius: 12px !important;
   padding: 0 10px;
 
-  // .v-chip__content {
-  //   margin-top: -1px;
-  // }
   &.v-chip--label {
     border-radius: 4px !important;
   }
 }
 
-// .v-chip.v-size--small.v-chip--label {
-//   border-radius: 4px !important;
-// }
-
-//chips for autocomplete in search bar
+// chips for autocomplete in search bar
 .v-autocomplete.search-tags .v-chip {
   font-size: 0.82rem;
 
@@ -1357,18 +1239,16 @@ nav.v-navigation-drawer {
   }
 }
 
-//status chip
+// status chip
 .v-chip.status-chip {
   height: 26px !important;
   border-radius: $border-radius-root !important;
-  /* letter-spacing: .004rem !important; */
   font-size: 0.774rem !important;
   min-width: 112px;
   box-shadow:
     rgba(50, 50, 93, 0.12) 0px 2px 5px -1px,
     rgba(0, 0, 0, 0.2) 0px 1px 3px -2px !important;
 
-  // box-shadow: rgba(0, 0, 0, 0.08) 0px 6px 6px -2px !important;
   .wrapper {
     min-width: 112px;
   }
@@ -1412,7 +1292,6 @@ nav.v-navigation-drawer {
     width: 100%;
     padding: 0 10px 0 8px;
     cursor: pointer;
-    // min-width: 127px;
     transition: 120ms all ease;
 
     &:hover {
@@ -1491,12 +1370,6 @@ nav.v-navigation-drawer {
     }
   }
 
-  // &:not(.tiptap-focus) {
-  //   .v-card {
-  //     border: 1px solid rgba(0, 0, 0, 0.1);
-  //   }
-  // }
-
   .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
     padding: 0 5px;
     border-top-left-radius: $border-radius-root;
@@ -1520,9 +1393,8 @@ nav.v-navigation-drawer {
   margin: 12px 16px !important;
 }
 
-//Draggable
+// Draggable
 .ghost-bg {
-  //ghost background
   background: linear-gradient(
     135deg,
     #ddd 7.14%,
@@ -1542,10 +1414,9 @@ nav.v-navigation-drawer {
 .v-data-table--fixed-header thead th {
   background: #fbfbfb !important;
   border-bottom: $table-row-bottom-border !important;
-  // background: linear-gradient(0deg, rgb(240, 240, 240) 0%, rgba(255, 255, 255, 1) 100%);
 }
 
-//loader refinement
+// loader refinement
 .v-data-table tr.v-data-table__progress > th.column {
   height: 0px !important;
   padding: 0px !important;
@@ -1560,8 +1431,8 @@ nav.v-navigation-drawer {
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
-  height: 43px !important; //36px
-  padding: 0 6px !important; //0 6px 8px 6px
+  height: 43px !important;
+  padding: 0 6px !important;
   vertical-align: middle;
   white-space: nowrap;
   color: rgba(0, 0, 0, 0.7) !important;
@@ -1592,14 +1463,12 @@ nav.v-navigation-drawer {
   > tr:hover:not(.v-data-table__expanded__content):not(
     .v-data-table__empty-wrapper
   ):not(.v-row-group__header) {
-  // background: $hover-row-background-color;
   background: #fbfbf8;
 }
 
 // row highlight color
 .theme--light.v-data-table tbody tr.v-data-table__selected {
   background: $highlight-background-color !important;
-  //f5f5f1
 }
 
 // group row background color
@@ -1611,49 +1480,40 @@ nav.v-navigation-drawer {
   }
 }
 
-//progress bar height
+// progress bar height
 .v-data-table > .v-data-table__wrapper > table > thead .v-progress-bar {
   height: 3px !important;
 }
 
-//footer
+// footer
 .theme--light.v-data-table .v-data-footer {
   border-top: $table-row-bottom-border !important;
 }
-
-//pagination icon size
-// .v-data-footer__icons-before .v-data-footer,
-// .v-data-footer__icons-after .v-data-footer {
-//   i.v-icon {
-//     font-size: 22px !important;
-//   }
-// }
 
 // table row height
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
 .v-data-table > .v-data-table__wrapper > table > thead > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td {
   font-size: 0.82rem !important;
-  height: 43px !important; //36
+  height: 43px !important;
 }
 
-//empty table text
+// empty table text
 .v-data-table__empty-wrapper {
   text-align: left !important;
   color: #919191 !important;
 }
 
-//table header text
+// table header text
 .theme--light.v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
 .theme--light.v-data-table > .v-data-table__wrapper > table > thead > tr > th,
 .theme--light.v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
   font-size: 0.78rem;
   color: rgba(0, 0, 0, 0.7) !important;
-  // text-transform: uppercase;
   letter-spacing: 0.008rem;
 }
 
-//table sort icon
+// table sort icon
 .theme--light.v-data-table
   .v-data-table-header
   th.sortable
@@ -1662,15 +1522,6 @@ nav.v-navigation-drawer {
   margin-left: 2px !important;
   font-size: 14px !important;
 }
-
-//table link
-// .v-data-table a:not(.v-btn) {
-// 	text-decoration: none;
-//     border-bottom: 1px dotted #979797;
-// 	&:hover {
-// 		border-bottom: 1px solid var(--v-link-base); ;
-// 	}
-// }
 
 // Non-mobile row divider color
 .theme--light.v-data-table
@@ -1688,7 +1539,7 @@ nav.v-navigation-drawer {
   border-bottom: $table-row-bottom-border !important;
 }
 
-//mobile
+// mobile
 .v-data-table-header-mobile__wrapper .v-chip__content {
   font-weight: 400;
   font-size: 0.82rem;
@@ -1700,10 +1551,8 @@ nav.v-navigation-drawer {
   > tbody
   > tr
   > td.v-data-table__mobile-row {
-  // horizontal line full width
   width: auto;
 
-  // btn ico
   &:last-of-type {
     margin: 5px 0px !important;
 
@@ -1738,7 +1587,7 @@ tr {
     max-width: 170px;
   }
 
-  //cell class applied in data cellClass: "editCell"
+  // cell class applied in data cellClass: "editCell"
   .editCellWrapper {
     height: 100%;
     margin-left: -6px;
@@ -1800,7 +1649,7 @@ tr {
   }
 }
 
-//FORMS
+// FORMS
 
 .v-text-field__suffix {
   color: #adadad !important;
@@ -1820,12 +1669,6 @@ tr {
   div.v-input__prepend-inner {
   margin-top: 9px !important;
 }
-
-// lighten checkbox
-// .v-simple-checkbox .v-icon,
-// .v-input--checkbox .v-icon {
-//   color: rgba(0, 0, 0, .5) !important;
-// }
 
 // v-select checkbox margin
 .v-application--is-ltr .v-list-item__action:first-child {
@@ -1872,14 +1715,8 @@ tr {
   top: 8px !important;
 }
 
-// margin top for icon on dense field
-// .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner {
-//   margin-top: 6px;
-// }
-
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
-  // margin-top: -1px;
   border-radius: 0;
 
   * {
@@ -1916,7 +1753,7 @@ tr {
   }
 }
 
-//list items inside standard size autocomplete
+// list items inside standard size autocomplete
 .v-autocomplete__content,
 .v-menu__content {
   border-radius: $border-radius-root !important;
@@ -1941,7 +1778,7 @@ tr {
 
   &::-webkit-scrollbar {
     width: $custom-scrollbar-width;
-    -webkit-appearance: none; //show on MacOS
+    -webkit-appearance: none; // show on MacOS
   }
 
   &::-webkit-scrollbar-track {
@@ -1960,7 +1797,7 @@ tr {
   }
 }
 
-//backgroudn color grey on disabled fields
+// background color grey on disabled fields
 .v-text-field--outlined.v-text-field--outlined.v-input--is-disabled {
   > .v-input__control > .v-input__slot {
     background-color: #f7f7f7;
@@ -1976,7 +1813,7 @@ tr {
   padding: 4px 0 2px;
 }
 
-//outlined dense field height
+// outlined dense field height
 .v-text-field--outlined.v-input--dense.v-text-field--outlined
   > .v-input__control
   > .v-input__slot,
@@ -1987,21 +1824,20 @@ tr {
   height: 36px;
 
   i {
-    // margin-top: -4px !important;
     color: rgba(0, 0, 0, 0.62);
-    margin-top: 0px !important;
+    margin-top: 0 !important;
     font-size: 18px;
   }
 }
 
-//outline field height
+// outline field height
 .v-text-field--outlined:not(.v-input--dense):not(.v-textarea) {
   > .v-input__control > .v-input__slot {
     min-height: 42px !important;
     max-height: 42px;
   }
 
-  //icon on field
+  // icon on field
   &.v-text-field--full-width .v-input__prepend-outer,
   &.v-text-field--full-width .v-input__prepend-inner,
   &.v-text-field--full-width .v-input__append-inner,
@@ -2018,7 +1854,6 @@ tr {
   }
 
   .v-label--active {
-    // max-width: 133% !important;
     transform: translateY(-19px) scale(0.76) !important;
     background: #fff;
     padding: 0px 12px;
@@ -2026,7 +1861,7 @@ tr {
   }
 }
 
-// icon on dense field {
+// icon on dense field
 .v-text-field--full-width.v-input--dense:not(
     .v-text-field--solo
   ).v-text-field--outlined
@@ -2059,7 +1894,7 @@ tr {
     .v-text-field--solo
   ).v-text-field--outlined
   .v-input__append-outer {
-  margin-top: 6px !important; //default 8px
+  margin-top: 6px !important;
 }
 
 // icon size
@@ -2070,7 +1905,7 @@ tr {
   }
 }
 
-//label for dense outline
+// label for dense outline
 .v-text-field--outlined.v-input--dense .v-label--active {
   transform: translateY(-14px) scale(0.75) translateX(2px);
   padding: 0 6px;
@@ -2081,23 +1916,12 @@ tr {
   margin-bottom: 6px;
 }
 
-//adjust position of elements in dense solo flat (search bars)
+// adjust position of elements in dense solo flat (search bars)
 .v-text-field--solo-flat.v-input--dense {
   i {
     margin-top: 1px;
   }
-
-  // input {
-  // 	margin-bottom: 1px;
-  // }
 }
-
-//adjust icon and text on dense outlined
-// .v-text-field:not(.v-text-field--outlined):not(.v-text-field--solo-flat)
-//   .v-label--active {
-//   max-wdth: 133%;
-//   transform: translateY(-16px) scale(0.75);
-// }
 
 .v-text-field--outlined.v-input--dense {
   label {
@@ -2115,10 +1939,6 @@ tr {
 }
 
 .v-text-field--outlined {
-  // -webkit-box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
-  // -moz-box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
-  // box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
-  // background: #f9f9f9;
   transition: all 0.1s ease;
   outline: solid 3px transparent;
 
@@ -2142,7 +1962,7 @@ tr {
   transform: scale(0.68);
 }
 
-//adjust for cleaner text-field underline
+// adjust for cleaner text-field underline
 .v-input {
   input,
   .v-label,
@@ -2151,19 +1971,6 @@ tr {
     letter-spacing: $card-text-letter-spacing !important;
   }
 }
-
-// .v-text-field--filled.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-// .v-text-field--filled.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-// .v-text-field--filled.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
-// .v-text-field--full-width.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-// .v-text-field--full-width.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-// .v-text-field--full-width.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
-// .v-text-field--outlined.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-// .v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-// .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
-//   min-height: 36px;
-//   height: 36px;
-// }
 
 // dense outlined field padding
 .v-text-field.v-text-field--enclosed:not(.v-text-field--rounded)
@@ -2188,27 +1995,17 @@ tr {
   .v-label {
     color: rgba(0, 0, 0, 0.6) !important;
     font-size: 0.8749rem;
-
-    // &.v-label--active {
-    // 	max-width: 133% !important;
-    // 	transform: translateY(-18px) scale(0.9) !important;
-    // }
   }
 }
 
-// .v-input:not(.v-text-field--outlined)
 .v-input__icon--clear .v-icon {
   font-size: 16px;
 }
 
 // BUTTONS
 .v-btn {
-  // font-family: $body-font-family;
   font-size: 0.78rem !important;
-  // letter-spacing: 0.02em !important;
   transition: none !important;
-  // letter-spacing: 0.0071428571em !important;
-  // text-transform: uppercase !important;
 }
 
 // hover transition
@@ -2216,7 +2013,7 @@ tr {
   transition: opacity 0s ease;
 }
 
-//customize button loader
+// customize button loader
 .v-btn > .v-btn__loader {
   transform: scale(0.75);
   opacity: 1;
@@ -2247,30 +2044,25 @@ tr {
 }
 
 // BASIC BUTTON
-//default font color for standard button
+// default font color for standard button
 .theme--light.v-btn {
   color: rgba(0, 0, 0, 0.75);
 }
 
-//light button hover darken
+// light button hover darken
 .theme--light.v-btn:hover::before {
-  opacity: 0.03 !important; //.04
+  opacity: 0.03 !important;
 }
 
-//dark depressed button background (for dark toolbar etc)
+// dark depressed button background (for dark toolbar etc)
 .theme--dark.v-btn.v-btn--has-bg:not(.v-btn--disabled) {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-// .theme--light.v-btn.v-btn--has-bg {
-//   background-color: rgba(0, 0, 0, .03);
-// }
-
 // PRIMARY
-//primary button hover lighten
+// primary button hover lighten
 .v-btn.primary:not(.v-btn--outlined):not(.v-btn--disabled) {
-  box-shadow: // rgba(50, 50, 93, 0.16) 0px 6px 12px -2px,
-    // rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
+  box-shadow:
     rgba(50, 50, 93, 0.16) 0px 6px 6px -3px,
     rgba(0, 0, 0, 0.3) 0px 4px 4px -3px !important;
   outline-color: var(--v-primary-base) !important;
@@ -2287,7 +2079,7 @@ tr {
   background: linear-gradient(0deg, #847f71, #5f5d52);
 
   &:hover::before {
-    opacity: 0.1;
+    opacity: 0.08 !important;
   }
 }
 
@@ -2298,8 +2090,6 @@ tr {
     .v-btn--outlined
   ):not(.v-btn--disabled) {
   background: rgba(0, 0, 0, 0.018);
-
-  // depressed
   color: var(--v-primary-base);
   border: 1px solid rgba(0, 0, 0, 0.07);
 
@@ -2307,14 +2097,10 @@ tr {
     color: var(--v-primary-base);
   }
 
-  // not depressed, no elevation sepcified (white buttons)
-
   &.v-btn--is-elevated {
     background: white !important;
     border: none;
     color: var(--v-primary-base);
-    // box-shadow: rgba(50, 50, 93, 0.16) 0px 2px 5px -1px,
-    //   rgba(0, 0, 0, 0.5) 0px 1px 3px -2px !important;
     box-shadow: rgba(0, 0, 0, 0.2) 0px 4px 4px -3px !important;
     outline: 1px solid rgba(0, 0, 0, 0.08);
 
@@ -2334,17 +2120,29 @@ tr {
 }
 
 // OUTLINED
+// merged: border-radius + background overlay for outlined buttons
 .v-btn.v-btn--outlined:after {
-  border-radius: inherit; //round corners of icon buttons
+  border-radius: inherit; // round corners of icon buttons
+  content: '';
+  display: block;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  background-color: var(--v-primary-base);
+  opacity: 0.05;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 // ICONS
-//left button icon margin
+// left button icon margin
 .v-application--is-ltr .v-btn__content .v-icon--left {
-  margin-right: 4px; //default is 8
+  margin-right: 4px; // default is 8
 }
 
-//icon hover
+// icon hover
 .theme--light.v-btn.v-btn--icon:hover::before,
 .theme--light.v-btn.v-btn--text:hover::before {
   opacity: 0.08;
@@ -2356,24 +2154,9 @@ tr {
   color: rgba(0, 0, 0, 0.7);
 }
 
-//outline background
-.v-btn.v-btn--outlined:after {
-  content: '';
-  display: block;
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  background-color: var(--v-primary-base);
-  opacity: 0.05; //.05
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0, 0, 0, 0.05);
-  opacity: 0.5; //reduce opacity for disabled outlined buttons
+  opacity: 0.5; // reduce opacity for disabled outlined buttons
 }
 
 // disabled standard button
@@ -2381,7 +2164,7 @@ tr {
   background-color: rgba(0, 0, 0, 0.05) !important;
 }
 
-//darken option
+// darken option
 .theme--light.v-btn.btn-darken {
   background-color: rgba(0, 0, 0, 0.04) !important;
 }
@@ -2402,10 +2185,6 @@ tr {
     padding-bottom: 18px !important;
   }
 
-  /*Mobile Tables*/
-  // .v-data-table {
-  // 	// margin-top: 15px;
-  // }
   .v-data-table .v-select__selections input {
     font-weight: 300 !important;
   }
@@ -2429,7 +2208,7 @@ tr {
     margin-top: 10px;
   }
 
-  // hide row hover on mobile {}
+  // hide row hover on mobile
   .theme--light.v-data-table
     > .v-data-table__wrapper
     > table
@@ -2441,8 +2220,8 @@ tr {
   }
 }
 
-//TRANSITIONS
-//fade slide
+// TRANSITIONS
+// fade slide
 .fade-up-enter-active,
 .fade-up-leave-active,
 .fade-left-enter-active,
@@ -2454,13 +2233,6 @@ tr {
   transition: all 0.3s ease-out;
 }
 
-// .fade-up-enter-active,
-// .fade-down-enter-active,
-// .fade-left-enter-active,
-// .fade-right-enter-active
-//  {
-// 	transition-delay: 0.14s;
-// }
 .fade-up-enter {
   opacity: 0;
   margin-top: 20px;
@@ -2566,7 +2338,7 @@ tr {
 }
 
 body > .skiptranslate {
-  display: none I !important;
+  display: none !important;
 }
 
 iframe#\:1\.container {

@@ -653,6 +653,7 @@
       border: 2px solid white;
       background-color: white;
       cursor: pointer;
+      border-radius: $border-radius-root;
 
       &:hover {
         z-index: 1;
