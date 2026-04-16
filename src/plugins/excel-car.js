@@ -931,6 +931,48 @@ export class CarExcelGenerator {
     if (field) {
       if (field.inputType == 'SINGLE_SELECT') {
         if (isWriteInContent) {
+          console.log(
+            'FieldName: ',
+            fieldName,
+            'Field Value: ',
+            field.value,
+            'WriteInContent: ',
+            field.writeInContent,
+            'FieldId: ',
+            field.id,
+            'GarmentType: ',
+            garmentType
+          );
+          return field.value.split('->')[1] || field.writeInContent || '';
+        }
+      }
+      console.log(
+        'FieldName: ',
+        fieldName,
+        'Field Value: ',
+        field.value,
+        'WriteInContent: ',
+        field.writeInContent,
+        'FieldId: ',
+        field.id,
+        'GarmentType: ',
+        garmentType
+      );
+      return field.value.split('->')[0] || '';
+    }
+    return '';
+  }
+
+  getStyleValueWithID(fieldId, garmentType, isWriteInContent = false) {
+    const field = this.lockedData?.find(
+      (f) =>
+        f.type == 'DESIGN_OPTION' &&
+        f.id == fieldId &&
+        f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
+    );
+    if (field) {
+      if (field.inputType == 'SINGLE_SELECT') {
+        if (isWriteInContent) {
           return field.value.split('->')[1] || field.writeInContent || '';
         }
       }
@@ -953,6 +995,36 @@ export class CarExcelGenerator {
         (f) =>
           f.type === 'MEASUREMENT' &&
           f.name?.toLowerCase().includes(fieldName.toLowerCase())
+      );
+    }
+    if (field) {
+      console.log(
+        'Measurement: FieldName: ',
+        fieldName,
+        'Field Value: ',
+        field.value,
+        'FieldId: ',
+        field.id,
+        'GarmentType: ',
+        garmentType
+      );
+      return field.value || '';
+    }
+    return '';
+  }
+
+  getMeasurementValueWithID(fieldId, garmentType) {
+    let field = null;
+    if (garmentType) {
+      field = this.lockedData?.find(
+        (f) =>
+          f.type === 'MEASUREMENT' &&
+          f.id == fieldId &&
+          f.parentGarmentType?.name?.toLowerCase() == garmentType.toLowerCase()
+      );
+    } else {
+      field = this.lockedData?.find(
+        (f) => f.type === 'MEASUREMENT' && f.id == fieldId
       );
     }
     if (field) {
@@ -1125,254 +1197,230 @@ export class CarExcelGenerator {
         : null,
       JacketInformation: flags.HasJacket
         ? {
-            TryonSize: this.getStyleValue('1. Try On Size', 'Jacket'),
-            Tuxedo: this.getStyleValue('2. Tuxedo', 'Jacket'),
-            LapelWriteInContent: this.getStyleValue('4. Lapel', 'Jacket', true),
-            Lapel: this.getStyleValue('4. Lapel', 'Jacket'),
-            LapelWidth: this.getStyleValue('5. Lapel Width', 'Jacket', true),
-            Cran: this.getStyleValue('6. Cran', 'Jacket'),
-            StyleWriteInContent: this.getStyleValue('7. Style', 'Jacket', true),
-            Style: this.getStyleValue('7. Style', 'Jacket', false),
-            SleeveStyleWriteInContent: this.getStyleValue(
-              '8. Sleeve Style',
+            TryonSize: this.getStyleValueWithID(5356059, 'Jacket'),
+            Tuxedo: this.getStyleValueWithID(5355935, 'Jacket'),
+            LapelWriteInContent: this.getStyleValueWithID(
+              5355941,
               'Jacket',
               true
             ),
-            SleeveStyle: this.getStyleValue('8. Sleeve Style', 'Jacket', false),
-            VentWriteInContent: this.getStyleValue('9. Vent', 'Jacket', true),
-            Vent: this.getStyleValue('9. Vent', 'Jacket', false),
-            LowerPocketsWriteInContent: this.getStyleValue(
-              '10. Lower Pockets',
+            Lapel: this.getStyleValueWithID(5355941, 'Jacket'),
+            LapelWidth: this.getStyleValueWithID(5355944, 'Jacket', true),
+            Cran: this.getStyleValueWithID(5355947, 'Jacket'),
+            StyleWriteInContent: this.getStyleValueWithID(
+              5355950,
               'Jacket',
               true
             ),
-            LowerPockets: this.getStyleValue(
-              '10. Lower Pockets',
-              'Jacket',
-              false
-            ),
-            Lining: this.getStyleValue('11. Lining', 'Jacket'),
-            LiningWriteInContent: this.getStyleValue(
-              '11. Lining',
+            Style: this.getStyleValueWithID(5355950, 'Jacket', false),
+            SleeveStyleWriteInContent: this.getStyleValueWithID(
+              5355952,
               'Jacket',
               true
             ),
-            ButtonWriteInContent: this.getStyleValue(
-              '12. Button',
+            SleeveStyle: this.getStyleValueWithID(5355952, 'Jacket', false),
+            VentWriteInContent: this.getStyleValueWithID(
+              5355954,
               'Jacket',
               true
             ),
-            Button: this.getStyleValue('12. Button', 'Jacket', false),
-            ButtonHolesWriteInContent: this.getStyleValue(
-              '13. Button Holes',
+            Vent: this.getStyleValueWithID(5355954, 'Jacket', false),
+            LowerPocketsWriteInContent: this.getStyleValueWithID(
+              5355956,
               'Jacket',
               true
             ),
-            ButtonHoles: this.getStyleValue(
-              '13. Button Holes',
+            LowerPockets: this.getStyleValueWithID(5355956, 'Jacket', false),
+            Lining: this.getStyleValueWithID(5355958, 'Jacket'),
+            LiningWriteInContent: this.getStyleValueWithID(
+              5355958,
               'Jacket',
-              false
+              true
             ),
-            Chest: this.getMeasurementValue('14. Chest', 'Jacket'),
-            Stomach: this.getMeasurementValue('15. Stomach', 'Jacket'),
-            Waist: this.getMeasurementValue('16. Waist', 'Jacket'),
-            HalfBack: this.getMeasurementValue('17. Half Back', 'Jacket'),
-            CoatLength: this.getMeasurementValue('18. Coat Length', 'Jacket'),
-            Shoulder: this.getMeasurementValue('19. Shoulder', 'Jacket'),
-            SleeveLengthRight: this.getMeasurementValue(
-              '20. Sleeve Length Right',
+            ButtonWriteInContent: this.getStyleValueWithID(
+              5355960,
+              'Jacket',
+              true
+            ),
+            Button: this.getStyleValueWithID(5355960, 'Jacket', false),
+            ButtonHolesWriteInContent: this.getStyleValueWithID(
+              5355961,
+              'Jacket',
+              true
+            ),
+            ButtonHoles: this.getStyleValueWithID(5355961, 'Jacket', false),
+            Chest: this.getMeasurementValueWithID(5356062, 'Jacket'),
+            Stomach: this.getMeasurementValueWithID(5356064, 'Jacket'),
+            Waist: this.getMeasurementValueWithID(5356066, 'Jacket'),
+            HalfBack: this.getMeasurementValueWithID(5356068, 'Jacket'),
+            CoatLength: this.getMeasurementValueWithID(5356074, 'Jacket'),
+            Shoulder: this.getMeasurementValueWithID(5356070, 'Jacket'),
+            SleeveLengthRight: this.getMeasurementValueWithID(
+              5356076,
               'Jacket'
             ),
-            SleeveLengthLeft: this.getMeasurementValue(
-              '21. Sleeve Length Left',
+            SleeveLengthLeft: this.getMeasurementValueWithID(5356078, 'Jacket'),
+            SleeveBottom: this.getMeasurementValueWithID(5356080, 'Jacket'),
+            Label: this.getStyleValueWithID(5355962, 'Jacket'),
+            Monogram: this.getStyleValueWithID(5355963, 'Jacket'),
+            Closure: this.getMeasurementValueWithID(5356082, 'Jacket'),
+            LiningStyleWriteInContent: this.getStyleValueWithID(
+              5355964,
+              'Jacket',
+              true
+            ),
+            PocketsWriteInContent: this.getStyleValueWithID(
+              5355965,
+              'Jacket',
+              true
+            ),
+            Pockets: this.getStyleValueWithID(5355965, 'Jacket', false),
+            ButtonStance: this.getStyleValueWithID(5355967, 'Jacket', false),
+            NewModelTransitionWriteInContent: this.getStyleValueWithID(
+              5355968,
+              'Jacket',
+              true
+            ),
+            NewModelTransition: this.getStyleValueWithID(
+              5355968,
+              'Jacket',
+              false
+            ),
+            GarmentType: this.getStyleValueWithID(5355968, 'Jacket', false),
+            ShoulderSlopeRight: this.getMeasurementValueWithID(
+              5356053,
               'Jacket'
             ),
-            SleeveBottom: this.getMeasurementValue(
-              '22. Sleeve Bottom',
+            ShoulderSlopeLeft: this.getMeasurementValueWithID(
+              5356051,
               'Jacket'
-            ),
-            Label: this.getStyleValue('23. Label', 'Jacket'),
-            Monogram: this.getStyleValue('24. Monogram', 'Jacket'),
-            Closure: this.getMeasurementValue('25. Closure', 'Jacket'),
-            LiningStyleWriteInContent: this.getStyleValue(
-              '26. Lining Style',
-              'Jacket',
-              true
-            ),
-            PocketsWriteInContent: this.getStyleValue(
-              '27. Chest Pocket',
-              'Jacket',
-              true
-            ),
-            Pockets: this.getStyleValue('27. Chest Pocket', 'Jacket', false),
-            ButtonStance: this.getStyleValue(
-              '28. Button Stance',
-              'Jacket',
-              false
-            ),
-            NewModelTransitionWriteInContent: this.getStyleValue(
-              '29. New Pattern',
-              'Jacket',
-              true
-            ),
-            NewModelTransition: this.getStyleValue(
-              '29. New Pattern',
-              'Jacket',
-              false
-            ),
-            GarmentType: this.getStyleValue(
-              '29. Passagio Nuovo Modelo',
-              'Jacket',
-              false
-            ),
-            ShoulderSlopeRight: this.getMeasurementValue(
-              '30. Shoulder Slope Right',
-              ''
-            ),
-            ShoulderSlopeLeft: this.getMeasurementValue(
-              '31. Shoulder Slope Left',
-              ''
             ),
             JacketStyleNote: this.stripHtml(
-              this.getStyleValue('Jacket Style Notes', 'Jacket', false)
+              this.getStyleValueWithID(5355970, 'Jacket', false)
             ),
             JacketMeasurementNotes: this.stripHtml(
-              this.getMeasurementValue('Jacket Measurements Notes', 'Jacket')
+              this.getMeasurementValueWithID(5356087, 'Jacket')
             ),
           }
         : null,
       TrousersInformation: flags.HasTrousers
         ? {
-            Tuxedo: this.getStyleValue('1. Tuxedo', 'Trousers', false),
-            TrouserModelWriteInContent: this.getStyleValue(
-              '2. Trouser Model',
+            Tuxedo: this.getStyleValueWithID(5356006, 'Trousers', false),
+            TrouserModelWriteInContent: this.getStyleValueWithID(
+              5356009,
               'Trousers',
               true
             ),
-            TrouserModel: this.getStyleValue(
-              '2. Trouser Model',
+            TrouserModel: this.getStyleValueWithID(5356009, 'Trousers', false),
+            Waist: this.getMeasurementValueWithID(5356092, 'Trousers'),
+            Seat: this.getMeasurementValueWithID(5356094, 'Trousers'),
+            SeatFinished: this.getMeasurementValueWithID(5356096, 'Trousers'),
+            Outseam: this.getMeasurementValueWithID(5356098, 'Trousers'),
+            Inseam: this.getMeasurementValueWithID(5356100, 'Trousers'),
+            Bottom: this.getMeasurementValueWithID(5356102, 'Trousers'),
+            Fly: this.getStyleValueWithID(5356011, 'Trousers', false),
+            CuffWriteInContent: this.getStyleValueWithID(
+              5356013,
+              'Trousers',
+              true
+            ),
+            Crotch: this.getMeasurementValueWithID(5356104, 'Trousers'),
+            Rise: this.getMeasurementValueWithID(5356106, 'Trousers'),
+            Knee: this.getMeasurementValueWithID(5356108, 'Trousers'),
+            FrontPocketsWriteInContent: this.getStyleValueWithID(
+              5356017,
+              'Trousers',
+              true
+            ),
+            FrontPockets: this.getStyleValueWithID(5356017, 'Trousers', false),
+            BackRightPocket: this.getStyleValueWithID(
+              5356019,
               'Trousers',
               false
             ),
-            Waist: this.getMeasurementValue('3. Waist', 'Trousers'),
-            Seat: this.getMeasurementValue('4. Seat', 'Trousers'),
-            SeatFinished: this.getMeasurementValue('5. Seat', 'Trousers'),
-            Outseam: this.getMeasurementValue('6. Outseam', 'Trousers'),
-            Inseam: this.getMeasurementValue('7. Inseam', 'Trousers'),
-            Bottom: this.getMeasurementValue('8. Bottom', 'Trousers'),
-            Fly: this.getStyleValue('9. Fly', 'Trousers', false),
-            CuffWriteInContent: this.getStyleValue(
-              '10. Cuff',
-              'Trousers',
-              true
-            ),
-            Crotch: this.getMeasurementValue('11. Crotch', 'Trousers'),
-            Rise: this.getMeasurementValue('12. Rise', 'Trousers'),
-            Knee: this.getMeasurementValue('13. Knee', 'Trousers'),
-            //TODO::
-            FrontPocketsWriteInContent: this.getStyleValue(
-              'Front Pockets',
-              'Trousers',
-              true
-            ),
-            //TODO::
-            FrontPockets: this.getStyleValue(
-              'Front Pockets',
+            BackLeftPocket: this.getStyleValueWithID(
+              5356018,
               'Trousers',
               false
             ),
-            BackRightPocket: this.getStyleValue(
-              '16. Back Right Pocket',
-              'Trousers',
-              false
-            ),
-            BackLeftPocket: this.getStyleValue(
-              '16. Back Left Pocket',
-              'Trousers',
-              false
-            ),
-            LiningWriteInContent: this.getStyleValue(
-              '17. Lining',
+            LiningWriteInContent: this.getStyleValueWithID(
+              5356020,
               'Trousers',
               true
             ),
-            Lining: this.getStyleValue('17. Lining', 'Trousers', false),
-            BeltWriteInContent: this.getStyleValue(
-              '18. Belt',
+            Lining: this.getStyleValueWithID(5356020, 'Trousers', false),
+            BeltWriteInContent: this.getStyleValueWithID(
+              5356021,
               'Trousers',
               true
             ),
-            Belt: this.getStyleValue('18. Belt', 'Trousers', false),
-            FrontClosureWriteInContent: this.getStyleValue(
-              '19. Front Closure',
+            Belt: this.getStyleValueWithID(5356021, 'Trousers', false),
+            FrontClosureWriteInContent: this.getStyleValueWithID(
+              5356022,
               'Trousers',
               true
             ),
-            FrontClosure: this.getStyleValue(
-              '19. Front Closure',
-              'Trousers',
-              false
-            ),
-            WatchPocketWriteInContent: this.getStyleValue(
-              '20. Watch Pocket',
+            FrontClosure: this.getStyleValueWithID(5356022, 'Trousers', false),
+            WatchPocketWriteInContent: this.getStyleValueWithID(
+              5356023,
               'Trousers',
               true
             ),
-            WatchPocket: this.getStyleValue(
-              '20. Watch Pocket',
-              'Trousers',
-              false
-            ),
-            SuspenderButtons: this.getStyleValue(
-              '21. Suspender Buttons',
+            WatchPocket: this.getStyleValueWithID(5356023, 'Trousers', false),
+            SuspenderButtons: this.getStyleValueWithID(
+              5356024,
               'Trousers',
               false
             ),
             PantStyleNotes: this.stripHtml(
-              this.getStyleValue('Pant Style Notes', 'Trousers', false)
+              this.getStyleValueWithID(5356026, 'Trousers', false)
             ),
             PantMeasurementNotes: this.stripHtml(
-              this.getMeasurementValue('Pant Measurement Notes', 'Trousers')
+              this.getMeasurementValueWithID(5356112, 'Trousers')
             ),
           }
         : null,
       Vest: flags.HasVest
         ? {
-            Tuxedo: this.getLockedValue('1. Make As Tux')?.value || '',
-            FrontLength: this.getMeasurementValue('Front Length', 'Vest'),
-            BackLength: this.getMeasurementValue('Back Length', 'Vest'),
-            VestWaist: this.getMeasurementValue('Vest Waist', 'Vest'),
-            ModelWriteInContent: this.getStyleValue('7. Model', 'Vest', true),
-            Model: this.getStyleValue('7. Model', 'Vest', false),
-            VestButtonWriteInContent: this.getStyleValue(
-              'Button',
+            Tuxedo: this.getStyleValueWithID(5355976, 'Vest'),
+            FrontLength: this.getMeasurementValueWithID(5356040, 'Vest'),
+            BackLength: this.getMeasurementValueWithID(5356039, 'Vest'),
+            VestWaist: this.getMeasurementValueWithID(5356042, 'Vest'),
+            ModelWriteInContent: this.getStyleValueWithID(
+              5355984,
               'Vest',
               true
             ),
-            VestButton: this.getStyleValue('Button', 'Vest', false),
-            OpeningTypeWriteInContent: this.getStyleValue(
-              'Opening',
+            Model: this.getStyleValueWithID(5355984, 'Vest', false),
+            VestButtonWriteInContent: this.getStyleValueWithID(
+              5355985,
               'Vest',
               true
             ),
-            OpeningType: this.getStyleValue('Opening', 'Vest', false),
-            UpperPocketsWriteInContent: this.getStyleValue(
-              'Upper Pocket',
+            VestButton: this.getStyleValueWithID(5355985, 'Vest', false),
+            OpeningTypeWriteInContent: this.getStyleValueWithID(
+              5355988,
               'Vest',
               true
             ),
-            UpperPockets: this.getStyleValue('Upper Pocket', 'Vest', false),
-            LowerPocketsWriteInContent: this.getStyleValue(
-              'Lower Pockets',
+            OpeningType: this.getStyleValueWithID(5355988, 'Vest', false),
+            UpperPocketsWriteInContent: this.getStyleValueWithID(
+              5355990,
               'Vest',
               true
             ),
-            LowerPockets: this.getStyleValue('Lower Pockets', 'Vest', false),
+            UpperPockets: this.getStyleValueWithID(5355990, 'Vest', false),
+            LowerPocketsWriteInContent: this.getStyleValueWithID(
+              5355991,
+              'Vest',
+              true
+            ),
+            LowerPockets: this.getStyleValueWithID(5355991, 'Vest', false),
             VestStyleNotes: this.stripHtml(
-              this.getStyleValue('Vest Style Notes', 'Vest', false)
+              this.getStyleValueWithID(5356004, 'Vest', false)
             ),
             VestMeasurementNotes: this.stripHtml(
-              this.getMeasurementValue('Vest Measurement Notes', 'Vest')
+              this.getMeasurementValueWithID(5356090, 'Vest')
             ),
           }
         : null,
