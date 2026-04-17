@@ -1799,6 +1799,7 @@
       :customerName="customerName"
       @done="handleEditMeasurements"
       @beforeExit="saveIndividual"
+      @status-check="handleMeasurementStatusCheck"
       :linearLoading="linearLoading"
       :templates="measurementTemplates"
       :garmentId="garment.id"
@@ -3329,6 +3330,18 @@
       },
       handleEditMeasurements(item, bSave = false) {
         this.editMasterMeasurements(item, bSave);
+      },
+      async handleMeasurementStatusCheck(modalStatus) {
+        if (modalStatus !== this.garment.statusMeasurement) {
+          try {
+            await this.$http.post(
+              `garment/save-measurement/${this.garment.id}`
+            );
+            this.$emit('updateCards');
+          } catch (error) {
+            console.error(error);
+          }
+        }
       },
       async handleReviewAndLock() {
         const vm = this;
