@@ -1348,6 +1348,7 @@
                     storeId: this.storeId,
                     garments: lockGarmentIds,
                     createdBy: this.$auth.user.picture,
+                    submitted: true,
                   });
                 }
                 this.submittingStatus.lockingGarmentData = STATUS.SUCCESS;
