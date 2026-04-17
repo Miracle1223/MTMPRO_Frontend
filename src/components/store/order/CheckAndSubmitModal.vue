@@ -1114,13 +1114,14 @@
         }
       },
       checkSubmitStatus() {
+        const isCompleted = (status) =>
+          status === STATUS.SUCCESS || status === STATUS.NOT_AVAILABLE;
         const isSuccess =
-          this.submittingStatus.lockingGarmentData !== STATUS.FAILURE &&
-          this.submittingStatus.sendingToManufacturerPortal !==
-            STATUS.FAILURE &&
-          this.submittingStatus.compilingAndEmailing !== STATUS.FAILURE &&
-          this.submittingStatus.updatingStatuses !== STATUS.FAILURE &&
-          this.submittingStatus.addingFabrics !== STATUS.FAILURE;
+          isCompleted(this.submittingStatus.lockingGarmentData) &&
+          isCompleted(this.submittingStatus.sendingToManufacturerPortal) &&
+          isCompleted(this.submittingStatus.compilingAndEmailing) &&
+          isCompleted(this.submittingStatus.updatingStatuses) &&
+          isCompleted(this.submittingStatus.addingFabrics);
         this.submittingStatus.checkingSystem = isSuccess
           ? STATUS.SUCCESS
           : STATUS.FAILURE;
@@ -1347,6 +1348,7 @@
                     storeId: this.storeId,
                     garments: lockGarmentIds,
                     createdBy: this.$auth.user.picture,
+                    submitted: true,
                   });
                 }
                 this.submittingStatus.lockingGarmentData = STATUS.SUCCESS;
