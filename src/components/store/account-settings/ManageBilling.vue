@@ -228,7 +228,7 @@
             :disabled="paymentMethodsLoading"
           >
             <v-icon left size="16">mdi-currency-usd</v-icon>
-            Modify Subscription
+            Change Plan
           </v-btn>
         </v-card-actions>
       </v-card>
