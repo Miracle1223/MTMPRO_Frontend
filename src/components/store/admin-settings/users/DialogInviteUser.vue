@@ -89,20 +89,23 @@
                 @change="errors.role = false"
               >
                 <div v-for="(item, i) in accountType" :key="i">
-                  <v-card-text
+                  <div
                     v-if="isFreeTier && item.value === 'admin'"
-                    class="notice-info notice-info-text explainer mb-4 py-3 px-4"
+                    class="free-tier-banner mb-4"
                   >
-                    You are on the free tier, the following permissions are only
-                    available on paid plans.
-                    <a
-                      href="#"
-                      class="underline"
-                      @click.prevent="$router.push('/account?tab=billing')"
+                    <div class="free-tier-banner__title">FREE TIER</div>
+                    <div
+                      class="free-tier-banner__body explainer d-flex align-start"
                     >
-                      Click here to upgrade.
-                    </a>
-                  </v-card-text>
+                      <div>
+                        The following permissions are only available on paid
+                        plans.
+                      </div>
+                      <v-btn small @click="$refs.subscriptionModal.open()">
+                        Upgrade
+                      </v-btn>
+                    </div>
+                  </div>
                   <v-radio
                     :value="item.value"
                     class="permission-label"
@@ -216,6 +219,7 @@
         </v-btn>
         <v-btn text @click="cancel()">Cancel</v-btn>
       </v-card-actions>
+      <subscription-modal ref="subscriptionModal" />
     </v-card>
   </v-dialog>
 </template>
@@ -224,8 +228,10 @@
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   import { isBusinessEmail } from '@/utils/emailValidation';
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
 
   export default {
+    components: { SubscriptionModal },
     props: {
       activator: String,
       existingEmailAddresses: {
@@ -405,6 +411,39 @@
     align-items: flex-start;
     .v-input--selection-controls__input {
       margin-top: 1px;
+    }
+  }
+
+  .free-tier-banner {
+    border-radius: $border-radius-root;
+    background: linear-gradient(135deg, #2d1b5e 0%, #4a2080 50%, #6b3fa0 100%);
+    padding: 10px 14px 12px;
+    margin-left: 4px;
+
+    &__title {
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    &__body {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    &__link {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: underline;
+      margin-left: 4px;
+
+      &:hover {
+        color: rgba(255, 255, 255, 0.8);
+      }
     }
   }
 </style>
