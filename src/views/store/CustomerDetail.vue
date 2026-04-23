@@ -570,7 +570,7 @@
         garments: [],
         alterationTickets: [],
         locations: [],
-        loadingCustomer: false,
+        initializingTags: false,
         originStoreLocationId: null,
         tagsActive: false,
       };
@@ -727,7 +727,6 @@
       async getCustomer() {
         const vm = this;
         vm.loadingCOLT = true;
-        vm.loadingCustomer = true;
         const resp = await vm.fetchCustomer({ customerId: vm.id });
         if (vm.customer.originStoreLocation) {
           vm.originStoreLocationId = vm.customer.originStoreLocation.id;
@@ -735,9 +734,6 @@
           vm.originStoreLocationId = null;
         }
         vm.updateTags();
-        setTimeout(() => {
-          vm.loadingCustomer = false;
-        }, 300);
         if (resp.status >= 200 && resp.status < 400) {
           vm.setCMLT();
           vm.loadingCOLT = false;
@@ -753,6 +749,7 @@
         }
       },
       updateTags() {
+        this.initializingTags = true;
         const data = [];
         this.ongoingCustomer.tags.forEach((tag) => {
           let obj = this.tags.find((t) => t.id == tag.tagId);
@@ -760,8 +757,10 @@
             data.push(obj);
           }
         });
-
         this.selectedTags = data;
+        this.$nextTick(() => {
+          this.initializingTags = false;
+        });
       },
       async getCustomerOrder() {
         const vm = this;
@@ -984,11 +983,14 @@
             'Content-Type': 'application/json',
           },
           ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        }).then((res) => {
+          if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+          return res;
         });
       },
       async onTagAdded(item) {
         this.tagsActive = false;
-        if (this.loadingCustomer) return;
+        if (this.initializingTags) return;
         try {
           if (item.id) {
             await this.addExistingTagToCustomer(item.id);
