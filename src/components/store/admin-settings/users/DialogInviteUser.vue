@@ -101,10 +101,7 @@
                         The following permissions are only available on paid
                         plans.
                       </div>
-                      <v-btn
-                        small
-                        @click="$router.push('/account?tab=billing')"
-                      >
+                      <v-btn small @click="$refs.subscriptionModal.open()">
                         Upgrade
                       </v-btn>
                     </div>
@@ -222,6 +219,7 @@
         </v-btn>
         <v-btn text @click="cancel()">Cancel</v-btn>
       </v-card-actions>
+      <subscription-modal ref="subscriptionModal" />
     </v-card>
   </v-dialog>
 </template>
@@ -230,8 +228,10 @@
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   import { isBusinessEmail } from '@/utils/emailValidation';
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
 
   export default {
+    components: { SubscriptionModal },
     props: {
       activator: String,
       existingEmailAddresses: {
