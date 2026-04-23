@@ -516,7 +516,7 @@
             :loading="subscribing !== null"
             :disabled="previewLoading"
           >
-            Confirm Upgrade
+            Confirm Subscription
           </v-btn>
         </v-card-actions>
       </v-card>
