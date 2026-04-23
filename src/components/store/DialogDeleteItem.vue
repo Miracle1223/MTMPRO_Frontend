@@ -7,14 +7,16 @@
           {{ fieldName }}
         </v-card-text>
       </v-card-text>
-      <v-card-text v-if="fieldName" class="mt-n4">
+      <v-card-text v-if="fieldName && connectedDataCount > 0" class="mt-n4">
         <v-card-text
           class="notice-error error--text text--darken-1 d-flex flex-row align-start pr-2 pl-5"
         >
           <v-icon color="error" class="mr-3 mt-1">mdi-alert</v-icon>
           <div>
             This action will permanently delete customer data for
-            <span class="font-weight-bold">12 saved values</span>
+            <span class="font-weight-bold">
+              {{ connectedDataCount }} saved values
+            </span>
             that are associated with this field. Proceed with caution.
           </div>
         </v-card-text>
@@ -75,13 +77,15 @@
       return {
         isOpen: false,
         fieldName: '',
+        connectedDataCount: 0,
         errorText: '',
       };
     },
     methods: {
-      open(fieldName) {
+      open(fieldName, connectedDataCount = 0) {
         this.isOpen = true;
         this.fieldName = fieldName;
+        this.connectedDataCount = connectedDataCount;
       },
       setError(errorText) {
         this.errorText = errorText;
@@ -89,6 +93,7 @@
       cancel() {
         this.isOpen = false;
         this.errorText = '';
+        this.connectedDataCount = 0;
       },
       removeItem() {
         this.errorText = '';

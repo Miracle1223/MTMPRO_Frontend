@@ -165,7 +165,13 @@
       <v-btn v-else class="mr-2 preview-btn" small @click="previewField(field)">
         <v-icon size="14">mdi-eye</v-icon>
       </v-btn>
-      <v-btn icon small @click="openDeleteDialog" color="error">
+      <v-btn
+        icon
+        small
+        @click="openDeleteDialog"
+        color="error"
+        :loading="loadingUsageCount"
+      >
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
     </v-list-item-icon>
@@ -178,7 +184,13 @@
       <v-btn icon small @click="editField(field)">
         <v-icon size="14">mdi-pencil</v-icon>
       </v-btn>
-      <v-btn icon small @click="openDeleteDialog" color="error">
+      <v-btn
+        icon
+        small
+        @click="openDeleteDialog"
+        color="error"
+        :loading="loadingUsageCount"
+      >
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
     </v-list-item-icon>
@@ -220,6 +232,10 @@
       fields: {
         type: Array,
         default: () => [],
+      },
+      loadingUsageCount: {
+        type: Boolean,
+        default: false,
       },
     },
     data() {
