@@ -972,48 +972,60 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      // Wraps fetch with auth headers + keepalive:true so the request survives
+      // page refreshes and tab closes (unlike XHR/axios which are cancelled on unload).
+      keepaliveFetch(path, { body, ...options } = {}) {
+        return fetch(`${process.env.VUE_APP_BASE_API_URL}/${path}`, {
+          ...options,
+          keepalive: true,
+          headers: {
+            Authorization: `Bearer ${this.$auth.accessToken}`,
+            'X-Device-ID': localStorage.getItem('deviceId') || '',
+            'Content-Type': 'application/json',
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        });
+      },
       async onTagAdded(item) {
         this.tagsActive = false;
         if (this.loadingCustomer) return;
         try {
-          // Handle existing tag
           if (item.id) {
             await this.addExistingTagToCustomer(item.id);
-          }
-          // Handle new tag creation and addition
-          else {
+          } else {
             const newTagId = await this.createNewTagAndAddToCustomer(item);
             if (!newTagId) {
               this.notify('Cannot add group', 'error');
               return;
             }
-            item.id = newTagId; // Update item with new tag ID after successful creation and addition
+            item.id = newTagId;
             await this.fetchStoreTags();
           }
           this.notify('Customer added to group', 'success');
         } catch (error) {
-          this.notify(`${error.response.statusText}`, 'error');
+          this.notify(error.message || 'Could not add group', 'error');
         }
       },
 
       async addExistingTagToCustomer(tagId) {
-        await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
-          tagId,
+        await this.keepaliveFetch(`customers/tag/${this.ongoingCustomer.id}`, {
+          method: 'POST',
+          body: { tagId },
         });
       },
 
       async createNewTagAndAddToCustomer(item) {
-        const resp = await this.$http.post(
-          `/stores/tags/${this.storeId}`,
-          item
-        );
-        if (resp.data == 'failed') {
-          return null; // Indicate failure to create new tag
-        }
-        await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
-          tagId: resp.data.id,
+        const resp = await this.keepaliveFetch(`stores/tags/${this.storeId}`, {
+          method: 'POST',
+          body: item,
         });
-        return resp.data.id; // Return new tag ID on success
+        const data = await resp.json();
+        if (data === 'failed') return null;
+        await this.keepaliveFetch(`customers/tag/${this.ongoingCustomer.id}`, {
+          method: 'POST',
+          body: { tagId: data.id },
+        });
+        return data.id;
       },
       notify(message, color) {
         this.$root.openSnackbar({ message, color });
