@@ -206,6 +206,14 @@
                       </div>
                     </template>
 
+                    <!-- Active-customer tier add-on indicator -->
+                    <div
+                      v-if="activeCustomerTier && !isFreemiumPlan(plan)"
+                      class="feature-item-simple explainer"
+                    >
+                      {{ activeCustomerTier.label }}
+                    </div>
+
                     <v-divider class="my-4"></v-divider>
 
                     <div
@@ -751,6 +759,23 @@
       // Check if there are any validation errors
       hasValidationErrors() {
         return !!this.validationErrorMessage;
+      },
+
+      // Returns null when ≤1000 customers (no charges applies).
+      // For every 1000 customers above 1000, $50 is added.
+      // e.g. 1001-2000 → $50, 2001-3000 → $100, 3001-4000 → $150, etc.
+      activeCustomerTier() {
+        const count = this.usageSummary?.activeCustomers || 0;
+        if (count <= 1000) return null;
+
+        const tier = Math.ceil((count - 1000) / 1000);
+        const thresholdLabel = tier * 1000 + '+';
+        const amount = tier * 50;
+
+        return {
+          label: `Includes ${thresholdLabel} active customers at $${amount}/mo`,
+          amount,
+        };
       },
     },
     watch: {
@@ -1324,6 +1349,12 @@
             );
             total += parseInt(fabricAddonPrice);
           }
+        }
+
+        // Add active-customer tier add-on for non-freemium plans so the
+        // displayed price reflects the upcoming charge.
+        if (!this.isFreemiumPlan(plan) && this.activeCustomerTier) {
+          total += this.activeCustomerTier.amount;
         }
 
         return total;

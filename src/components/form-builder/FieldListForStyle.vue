@@ -202,6 +202,7 @@
                   :fields="fields"
                   :isSelectFieldActive="isSelectMultipleFieldsActive"
                   :allSelectedCheckedFields="multipleSelectedFields"
+                  :loadingUsageCount="loadingUsageCountFieldId === field.id"
                   @update-selected-item="multipleSelectedFields = $event"
                   @edit-field="editField"
                   @copy-field="copyField"
@@ -373,6 +374,9 @@
                             :fields="fields"
                             :isSelectFieldActive="isSelectMultipleFieldsActive"
                             :allSelectedCheckedFields="multipleSelectedFields"
+                            :loadingUsageCount="
+                              loadingUsageCountFieldId === subField.id
+                            "
                             @update-selected-item="
                               multipleSelectedFields = $event
                             "
@@ -551,6 +555,7 @@
         addFieldAfter: null,
         addFieldAfterInSection: null,
         hoverTopField: false,
+        loadingUsageCountFieldId: null,
         isSelectMultipleFieldsActive: false,
         multipleSelectedFields: [],
         sectionsCollapseIndex: {},
@@ -789,11 +794,17 @@
         this.addFieldAfter = null;
         this.multipleSelectedFields = [];
       },
-      openDeleteDialog(field) {
-        // Set the field to be removed
+      async openDeleteDialog(field) {
         this.fieldToBeRemoved = field;
-        // Open the delete modal and pass the field name to show in the dialog
-        this.$refs.removeModal.open(field.name);
+        this.loadingUsageCountFieldId = field.id;
+        try {
+          const res = await this.$http.get(`/field/${field.id}/usage-count`);
+          this.$refs.removeModal.open(field.name, res.data.count);
+        } catch {
+          this.$refs.removeModal.open(field.name, 0);
+        } finally {
+          this.loadingUsageCountFieldId = null;
+        }
       },
       removeField() {
         const field = this.fieldToBeRemoved;

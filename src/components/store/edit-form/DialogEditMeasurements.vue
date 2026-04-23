@@ -1702,11 +1702,16 @@
         });
 
         return fields.filter((cf) => {
-          return (
+          const hasVisibleFields =
             cf.form.filter((cfsubitem) => {
               return cfsubitem.toShow;
-            }).length > 0
-          );
+            }).length > 0;
+
+          // Keep the garment visible if it has measurement sections
+          // This allows users to switch sections even if current section is empty
+          const hasMeasurementSections = this.hasMeasurementSections(cf);
+
+          return hasVisibleFields || hasMeasurementSections;
         });
       },
       hasHeightWeightField() {
