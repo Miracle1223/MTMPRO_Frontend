@@ -660,12 +660,7 @@
                         <v-btn
                           icon
                           small
-                          @click.stop="
-                            cfsubitem.isReadonlyField =
-                              !cfsubitem.isReadonlyField;
-                            cfsubitem.isReadonlyField &&
-                              setCurrentComponent(cfsubitem.tid, true);
-                          "
+                          @click.stop="toggleFieldLock(cfsubitem)"
                         >
                           <v-icon
                             v-if="cfsubitem.isReadonlyField"
@@ -1705,7 +1700,7 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
 
           // top bookends come from the first garment’s childFields
-          let filteredBT = [...garmentTypeData[0].childFields].filter(
+          let filteredBT = [...(garmentTypeData[0].childFields || [])].filter(
             hideWrapAndDraft
           );
 
@@ -1761,7 +1756,9 @@
           // design options grouped per garment
           const filteredCf = [];
           garmentTypeData.forEach((gt) => {
-            let val = gt.childFields.filter((f) => f.type === 'DESIGN_OPTION');
+            let val = (gt.childFields || []).filter(
+              (f) => f.type === 'DESIGN_OPTION'
+            );
 
             if (vm.searchFields) {
               const q = vm.searchFields.toLowerCase();
@@ -1901,7 +1898,7 @@
           applyTemplateToGroupedOptions(filteredCf);
 
           // bottom bookends from first garment’s childFields
-          let filteredBB = garmentTypeData[0].childFields.filter(
+          let filteredBB = (garmentTypeData[0].childFields || []).filter(
             (el) => el.type === 'BOOKEND_DESIGN_BOTTOM'
           );
 
@@ -2084,14 +2081,7 @@
         }
         return true;
       },
-      setCurrentComponent(index, fromReadonly = false) {
-        if (fromReadonly) {
-          if (this.item !== index) {
-            this.item = index;
-            return;
-          }
-        }
-
+      setCurrentComponent(index) {
         // pick the field by tid
         for (const group of this.childFields) {
           const f = group.form.find((el) => el.tid === index);
@@ -2243,6 +2233,34 @@
         if (this.item === val.tid) return; // no-op if already selected
         this.item = val.tid; // watcher will handle the rest
       },
+      toggleFieldLock(field) {
+        const activeField = this.selectedChildElement;
+        const isLockingActiveField =
+          activeField != null &&
+          (activeField === field || activeField.id === field.id);
+
+        field.isReadonlyField = !field.isReadonlyField;
+        const justLocked = field.isReadonlyField;
+
+        this.$nextTick(() => {
+          if (justLocked && isLockingActiveField) {
+            if (this.hasItem(this.item)) {
+              this.setCurrentComponent(this.item);
+            } else {
+              this.previousItem();
+            }
+          } else {
+            const newTid = this.findTidByField(activeField);
+            if (newTid !== null) {
+              if (newTid !== this.item) {
+                this.item = newTid;
+              } else {
+                this.setCurrentComponent(this.item);
+              }
+            }
+          }
+        });
+      },
       nextItem() {
         if (
           this.isComponent === 'EditDesignSelectNumericAllowance' &&
@@ -2265,6 +2283,16 @@
         return this.childFields.some((element) => {
           return element.form.some((el) => el.toShow && el.tid === index);
         });
+      },
+      findTidByField(field) {
+        if (!field) return null;
+        for (const group of this.childFields) {
+          const found = group.form.find(
+            (el) => el === field || el.id === field.id
+          );
+          if (found && found.tid !== -1) return found.tid;
+        }
+        return null;
       },
       previousItem() {
         if (
@@ -2910,7 +2938,7 @@
         ) {
           for (const iterator of vm.fields.compositeGarmentType
             .garmentTypeData) {
-            for (const element of iterator.childFields) {
+            for (const element of iterator.childFields || []) {
               const typeOF = typeof element.selected;
               if (
                 typeOF !== 'number' &&
@@ -3538,21 +3566,22 @@
               vm.fields.compositeGarmentType &&
               vm.fields.compositeGarmentType.garmentTypeData
             ) {
-              vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
-                (field) => {
-                  if (field.name === 'source') {
-                    if (first.isStockFabric) {
-                      field.selected = first.id + '#stock';
-                    } else {
-                      field.selected = first.id;
-                    }
-                    field.selected_name = first.name;
-                    return true;
+              (
+                vm.fields.compositeGarmentType.garmentTypeData[0].childFields ||
+                []
+              ).some((field) => {
+                if (field.name === 'source') {
+                  if (first.isStockFabric) {
+                    field.selected = first.id + '#stock';
+                  } else {
+                    field.selected = first.id;
                   }
-
-                  return false;
+                  field.selected_name = first.name;
+                  return true;
                 }
-              );
+
+                return false;
+              });
             }
           }
 

@@ -3173,6 +3173,7 @@
             ) {
               for (const iterator of data.compositeGarmentType
                 .garmentTypeData) {
+                if (!iterator.childFields) continue;
                 iterator.childFields.map((mapel) => {
                   gtfs.forEach((gtfsel) => {
                     if (gtfsel.fieldId === mapel.id) {
@@ -3195,7 +3196,7 @@
                           });
                         }
                         let selectedArray = [];
-                        mapel.options.forEach((optionsel, i) => {
+                        (mapel.options || []).forEach((optionsel, i) => {
                           const valFound = filteredArr.find(
                             (str) => str === optionsel.value
                           );
@@ -3207,12 +3208,12 @@
                         parseWriteInContentForMultiSelect(mapel, gtfsel);
                       } else if (mapel.inputType === 'SINGLE_SELECT') {
                         mapel.options = this.expandTrimmingLibraries(
-                          mapel.options,
+                          mapel.options || [],
                           this.trimmingLibraries
                         );
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
-                        mapel.options.forEach((optionsel, i) => {
+                        (mapel.options || []).forEach((optionsel, i) => {
                           const valFound = gtfselArray.find(
                             (str) => str === optionsel.value
                           );
@@ -3223,15 +3224,18 @@
                         mapel['selected'] = selectedArray[0];
                         mapel['writeInContent'] = gtfsel.writeInContent;
                         if (selectedArray.length > 0) {
-                          const selectedOption = mapel.options.find(
+                          const selectedOption = (mapel.options || []).find(
                             (option) => option.id == selectedArray[0]
                           );
-                          selectedOption.writeInContent = gtfsel.writeInContent;
+                          if (selectedOption) {
+                            selectedOption.writeInContent =
+                              gtfsel.writeInContent;
+                          }
                         }
                       } else if (mapel.inputType === 'TRIMMING_LIBRARY') {
                         const gtfselArray = gtfsel.value.split('->');
                         let selectedArray = [];
-                        mapel.libraryOptions.forEach((optionsel, i) => {
+                        (mapel.libraryOptions || []).forEach((optionsel, i) => {
                           const valFound = gtfselArray.find(
                             (str) => Number(str) === optionsel.id
                           );
@@ -3242,10 +3246,13 @@
                         mapel['selected'] = selectedArray[0];
                         mapel['writeInContent'] = gtfsel.writeInContent;
                         if (selectedArray.length > 0) {
-                          const selectedOption = mapel.libraryOptions.find(
-                            (option) => option.id == selectedArray[0]
-                          );
-                          selectedOption.writeInContent = gtfsel.writeInContent;
+                          const selectedOption = (
+                            mapel.libraryOptions || []
+                          ).find((option) => option.id == selectedArray[0]);
+                          if (selectedOption) {
+                            selectedOption.writeInContent =
+                              gtfsel.writeInContent;
+                          }
                         }
                       } else {
                         mapel['selected'] = gtfsel.value;
@@ -3264,7 +3271,7 @@
           const allChildFields = [
             ...(data.garmentType?.childFields || []),
             ...(data.compositeGarmentType?.garmentTypeData?.flatMap(
-              (gt) => gt.childFields
+              (gt) => gt.childFields || []
             ) || []),
           ];
           allChildFields.forEach((mapel) => {
@@ -4036,7 +4043,7 @@
             let cfArray = [];
             garmentTypeData.forEach((element) => {
               var obj = {};
-              obj['form'] = element.childFields
+              obj['form'] = (element.childFields || [])
                 .filter((el) => el.type === 'MEASUREMENT')
                 .map((ele) => {
                   let item = null;
