@@ -183,6 +183,15 @@
                     </span>
                   </div>
 
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="apiError"
+                      class="notice-error error--text text--darken-1 explainer mt-4 py-3 px-4"
+                    >
+                      {{ apiError }}
+                    </v-card-text>
+                  </v-expand-transition>
+
                   <div class="mt-6">
                     <v-btn
                       color="primary"
@@ -205,39 +214,61 @@
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <v-text-field label="Business Name" outlined></v-text-field>
-                <v-text-field label="Business Address" outlined></v-text-field>
                 <v-text-field
+                  v-model="business.name"
+                  label="Business Name"
+                  outlined
+                  hide-details
+                  :error="businessErrors.name"
+                  @input="businessErrors.name = false"
+                ></v-text-field>
+                <v-text-field
+                  v-model="business.address"
+                  label="Business Address"
+                  outlined
+                  hide-details
+                  class="mt-6"
+                  :error="businessErrors.address"
+                  @input="businessErrors.address = false"
+                ></v-text-field>
+                <v-text-field
+                  v-model="business.website"
                   label="Website"
                   outlined
+                  hide-details
                   prefix="https://"
+                  class="mt-6"
+                  :error="businessErrors.website"
+                  @input="businessErrors.website = false"
                 ></v-text-field>
+
+                <v-expand-transition>
+                  <v-card-text
+                    v-if="businessError"
+                    class="notice-error error--text text--darken-1 explainer mt-4 py-3 px-4"
+                  >
+                    {{ businessError }}
+                  </v-card-text>
+                </v-expand-transition>
+
                 <v-card-text
-                  class="notice-info notice-info-text explainer mb-8 py-3 px-4"
+                  class="notice-info notice-info-text explainer mt-6 mb-4 py-3 px-4"
                 >
                   MTM and Bespoke Retail businesses only. Please sign up with a
                   work email or company account. Personal or non-business
                   domains may be subject to account restrictions.
                 </v-card-text>
 
-                <div class="pb-1">
-                  <v-switch
-                    label="Email Notifications"
+                <div class="d-flex mt-4">
+                  <v-btn text class="mr-2" @click="panel = 0">Previous</v-btn>
+                  <v-btn
                     color="primary"
-                    dense
-                  ></v-switch>
-                  <v-switch
-                    label="Desktop Alerts"
-                    color="primary"
-                    dense
-                  ></v-switch>
-
-                  <div class="d-flex mt-4">
-                    <v-btn text class="mr-2" @click="panel = 0">Previous</v-btn>
-                    <v-btn color="primary" depressed @click="panel = 2">
-                      Continue
-                    </v-btn>
-                  </div>
+                    depressed
+                    :loading="isSavingBusiness"
+                    @click="validateAndSaveBusinessDetails"
+                  >
+                    Continue
+                  </v-btn>
                 </div>
               </v-expansion-panel-content>
             </v-expansion-panel>
@@ -400,6 +431,20 @@
         isSendingCode: false,
         showFreeEmailBanner: false,
         isGoogleLoading: false,
+        apiError: '',
+
+        business: {
+          name: '',
+          address: '',
+          website: '',
+        },
+        businessErrors: {
+          name: false,
+          address: false,
+          website: false,
+        },
+        businessError: '',
+        isSavingBusiness: false,
       };
     },
     watch: {
@@ -436,6 +481,7 @@
     methods: {
       signInWithGoogle() {
         this.showFreeEmailBanner = false;
+        this.apiError = '';
         this.isGoogleLoading = true;
 
         this.$auth.auth0Client.popup.authorize(
@@ -449,10 +495,7 @@
             this.isGoogleLoading = false;
             if (err) {
               if (err.error !== 'access_denied') {
-                this.$store.commit('snackbar/showMessage', {
-                  content: 'Google sign-in failed. Please try again.',
-                  color: 'error',
-                });
+                this.apiError = 'Google sign-in failed. Please try again.';
               }
               return;
             }
@@ -519,6 +562,7 @@
           password: false,
         };
         this.domainError = false;
+        this.apiError = '';
 
         if (!this.form.firstName.trim()) {
           this.errors.firstName = true;
@@ -553,6 +597,7 @@
 
       async sendVerificationCode() {
         this.isSendingCode = true;
+        this.apiError = '';
         try {
           await this.$http.post('/stores/user/self-register/initiate', {
             firstName: this.form.firstName,
@@ -562,13 +607,9 @@
           this.showOtpModal = true;
           this.startResendTimer();
         } catch (err) {
-          const msg =
+          this.apiError =
             err.response?.data?.message ||
             'Failed to send verification code. Please try again.';
-          this.$store.commit('snackbar/showMessage', {
-            content: msg,
-            color: 'error',
-          });
         } finally {
           this.isSendingCode = false;
         }
@@ -642,6 +683,57 @@
           this.otpError =
             err.response?.data?.message ||
             'Failed to resend code. Please try again.';
+        }
+      },
+
+      async validateAndSaveBusinessDetails() {
+        this.businessError = '';
+        this.businessErrors = { name: false, address: false, website: false };
+
+        let isValid = true;
+        if (!this.business.name.trim()) {
+          this.businessErrors.name = true;
+          isValid = false;
+        }
+        if (!this.business.address.trim()) {
+          this.businessErrors.address = true;
+          isValid = false;
+        }
+        if (!isValid) return;
+
+        this.isSavingBusiness = true;
+
+        try {
+          if (this.business.website.trim()) {
+            const { data } = await this.$http.post(
+              '/stores/user/self-register/validate-website',
+              { url: this.business.website.trim() }
+            );
+            if (!data.valid) {
+              this.businessError = data.reason;
+              this.businessErrors.website = true;
+              this.isSavingBusiness = false;
+              return;
+            }
+          }
+
+          await this.$http.post(
+            '/stores/user/self-register/save-business-details',
+            {
+              token: this.verificationToken,
+              businessName: this.business.name.trim(),
+              businessAddress: this.business.address.trim(),
+              website: this.business.website.trim() || '',
+            }
+          );
+
+          this.panel = 2;
+        } catch (err) {
+          this.businessError =
+            err.response?.data?.message ||
+            'Failed to save business details. Please try again.';
+        } finally {
+          this.isSavingBusiness = false;
         }
       },
     },
