@@ -1658,7 +1658,7 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
 
           // top bookends come from the first garment’s childFields
-          let filteredBT = [...garmentTypeData[0].childFields].filter(
+          let filteredBT = [...(garmentTypeData[0].childFields || [])].filter(
             hideWrapAndDraft
           );
 
@@ -1714,7 +1714,9 @@
           // design options grouped per garment
           const filteredCf = [];
           garmentTypeData.forEach((gt) => {
-            let val = gt.childFields.filter((f) => f.type === 'DESIGN_OPTION');
+            let val = (gt.childFields || []).filter(
+              (f) => f.type === 'DESIGN_OPTION'
+            );
 
             if (vm.searchFields) {
               const q = vm.searchFields.toLowerCase();
@@ -1854,7 +1856,7 @@
           applyTemplateToGroupedOptions(filteredCf);
 
           // bottom bookends from first garment’s childFields
-          let filteredBB = garmentTypeData[0].childFields.filter(
+          let filteredBB = (garmentTypeData[0].childFields || []).filter(
             (el) => el.type === 'BOOKEND_DESIGN_BOTTOM'
           );
 
@@ -2863,7 +2865,7 @@
         ) {
           for (const iterator of vm.fields.compositeGarmentType
             .garmentTypeData) {
-            for (const element of iterator.childFields) {
+            for (const element of iterator.childFields || []) {
               const typeOF = typeof element.selected;
               if (
                 typeOF !== 'number' &&
@@ -3491,21 +3493,22 @@
               vm.fields.compositeGarmentType &&
               vm.fields.compositeGarmentType.garmentTypeData
             ) {
-              vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
-                (field) => {
-                  if (field.name === 'source') {
-                    if (first.isStockFabric) {
-                      field.selected = first.id + '#stock';
-                    } else {
-                      field.selected = first.id;
-                    }
-                    field.selected_name = first.name;
-                    return true;
+              (
+                vm.fields.compositeGarmentType.garmentTypeData[0].childFields ||
+                []
+              ).some((field) => {
+                if (field.name === 'source') {
+                  if (first.isStockFabric) {
+                    field.selected = first.id + '#stock';
+                  } else {
+                    field.selected = first.id;
                   }
-
-                  return false;
+                  field.selected_name = first.name;
+                  return true;
                 }
-              );
+
+                return false;
+              });
             }
           }
 
