@@ -642,12 +642,7 @@
                         <v-btn
                           icon
                           small
-                          @click.stop="
-                            cfsubitem.isReadonlyField =
-                              !cfsubitem.isReadonlyField;
-                            cfsubitem.isReadonlyField &&
-                              setCurrentComponent(cfsubitem.tid, true);
-                          "
+                          @click.stop="toggleFieldLock(cfsubitem)"
                         >
                           <v-icon
                             v-if="cfsubitem.isReadonlyField"
@@ -2037,14 +2032,7 @@
         }
         return true;
       },
-      setCurrentComponent(index, fromReadonly = false) {
-        if (fromReadonly) {
-          if (this.item !== index) {
-            this.item = index;
-            return;
-          }
-        }
-
+      setCurrentComponent(index) {
         // pick the field by tid
         for (const group of this.childFields) {
           const f = group.form.find((el) => el.tid === index);
@@ -2196,6 +2184,34 @@
         if (this.item === val.tid) return; // no-op if already selected
         this.item = val.tid; // watcher will handle the rest
       },
+      toggleFieldLock(field) {
+        const activeField = this.selectedChildElement;
+        const isLockingActiveField =
+          activeField != null &&
+          (activeField === field || activeField.id === field.id);
+
+        field.isReadonlyField = !field.isReadonlyField;
+        const justLocked = field.isReadonlyField;
+
+        this.$nextTick(() => {
+          if (justLocked && isLockingActiveField) {
+            if (this.hasItem(this.item)) {
+              this.setCurrentComponent(this.item);
+            } else {
+              this.previousItem();
+            }
+          } else {
+            const newTid = this.findTidByField(activeField);
+            if (newTid !== null) {
+              if (newTid !== this.item) {
+                this.item = newTid;
+              } else {
+                this.setCurrentComponent(this.item);
+              }
+            }
+          }
+        });
+      },
       nextItem() {
         if (
           this.isComponent === 'EditDesignSelectNumericAllowance' &&
@@ -2218,6 +2234,16 @@
         return this.childFields.some((element) => {
           return element.form.some((el) => el.toShow && el.tid === index);
         });
+      },
+      findTidByField(field) {
+        if (!field) return null;
+        for (const group of this.childFields) {
+          const found = group.form.find(
+            (el) => el === field || el.id === field.id
+          );
+          if (found && found.tid !== -1) return found.tid;
+        }
+        return null;
       },
       previousItem() {
         if (
