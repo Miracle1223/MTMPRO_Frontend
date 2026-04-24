@@ -21,6 +21,7 @@
             flat
             hide-details
             autofocus
+            @click:clear="onClear"
           >
             <template v-slot:append>
               <v-icon color="success" @click="toggleEditInput" size="17">
@@ -96,6 +97,11 @@
       },
     },
     methods: {
+      // Called when the clearable X is clicked — wipes both display and picker values
+      onClear() {
+        this.dateValue = null;
+        this.defaultFormatDate = '';
+      },
       // Called by v-date-picker @input — replaces the defaultFormatDate watcher
       onDatePicked(isoDate) {
         this.dateValue = this.toDisplayFormat(isoDate);
@@ -188,13 +194,19 @@
           // Compare using ISO so format differences don't cause false "changed" detection
           const originalIso = this.formatDate1(this.item[this.keyName]);
           if (originalIso !== this.defaultFormatDate) {
-            // Update local display in the store's own format — not always US
-            this.item[this.keyName] = this.toDisplayFormat(
-              this.defaultFormatDate
-            );
-            // Backend receives MM/DD/YYYY derived from ISO defaultFormatDate
-            const [yyyy, mm, dd] = (this.defaultFormatDate || '--').split('-');
-            this.$emit('updated', this.item, `${mm}/${dd}/${yyyy}`);
+            if (!this.defaultFormatDate) {
+              // Cleared — wipe the field and emit empty
+              this.item[this.keyName] = null;
+              this.$emit('updated', this.item, null);
+            } else {
+              // Update local display in the store's own format — not always US
+              this.item[this.keyName] = this.toDisplayFormat(
+                this.defaultFormatDate
+              );
+              // Backend receives MM/DD/YYYY derived from ISO defaultFormatDate
+              const [yyyy, mm, dd] = this.defaultFormatDate.split('-');
+              this.$emit('updated', this.item, `${mm}/${dd}/${yyyy}`);
+            }
           }
         } else {
           // Entering edit mode — init picker value and display value in one step

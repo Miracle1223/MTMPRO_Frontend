@@ -118,11 +118,11 @@
                             </v-icon>
                           </template>
                           <span>
-                            Shows the Active/Total customers. Active customers
-                            are those who have any measurements or at least 1
-                            garment on the system. 1000 active customers are
-                            included free, then $50 per additional 1,000 is
-                            billed automatically.
+                            Shows active/total customers. Active customers are
+                            customers with saved measurements or at least one
+                            garment in their profile. Your plan includes 1,000
+                            active customers at no charge. Additional active
+                            customers are billed at $50/month per 1,000.
                           </span>
                         </v-tooltip>
                       </div>

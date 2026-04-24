@@ -22,282 +22,360 @@
         </v-card-text>
       </div>
       <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
-        <v-row v-if="!subscriptionPlansLoading" justify="center">
-          <v-col cols="12" sm="5" md="4">
-            <div class="slider-container">
-              <v-card-title class="justify-center">Users</v-card-title>
-              <div class="slider-value">
-                {{ selectedUsers }}
-                <span v-if="selectedUsers === 11">+</span>
-              </div>
-              <v-slider
-                v-if="!isCurrentPlanConcierge"
-                v-model="selectedUsers"
-                :min="1"
-                :max="11"
-                :step="1"
-                color="primary"
-                track-color="grey lighten-2"
-                hide-details
-                @input="handleSliderChange"
-              ></v-slider>
-            </div>
-          </v-col>
-          <v-col cols="12" sm="5" md="4">
-            <div class="slider-container">
-              <v-card-title class="justify-center">Locations</v-card-title>
-              <div class="slider-value">{{ selectedLocations }}</div>
-              <v-slider
-                v-if="!isCurrentPlanConcierge"
-                v-model="selectedLocations"
-                :min="1"
-                :max="11"
-                :step="1"
-                color="primary"
-                track-color="grey lighten-2"
-                hide-details
-                @input="handleSliderChange"
-              ></v-slider>
-            </div>
-          </v-col>
-        </v-row>
-
-        <!-- Combined Validation Alert -->
-        <v-row
-          v-if="validationErrorMessage && !subscriptionPlansLoading"
-          justify="center"
-        >
-          <v-col cols="12" sm="10" md="8">
-            <div
-              class="notice-error notice--text px-4 py-4 mt-2 mb-3 d-flex flex-row align-start"
-            >
-              <v-icon color="error" class="mr-3" style="margin-top: 2px">
-                mdi-alert-circle
-              </v-icon>
-              <div class="pt-1 error--text">
-                {{ validationErrorMessage }}
-              </div>
-            </div>
-          </v-col>
-        </v-row>
-
-        <div
-          v-if="subscriptionPlansLoading"
-          class="d-flex align-center justify-center"
-          style="height: calc(100vh - 100px)"
-        >
-          <v-progress-circular
-            indeterminate
-            color="grey lighten-1"
-            :size="60"
-            :width="2"
-          ></v-progress-circular>
-        </div>
-
-        <v-row v-else justify="center">
-          <template v-if="!shouldShowConciergeOnly">
-            <v-col
-              v-for="plan in filteredSubscriptionPlans"
-              :key="plan.id"
-              cols="12"
-              sm="6"
-              md="3"
-              class="d-flex"
-            >
-              <v-card
-                outlined
-                class="subscription-plan-card flex-grow-1 d-flex flex-column"
-                :class="{
-                  'selected-plan': currentPlan === plan.id,
-                }"
-              >
-                <v-card-text
-                  class="text-center pa-6 flex-grow-1 d-flex flex-column"
-                >
-                  <v-card-title class="pa-0 justify-center">
-                    {{ getPlanDisplayName(plan) }}
-                  </v-card-title>
-
-                  <div v-if="plan.description" class="plan-description">
-                    {{ plan.description }}
+        <v-container>
+          <v-row v-if="!subscriptionPlansLoading" justify="center">
+            <v-col cols="12" sm="5" md="4">
+              <div class="slider-container">
+                <v-card-title class="justify-center">Users</v-card-title>
+                <div class="slider-stepper">
+                  <v-btn
+                    icon
+                    small
+                    :disabled="selectedUsers <= 1 || isCurrentPlanConcierge"
+                    @click="
+                      selectedUsers = Math.max(1, selectedUsers - 1);
+                      handleSliderChange();
+                    "
+                  >
+                    <v-icon>mdi-minus</v-icon>
+                  </v-btn>
+                  <div class="slider-value">
+                    {{ selectedUsers }}
+                    <span v-if="selectedUsers === 11">+</span>
                   </div>
-
-                  <div class="plan-pricing mt-6 mb-6">
-                    <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan)">
-                      <div
-                        style="
-                          text-decoration: line-through;
-                          color: #e57373;
-                          font-size: 24px;
-                          margin-bottom: 4px;
-                        "
-                      >
-                        ${{ getAnimatedTotal(plan.id) }}
+                  <v-btn
+                    icon
+                    small
+                    :disabled="selectedUsers >= 11 || isCurrentPlanConcierge"
+                    @click="
+                      selectedUsers = Math.min(11, selectedUsers + 1);
+                      handleSliderChange();
+                    "
+                  >
+                    <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+                </div>
+                <v-slider
+                  v-if="!isCurrentPlanConcierge"
+                  v-model="selectedUsers"
+                  :min="1"
+                  :max="11"
+                  :step="1"
+                  color="primary"
+                  track-color="grey lighten-2"
+                  hide-details
+                  @input="handleSliderChange"
+                ></v-slider>
+              </div>
+            </v-col>
+            <v-col cols="12" sm="5" md="4">
+              <div class="slider-container">
+                <v-card-title class="justify-center">Locations</v-card-title>
+                <div class="slider-stepper">
+                  <v-btn
+                    icon
+                    small
+                    :disabled="selectedLocations <= 1 || isCurrentPlanConcierge"
+                    @click="
+                      selectedLocations = Math.max(1, selectedLocations - 1);
+                      handleSliderChange();
+                    "
+                  >
+                    <v-icon>mdi-minus</v-icon>
+                  </v-btn>
+                  <div class="slider-value">{{ selectedLocations }}</div>
+                  <v-btn
+                    icon
+                    small
+                    :disabled="
+                      selectedLocations >= 11 || isCurrentPlanConcierge
+                    "
+                    @click="
+                      selectedLocations = Math.min(11, selectedLocations + 1);
+                      handleSliderChange();
+                    "
+                  >
+                    <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+                </div>
+                <v-slider
+                  v-if="!isCurrentPlanConcierge"
+                  v-model="selectedLocations"
+                  :min="1"
+                  :max="11"
+                  :step="1"
+                  color="primary"
+                  track-color="grey lighten-2"
+                  hide-details
+                  @input="handleSliderChange"
+                ></v-slider>
+              </div>
+            </v-col>
+          </v-row>
+          <!-- Combined Validation Alert -->
+          <v-row
+            v-if="validationErrorMessage && !subscriptionPlansLoading"
+            justify="center"
+          >
+            <v-col cols="12" sm="10" md="8">
+              <div
+                class="notice-error notice--text px-4 py-4 mt-2 mb-3 d-flex flex-row align-start"
+              >
+                <v-icon color="error" class="mr-3" style="margin-top: 2px">
+                  mdi-alert-circle
+                </v-icon>
+                <div class="pt-1 error--text">
+                  {{ validationErrorMessage }}
+                </div>
+              </div>
+            </v-col>
+          </v-row>
+          <div
+            v-if="subscriptionPlansLoading"
+            class="d-flex align-center justify-center"
+            style="height: calc(100vh - 100px)"
+          >
+            <v-progress-circular
+              indeterminate
+              color="grey lighten-1"
+              :size="60"
+              :width="2"
+            ></v-progress-circular>
+          </div>
+          <v-row v-else justify="center">
+            <template v-if="!shouldShowConciergeOnly">
+              <v-col
+                v-for="plan in filteredSubscriptionPlans"
+                :key="plan.id"
+                cols="12"
+                sm="6"
+                md="3"
+                class="d-flex"
+              >
+                <v-card
+                  outlined
+                  class="subscription-plan-card flex-grow-1 d-flex flex-column"
+                  style="position: relative"
+                >
+                  <!-- Current Plan banner -->
+                  <div
+                    v-if="currentPlan === plan.id"
+                    class="plan-badge plan-badge--current"
+                  >
+                    Current Plan
+                  </div>
+                  <!-- Popular banner (Business tier only, when not current plan) -->
+                  <div
+                    v-else-if="isBusinessPlan(plan)"
+                    class="plan-badge plan-badge--popular"
+                  >
+                    Popular
+                  </div>
+                  <v-card-text
+                    class="text-center pa-6 pt-12 flex-grow-1 d-flex flex-column"
+                  >
+                    <v-card-title class="pa-0 justify-center">
+                      {{ getPlanDisplayName(plan) }}
+                    </v-card-title>
+                    <div v-if="plan.description" class="plan-description">
+                      {{ plan.description }}
+                    </div>
+                    <div class="plan-pricing mt-6 mb-6">
+                      <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan)">
+                        <div
+                          style="
+                            text-decoration: line-through;
+                            color: #e57373;
+                            font-size: 24px;
+                            margin-bottom: 4px;
+                          "
+                        >
+                          ${{ getAnimatedTotal(plan.id) }}
+                        </div>
+                        <div>
+                          <span class="currency">$</span>
+                          <span class="price-amount">
+                            {{ getDiscountedTotal(plan.id) }}
+                          </span>
+                          <span class="period">/month</span>
+                        </div>
                       </div>
-                      <div>
+                      <div v-else>
                         <span class="currency">$</span>
                         <span class="price-amount">
-                          {{ getDiscountedTotal(plan.id) }}
+                          {{ getAnimatedTotal(plan.id) }}
                         </span>
                         <span class="period">/month</span>
                       </div>
                     </div>
-                    <div v-else>
-                      <span class="currency">$</span>
-                      <span class="price-amount">
-                        {{ getAnimatedTotal(plan.id) }}
-                      </span>
-                      <span class="period">/month</span>
-                    </div>
-                  </div>
-
-                  <div class="flex-grow-1 text-left plan-features">
-                    <template v-if="plan.metadata">
-                      <div v-if="isFreemiumPlan(plan)">
-                        <div class="feature-item-simple explainer">
-                          30 day Premier trial included
+                    <div class="flex-grow-1 text-left plan-features">
+                      <template v-if="plan.metadata">
+                        <div v-if="isFreemiumPlan(plan)">
+                          <div class="feature-item-simple explainer">
+                            30 day Premier trial included
+                          </div>
+                          <div class="feature-item-simple explainer">
+                            Up to 2 users with no permissions
+                          </div>
+                          <div class="feature-item-simple explainer">
+                            Up to 2 manufacturers
+                          </div>
+                          <div class="feature-item-simple explainer">
+                            Up to 10 garments per month
+                          </div>
+                          <div class="feature-item-simple explainer">
+                            Up to 50 customers
+                          </div>
                         </div>
-                        <div class="feature-item-simple explainer">
-                          Up to 2 users
-                        </div>
-                        <div class="feature-item-simple explainer">
-                          Up to 2 manufacturers
-                        </div>
-                        <div class="feature-item-simple explainer">
-                          Up to 10 garments per month
-                        </div>
-                        <div class="feature-item-simple explainer">
-                          Up to 50 customers
-                        </div>
-                      </div>
-
-                      <!-- <div
-                        v-if="plan.metadata.no_of_paid_seats"
-                        class="feature-item-simple"
-                      >
-                        {{ getSeatDisplay(plan) }} included
-                      </div> -->
-
-                      <div
-                        v-if="
-                          plan.metadata.hasOwnProperty('fabric_addon') &&
-                          !isFreemiumPlan(plan)
-                        "
-                      >
-                        <div
-                          v-if="plan.metadata.fabric_addon === 'true'"
-                          class="feature-item-simple explainer"
+                        <!-- <div
+                          v-if="plan.metadata.no_of_paid_seats"
+                          class="feature-item-simple"
                         >
-                          Fabric Purchase Ordering included
+                          {{ getSeatDisplay(plan) }} included
+                        </div> -->
+                        <div
+                          v-if="
+                            plan.metadata.hasOwnProperty('fabric_addon') &&
+                            !isFreemiumPlan(plan)
+                          "
+                        >
+                          <div
+                            v-if="plan.metadata.fabric_addon === 'true'"
+                            class="feature-item-simple explainer"
+                          >
+                            Fabric Purchase Ordering included
+                          </div>
+                          <div v-else class="feature-item">
+                            <v-switch
+                              v-model="planConfigs[plan.id].fabricAddonEnabled"
+                              color="primary"
+                              class="mt-0 pt-0 feature-switch"
+                              hide-details
+                              dense
+                              inset
+                              :disabled="shouldDisableSwitch(plan)"
+                              @change="handleAddonChange(plan.id)"
+                            ></v-switch>
+                            <span class="ml-2">Fabric Purchase Ordering</span>
+                          </div>
                         </div>
-                        <div v-else class="feature-item">
-                          <v-switch
-                            v-model="planConfigs[plan.id].fabricAddonEnabled"
-                            color="primary"
-                            class="mt-0 pt-0 feature-switch"
-                            hide-details
-                            dense
-                            inset
-                            :disabled="shouldDisableSwitch(plan)"
-                            @change="handleAddonChange(plan.id)"
-                          ></v-switch>
-                          <span class="ml-2">Fabric Purchase Ordering</span>
+                      </template>
+                      <!-- Active-customer tier add-on indicator -->
+                      <div
+                        v-if="activeCustomerTier && !isFreemiumPlan(plan)"
+                        class="feature-item-simple explainer"
+                      >
+                        <div class="align-center">
+                          {{ activeCustomerTier.label }}
+                          <v-tooltip bottom max-width="250">
+                            <template v-slot:activator="{ on }">
+                              <v-icon
+                                v-on="on"
+                                class="ml-1"
+                                size="15"
+                                color="grey"
+                                style="margin-top: -2px"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            <span>
+                              Active customers are customers with saved
+                              measurements or at least one garment in their
+                              profile. Your plan includes 1,000 active customers
+                              at no charge. Additional active customers are
+                              billed at $50/month per 1,000.
+                            </span>
+                          </v-tooltip>
                         </div>
                       </div>
-                    </template>
-
-                    <v-divider class="my-4"></v-divider>
-
-                    <div
-                      v-for="(feature, index) in getPlanFeatures(plan)"
-                      :key="`feat-${index}`"
-                      class="feature-item-simple explainer"
-                    >
-                      {{ feature }}
+                      <v-divider class="my-4"></v-divider>
+                      <div
+                        v-for="(feature, index) in getPlanFeatures(plan)"
+                        :key="`feat-${index}`"
+                        class="feature-item-simple explainer"
+                      >
+                        {{ feature }}
+                      </div>
                     </div>
-                  </div>
-                </v-card-text>
-
-                <v-card-actions class="pa-6 pt-0 mt-auto">
-                  <v-btn
-                    v-if="currentPlan !== plan.id"
-                    color="primary"
-                    block
-                    elevation="0"
-                    class="subscription-btn"
-                    :disabled="hasValidationErrors"
-                    @click="selectPlan(plan)"
-                  >
-                    Select Plan
-                  </v-btn>
-                  <div
-                    v-else
-                    class="d-flex flex-column"
-                    style="width: 100%; gap: 8px"
-                  >
+                  </v-card-text>
+                  <v-card-actions class="pa-6 pt-0 mt-auto">
                     <v-btn
-                      color="success"
-                      block
-                      elevation="0"
-                      disabled
-                      class="current-plan-btn"
-                    >
-                      <v-icon left small>mdi-check</v-icon>
-                      Current Plan
-                    </v-btn>
-                    <v-btn
-                      v-if="canUpgradeCurrentPlan"
+                      v-if="currentPlan !== plan.id"
                       color="primary"
                       block
                       elevation="0"
                       class="subscription-btn"
                       :disabled="hasValidationErrors"
-                      @click="openConfirmationModal(plan)"
+                      @click="selectPlan(plan)"
                     >
-                      Update Plan
+                      Select Plan
                     </v-btn>
-                  </div>
-                </v-card-actions>
-              </v-card>
-            </v-col>
-          </template>
-
-          <v-col cols="12" sm="6" md="3" class="d-flex">
-            <v-card
-              outlined
-              class="subscription-plan-card concierge-card flex-grow-1 d-flex flex-column"
-            >
-              <v-card-text
-                class="text-center pa-6 flex-grow-1 d-flex flex-column"
-              >
-                <v-card-title class="pa-0 justify-center">
-                  {{ conciergeTier.name }}
-                </v-card-title>
-
-                <div class="plan-description">
-                  Customized solutions at scale
-                </div>
-
-                <div class="concierge-contact-message">
-                  Contact us to learn how MTMPRO can meet your unique business
-                  needs.
-                </div>
-
-                <div class="flex-grow-1 mt-4">
-                  <div class="concierge-features">
                     <div
-                      v-for="(feature, i) in conciergeTier.features"
-                      :key="`concierge-${i}`"
-                      class="concierge-feature-item"
+                      v-else
+                      class="d-flex flex-column"
+                      style="width: 100%; gap: 8px"
                     >
-                      {{ feature }}
+                      <v-btn
+                        color="success"
+                        block
+                        elevation="0"
+                        disabled
+                        class="current-plan-btn"
+                      >
+                        <v-icon left small>mdi-check</v-icon>
+                        Current Plan
+                      </v-btn>
+                      <v-btn
+                        v-if="canUpgradeCurrentPlan"
+                        color="primary"
+                        block
+                        elevation="0"
+                        class="subscription-btn"
+                        :disabled="hasValidationErrors"
+                        @click="openConfirmationModal(plan)"
+                      >
+                        Update Plan
+                      </v-btn>
+                    </div>
+                  </v-card-actions>
+                </v-card>
+              </v-col>
+            </template>
+            <v-col cols="12" sm="6" md="3" class="d-flex">
+              <v-card
+                outlined
+                class="subscription-plan-card concierge-card flex-grow-1 d-flex flex-column"
+              >
+                <v-card-text
+                  class="text-center pa-6 pt-12 flex-grow-1 d-flex flex-column"
+                >
+                  <v-card-title class="pa-0 justify-center">
+                    {{ conciergeTier.name }}
+                  </v-card-title>
+                  <div class="plan-description">
+                    Customized solutions at scale
+                  </div>
+                  <div class="concierge-contact-message">
+                    Contact us to learn how MTMPRO can meet your unique business
+                    needs.
+                  </div>
+                  <div class="flex-grow-1 mt-4">
+                    <div class="concierge-features">
+                      <div
+                        v-for="(feature, i) in conciergeTier.features"
+                        :key="`concierge-${i}`"
+                        class="concierge-feature-item"
+                      >
+                        {{ feature }}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </v-card-text>
-            </v-card>
-          </v-col>
-        </v-row>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-container>
       </v-card-text>
     </v-card>
 
@@ -438,7 +516,7 @@
             :loading="subscribing !== null"
             :disabled="previewLoading"
           >
-            Confirm Upgrade
+            Confirm Subscription
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -648,6 +726,19 @@
         };
       },
 
+      isBusinessPlan() {
+        return (plan) => {
+          if (plan && typeof plan === 'object' && plan.metadata?.planType) {
+            return plan.metadata.planType.toLowerCase() === 'business';
+          }
+          const planName = typeof plan === 'string' ? plan : plan?.name;
+          if (planName) {
+            return planName.toLowerCase().includes('business');
+          }
+          return false;
+        };
+      },
+
       shouldDisableSwitch() {
         return (plan) => {
           return (
@@ -751,6 +842,23 @@
       // Check if there are any validation errors
       hasValidationErrors() {
         return !!this.validationErrorMessage;
+      },
+
+      // Returns null when ≤1000 customers (no charges applies).
+      // For every 1000 customers above 1000, $50 is added.
+      // e.g. 1001-2000 → $50, 2001-3000 → $100, 3001-4000 → $150, etc.
+      activeCustomerTier() {
+        const count = this.usageSummary?.activeCustomers || 0;
+        if (count <= 1000) return null;
+
+        const tier = Math.ceil((count - 1000) / 1000);
+        const thresholdLabel = tier * 1000 + '+';
+        const amount = tier * 50;
+
+        return {
+          label: `Includes ${thresholdLabel} active customers at $${amount}/mo`,
+          amount,
+        };
       },
     },
     watch: {
@@ -1339,6 +1447,12 @@
           }
         }
 
+        // Add active-customer tier add-on for non-freemium plans so the
+        // displayed price reflects the upcoming charge.
+        if (!this.isFreemiumPlan(plan) && this.activeCustomerTier) {
+          total += this.activeCustomerTier.amount;
+        }
+
         return total;
       },
 
@@ -1541,11 +1655,20 @@
     text-align: center;
   }
 
+  .slider-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
   .slider-value {
     font-size: 24px;
     font-weight: 700;
     color: #1976d2;
-    margin-bottom: 8px;
+    min-width: 48px;
+    text-align: center;
   }
 
   .slider-range-text {
@@ -1701,6 +1824,31 @@
     font-size: 12px;
     background-color: #e8f5e8 !important;
     color: #2e7d32 !important;
+  }
+
+  .plan-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 0;
+    border-radius: 3px 3px 0 0;
+    z-index: 1;
+  }
+
+  .plan-badge--current {
+    background-color: #f5f5f5;
+    color: #9e9e9e;
+  }
+
+  .plan-badge--popular {
+    background-color: #1976d2;
+    color: #ffffff;
   }
 
   @media (max-width: 960px) and (min-width: 601px) {
