@@ -1702,11 +1702,16 @@
         });
 
         return fields.filter((cf) => {
-          return (
+          const hasVisibleFields =
             cf.form.filter((cfsubitem) => {
               return cfsubitem.toShow;
-            }).length > 0
-          );
+            }).length > 0;
+
+          // Keep the garment visible if it has measurement sections
+          // This allows users to switch sections even if current section is empty
+          const hasMeasurementSections = this.hasMeasurementSections(cf);
+
+          return hasVisibleFields || hasMeasurementSections;
         });
       },
       hasHeightWeightField() {
@@ -2882,6 +2887,26 @@
           this.showComponent = true;
         }, 0);
       },
+      getModalMeasurementStatus() {
+        if (this.checkFormRequired) {
+          return 'REQUIRED';
+        }
+        const hasAnyValue = this.childFields.some((cf) =>
+          cf.form.some(
+            (field) =>
+              field.inputType !== 'SECTION' &&
+              field.inputType !== 'TRY_ON_SIZE' &&
+              field.inputType !== 'FIXED_VALUE' &&
+              !field.isReadonlyField &&
+              field.selected !== null &&
+              field.selected !== undefined &&
+              field.selected !== '' &&
+              field.selected !== '#' &&
+              !(Array.isArray(field.selected) && field.selected.length === 0)
+          )
+        );
+        return hasAnyValue ? 'AVAILABLE' : 'NONE';
+      },
       handleDone() {
         // in case of customermeasurement
         if (!this.garmentId && !this.templateMode && !this.previewMode) {
@@ -2893,6 +2918,7 @@
           this.$refs.curComponent &&
           !this.$refs.curComponent.checkValueChanged()
         ) {
+          this.$emit('status-check', this.getModalMeasurementStatus());
           this.close();
           return;
         }

@@ -427,6 +427,37 @@
               width="436"
               :disabled="!isCustomStatusEnabled"
             />
+            <div class="d-flex align-center mt-3" style="max-width: 436px">
+              <v-text-field
+                v-model="hexInput"
+                outlined
+                dense
+                hide-details="auto"
+                label="Hex Color"
+                prefix="#"
+                placeholder="e.g. 1976D2"
+                :error-messages="
+                  hexInputError ? 'Enter a valid 3 or 6 digit hex color' : ''
+                "
+                :disabled="!isCustomStatusEnabled"
+                style="max-width: 220px"
+                @input="onHexInput"
+              />
+              <div
+                class="ml-3 rounded hex-preview"
+                :style="{ backgroundColor: form.color }"
+              />
+              <v-btn
+                v-if="form.color.slice(0, 7).toUpperCase() !== originalColor"
+                small
+                text
+                class="ml-2"
+                @click="undoColorChange"
+              >
+                <v-icon left size="15">mdi-undo</v-icon>
+                Undo change
+              </v-btn>
+            </div>
           </v-card>
         </v-card-text>
 
@@ -558,12 +589,30 @@
         },
         loading: false,
         dragActive: false,
+        hexInput: '',
+        hexInputError: false,
+        originalColor: '',
       };
     },
     computed: {
       ...mapGetters(['storeId', 'isCustomStatusEnabled']),
       previewStatuses() {
         return this.statuses.filter((a) => a.isVisible == true) || [];
+      },
+    },
+    watch: {
+      'form.color'(val) {
+        if (typeof val !== 'string' || !val.startsWith('#')) return;
+        // Strip alpha channel if the picker added it (#RRGGBBAA → #RRGGBB)
+        if (val.length > 7) {
+          this.form.color = val.slice(0, 7).toUpperCase();
+          return;
+        }
+        const digits = val.replace('#', '').toUpperCase();
+        if (digits !== this.hexInput) {
+          this.hexInput = digits;
+          this.hexInputError = false;
+        }
       },
     },
     async created() {
@@ -614,13 +663,14 @@
         }
         this.editingStatus = status;
         // Initialize form with status data
+        const color = status.color || '#1976D2';
         this.form = {
           name: status.name,
           isVisible: status.isVisible,
           isTimer: status.isTimer,
           isGlobalTimer: status.isGlobalTimer || false,
           timer: status.timer || 5,
-          color: status.color || '#1976D2',
+          color,
           description: status.description || '',
           displayOrder: status.displayOrder,
           isSystemDefined: status.isSystemDefined || false,
@@ -629,6 +679,9 @@
             statusId: status.id,
           })),
         };
+        this.hexInput = color.replace('#', '').toUpperCase();
+        this.hexInputError = false;
+        this.originalColor = color.slice(0, 7).toUpperCase();
         this.drawerVisible = true;
       },
 
@@ -722,8 +775,11 @@
           description: '',
           displayOrder: 0,
           isSystemDefined: false,
-          timers: [], // Initialize empty timers array for new status
+          timers: [],
         };
+        this.hexInput = this.form.color.replace('#', '').toUpperCase();
+        this.hexInputError = false;
+        this.originalColor = this.form.color.slice(0, 7).toUpperCase();
         this.drawerVisible = true;
       },
 
@@ -874,6 +930,22 @@
           this.loading = false;
           await this.loadStatuses();
         }
+      },
+
+      onHexInput(val) {
+        const clean = (val || '').replace('#', '').trim().slice(0, 6);
+        if (/^([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(clean)) {
+          this.hexInputError = false;
+          this.form.color = `#${clean.toUpperCase()}`;
+        } else {
+          this.hexInputError = true;
+        }
+      },
+
+      undoColorChange() {
+        this.form.color = this.originalColor;
+        this.hexInput = this.originalColor.replace('#', '');
+        this.hexInputError = false;
       },
 
       updateStatusOrderOnChange() {
@@ -1088,22 +1160,10 @@
       }
     }
     .v-color-picker__dot {
-      height: 26px;
-      width: 100px;
-      border-radius: 6px !important;
-      position: relative;
-      &::after {
-        content: 'Example';
-        color: white;
-        height: 100%;
-        width: 100%;
-        position: absolute;
-        top: 0;
-        left: 24px;
-      }
+      display: none !important;
     }
     .v-color-picker__controls {
-      padding: 16px 0 0 0;
+      padding: 16px 0 14px 0;
     }
   }
 
@@ -1160,5 +1220,13 @@
   .theme--dark.v-chip:hover::before {
     opacity: 0.2;
     transition: 170ms all ease;
+  }
+
+  .hex-preview {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    transition: background-color 150ms ease;
   }
 </style>
