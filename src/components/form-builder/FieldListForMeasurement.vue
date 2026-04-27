@@ -174,6 +174,7 @@
                 :isLogicField="isLogicField"
                 :logicObj="logicObj(field)"
                 :fields="topFields"
+                :loadingUsageCount="loadingUsageCountFieldId === field.id"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @update-drag-item="dragItem = $event"
@@ -506,6 +507,9 @@
                             :isLogicField="isLogicField"
                             :logicObj="logicObj(secFields)"
                             :fields="fields"
+                            :loadingUsageCount="
+                              loadingUsageCountFieldId === secFields.id
+                            "
                             @edit-field="editField"
                             @copy-field="copyField"
                             @update-drag-item="dragItem = $event"
@@ -573,6 +577,7 @@
                     :isLogicField="isLogicField"
                     :logicObj="logicObj(field)"
                     :fields="fields"
+                    :loadingUsageCount="loadingUsageCountFieldId === field.id"
                     @edit-field="editField"
                     @copy-field="copyField"
                     @update-drag-item="dragItem = $event"
@@ -727,6 +732,7 @@
         hideFieldHint: false,
         hoverTopField: false,
         hoverTopField1: false,
+        loadingUsageCountFieldId: null,
         hoverSectionField: false,
         clonedField: null,
         isCloned: false,
@@ -901,11 +907,17 @@
         this.updateDragSortOrder();
         this.addFieldAfter = null;
       },
-      openDeleteDialog(field) {
-        // Set the field to be removed
+      async openDeleteDialog(field) {
         this.fieldToBeRemoved = field;
-        // Open the delete modal and pass the field name to show in the dialog
-        this.$refs.removeModal.open(field.name);
+        this.loadingUsageCountFieldId = field.id;
+        try {
+          const res = await this.$http.get(`/field/${field.id}/usage-count`);
+          this.$refs.removeModal.open(field.name, res.data.count);
+        } catch {
+          this.$refs.removeModal.open(field.name, 0);
+        } finally {
+          this.loadingUsageCountFieldId = null;
+        }
       },
       async removeField() {
         const field = _.cloneDeep(this.fieldToBeRemoved);

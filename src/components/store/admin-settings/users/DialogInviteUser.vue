@@ -89,7 +89,31 @@
                 @change="errors.role = false"
               >
                 <div v-for="(item, i) in accountType" :key="i">
-                  <v-radio :value="item.value" class="permission-label">
+                  <div
+                    v-if="isFreeTier && item.value === 'admin'"
+                    class="free-tier-banner mb-4"
+                  >
+                    <div class="free-tier-banner__title">FREE TIER</div>
+                    <div
+                      class="free-tier-banner__body explainer d-flex align-start"
+                    >
+                      <div>
+                        The following permissions are only available on paid
+                        plans.
+                      </div>
+                      <v-btn small @click="$refs.subscriptionModal.open()">
+                        Upgrade
+                      </v-btn>
+                    </div>
+                  </div>
+                  <v-radio
+                    :value="item.value"
+                    class="permission-label"
+                    :disabled="
+                      isFreeTier &&
+                      (item.value === 'admin' || item.value === 'nonAdmin')
+                    "
+                  >
                     <template v-slot:label>
                       <v-card-text
                         class="pa-0 mb-4"
@@ -102,30 +126,42 @@
                           remove other users.
                         </div>
                       </v-card-text>
-                      <v-card-text
-                        class="pa-0 mb-4"
+                      <v-card
                         v-else-if="item.value === 'admin'"
+                        flat
+                        class="mb-4"
+                        :disabled="isFreeTier"
                       >
-                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                        <div class="explainer">
-                          Has access to all customers, administrative settings,
-                          and CMT fabric ordering. Does not have access to
-                          account settings.
-                        </div>
-                      </v-card-text>
-                      <v-card-text
-                        class="pa-0 mb-4"
-                        v-if="item.value == 'nonAdmin'"
+                        <v-card-text class="pa-0">
+                          <div class="font-weight-bold mb-1">
+                            {{ item.text }}
+                          </div>
+                          <div class="explainer">
+                            Has access to all customers, administrative
+                            settings, and CMT fabric ordering. Does not have
+                            access to account settings.
+                          </div>
+                        </v-card-text>
+                      </v-card>
+                      <v-card
+                        v-else-if="item.value == 'nonAdmin'"
+                        flat
+                        class="mb-4"
+                        :disabled="isFreeTier"
                       >
-                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                        <div class="explainer">
-                          Has access to customers and orders with optional
-                          permissions to view only their own customers or
-                          prevent order submissions. Does not have access to
-                          administrative settings, CMT fabric ordering, or
-                          account settings.
-                        </div>
-                      </v-card-text>
+                        <v-card-text class="pa-0">
+                          <div class="font-weight-bold mb-1">
+                            {{ item.text }}
+                          </div>
+                          <div class="explainer">
+                            Has access to customers and orders with optional
+                            permissions to only view their assigned customers,
+                            and prevent them from submitting orders. Does not
+                            have access to administrative settings, CMT fabric
+                            ordering, or account settings.
+                          </div>
+                        </v-card-text>
+                      </v-card>
                     </template>
                   </v-radio>
                 </div>
@@ -183,6 +219,7 @@
         </v-btn>
         <v-btn text @click="cancel()">Cancel</v-btn>
       </v-card-actions>
+      <subscription-modal ref="subscriptionModal" />
     </v-card>
   </v-dialog>
 </template>
@@ -191,8 +228,10 @@
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   import { isBusinessEmail } from '@/utils/emailValidation';
+  import SubscriptionModal from '@/components/store/account-settings/SubscriptionModal.vue';
 
   export default {
+    components: { SubscriptionModal },
     props: {
       activator: String,
       existingEmailAddresses: {
@@ -349,7 +388,7 @@
       },
     },
     computed: {
-      ...mapGetters(['storeId', 'isMultiStoreEnabled']),
+      ...mapGetters(['storeId', 'isMultiStoreEnabled', 'isFreeTier']),
       isExistingEmail() {
         if (!this.userEmail || !this.existingEmailAddresses?.length) {
           return false;
@@ -372,6 +411,39 @@
     align-items: flex-start;
     .v-input--selection-controls__input {
       margin-top: 1px;
+    }
+  }
+
+  .free-tier-banner {
+    border-radius: $border-radius-root;
+    background: linear-gradient(135deg, #2d1b5e 0%, #4a2080 50%, #6b3fa0 100%);
+    padding: 10px 14px 12px;
+    margin-left: 4px;
+
+    &__title {
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    &__body {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    &__link {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: underline;
+      margin-left: 4px;
+
+      &:hover {
+        color: rgba(255, 255, 255, 0.8);
+      }
     }
   }
 </style>

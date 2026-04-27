@@ -2,14 +2,26 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card class="pb-1">
       <v-card-title class="pb-2">Delete {{ item }}?</v-card-title>
-      <v-card-text v-if="fieldName" class="pt-0 pb-6">
-        <v-card flat>
-          <v-card-text class="background font-weight-bold">
-            {{ fieldName }}
-          </v-card-text>
-        </v-card>
+      <v-card-text v-if="fieldName" class="pt-0">
+        <v-card-text class="background font-weight-bold">
+          {{ fieldName }}
+        </v-card-text>
       </v-card-text>
-      <v-card-text class="pt-0 mt-n2">{{ bodyText }}</v-card-text>
+      <v-card-text v-if="fieldName && connectedDataCount > 0" class="mt-n4">
+        <v-card-text
+          class="notice-error error--text text--darken-1 d-flex flex-row align-start pr-2 pl-5"
+        >
+          <v-icon color="error" class="mr-3 mt-1">mdi-alert</v-icon>
+          <div>
+            This action will permanently delete customer data for
+            <span class="font-weight-bold">
+              {{ connectedDataCount }} saved values
+            </span>
+            that are associated with this field. Proceed with caution.
+          </div>
+        </v-card-text>
+      </v-card-text>
+      <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0 error--text" v-if="errorText != ''">
         * {{ errorText }}
       </v-card-text>
@@ -65,13 +77,15 @@
       return {
         isOpen: false,
         fieldName: '',
+        connectedDataCount: 0,
         errorText: '',
       };
     },
     methods: {
-      open(fieldName) {
+      open(fieldName, connectedDataCount = 0) {
         this.isOpen = true;
         this.fieldName = fieldName;
+        this.connectedDataCount = connectedDataCount;
       },
       setError(errorText) {
         this.errorText = errorText;
@@ -79,6 +93,7 @@
       cancel() {
         this.isOpen = false;
         this.errorText = '';
+        this.connectedDataCount = 0;
       },
       removeItem() {
         this.errorText = '';

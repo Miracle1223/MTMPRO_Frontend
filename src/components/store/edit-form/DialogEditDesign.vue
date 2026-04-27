@@ -247,15 +247,33 @@
               :disabled="!checkFormRequired && !checkForm"
             >
               <template v-slot:label>
-                <div class="d-flex align-center label">
+                <div class="d-flex align-center label required-label">
                   <div class="text">Required Fields</div>
-                  <v-icon
-                    size="17"
-                    :color="!checkFormRequired ? 'success lighten-1' : 'error'"
-                    class="ml-2"
-                  >
-                    {{ !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert' }}
-                  </v-icon>
+                  <template v-if="requiredReady">
+                    <span
+                      class="required-icon-wrap ml-2"
+                      :class="
+                        requiredIconPulse ? `pulse-${requiredIconPulse}` : ''
+                      "
+                    >
+                      <v-icon
+                        size="18"
+                        :color="
+                          !checkFormRequired ? 'success lighten-1' : 'error'
+                        "
+                      >
+                        {{
+                          !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert'
+                        }}
+                      </v-icon>
+                    </span>
+                    <transition name="req-gradient">
+                      <div
+                        v-if="!checkFormRequired"
+                        class="required-complete-gradient"
+                      ></div>
+                    </transition>
+                  </template>
                 </div>
               </template>
             </v-switch>
@@ -642,12 +660,7 @@
                         <v-btn
                           icon
                           small
-                          @click.stop="
-                            cfsubitem.isReadonlyField =
-                              !cfsubitem.isReadonlyField;
-                            cfsubitem.isReadonlyField &&
-                              setCurrentComponent(cfsubitem.tid, true);
-                          "
+                          @click.stop="toggleFieldLock(cfsubitem)"
                         >
                           <v-icon
                             v-if="cfsubitem.isReadonlyField"
@@ -1064,6 +1077,8 @@
         checkForm: false,
         checkFormChanged: false,
         requiredShake: false,
+        requiredIconPulse: null,
+        requiredReady: false,
         isOpen: false,
         item: null,
         selectedChildElement: null,
@@ -1163,6 +1178,13 @@
 
           document.addEventListener('keydown', this.focusSearch);
           document.addEventListener('keydown', this.keyNav);
+
+          // hide required indicator until data settles, then mount fresh w/ correct state
+          this.requiredReady = false;
+          clearTimeout(this._readyTimer);
+          this._readyTimer = setTimeout(() => {
+            this.requiredReady = true;
+          }, 700);
         } else {
           // closed: unlock scroll + detach listeners
           document.body.style.overflow = '';
@@ -1170,7 +1192,24 @@
 
           document.removeEventListener('keydown', this.focusSearch);
           document.removeEventListener('keydown', this.keyNav);
+
+          clearTimeout(this._pulseTimer);
+          clearTimeout(this._readyTimer);
+          this.requiredIconPulse = null;
+          this.requiredReady = false;
         }
+      },
+      checkFormRequired(newVal, oldVal) {
+        if (!this.requiredReady) return;
+        clearTimeout(this._pulseTimer);
+        if (!newVal && oldVal) {
+          this.requiredIconPulse = 'success';
+        } else if (newVal && !oldVal) {
+          this.requiredIconPulse = 'error';
+        }
+        this._pulseTimer = setTimeout(() => {
+          this.requiredIconPulse = null;
+        }, 1500);
       },
     },
     mounted() {
@@ -1179,6 +1218,9 @@
         this.preventDocScroll?.();
         document.addEventListener('keydown', this.focusSearch);
         document.addEventListener('keydown', this.keyNav);
+        this._readyTimer = setTimeout(() => {
+          this.requiredReady = true;
+        }, 700);
       }
     },
     beforeDestroy() {
@@ -1658,7 +1700,7 @@
           const { garmentTypeData } = vm.fields.compositeGarmentType;
 
           // top bookends come from the first garment’s childFields
-          let filteredBT = [...garmentTypeData[0].childFields].filter(
+          let filteredBT = [...(garmentTypeData[0].childFields || [])].filter(
             hideWrapAndDraft
           );
 
@@ -1714,7 +1756,9 @@
           // design options grouped per garment
           const filteredCf = [];
           garmentTypeData.forEach((gt) => {
-            let val = gt.childFields.filter((f) => f.type === 'DESIGN_OPTION');
+            let val = (gt.childFields || []).filter(
+              (f) => f.type === 'DESIGN_OPTION'
+            );
 
             if (vm.searchFields) {
               const q = vm.searchFields.toLowerCase();
@@ -1854,7 +1898,7 @@
           applyTemplateToGroupedOptions(filteredCf);
 
           // bottom bookends from first garment’s childFields
-          let filteredBB = garmentTypeData[0].childFields.filter(
+          let filteredBB = (garmentTypeData[0].childFields || []).filter(
             (el) => el.type === 'BOOKEND_DESIGN_BOTTOM'
           );
 
@@ -2037,14 +2081,7 @@
         }
         return true;
       },
-      setCurrentComponent(index, fromReadonly = false) {
-        if (fromReadonly) {
-          if (this.item !== index) {
-            this.item = index;
-            return;
-          }
-        }
-
+      setCurrentComponent(index) {
         // pick the field by tid
         for (const group of this.childFields) {
           const f = group.form.find((el) => el.tid === index);
@@ -2196,6 +2233,34 @@
         if (this.item === val.tid) return; // no-op if already selected
         this.item = val.tid; // watcher will handle the rest
       },
+      toggleFieldLock(field) {
+        const activeField = this.selectedChildElement;
+        const isLockingActiveField =
+          activeField != null &&
+          (activeField === field || activeField.id === field.id);
+
+        field.isReadonlyField = !field.isReadonlyField;
+        const justLocked = field.isReadonlyField;
+
+        this.$nextTick(() => {
+          if (justLocked && isLockingActiveField) {
+            if (this.hasItem(this.item)) {
+              this.setCurrentComponent(this.item);
+            } else {
+              this.previousItem();
+            }
+          } else {
+            const newTid = this.findTidByField(activeField);
+            if (newTid !== null) {
+              if (newTid !== this.item) {
+                this.item = newTid;
+              } else {
+                this.setCurrentComponent(this.item);
+              }
+            }
+          }
+        });
+      },
       nextItem() {
         if (
           this.isComponent === 'EditDesignSelectNumericAllowance' &&
@@ -2218,6 +2283,16 @@
         return this.childFields.some((element) => {
           return element.form.some((el) => el.toShow && el.tid === index);
         });
+      },
+      findTidByField(field) {
+        if (!field) return null;
+        for (const group of this.childFields) {
+          const found = group.form.find(
+            (el) => el === field || el.id === field.id
+          );
+          if (found && found.tid !== -1) return found.tid;
+        }
+        return null;
       },
       previousItem() {
         if (
@@ -2863,7 +2938,7 @@
         ) {
           for (const iterator of vm.fields.compositeGarmentType
             .garmentTypeData) {
-            for (const element of iterator.childFields) {
+            for (const element of iterator.childFields || []) {
               const typeOF = typeof element.selected;
               if (
                 typeOF !== 'number' &&
@@ -3491,21 +3566,22 @@
               vm.fields.compositeGarmentType &&
               vm.fields.compositeGarmentType.garmentTypeData
             ) {
-              vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
-                (field) => {
-                  if (field.name === 'source') {
-                    if (first.isStockFabric) {
-                      field.selected = first.id + '#stock';
-                    } else {
-                      field.selected = first.id;
-                    }
-                    field.selected_name = first.name;
-                    return true;
+              (
+                vm.fields.compositeGarmentType.garmentTypeData[0].childFields ||
+                []
+              ).some((field) => {
+                if (field.name === 'source') {
+                  if (first.isStockFabric) {
+                    field.selected = first.id + '#stock';
+                  } else {
+                    field.selected = first.id;
                   }
-
-                  return false;
+                  field.selected_name = first.name;
+                  return true;
                 }
-              );
+
+                return false;
+              });
             }
           }
 
@@ -3946,5 +4022,92 @@
         font-size: 1rem;
       }
     }
+  }
+
+  .required-label {
+    position: relative;
+    overflow: visible;
+  }
+
+  .required-complete-gradient {
+    position: absolute;
+    left: calc(100% - 10px);
+    top: 2px;
+    bottom: 2px;
+    width: 52px;
+    background: linear-gradient(to right, transparent, rgba(76, 175, 80, 0.38));
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .req-gradient-enter-active,
+  .req-gradient-leave-active {
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease;
+  }
+  .req-gradient-enter,
+  .req-gradient-leave-to {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  .req-gradient-enter-to,
+  .req-gradient-leave {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .required-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .required-icon-wrap::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  @keyframes pulse-success {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-error {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  .pulse-success::after {
+    background: rgba(102, 187, 106, 0.75);
+    animation: pulse-success 1.5s ease-out forwards;
+  }
+
+  .pulse-error::after {
+    background: rgba(239, 83, 80, 0.75);
+    animation: pulse-error 1.5s ease-out forwards;
   }
 </style>
