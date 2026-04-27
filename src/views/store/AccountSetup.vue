@@ -214,14 +214,41 @@
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <v-text-field
-                  v-model="business.name"
-                  label="Business Name"
-                  outlined
-                  hide-details
-                  :error="businessErrors.name"
-                  @input="businessErrors.name = false"
-                ></v-text-field>
+                <div style="position: relative">
+                  <v-text-field
+                    v-model="business.name"
+                    label="Business Name"
+                    outlined
+                    hide-details
+                    :error="businessErrors.name"
+                    :loading="isSearchingPlaces"
+                    @input="onBusinessNameInput"
+                    @blur="hidePlacesDelayed"
+                    autocomplete="off"
+                  ></v-text-field>
+                  <v-card
+                    v-if="placesResults.length > 0 && showPlacesDropdown"
+                    class="places-dropdown"
+                    elevation="4"
+                  >
+                    <v-list dense>
+                      <v-list-item
+                        v-for="(place, i) in placesResults"
+                        :key="i"
+                        @mousedown.prevent="selectPlace(place)"
+                      >
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            {{ place.name }}
+                          </v-list-item-title>
+                          <v-list-item-subtitle class="caption">
+                            {{ place.address }}
+                          </v-list-item-subtitle>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </v-card>
+                </div>
                 <v-text-field
                   v-model="business.address"
                   label="Business Address"
@@ -445,6 +472,10 @@
         },
         businessError: '',
         isSavingBusiness: false,
+        placesResults: [],
+        showPlacesDropdown: false,
+        isSearchingPlaces: false,
+        placesDebounceTimer: null,
       };
     },
     watch: {
@@ -477,6 +508,11 @@
         const safeEmail = encodeURIComponent(this.form.email);
         return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
       },
+    },
+    beforeDestroy() {
+      if (this.placesDebounceTimer) {
+        clearTimeout(this.placesDebounceTimer);
+      }
     },
     methods: {
       signInWithGoogle() {
@@ -686,6 +722,58 @@
         }
       },
 
+      onBusinessNameInput(val) {
+        this.businessErrors.name = false;
+        if (this.placesDebounceTimer) {
+          clearTimeout(this.placesDebounceTimer);
+        }
+        if (!val || val.trim().length < 2) {
+          this.placesResults = [];
+          this.showPlacesDropdown = false;
+          return;
+        }
+        this.placesDebounceTimer = setTimeout(() => {
+          this.fetchPlaces(val.trim());
+        }, 350);
+      },
+
+      async fetchPlaces(query) {
+        this.isSearchingPlaces = true;
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/search-places',
+            { query }
+          );
+          this.placesResults = data.results || [];
+          this.showPlacesDropdown = this.placesResults.length > 0;
+        } catch {
+          this.placesResults = [];
+          this.showPlacesDropdown = false;
+        } finally {
+          this.isSearchingPlaces = false;
+        }
+      },
+
+      selectPlace(place) {
+        this.business.name = place.name;
+        if (place.address) {
+          this.business.address = place.address;
+          this.businessErrors.address = false;
+        }
+        if (place.website) {
+          this.business.website = place.website;
+          this.businessErrors.website = false;
+        }
+        this.placesResults = [];
+        this.showPlacesDropdown = false;
+      },
+
+      hidePlacesDelayed() {
+        setTimeout(() => {
+          this.showPlacesDropdown = false;
+        }, 200);
+      },
+
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
         this.businessErrors = { name: false, address: false, website: false };
@@ -811,5 +899,14 @@
   }
   ::v-deep .v-text-field.v-text-field--enclosed .v-text-field__details {
     margin-bottom: 0px !important;
+  }
+  .places-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    max-height: 260px;
+    overflow-y: auto;
   }
 </style>
