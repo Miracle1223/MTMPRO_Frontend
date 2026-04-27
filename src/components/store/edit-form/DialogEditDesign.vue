@@ -247,15 +247,33 @@
               :disabled="!checkFormRequired && !checkForm"
             >
               <template v-slot:label>
-                <div class="d-flex align-center label">
+                <div class="d-flex align-center label required-label">
                   <div class="text">Required Fields</div>
-                  <v-icon
-                    size="17"
-                    :color="!checkFormRequired ? 'success lighten-1' : 'error'"
-                    class="ml-2"
-                  >
-                    {{ !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert' }}
-                  </v-icon>
+                  <template v-if="requiredReady">
+                    <span
+                      class="required-icon-wrap ml-2"
+                      :class="
+                        requiredIconPulse ? `pulse-${requiredIconPulse}` : ''
+                      "
+                    >
+                      <v-icon
+                        size="18"
+                        :color="
+                          !checkFormRequired ? 'success lighten-1' : 'error'
+                        "
+                      >
+                        {{
+                          !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert'
+                        }}
+                      </v-icon>
+                    </span>
+                    <transition name="req-gradient">
+                      <div
+                        v-if="!checkFormRequired"
+                        class="required-complete-gradient"
+                      ></div>
+                    </transition>
+                  </template>
                 </div>
               </template>
             </v-switch>
@@ -1059,6 +1077,8 @@
         checkForm: false,
         checkFormChanged: false,
         requiredShake: false,
+        requiredIconPulse: null,
+        requiredReady: false,
         isOpen: false,
         item: null,
         selectedChildElement: null,
@@ -1158,6 +1178,13 @@
 
           document.addEventListener('keydown', this.focusSearch);
           document.addEventListener('keydown', this.keyNav);
+
+          // hide required indicator until data settles, then mount fresh w/ correct state
+          this.requiredReady = false;
+          clearTimeout(this._readyTimer);
+          this._readyTimer = setTimeout(() => {
+            this.requiredReady = true;
+          }, 700);
         } else {
           // closed: unlock scroll + detach listeners
           document.body.style.overflow = '';
@@ -1165,7 +1192,24 @@
 
           document.removeEventListener('keydown', this.focusSearch);
           document.removeEventListener('keydown', this.keyNav);
+
+          clearTimeout(this._pulseTimer);
+          clearTimeout(this._readyTimer);
+          this.requiredIconPulse = null;
+          this.requiredReady = false;
         }
+      },
+      checkFormRequired(newVal, oldVal) {
+        if (!this.requiredReady) return;
+        clearTimeout(this._pulseTimer);
+        if (!newVal && oldVal) {
+          this.requiredIconPulse = 'success';
+        } else if (newVal && !oldVal) {
+          this.requiredIconPulse = 'error';
+        }
+        this._pulseTimer = setTimeout(() => {
+          this.requiredIconPulse = null;
+        }, 1500);
       },
     },
     mounted() {
@@ -1174,6 +1218,9 @@
         this.preventDocScroll?.();
         document.addEventListener('keydown', this.focusSearch);
         document.addEventListener('keydown', this.keyNav);
+        this._readyTimer = setTimeout(() => {
+          this.requiredReady = true;
+        }, 700);
       }
     },
     beforeDestroy() {
@@ -3975,5 +4022,92 @@
         font-size: 1rem;
       }
     }
+  }
+
+  .required-label {
+    position: relative;
+    overflow: visible;
+  }
+
+  .required-complete-gradient {
+    position: absolute;
+    left: calc(100% - 10px);
+    top: 2px;
+    bottom: 2px;
+    width: 52px;
+    background: linear-gradient(to right, transparent, rgba(76, 175, 80, 0.38));
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .req-gradient-enter-active,
+  .req-gradient-leave-active {
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease;
+  }
+  .req-gradient-enter,
+  .req-gradient-leave-to {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  .req-gradient-enter-to,
+  .req-gradient-leave {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .required-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .required-icon-wrap::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  @keyframes pulse-success {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-error {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  .pulse-success::after {
+    background: rgba(102, 187, 106, 0.75);
+    animation: pulse-success 1.5s ease-out forwards;
+  }
+
+  .pulse-error::after {
+    background: rgba(239, 83, 80, 0.75);
+    animation: pulse-error 1.5s ease-out forwards;
   }
 </style>
