@@ -137,6 +137,17 @@
               >
             </v-list-item> -->
             <v-list-item
+              v-if="$auth.isAuthenticated"
+              class="px-2"
+              link
+              @click="showChangelogDrawer = true"
+            >
+              <v-list-item-icon>
+                <v-icon size="17" color="grey">mdi-bullhorn</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Changelog</v-list-item-title>
+            </v-list-item>
+            <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
                 $auth.isStoreOwner ||
@@ -846,6 +857,7 @@
     <DialogAddOrder ref="DialogAddOrder" />
     <BillingPrompt ref="BillingPrompt" />
     <subscription-modal ref="SubscriptionModal" />
+    <ChangelogDrawer v-model="showChangelogDrawer" />
   </div>
 </template>
 
@@ -869,6 +881,7 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+  import ChangelogDrawer from '@/components/ChangelogDrawer.vue';
   import {
     hasNoSubscription,
     hasPaidSeatsMismatch,
@@ -902,6 +915,7 @@
       Notifications,
       PinnedOrders,
       InternationlUserSettings,
+      ChangelogDrawer,
     },
     data: () => ({
       currentSubscription: null,
@@ -911,6 +925,7 @@
       displayCountdown: 100,
       congratsTimer: null,
       showMainMenu: true,
+      showChangelogDrawer: false,
       snackbarVisible: false,
       timeout: 2800,
       snackbarColor: null,
