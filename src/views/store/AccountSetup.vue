@@ -628,6 +628,35 @@
           return;
         }
 
+        this.isSendingCode = true;
+        this.apiError = '';
+
+        try {
+          const { data: status } = await this.$http.post(
+            '/stores/user/self-register/check-status',
+            { email: this.form.email }
+          );
+
+          if (status.emailVerified) {
+            this.verificationToken = status.token;
+            this.form.firstName = status.firstName || this.form.firstName;
+            this.form.lastName = status.lastName || this.form.lastName;
+
+            if (status.businessName && status.businessAddress) {
+              this.business.name = status.businessName;
+              this.business.address = status.businessAddress;
+              this.business.website = status.website || '';
+              this.panel = 2;
+            } else {
+              this.panel = 1;
+            }
+            this.isSendingCode = false;
+            return;
+          }
+        } catch {
+          // No existing registration — proceed with initiate
+        }
+
         await this.sendVerificationCode();
       },
 
