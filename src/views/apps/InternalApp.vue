@@ -146,6 +146,7 @@
                 <v-icon size="17" color="grey">mdi-bullhorn</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Changelog</v-list-item-title>
+              <div class="menu-badge menu-badge--changelog">1</div>
             </v-list-item>
             <v-list-item
               v-if="
@@ -217,15 +218,9 @@
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
-              <!-- display icon if billing condition -->
-              <v-icon
-                v-if="billingWarning"
-                class="ml-1 billing-warning"
-                color="error"
-                size="18"
-              >
-                mdi-alert-circle
-              </v-icon>
+              <div v-if="billingWarning" class="menu-badge menu-badge--alert">
+                !
+              </div>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
@@ -1826,6 +1821,31 @@
   .main-menu-list::v-deep {
     .theme--dark.v-list-item {
       padding: 0 16px 0 12px !important;
+    }
+  }
+  .menu-badge {
+    margin-left: auto;
+    margin-top: 2px;
+    margin-right: -4px;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+
+    &--changelog {
+      background-color: var(--v-upgrade-base);
+    }
+
+    &--alert {
+      background-color: var(--v-error-base);
     }
   }
   .notification-banner {
