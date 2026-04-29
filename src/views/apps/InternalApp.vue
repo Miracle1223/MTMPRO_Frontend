@@ -1704,7 +1704,7 @@
     .v-list-item__icon i {
       position: absolute;
       left: 12px;
-      top: 10px;
+      top: 7px;
     }
     .billing-warning,
     .theme--dark.v-list-item.v-list-item--active .v-icon.billing-warning {
