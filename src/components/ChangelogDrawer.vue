@@ -5,28 +5,32 @@
     right
     temporary
     fixed
-    width="480"
+    width="550"
     class="changelog-drawer"
   >
-    <div class="drawer-header d-flex align-center px-4 py-3">
+    <v-card-title class="headline">
       <v-icon size="22" color="grey darken-2" class="mr-2">mdi-bullhorn</v-icon>
-      <div class="text-h6 font-weight-medium">Changelog</div>
+      <div class>Changelog</div>
       <v-spacer />
       <v-btn icon small @click="close">
         <v-icon size="20">mdi-close</v-icon>
       </v-btn>
-    </div>
-    <v-divider />
+    </v-card-title>
 
-    <div class="changelog-content custom-scroll">
-      <!-- Loading -->
-      <div v-if="loading" class="d-flex justify-center py-10">
-        <v-progress-circular
-          indeterminate
-          color="grey"
-          size="32"
-          width="2"
-        ></v-progress-circular>
+    <div class="changelog-content custom-scroll px-4">
+      <!-- Loading skeletons -->
+      <div v-if="loading" class="pa-3 pt-3">
+        <v-card
+          v-for="n in 4"
+          :key="`skeleton-${n}`"
+          class="mb-6 changelog-card"
+          outlined
+        >
+          <v-skeleton-loader
+            type="article"
+            class="changelog-skeleton"
+          ></v-skeleton-loader>
+        </v-card>
       </div>
 
       <!-- Error -->
@@ -44,28 +48,35 @@
       </div>
 
       <!-- Empty -->
-      <div
+      <v-card-text
         v-else-if="!posts.length"
         class="text-center px-6 py-10 grey--text text--darken-1"
       >
         No changelog posts yet.
-      </div>
+      </v-card-text>
 
       <!-- Cards -->
       <div v-else class="pa-3">
         <v-card
           v-for="post in posts"
           :key="post.id"
-          class="mb-3 changelog-card"
+          class="mb-6 changelog-card"
           outlined
         >
-          <div class="px-4 pt-3 pb-1 caps grey--text text--darken-1 post-date">
-            {{ formatDate(post.date) }}
+          <div class="grey lighten-5">
+            <div class="px-4 pt-2 caption grey--text">
+              {{ relativeFromNow(post.date) }}
+            </div>
+            <v-card-subtitle
+              class="px-4 py-0 mt-n1 pb-1 caps grey--text text--darken-1 post-date"
+            >
+              {{ formatDate(post.date) }}
+            </v-card-subtitle>
           </div>
-          <div
-            class="px-4 pb-3 changelog-body"
-            v-html="renderedContent(post)"
-          ></div>
+
+          <v-card-text>
+            <div class="changelog-body" v-html="renderedContent(post)"></div>
+          </v-card-text>
         </v-card>
       </div>
     </div>
@@ -93,6 +104,7 @@
         loading: false,
         error: false,
         loaded: false,
+        savedScrollY: 0,
       };
     },
     computed: {
@@ -110,15 +122,57 @@
         if (v && !this.loaded) {
           this.fetchPosts();
         }
+        this.toggleBodyScrollLock(v);
       },
+    },
+    beforeDestroy() {
+      this.toggleBodyScrollLock(false);
     },
     methods: {
       close() {
         this.isOpen = false;
       },
+      toggleBodyScrollLock(lock) {
+        if (typeof document === 'undefined') return;
+        const html = document.documentElement;
+        const body = document.body;
+
+        if (lock) {
+          if (html.classList.contains('changelog-drawer-open')) return;
+          this.savedScrollY =
+            window.pageYOffset || html.scrollTop || body.scrollTop || 0;
+          html.classList.add('changelog-drawer-open');
+          body.style.position = 'fixed';
+          body.style.top = `-${this.savedScrollY}px`;
+          body.style.left = '0';
+          body.style.right = '0';
+          body.style.width = '100%';
+        } else {
+          if (!html.classList.contains('changelog-drawer-open')) return;
+          html.classList.remove('changelog-drawer-open');
+          body.style.position = '';
+          body.style.top = '';
+          body.style.left = '';
+          body.style.right = '';
+          body.style.width = '';
+          window.scrollTo(0, this.savedScrollY);
+        }
+      },
       formatDate(date) {
         if (!date) return '';
         return moment(date).format('MMMM D, YYYY');
+      },
+      relativeFromNow(date) {
+        if (!date) return '';
+        const now = moment();
+        const then = moment(date);
+        const days = now.diff(then, 'days');
+        if (days < 1) return 'today';
+        if (days === 1) return 'yesterday';
+        if (days < 90) return `${days} days ago`;
+        if (now.diff(then, 'years') >= 1) return 'over a year ago';
+        const months = now.diff(then, 'months');
+        return `about ${months} month${months === 1 ? '' : 's'} ago`;
       },
       renderedContent(post) {
         return (post && post.content && post.content.rendered) || '';
@@ -164,16 +218,28 @@
 <style scoped lang="scss">
   .changelog-drawer::v-deep {
     z-index: 10;
+
+    .v-navigation-drawer__content {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
   }
   .drawer-header {
     background-color: #fafafa;
   }
   .changelog-content {
-    height: calc(100% - 57px);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
   }
-  .changelog-card {
-    border-radius: 8px;
+
+  .changelog-skeleton::v-deep .v-skeleton-loader__heading {
+    margin: 12px 16px 8px;
+    width: 35%;
+  }
+  .changelog-skeleton::v-deep .v-skeleton-loader__paragraph {
+    padding: 0 16px 16px;
   }
   .post-date {
     font-size: 0.75rem;
@@ -181,9 +247,6 @@
     font-weight: 600;
   }
   .changelog-body::v-deep {
-    font-size: 0.9rem;
-    line-height: 1.5;
-
     p {
       margin-bottom: 0.6rem;
     }
@@ -203,6 +266,7 @@
       height: auto;
       border-radius: 6px;
       margin: 0.5rem 0;
+      image-rendering: -webkit-optimize-contrast;
     }
     a {
       color: var(--v-primary-base);
@@ -220,6 +284,11 @@
     }
     h2 {
       font-size: 1.05rem;
+      margin-top: 24px;
+
+      &:first-of-type {
+        margin-top: 0;
+      }
     }
     h3,
     h4,
@@ -238,5 +307,8 @@
       border-radius: 3px;
       font-size: 0.85em;
     }
+  }
+  html.changelog-drawer-open {
+    overflow-y: scroll !important;
   }
 </style>
