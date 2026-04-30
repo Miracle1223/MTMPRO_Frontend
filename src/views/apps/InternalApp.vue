@@ -1101,7 +1101,7 @@
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
-      this.$store.dispatch('changelog/checkUnreadCount');
+      this.$store.dispatch('changelog/checkUnreadCount', this.$auth.user.sub);
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
         this.showCongrats = true;
@@ -1290,7 +1290,6 @@
         localStorage.removeItem('portalIdLocal');
         localStorage.removeItem('storeName');
         localStorage.removeItem('orderId');
-        localStorage.removeItem('mtmpro_changelog_lastSeenPostId');
       },
       addNewCustomer(cust) {
         if (!cust.isUserDeActive) {
@@ -1714,7 +1713,7 @@
         }
       },
       showChangelogDrawer(v) {
-        if (v) {
+        if (!v) {
           this.$store.dispatch('changelog/markAsRead');
         }
       },
