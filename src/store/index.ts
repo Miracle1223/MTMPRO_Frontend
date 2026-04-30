@@ -5,6 +5,7 @@ import snackbar from './modules/snackbar.store';
 import measurement from './modules/measurement.store';
 import { http } from '@/plugins/http';
 import internationalUserSettings from './modules/internationalUserSettings.store';
+import changelog from './modules/changelog.store';
 import { set } from 'vue/types/umd';
 
 Vue.use(Vuex);
@@ -590,5 +591,6 @@ export default new Vuex.Store({
     snackbar,
     measurement,
     internationalUserSettings,
+    changelog,
   },
 });
