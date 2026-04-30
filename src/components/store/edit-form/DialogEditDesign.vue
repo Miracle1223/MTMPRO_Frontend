@@ -4017,6 +4017,9 @@
     margin-top: 0;
   }
   .container-right {
+    .v-card__title.headline {
+      font-weight: 300;
+    }
     .v-input::v-deep {
       input {
         font-size: 1rem;
