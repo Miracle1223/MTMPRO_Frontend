@@ -21,7 +21,7 @@
       <!-- Loading skeletons -->
       <div v-if="loading" class="pa-3 pt-3">
         <v-card
-          v-for="n in 4"
+          v-for="n in 3"
           :key="`skeleton-${n}`"
           class="mb-6 changelog-card"
           outlined
@@ -41,7 +41,7 @@
         <div class="mt-3 grey--text text--darken-1">
           Unable to load the changelog right now.
         </div>
-        <v-btn text small class="mt-3" @click="fetchPosts">
+        <v-btn text small class="mt-3" @click="retryFetch">
           <v-icon left size="18">mdi-refresh</v-icon>
           Retry
         </v-btn>
@@ -49,7 +49,7 @@
 
       <!-- Empty -->
       <v-card-text
-        v-else-if="!posts.length"
+        v-else-if="!posts.length && !loading"
         class="text-center px-6 py-10 grey--text text--darken-1"
       >
         No changelog posts yet.
@@ -78,17 +78,39 @@
             <div class="changelog-body" v-html="renderedContent(post)"></div>
           </v-card-text>
         </v-card>
+
+        <!-- Infinite scroll sentinel -->
+        <div
+          v-if="hasMore"
+          v-intersect="{
+            handler: onScrollEnd,
+            options: { rootMargin: '200px' },
+          }"
+          class="d-flex justify-center py-4"
+        >
+          <v-progress-circular
+            v-if="loadingMore"
+            indeterminate
+            size="28"
+            width="2"
+            color="grey lighten-1"
+          />
+        </div>
+
+        <!-- All loaded -->
+        <div
+          v-if="!hasMore && posts.length > 0"
+          class="text-center py-4 grey--text text--lighten-1 caption"
+        >
+          You're all caught up!
+        </div>
       </div>
     </div>
   </v-navigation-drawer>
 </template>
 
 <script>
-  import axios from 'axios';
   import moment from 'moment';
-  import { http } from '@/plugins/http';
-
-  const SUPPORT_SITE_BASE = 'https://support.mtmpro.com';
 
   export default {
     name: 'ChangelogDrawer',
@@ -100,10 +122,6 @@
     },
     data() {
       return {
-        posts: [],
-        loading: false,
-        error: false,
-        loaded: false,
         savedScrollY: 0,
       };
     },
@@ -116,11 +134,29 @@
           this.$emit('input', v);
         },
       },
+      posts() {
+        return this.$store.getters['changelog/posts'];
+      },
+      loading() {
+        return this.$store.getters['changelog/loading'];
+      },
+      loadingMore() {
+        return this.$store.getters['changelog/loadingMore'];
+      },
+      error() {
+        return this.$store.getters['changelog/error'];
+      },
+      hasMore() {
+        return this.$store.getters['changelog/hasMore'];
+      },
     },
     watch: {
       value(v) {
-        if (v && !this.loaded) {
-          this.fetchPosts();
+        if (v && this.posts.length === 0) {
+          this.$store.dispatch('changelog/fetchPosts', {
+            page: 1,
+            perPage: 3,
+          });
         }
         this.toggleBodyScrollLock(v);
       },
@@ -177,39 +213,21 @@
       renderedContent(post) {
         return (post && post.content && post.content.rendered) || '';
       },
-      async getSiteGateToken() {
-        try {
-          const resp = await http.get('/app/help-site-key');
-          return resp.data;
-        } catch (err) {
-          console.warn('Unable to fetch help-site security token', err);
-          return null;
-        }
+      onScrollEnd(entries) {
+        if (!entries[0]?.isIntersecting) return;
+        if (this.loadingMore || !this.hasMore) return;
+
+        const nextPage = this.$store.state.changelog.currentPage + 1;
+        this.$store.dispatch('changelog/fetchPosts', {
+          page: nextPage,
+          perPage: 3,
+        });
       },
-      async fetchPosts() {
-        this.loading = true;
-        this.error = false;
-        try {
-          const token = await this.getSiteGateToken();
-          const resp = await axios.get(
-            `${SUPPORT_SITE_BASE}/wp-json/wp/v2/changelog`,
-            {
-              params: {
-                per_page: 50,
-                orderby: 'date',
-                order: 'desc',
-                ...(token ? { token } : {}),
-              },
-            }
-          );
-          this.posts = Array.isArray(resp.data) ? resp.data : [];
-          this.loaded = true;
-        } catch (err) {
-          console.error('Failed to fetch changelog posts', err);
-          this.error = true;
-        } finally {
-          this.loading = false;
-        }
+      retryFetch() {
+        this.$store.dispatch('changelog/fetchPosts', {
+          page: 1,
+          perPage: 3,
+        });
       },
     },
   };

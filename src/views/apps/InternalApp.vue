@@ -146,7 +146,12 @@
                 <v-icon size="17" color="grey">mdi-bullhorn</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Changelog</v-list-item-title>
-              <div class="menu-badge menu-badge--changelog">1</div>
+              <div
+                v-if="changelogUnreadCount > 0"
+                class="menu-badge menu-badge--changelog"
+              >
+                {{ changelogUnreadCount > 99 ? '99+' : changelogUnreadCount }}
+              </div>
             </v-list-item>
             <v-list-item
               v-if="
@@ -1096,6 +1101,7 @@
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
+      this.$store.dispatch('changelog/checkUnreadCount');
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
         this.showCongrats = true;
@@ -1284,6 +1290,7 @@
         localStorage.removeItem('portalIdLocal');
         localStorage.removeItem('storeName');
         localStorage.removeItem('orderId');
+        localStorage.removeItem('mtmpro_changelog_lastSeenPostId');
       },
       addNewCustomer(cust) {
         if (!cust.isUserDeActive) {
@@ -1564,6 +1571,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
       }),
+      changelogUnreadCount() {
+        return this.$store.getters['changelog/unreadCount'];
+      },
       isPaywallActivated() {
         return this.$store.getters.store?.isPaywallActivated || false;
       },
@@ -1701,6 +1711,11 @@
       async notificationMenu(v) {
         if (v) {
           this.showNewNotificationAlert = false;
+        }
+      },
+      showChangelogDrawer(v) {
+        if (v) {
+          this.$store.dispatch('changelog/markAsRead');
         }
       },
     },
