@@ -304,19 +304,107 @@
               <v-expansion-panel-header class="font-weight-bold">
                 <v-card-title class="py-1 px-0">
                   <span class="step-number">3</span>
-                  Finalize
+                  Payment Method
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <div>
-                  All set! Click the button below to finish the setup and enter
-                  your dashboard.
+                <div class="mb-4">
+                  Add a payment method to complete your account setup.
                 </div>
 
+                <div v-if="!isStripeLoaded" class="text-center py-4">
+                  <v-progress-circular
+                    color="primary"
+                    indeterminate
+                    :size="40"
+                    :width="3"
+                  />
+                  <div class="mt-2 text-caption">Loading payment form...</div>
+                </div>
+
+                <div v-show="isStripeLoaded">
+                  <div class="mb-4">
+                    <label class="stripe-label">
+                      Card Number
+                      <span class="stripe-required">*</span>
+                    </label>
+                    <div
+                      id="card-number-element"
+                      class="stripe-field-input"
+                      :class="{ 'stripe-field-error': cardNumberError }"
+                    ></div>
+                    <div
+                      v-if="cardNumberError"
+                      class="stripe-error-message mt-1"
+                    >
+                      {{ cardNumberError }}
+                    </div>
+                  </div>
+
+                  <div class="expiry-cvc-row mb-4">
+                    <div class="expiry-field">
+                      <label class="stripe-label">
+                        Expiry Date
+                        <span class="stripe-required">*</span>
+                      </label>
+                      <div
+                        id="card-expiry-element"
+                        class="stripe-field-input small-field"
+                        :class="{ 'stripe-field-error': cardExpiryError }"
+                      ></div>
+                      <div
+                        v-if="cardExpiryError"
+                        class="stripe-error-message mt-1"
+                      >
+                        {{ cardExpiryError }}
+                      </div>
+                    </div>
+                    <div class="cvc-field">
+                      <label class="stripe-label">
+                        CVC
+                        <span class="stripe-required">*</span>
+                      </label>
+                      <div
+                        id="card-cvc-element"
+                        class="stripe-field-input small-field"
+                        :class="{ 'stripe-field-error': cardCvcError }"
+                      ></div>
+                      <div
+                        v-if="cardCvcError"
+                        class="stripe-error-message mt-1"
+                      >
+                        {{ cardCvcError }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <v-expand-transition>
+                  <v-card-text
+                    v-if="completionError"
+                    class="notice-error error--text text--darken-1 explainer mt-2 mb-4 py-3 px-4"
+                  >
+                    {{ completionError }}
+                  </v-card-text>
+                </v-expand-transition>
+
                 <div class="d-flex align-center mt-4">
-                  <v-btn text @click="panel = 1">Previous</v-btn>
+                  <v-btn
+                    text
+                    @click="panel = 1"
+                    :disabled="isCompletingRegistration"
+                  >
+                    Previous
+                  </v-btn>
                   <v-spacer></v-spacer>
-                  <v-btn color="success" depressed large>
+                  <v-btn
+                    color="success"
+                    depressed
+                    large
+                    :loading="isCompletingRegistration"
+                    :disabled="!allCardFieldsComplete"
+                    @click="completeRegistration"
+                  >
                     Finish Onboarding
                   </v-btn>
                 </div>
@@ -415,6 +503,7 @@
 
 <script lang="ts">
   import { isBusinessEmail } from '@/utils/emailValidation';
+  import { stripePromise } from '@/plugins/stripe';
   import PasswordChecker from '@/components/utility/PasswordChecker.vue';
 
   const SPECIALS_REGEX = /[!@#$%^&*]/;
@@ -476,9 +565,30 @@
         showPlacesDropdown: false,
         isSearchingPlaces: false,
         placesDebounceTimer: null,
+
+        stripe: null,
+        cardNumberElement: null,
+        cardExpiryElement: null,
+        cardCvcElement: null,
+        cardNumberComplete: false,
+        cardExpiryComplete: false,
+        cardCvcComplete: false,
+        cardNumberError: null,
+        cardExpiryError: null,
+        cardCvcError: null,
+        isStripeLoaded: false,
+        isCompletingRegistration: false,
+        completionError: '',
       };
     },
     watch: {
+      panel(newVal) {
+        if (newVal === 2 && !this.stripe) {
+          this.$nextTick(() => {
+            setTimeout(() => this.initializeStripeElements(), 300);
+          });
+        }
+      },
       showOtpModal(isOpen) {
         if (isOpen) {
           this.otpError = '';
@@ -494,6 +604,13 @@
       },
     },
     computed: {
+      allCardFieldsComplete(): boolean {
+        return (
+          this.cardNumberComplete &&
+          this.cardExpiryComplete &&
+          this.cardCvcComplete
+        );
+      },
       passwordIsComplex(): boolean {
         return (
           this.contains_lowercase &&
@@ -513,6 +630,9 @@
       if (this.placesDebounceTimer) {
         clearTimeout(this.placesDebounceTimer);
       }
+      if (this.cardNumberElement) this.cardNumberElement.unmount();
+      if (this.cardExpiryElement) this.cardExpiryElement.unmount();
+      if (this.cardCvcElement) this.cardCvcElement.unmount();
     },
     methods: {
       signInWithGoogle() {
@@ -646,7 +766,7 @@
               this.business.name = status.businessName;
               this.business.address = status.businessAddress;
               this.business.website = status.website || '';
-              this.panel = 2;
+              this.panel = this.form.password ? 2 : 0;
             } else {
               this.panel = 1;
             }
@@ -803,6 +923,118 @@
         }, 200);
       },
 
+      async initializeStripeElements() {
+        try {
+          this.stripe = await stripePromise;
+          if (!this.stripe) {
+            throw new Error('Failed to load Stripe');
+          }
+
+          const elements = this.stripe.elements();
+          const elementStyles = {
+            style: {
+              base: {
+                fontSize: '16px',
+                color: '#424242',
+                fontFamily: 'Roboto, sans-serif',
+                fontWeight: '400',
+                fontSmoothing: 'antialiased',
+                '::placeholder': {
+                  color: '#9e9e9e',
+                },
+              },
+              invalid: {
+                color: '#f44336',
+                iconColor: '#f44336',
+              },
+            },
+          };
+
+          this.cardNumberElement = elements.create('cardNumber', {
+            ...elementStyles,
+            showIcon: true,
+          });
+          this.cardExpiryElement = elements.create('cardExpiry', elementStyles);
+          this.cardCvcElement = elements.create('cardCvc', elementStyles);
+
+          await this.$nextTick();
+
+          const cardNumberEl = document.getElementById('card-number-element');
+          const cardExpiryEl = document.getElementById('card-expiry-element');
+          const cardCvcEl = document.getElementById('card-cvc-element');
+
+          if (cardNumberEl && cardExpiryEl && cardCvcEl) {
+            this.cardNumberElement.mount('#card-number-element');
+            this.cardExpiryElement.mount('#card-expiry-element');
+            this.cardCvcElement.mount('#card-cvc-element');
+            this.isStripeLoaded = true;
+
+            setTimeout(() => {
+              this.cardNumberElement.on('change', (event) => {
+                this.cardNumberComplete = event.complete;
+                this.cardNumberError = event.error ? event.error.message : null;
+              });
+              this.cardExpiryElement.on('change', (event) => {
+                this.cardExpiryComplete = event.complete;
+                this.cardExpiryError = event.error ? event.error.message : null;
+              });
+              this.cardCvcElement.on('change', (event) => {
+                this.cardCvcComplete = event.complete;
+                this.cardCvcError = event.error ? event.error.message : null;
+              });
+            }, 100);
+          }
+        } catch (error) {
+          console.error('Error initializing Stripe:', error);
+        }
+      },
+
+      async completeRegistration() {
+        if (!this.allCardFieldsComplete) return;
+
+        this.isCompletingRegistration = true;
+        this.completionError = '';
+
+        try {
+          const { error, paymentMethod } =
+            await this.stripe.createPaymentMethod({
+              type: 'card',
+              card: this.cardNumberElement,
+            });
+
+          if (error) {
+            this.completionError = error.message;
+            this.isCompletingRegistration = false;
+            return;
+          }
+
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/complete',
+            {
+              token: this.verificationToken,
+              password: this.form.password,
+              paymentMethodId: paymentMethod.id,
+            }
+          );
+
+          if (data.success) {
+            this.$router.push({
+              path: '/signin',
+              query: { registered: 'true' },
+            });
+          } else {
+            this.completionError =
+              data.message || 'Registration failed. Please try again.';
+          }
+        } catch (err) {
+          this.completionError =
+            err.response?.data?.message ||
+            'Something went wrong. Please try again.';
+        } finally {
+          this.isCompletingRegistration = false;
+        }
+      },
+
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
         this.businessErrors = { name: false, address: false, website: false };
@@ -937,5 +1169,94 @@
     z-index: 10;
     max-height: 260px;
     overflow-y: auto;
+  }
+
+  .stripe-label {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+    margin-bottom: 8px;
+    display: block;
+    font-weight: 500;
+  }
+
+  .stripe-required {
+    color: #f44336;
+    font-weight: bold;
+    margin-left: 2px;
+  }
+
+  .stripe-error-message {
+    color: #f44336;
+    font-size: 12px;
+  }
+
+  .expiry-cvc-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .expiry-field,
+  .cvc-field {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
+
+  .expiry-field {
+    width: 160px;
+  }
+
+  .cvc-field {
+    width: 120px;
+  }
+
+  @media (max-width: 600px) {
+    .expiry-cvc-row {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .expiry-field,
+    .cvc-field {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  .stripe-field-input::v-deep {
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: $border-radius-root;
+    padding: 18px 12px;
+    height: 47px !important;
+    background: white;
+    transition: border-color 0.3s ease;
+    min-height: 56px;
+    width: 100%;
+    position: relative;
+    outline: solid 3px transparent;
+
+    .StripeElement {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .StripeElement--focus {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
+    }
+    &.small-field {
+      max-width: 200px;
+    }
+    &:hover {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
+    }
+    &:focus-within {
+      border-color: #1976d2;
+      border-width: 2px;
+    }
+    &.stripe-field-error {
+      border-color: #f44336;
+    }
   }
 </style>
