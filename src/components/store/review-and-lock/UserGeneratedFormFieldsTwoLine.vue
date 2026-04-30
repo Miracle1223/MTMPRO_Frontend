@@ -1063,6 +1063,11 @@
       handleUpdate() {
         this.$emit('update');
       },
+      resolveOptionValue(options, index) {
+        if (index == null || index === '' || index === -1) return undefined;
+        const opt = options[index] || options.find((o) => o.id === index);
+        return opt ? opt.value : undefined;
+      },
       isDifferentFromDefault(item) {
         if (!this.isCustomProfile) {
           return false;
@@ -1083,7 +1088,11 @@
             } else if (isNonSelected(el.selected)) {
               return true;
             }
-            return el.field.options[el.selected].value !== item.selected;
+            const selVal = this.resolveOptionValue(
+              el.field.options,
+              el.selected
+            );
+            return selVal !== undefined ? selVal !== item.selected : false;
           } else if (el.field.inputType === 'MULTI_SELECT') {
             if (el.selected.length === 0 && item.selectedItem.length === 0) {
               return false;
@@ -1098,8 +1107,10 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
+              const optVal = this.resolveOptionValue(el.field.options, arr[i]);
               if (
-                el.field.options[arr[i]].value !== item.selectedItem[i].value
+                optVal !== undefined &&
+                optVal !== item.selectedItem[i]?.value
               ) {
                 return true;
               }
@@ -1132,7 +1143,8 @@
             const arr = el.selected.slice();
             arr.sort();
             for (let i = 0; i < arr.length; i++) {
-              if (el.field.options[arr[i]].value !== item.value[i]) {
+              const optVal = this.resolveOptionValue(el.field.options, arr[i]);
+              if (optVal !== undefined && optVal !== item.value[i]) {
                 return true;
               }
             }
