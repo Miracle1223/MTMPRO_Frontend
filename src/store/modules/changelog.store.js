@@ -2,10 +2,9 @@ import axios from 'axios';
 import { http } from '@/plugins/http';
 
 const SUPPORT_SITE_BASE = 'https://support.mtmpro.com';
-const LS_KEY = 'mtmpro_changelog_lastSeenPostId';
 
 const state = {
-  lastSeenPostId: parseInt(localStorage.getItem(LS_KEY)) || null,
+  lastSeenPostId: null,
   unreadCount: 0,
   posts: [],
   loading: false,
@@ -15,6 +14,8 @@ const state = {
   totalPages: 0,
   allLoaded: false,
   siteGateToken: null,
+  userId: null,
+  newestKnownPostId: null,
 };
 
 const getters = {
@@ -29,12 +30,12 @@ const getters = {
 const mutations = {
   setLastSeenPostId(state, id) {
     state.lastSeenPostId = id;
-    if (id != null) {
-      localStorage.setItem(LS_KEY, String(id));
-    }
   },
   setUnreadCount(state, count) {
     state.unreadCount = count;
+  },
+  setUserId(state, id) {
+    state.userId = id;
   },
   appendPosts(state, posts) {
     state.posts = state.posts.concat(posts);
@@ -55,6 +56,9 @@ const mutations = {
   setError(state, val) {
     state.error = val;
   },
+  setNewestKnownPostId(state, id) {
+    state.newestKnownPostId = id;
+  },
   setSiteGateToken(state, token) {
     state.siteGateToken = token;
   },
@@ -74,8 +78,17 @@ async function ensureToken({ state, commit }) {
 }
 
 const actions = {
-  async checkUnreadCount({ state, commit }) {
+  async checkUnreadCount({ state, commit }, userId) {
+    if (!userId) return;
+    commit('setUserId', userId);
+
     try {
+      const settingsResp = await http.get(
+        `/stores/changelog-last-seen/${userId}`
+      );
+      const lastSeenId = settingsResp.data.lastSeenChangelogPostId || 0;
+      commit('setLastSeenPostId', lastSeenId);
+
       const token = await ensureToken({ state, commit });
       const resp = await axios.get(
         `${SUPPORT_SITE_BASE}/wp-json/wp/v2/changelog`,
@@ -93,13 +106,8 @@ const actions = {
 
       if (ids.length === 0) return;
 
-      if (state.lastSeenPostId === null) {
-        commit('setLastSeenPostId', ids[0]);
-        commit('setUnreadCount', 0);
-        return;
-      }
-
-      const unread = ids.filter((id) => id > state.lastSeenPostId).length;
+      commit('setNewestKnownPostId', ids[0]);
+      const unread = ids.filter((id) => id > lastSeenId).length;
       commit('setUnreadCount', unread);
     } catch (err) {
       console.warn('Failed to check changelog unread count', err);
@@ -145,9 +153,20 @@ const actions = {
     }
   },
 
-  markAsRead({ state, commit }) {
-    if (state.posts.length > 0) {
-      commit('setLastSeenPostId', state.posts[0].id);
+  async markAsRead({ state, commit }) {
+    const newestId =
+      state.posts.length > 0
+        ? state.posts[0].id
+        : state.newestKnownPostId || state.lastSeenPostId;
+    if (newestId && newestId !== state.lastSeenPostId) {
+      commit('setLastSeenPostId', newestId);
+      if (state.userId) {
+        http
+          .post(`/stores/changelog-last-seen/${state.userId}`, {
+            value: newestId,
+          })
+          .catch(() => {});
+      }
     }
     commit('setUnreadCount', 0);
   },
