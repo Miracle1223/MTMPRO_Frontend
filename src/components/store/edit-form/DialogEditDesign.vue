@@ -1756,9 +1756,10 @@
           // design options grouped per garment
           const filteredCf = [];
           garmentTypeData.forEach((gt) => {
-            let val = (gt.childFields || []).filter(
-              (f) => f.type === 'DESIGN_OPTION'
-            );
+            let val = (gt.childFields || [])
+              .filter(hideWrapAndDraft)
+              .filter((f) => f.type === 'DESIGN_OPTION');
+            val.forEach(hideDraftItemsInOptions);
 
             if (vm.searchFields) {
               const q = vm.searchFields.toLowerCase();
