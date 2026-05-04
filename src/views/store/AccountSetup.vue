@@ -34,7 +34,13 @@
                   </v-card-text>
 
                   <div>
-                    <v-btn block depressed large>
+                    <v-btn
+                      block
+                      depressed
+                      large
+                      :loading="isGoogleLoading"
+                      @click="signInWithGoogle"
+                    >
                       <img
                         src="@/assets/imgs/google-icon.png"
                         width="18"
@@ -45,6 +51,7 @@
                     </v-btn>
                     <v-expand-transition>
                       <v-card-text
+                        v-if="showFreeEmailBanner"
                         class="notice-error error--text text--darken-1 explainer mt-4 mb-5 py-3 px-4"
                       >
                         Thanks for your interest! To protect our community and
@@ -176,10 +183,20 @@
                     </span>
                   </div>
 
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="apiError"
+                      class="notice-error error--text text--darken-1 explainer mt-4 py-3 px-4"
+                    >
+                      {{ apiError }}
+                    </v-card-text>
+                  </v-expand-transition>
+
                   <div class="mt-6">
                     <v-btn
                       color="primary"
                       depressed
+                      :loading="isSendingCode"
                       @click="validateAndContinue"
                     >
                       Continue
@@ -197,39 +214,88 @@
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <v-text-field label="Business Name" outlined></v-text-field>
-                <v-text-field label="Business Address" outlined></v-text-field>
+                <div style="position: relative">
+                  <v-text-field
+                    v-model="business.name"
+                    label="Business Name"
+                    outlined
+                    hide-details
+                    :error="businessErrors.name"
+                    :loading="isSearchingPlaces"
+                    @input="onBusinessNameInput"
+                    @blur="hidePlacesDelayed"
+                    autocomplete="off"
+                  ></v-text-field>
+                  <v-card
+                    v-if="placesResults.length > 0 && showPlacesDropdown"
+                    class="places-dropdown"
+                    elevation="4"
+                  >
+                    <v-list dense>
+                      <v-list-item
+                        v-for="(place, i) in placesResults"
+                        :key="i"
+                        @mousedown.prevent="selectPlace(place)"
+                      >
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            {{ place.name }}
+                          </v-list-item-title>
+                          <v-list-item-subtitle class="caption">
+                            {{ place.address }}
+                          </v-list-item-subtitle>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </v-card>
+                </div>
                 <v-text-field
+                  v-model="business.address"
+                  label="Business Address"
+                  outlined
+                  hide-details
+                  class="mt-6"
+                  :error="businessErrors.address"
+                  @input="businessErrors.address = false"
+                ></v-text-field>
+                <v-text-field
+                  v-model="business.website"
                   label="Website"
                   outlined
+                  hide-details
                   prefix="https://"
+                  class="mt-6"
+                  :error="businessErrors.website"
+                  @input="businessErrors.website = false"
                 ></v-text-field>
+
+                <v-expand-transition>
+                  <v-card-text
+                    v-if="businessError"
+                    class="notice-error error--text text--darken-1 explainer mt-4 py-3 px-4"
+                  >
+                    {{ businessError }}
+                  </v-card-text>
+                </v-expand-transition>
+
                 <v-card-text
-                  class="notice-info notice-info-text explainer mb-8 py-3 px-4"
+                  class="notice-info notice-info-text explainer mt-6 mb-4 py-3 px-4"
                 >
                   MTM and Bespoke Retail businesses only. Please sign up with a
                   work email or company account. Personal or non-business
                   domains may be subject to account restrictions.
                 </v-card-text>
 
-                <div class="pb-1">
-                  <v-switch
-                    label="Email Notifications"
+                <div class="d-flex mt-4">
+                  <v-btn text class="mr-2" @click="panel = 0">Previous</v-btn>
+                  <v-btn
                     color="primary"
-                    dense
-                  ></v-switch>
-                  <v-switch
-                    label="Desktop Alerts"
-                    color="primary"
-                    dense
-                  ></v-switch>
-
-                  <div class="d-flex mt-4">
-                    <v-btn text class="mr-2" @click="panel = 0">Previous</v-btn>
-                    <v-btn color="primary" depressed @click="panel = 2">
-                      Continue
-                    </v-btn>
-                  </div>
+                    depressed
+                    :loading="isSavingBusiness"
+                    @click="validateAndSaveBusinessDetails"
+                  >
+                    Continue
+                  </v-btn>
                 </div>
               </v-expansion-panel-content>
             </v-expansion-panel>
@@ -296,25 +362,51 @@
           </div>
         </v-card-text>
 
-        <v-card-actions class="px-6 pb-6 pt-2">
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            depressed
-            :loading="isVerifying"
-            :disabled="otpCode.length !== 6"
-            @click="verifyOtp"
-          >
-            Verify Email
-          </v-btn>
-          <v-btn
-            text
-            color="grey darken-1"
-            @click="showOtpModal = false"
-            :disabled="isVerifying"
-          >
-            Cancel
-          </v-btn>
+        <v-card-actions class="px-6 pb-4 pt-0 d-block">
+          <v-alert v-if="otpError" type="error" dense text class="mb-4">
+            {{ otpError }}
+          </v-alert>
+
+          <div class="text-center mb-4">
+            <span class="grey--text text--darken-1 caption">
+              Didn't receive it?
+            </span>
+            <v-btn
+              text
+              small
+              color="primary"
+              :disabled="resendCooldown > 0 || isVerifying"
+              @click="resendOtp"
+            >
+              {{
+                resendCooldown > 0
+                  ? `Resend in ${resendCooldown}s`
+                  : 'Resend code'
+              }}
+            </v-btn>
+          </div>
+
+          <div class="d-flex">
+            <v-spacer></v-spacer>
+            <v-btn
+              color="primary"
+              depressed
+              :loading="isVerifying"
+              :disabled="otpCode.length !== 6"
+              @click="verifyOtp"
+            >
+              Verify Email
+            </v-btn>
+            <v-btn
+              text
+              color="grey darken-1"
+              class="ml-2"
+              @click="showOtpModal = false"
+              :disabled="isVerifying"
+            >
+              Cancel
+            </v-btn>
+          </div>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -360,16 +452,44 @@
         showOtpModal: false,
         otpCode: '',
         isVerifying: false,
+        otpError: '',
+        resendCooldown: 0,
+        verificationToken: null,
+        isSendingCode: false,
+        showFreeEmailBanner: false,
+        isGoogleLoading: false,
+        apiError: '',
+
+        business: {
+          name: '',
+          address: '',
+          website: '',
+        },
+        businessErrors: {
+          name: false,
+          address: false,
+          website: false,
+        },
+        businessError: '',
+        isSavingBusiness: false,
+        placesResults: [],
+        showPlacesDropdown: false,
+        isSearchingPlaces: false,
+        placesDebounceTimer: null,
       };
     },
     watch: {
       showOtpModal(isOpen) {
         if (isOpen) {
+          this.otpError = '';
+          this.otpCode = '';
           setTimeout(() => {
             if (this.$refs.otp) {
               this.$refs.otp.focus();
             }
           }, 150);
+        } else {
+          this.stopResendTimer();
         }
       },
     },
@@ -389,7 +509,45 @@
         return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
       },
     },
+    beforeDestroy() {
+      if (this.placesDebounceTimer) {
+        clearTimeout(this.placesDebounceTimer);
+      }
+    },
     methods: {
+      signInWithGoogle() {
+        this.showFreeEmailBanner = false;
+        this.apiError = '';
+        this.isGoogleLoading = true;
+
+        this.$auth.auth0Client.popup.authorize(
+          {
+            connection: 'google-oauth2',
+            redirectUri: window.location.origin + '/create-account',
+            responseType: 'token id_token',
+            scope: 'openid profile email',
+          },
+          (err, authResult) => {
+            this.isGoogleLoading = false;
+            if (err) {
+              if (err.error !== 'access_denied') {
+                this.apiError = 'Google sign-in failed. Please try again.';
+              }
+              return;
+            }
+            const email = authResult.idTokenPayload?.email || '';
+            if (!isBusinessEmail(email)) {
+              this.showFreeEmailBanner = true;
+              return;
+            }
+            this.form.firstName = authResult.idTokenPayload.given_name || '';
+            this.form.lastName = authResult.idTokenPayload.family_name || '';
+            this.form.email = email;
+            this.panel = 1;
+          }
+        );
+      },
+
       clearEmailErrors() {
         this.domainError = false;
         this.errors.email = false;
@@ -430,7 +588,7 @@
         });
       },
 
-      validateAndContinue() {
+      async validateAndContinue() {
         let isValid = true;
 
         this.errors = {
@@ -440,6 +598,7 @@
           password: false,
         };
         this.domainError = false;
+        this.apiError = '';
 
         if (!this.form.firstName.trim()) {
           this.errors.firstName = true;
@@ -469,24 +628,200 @@
           return;
         }
 
-        this.showOtpModal = true;
+        await this.sendVerificationCode();
+      },
+
+      async sendVerificationCode() {
+        this.isSendingCode = true;
+        this.apiError = '';
+        try {
+          await this.$http.post('/stores/user/self-register/initiate', {
+            firstName: this.form.firstName,
+            lastName: this.form.lastName,
+            email: this.form.email,
+          });
+          this.showOtpModal = true;
+          this.startResendTimer();
+        } catch (err) {
+          this.apiError =
+            err.response?.data?.message ||
+            'Failed to send verification code. Please try again.';
+        } finally {
+          this.isSendingCode = false;
+        }
+      },
+
+      startResendTimer() {
+        this.resendCooldown = 60;
+        this._resendInterval = setInterval(() => {
+          this.resendCooldown -= 1;
+          if (this.resendCooldown <= 0) {
+            this.stopResendTimer();
+          }
+        }, 1000);
+      },
+
+      stopResendTimer() {
+        if (this._resendInterval) {
+          clearInterval(this._resendInterval);
+          this._resendInterval = null;
+        }
+        this.resendCooldown = 0;
       },
 
       async verifyOtp() {
         if (this.otpCode.length !== 6) return;
 
         this.isVerifying = true;
+        this.otpError = '';
 
         try {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-
+          const res = await this.$http.post(
+            '/stores/user/self-register/verify-otp',
+            {
+              email: this.form.email,
+              code: this.otpCode,
+            }
+          );
+          this.verificationToken = res.data.token;
           this.showOtpModal = false;
-          this.otpCode = '';
           this.panel = 1;
-        } catch (error) {
-          console.error('Invalid OTP', error);
+        } catch (err) {
+          const status = err.response?.status;
+          if (status === 410) {
+            this.otpError = 'Code expired. Please request a new one.';
+          } else {
+            this.otpError =
+              err.response?.data?.message || 'Invalid code. Please try again.';
+          }
+          this.otpCode = '';
+          this.$nextTick(() => {
+            if (this.$refs.otp) this.$refs.otp.focus();
+          });
         } finally {
           this.isVerifying = false;
+        }
+      },
+
+      async resendOtp() {
+        try {
+          await this.$http.post('/stores/user/self-register/resend-otp', {
+            email: this.form.email,
+          });
+          this.otpError = '';
+          this.otpCode = '';
+          this.startResendTimer();
+          this.$store.commit('snackbar/showMessage', {
+            content: 'Verification code resent.',
+            color: 'success',
+          });
+        } catch (err) {
+          this.otpError =
+            err.response?.data?.message ||
+            'Failed to resend code. Please try again.';
+        }
+      },
+
+      onBusinessNameInput(val) {
+        this.businessErrors.name = false;
+        if (this.placesDebounceTimer) {
+          clearTimeout(this.placesDebounceTimer);
+        }
+        if (!val || val.trim().length < 2) {
+          this.placesResults = [];
+          this.showPlacesDropdown = false;
+          return;
+        }
+        this.placesDebounceTimer = setTimeout(() => {
+          this.fetchPlaces(val.trim());
+        }, 350);
+      },
+
+      async fetchPlaces(query) {
+        this.isSearchingPlaces = true;
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/search-places',
+            { query }
+          );
+          this.placesResults = data.results || [];
+          this.showPlacesDropdown = this.placesResults.length > 0;
+        } catch {
+          this.placesResults = [];
+          this.showPlacesDropdown = false;
+        } finally {
+          this.isSearchingPlaces = false;
+        }
+      },
+
+      selectPlace(place) {
+        this.business.name = place.name;
+        if (place.address) {
+          this.business.address = place.address;
+          this.businessErrors.address = false;
+        }
+        if (place.website) {
+          this.business.website = place.website;
+          this.businessErrors.website = false;
+        }
+        this.placesResults = [];
+        this.showPlacesDropdown = false;
+      },
+
+      hidePlacesDelayed() {
+        setTimeout(() => {
+          this.showPlacesDropdown = false;
+        }, 200);
+      },
+
+      async validateAndSaveBusinessDetails() {
+        this.businessError = '';
+        this.businessErrors = { name: false, address: false, website: false };
+
+        let isValid = true;
+        if (!this.business.name.trim()) {
+          this.businessErrors.name = true;
+          isValid = false;
+        }
+        if (!this.business.address.trim()) {
+          this.businessErrors.address = true;
+          isValid = false;
+        }
+        if (!isValid) return;
+
+        this.isSavingBusiness = true;
+
+        try {
+          if (this.business.website.trim()) {
+            const { data } = await this.$http.post(
+              '/stores/user/self-register/validate-website',
+              { url: this.business.website.trim() }
+            );
+            if (!data.valid) {
+              this.businessError = data.reason;
+              this.businessErrors.website = true;
+              this.isSavingBusiness = false;
+              return;
+            }
+          }
+
+          await this.$http.post(
+            '/stores/user/self-register/save-business-details',
+            {
+              token: this.verificationToken,
+              businessName: this.business.name.trim(),
+              businessAddress: this.business.address.trim(),
+              website: this.business.website.trim() || '',
+            }
+          );
+
+          this.panel = 2;
+        } catch (err) {
+          this.businessError =
+            err.response?.data?.message ||
+            'Failed to save business details. Please try again.';
+        } finally {
+          this.isSavingBusiness = false;
         }
       },
     },
@@ -564,5 +899,14 @@
   }
   ::v-deep .v-text-field.v-text-field--enclosed .v-text-field__details {
     margin-bottom: 0px !important;
+  }
+  .places-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    max-height: 260px;
+    overflow-y: auto;
   }
 </style>

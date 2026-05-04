@@ -1671,6 +1671,35 @@
           // Preserve UI state from existing card
           updatedGarment.show = originalCard.show || false;
 
+          // Preserve measurement availability data from existing card
+          if (originalCard.availableMM) {
+            updatedGarment.availableMM = originalCard.availableMM;
+          }
+          if (originalCard.availableMMBookend) {
+            updatedGarment.availableMMBookend = originalCard.availableMMBookend;
+          }
+          if (
+            originalCard.form?.compositeGarmentType?.garmentTypeData &&
+            updatedGarment.form?.compositeGarmentType?.garmentTypeData
+          ) {
+            originalCard.form.compositeGarmentType.garmentTypeData.forEach(
+              (origGtd) => {
+                const updatedGtd =
+                  updatedGarment.form.compositeGarmentType.garmentTypeData.find(
+                    (g) => g.id === origGtd.id
+                  );
+                if (updatedGtd) {
+                  if (origGtd.availableMM) {
+                    updatedGtd.availableMM = origGtd.availableMM;
+                  }
+                  if (origGtd.availableMMBookend) {
+                    updatedGtd.availableMMBookend = origGtd.availableMMBookend;
+                  }
+                }
+              }
+            );
+          }
+
           // Normalize values as done in fetchGarmentCards
           updatedGarment.status = updatedGarment.statusWorkflow;
           updatedGarment.garmentId = updatedGarment.id;

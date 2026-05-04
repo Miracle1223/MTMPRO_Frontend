@@ -1,2 +1,3 @@
 User-agent: *
-Disallow:
+Disallow: /create-account
+Disallow: /create-account-verified

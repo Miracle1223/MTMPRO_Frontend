@@ -1627,60 +1627,45 @@
             :disabled="garment.garmentStatus === 'locked' || styleLoading"
             text
           >
-            <div class="absolute">
-              <v-fade-transition leave-absolute>
-                <template v-if="styleLoading">
-                  <v-progress-circular
-                    style="margin-top: -4px"
-                    size="16"
-                    color="primary"
-                    width="2"
-                    indeterminate
-                  ></v-progress-circular>
-                </template>
-                <template v-else>
-                  <v-scroll-y-reverse-transition mode="out-in">
-                    <!-- details none -->
-                    <v-icon
-                      v-if="
-                        !garment.statusFabric &&
-                        (garment.statusDesign === 'NEW' ||
-                          garment.statusDesign === 'NONE')
-                      "
-                      :key="1"
-                      size="18"
-                      color="grey"
-                    >
-                      mdi-plus-circle-outline
-                    </v-icon>
+            <div
+              class="garment-status-icon"
+              :class="stylePulse ? `pulse-${stylePulse}` : ''"
+            >
+              <v-progress-circular
+                v-if="styleLoading"
+                size="14"
+                color="primary"
+                width="2"
+                indeterminate
+              ></v-progress-circular>
 
-                    <!-- required field missing -->
-                    <v-icon
-                      v-else-if="
-                        garment.statusDesign === 'REQUIRED' ||
-                        garment.statusFabric === 'REQUIRED'
-                      "
-                      :key="2"
-                      size="19"
-                      color="error"
-                      style="z-index: 1"
-                    >
-                      mdi-alert
-                    </v-icon>
+              <!-- details none -->
+              <v-icon
+                v-else-if="
+                  !garment.statusFabric &&
+                  (garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE')
+                "
+                size="18"
+                color="grey"
+              >
+                mdi-plus-circle-outline
+              </v-icon>
 
-                    <!-- details available -->
-                    <v-icon
-                      v-else
-                      :key="3"
-                      size="18"
-                      color="success"
-                      style="z-index: 1"
-                    >
-                      mdi-check-circle
-                    </v-icon>
-                  </v-scroll-y-reverse-transition>
-                </template>
-              </v-fade-transition>
+              <!-- required field missing -->
+              <v-icon
+                v-else-if="
+                  garment.statusDesign === 'REQUIRED' ||
+                  garment.statusFabric === 'REQUIRED'
+                "
+                size="18"
+                color="error"
+              >
+                mdi-alert
+              </v-icon>
+
+              <!-- details available -->
+              <v-icon v-else size="18" color="success">mdi-check-circle</v-icon>
             </div>
             <span class="button-text">Style</span>
           </v-btn>
@@ -1694,58 +1679,43 @@
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked' || measureLoading"
           >
-            <div class="absolute">
-              <v-fade-transition leave-absolute>
-                <template v-if="measureLoading">
-                  <v-progress-circular
-                    style="margin-top: -4px"
-                    size="16"
-                    color="primary"
-                    width="2"
-                    indeterminate
-                  ></v-progress-circular>
-                </template>
-                <template v-else>
-                  <v-scroll-y-reverse-transition mode="out-in">
-                    <!-- measurements none -->
-                    <v-icon
-                      :key="1"
-                      size="18"
-                      v-if="
-                        isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                        !isMeasurementSaved
-                      "
-                      color="grey"
-                    >
-                      <!-- // !garment.isSavedMeasurement -->
-                      mdi-plus-circle-outline
-                    </v-icon>
-                    <!-- measurements required field missing -->
-                    <v-icon
-                      :key="2"
-                      size="19"
-                      v-else-if="
-                        isMasterMeasurementAvailable.toLowerCase() ===
-                        'required'
-                      "
-                      color="error"
-                      style="z-index: 1"
-                    >
-                      mdi-alert
-                    </v-icon>
-                    <!-- measurements available -->
-                    <v-icon
-                      :key="3"
-                      size="18"
-                      v-else
-                      color="success"
-                      style="z-index: 1"
-                    >
-                      mdi-check-circle
-                    </v-icon>
-                  </v-scroll-y-reverse-transition>
-                </template>
-              </v-fade-transition>
+            <div
+              class="garment-status-icon"
+              :class="measurePulse ? `pulse-${measurePulse}` : ''"
+            >
+              <v-progress-circular
+                v-if="measureLoading"
+                size="14"
+                color="primary"
+                width="2"
+                indeterminate
+              ></v-progress-circular>
+
+              <!-- measurements none -->
+              <v-icon
+                v-else-if="
+                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                  !isMeasurementSaved
+                "
+                size="18"
+                color="grey"
+              >
+                mdi-plus-circle-outline
+              </v-icon>
+
+              <!-- measurements required field missing -->
+              <v-icon
+                v-else-if="
+                  isMasterMeasurementAvailable.toLowerCase() === 'required'
+                "
+                size="18"
+                color="error"
+              >
+                mdi-alert
+              </v-icon>
+
+              <!-- measurements available -->
+              <v-icon v-else size="18" color="success">mdi-check-circle</v-icon>
             </div>
             <span class="button-text">Measure</span>
 
@@ -1966,6 +1936,8 @@
       return {
         styleLoading: false,
         measureLoading: false,
+        stylePulse: null,
+        measurePulse: null,
         secondFabric: false,
         thirdFabric: false,
         form: Object.assign({}, defaultForm),
@@ -2057,6 +2029,10 @@
       };
     },
     mounted() {
+      this._pulseReady = false;
+      this._pulseReadyTimer = setTimeout(() => {
+        this._pulseReady = true;
+      }, 700);
       this.importantStatuses = this.importantStatuses.filter((status) => {
         if (status === 'Fabric Ordered' && !this.isPOEnabled) {
           return false;
@@ -2103,6 +2079,11 @@
 
       // Removed: fabric data will load on-demand when fabric button is clicked
     },
+    beforeDestroy() {
+      clearTimeout(this._pulseReadyTimer);
+      clearTimeout(this._stylePulseTimer);
+      clearTimeout(this._measurePulseTimer);
+    },
     computed: {
       ...mapGetters({
         isMeasurementProfileEnabled: 'isMeasurementProfileEnabled',
@@ -2127,6 +2108,28 @@
             break;
         }
         return `${str} Fitting`;
+      },
+      styleIconState() {
+        if (
+          !this.garment.statusFabric &&
+          (this.garment.statusDesign === 'NEW' ||
+            this.garment.statusDesign === 'NONE')
+        ) {
+          return 'none';
+        }
+        if (
+          this.garment.statusDesign === 'REQUIRED' ||
+          this.garment.statusFabric === 'REQUIRED'
+        ) {
+          return 'error';
+        }
+        return 'success';
+      },
+      measureIconState() {
+        const avail = (this.isMasterMeasurementAvailable || '').toLowerCase();
+        if (avail === 'none' || !this.isMeasurementSaved) return 'none';
+        if (avail === 'required') return 'error';
+        return 'success';
       },
       isMeasurementSaved() {
         if (!this.garment.form) {
@@ -2601,6 +2604,26 @@
       },
     },
     watch: {
+      styleIconState(newVal, oldVal) {
+        if (!this._pulseReady) return;
+        if (newVal !== oldVal && (newVal === 'success' || newVal === 'error')) {
+          this.stylePulse = newVal;
+          clearTimeout(this._stylePulseTimer);
+          this._stylePulseTimer = setTimeout(() => {
+            this.stylePulse = null;
+          }, 1500);
+        }
+      },
+      measureIconState(newVal, oldVal) {
+        if (!this._pulseReady) return;
+        if (newVal !== oldVal && (newVal === 'success' || newVal === 'error')) {
+          this.measurePulse = newVal;
+          clearTimeout(this._measurePulseTimer);
+          this._measurePulseTimer = setTimeout(() => {
+            this.measurePulse = null;
+          }, 1500);
+        }
+      },
       defaultFormatDate(value) {
         this.expectedBy = this.formatDate(value);
       },
@@ -4827,5 +4850,61 @@
   }
   .button-text {
     margin: 0 0 0 26px;
+  }
+
+  .garment-status-icon {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    &.pulse-success::after {
+      background: rgba(102, 187, 106, 0.75);
+      animation: garment-pulse-success 1.5s ease-out forwards;
+    }
+
+    &.pulse-error::after {
+      background: rgba(239, 83, 80, 0.75);
+      animation: garment-pulse-error 1.5s ease-out forwards;
+    }
+  }
+
+  @keyframes garment-pulse-success {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes garment-pulse-error {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
   }
 </style>
