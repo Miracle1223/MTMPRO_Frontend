@@ -217,6 +217,13 @@ export const useAuth0 = ({
           'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
       });
 
+      // If this window was opened as a popup (e.g. Google SSO during registration),
+      // hand the result back to the opener and stop — don't run the normal auth flow.
+      if (window.opener && window.opener !== window) {
+        this.auth0Client.popup.callback();
+        return;
+      }
+
       if (window.location.hash.includes('access_token=')) {
         this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
