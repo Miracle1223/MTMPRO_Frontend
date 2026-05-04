@@ -18,6 +18,7 @@
           color="primary"
           width="2"
           indeterminate
+          class="mm-progress-circular"
         ></v-progress-circular>
 
         <!-- measurements empty -->
@@ -71,12 +72,24 @@
       },
       mmIconState() {
         const status = (this.masterMeasurementFormStatus || '').toLowerCase();
-        if (status === 'empty') return 'none';
+        if (!status || status === 'empty') return 'none';
         if (status === 'required') return 'error';
         return 'success';
       },
     },
     watch: {
+      masterMeasurementFormStatus: {
+        immediate: true,
+        handler(newVal) {
+          if (this._pulseReady) return;
+          if (newVal) {
+            // First real data load — allow pulses on subsequent changes only.
+            this.$nextTick(() => {
+              this._pulseReady = true;
+            });
+          }
+        },
+      },
       mmIconState(newVal, oldVal) {
         if (!this._pulseReady) return;
         if (newVal !== oldVal && (newVal === 'success' || newVal === 'error')) {
@@ -90,18 +103,18 @@
     },
     mounted() {
       this._pulseReady = false;
-      this._pulseReadyTimer = setTimeout(() => {
-        this._pulseReady = true;
-      }, 700);
     },
     beforeDestroy() {
-      clearTimeout(this._pulseReadyTimer);
       clearTimeout(this._mmPulseTimer);
     },
     methods: {},
   };
 </script>
 <style scoped lang="scss">
+  .mm-progress-circular {
+    margin-left: -5px;
+  }
+
   .mm-status-icon {
     position: relative;
     width: 20px;
@@ -114,8 +127,8 @@
     &::after {
       content: '';
       position: absolute;
-      top: 50%;
-      left: 50%;
+      top: calc(50% - 1.5px);
+      left: calc(50% - 3.5px);
       width: 18px;
       height: 18px;
       border-radius: 50%;

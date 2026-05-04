@@ -101,13 +101,13 @@ html {
 // container overwrites vuetify.css
 @media (min-width: 960px) {
   .container:not(.container--fluid) {
-    max-width: 1280px;
+    max-width: 1360px;
   }
 }
 
 @media (min-width: 1904px) {
   .container:not(.container--fluid) {
-    max-width: 1280px;
+    max-width: 1360px;
   }
 }
 
