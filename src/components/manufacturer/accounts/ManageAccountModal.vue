@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" max-width="600">
     <v-card>
       <v-card-title>Manage Account</v-card-title>
@@ -82,6 +82,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { Carriers } from '@/utils/utils';
 
@@ -128,11 +129,7 @@
           vm.carrier = resp.data.carrier;
           vm.hidden = resp.data.hidden;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufReps() {
@@ -146,11 +143,7 @@
           });
           vm.reps = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturerPrefix() {
@@ -166,11 +159,7 @@
             vm.prefix = resp.data[0].prefix;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         return null;
       },
@@ -199,11 +188,7 @@
           vm.$emit('updated');
           vm.close();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card class="pa-2">
       <v-card-title>{{ editing ? 'Edit' : 'New' }} Manufacturer</v-card-title>
@@ -183,6 +183,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { formInputRules } from '@/utils/utils';
   const defaultForm = Object.freeze({
     name: '',
@@ -228,11 +229,7 @@
           const resp = await vm.$http.get('/stores');
           this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       }
     },
@@ -270,11 +267,7 @@
           const resp = await vm.$http.get('/m/portals');
           vm.portals = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isGlobalSwitched(val: boolean) {
@@ -332,11 +325,7 @@
             this.$emit('newManufacturerCreated', resp.data);
             vm.dialog = false;
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
 
           vm.savingManufacturer = false;
@@ -395,11 +384,7 @@
             vm.editing = false;
             vm.dialog = false;
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.savingManufacturer = false;
         }

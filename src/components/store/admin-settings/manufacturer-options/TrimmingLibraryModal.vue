@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     fullscreen
@@ -677,6 +677,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import draggable from 'vuedraggable';
   import { mapGetters } from 'vuex';
   import {
@@ -1031,11 +1032,7 @@
             vm.$root.openSnackbar(obj);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           vm.loading = false;
           this.resetModal();

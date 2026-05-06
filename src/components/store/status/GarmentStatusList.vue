@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card class="pa-2" flat>
     <!-- Mfr Portal -->
     <template>
@@ -70,6 +70,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
   import { garmentStatuses, convertOrderStatus } from '@/utils/statusUtils';
@@ -276,11 +277,7 @@
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       handleClickShowAll(e) {

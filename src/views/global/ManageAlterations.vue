@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card>
       <v-card-title class="headline">
@@ -66,6 +66,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import EditAlterationModal from '@/components/global/alterations/EditAlterationModal.vue';
   import { mapActions } from 'vuex';
 
@@ -95,11 +96,7 @@
         await this.getGarmentTypes();
         this.setLoading(false);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
+        globalErrorShow(vm, error);
       }
     },
     methods: {

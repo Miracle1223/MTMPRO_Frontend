@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline">Master Measurements</v-card-title>
@@ -110,6 +110,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
   import MasterMeasurementFormBuilder from '@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue';
@@ -177,11 +178,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateMMForEnabledOptionForStore() {
@@ -199,11 +196,7 @@
           vm.$root.openSnackbar(obj);
           vm.setMMForEnabledOptionForStore(vm.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

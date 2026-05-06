@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card outlined>
       <v-card-title class="headline pb-8">
@@ -146,6 +146,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal';
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
@@ -226,11 +227,7 @@
           const resp = await this.$http.post(`/forms/${operation}`, payload);
           return resp;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       addNewForm(item) {
@@ -294,11 +291,7 @@
             vm.setLoading(false);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleClose() {

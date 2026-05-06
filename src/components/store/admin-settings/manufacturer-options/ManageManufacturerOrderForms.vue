@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="pb-4">Order Forms</v-card-title>
@@ -718,6 +718,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal';
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal';
@@ -887,11 +888,7 @@
           const resp = await this.$http.post(`/forms/${operation}`, payload);
           return resp;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       addNewForm(item) {
@@ -1046,11 +1043,7 @@
           // vm.setLoading(false);
           vm.update();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       update() {
@@ -1091,11 +1084,7 @@
             vm.$root.openSnackbar(obj);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTrimmingLibraries() {
@@ -1111,11 +1100,7 @@
             a.name.localeCompare(b.name)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       editTrimmingLibrary(item) {
@@ -1153,11 +1138,7 @@
         } catch (error) {
           this.loadingRemove = false;
           this.itemToBeRemoved = null;
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       parseLastEdited(lastEditedBy) {

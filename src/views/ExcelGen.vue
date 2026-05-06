@@ -1,8 +1,9 @@
-<template>
+﻿<template>
   <v-btn color="primary" @click="generateExcel">Download Excel</v-btn>
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import ExcelJS from 'exceljs';
   import { saveAs } from 'file-saver';
 
@@ -1639,11 +1640,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchGarmentCards() {

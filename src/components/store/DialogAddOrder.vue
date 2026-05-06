@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
       <v-card-title>Add Order</v-card-title>
@@ -62,6 +62,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   export default {
     props: {
@@ -125,11 +126,7 @@
             this.customers.push(element);
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         return vm.customers;
       },
@@ -168,11 +165,7 @@
           }
           this.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
 

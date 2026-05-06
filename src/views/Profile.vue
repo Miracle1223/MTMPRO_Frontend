@@ -242,7 +242,7 @@
 </template>
 
 <script lang="ts">
-  import { formInputRules } from '@/utils/utils';
+  import { formInputRules, globalErrorShow } from '@/utils/utils';
   import { mapActions } from 'vuex';
   import ImageCropperModal from '@/components/ImageCropper.vue';
 
@@ -379,11 +379,7 @@
             // vm.setLoading(true);
             // location.reload();
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loadingUpdPwd = false;
           }
@@ -424,11 +420,7 @@
             // vm.setLoading(true);
             // location.reload();
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loadingSave = false;
             vm.loadingSaveImg = false;

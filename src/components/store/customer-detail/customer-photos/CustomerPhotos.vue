@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="d-flex flex-column" style="width: fit-content">
     <div :class="{ 'photos-wrapper': !isIos && !isMobile }">
       <div
@@ -128,6 +128,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import checkApp from '@/utils/checkApp';
   // import CustomerImageCropperModal from "@/components/store/customer-detail/customer-photos/CustomerImageCropper.vue";
   import CustomerCaptureImageModal from '@/components/store/customer-detail/customer-photos/CustomerCaptureImageModal.vue';
@@ -213,11 +214,7 @@
             }
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveSourceOption() {
@@ -234,11 +231,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleClickUpload(index) {
@@ -289,11 +282,7 @@
           );
           vm.updateCustomerToStore(resp);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
 
         vm.$emit('updateOngoingCustomer');
@@ -334,11 +323,7 @@
           vm.$root.openSnackbar(obj);
           await vm.fetchMeasurementImages();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchMeasurementImages() {
@@ -361,11 +346,7 @@
           vm.measurementImages = arr;
           vm.measurementIds = ids;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleDelete(index) {
@@ -385,11 +366,7 @@
           await vm.fetchMeasurementImages();
           vm.$refs.photoModal.findProperPosition();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       checkCamera() {

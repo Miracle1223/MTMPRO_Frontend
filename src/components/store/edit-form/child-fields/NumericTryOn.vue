@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div :class="$vuetify.breakpoint.xsOnly ? 'pt-5' : 'pt-3'">
     <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
@@ -174,6 +174,7 @@
 </template>
 
 <script>
+import { getErrorMessage, globalErrorShow } from '@/utils/utils';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import { mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -398,7 +399,7 @@
       //     }
       //   } catch (error) {
       //     const obj = {
-      //       message: `${error.response.statusText}`,
+      //       message: getErrorMessage, globalErrorShow(error),
       //       color: "error",
       //     };
       //     vm.$root.openSnackbar(obj);
@@ -439,11 +440,7 @@
           vm.applied = true;
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
       },
@@ -490,11 +487,7 @@
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
       },

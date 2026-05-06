@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <v-card-title class="headline">Retailers</v-card-title>
@@ -149,6 +149,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import CreateStoreModal from '@/components/global/stores/CreateStoreModal.vue';
   import { filters } from '@/utils/filters';
 
@@ -207,11 +208,7 @@
         vm.getManufacturers();
         vm.fetchSubscriptionPlans();
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
+        globalErrorShow(vm, error);
       }
     },
     methods: {
@@ -223,11 +220,7 @@
           vm.manufacturers = resp.data;
           vm.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchSubscriptionPlans() {

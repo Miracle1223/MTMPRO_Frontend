@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-container fluid class="pt-0">
       <v-row style="height: calc(100vh - 46px)">
@@ -196,6 +196,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import {
     garmentStatuses,
@@ -297,11 +298,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchStoreTags() {
@@ -310,11 +307,7 @@
           const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
           vm.tags = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchGarmentsForMonth() {
@@ -373,11 +366,7 @@
           vm.updateData();
           vm.loading = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       updateData() {

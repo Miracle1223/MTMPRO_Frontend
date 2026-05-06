@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!--CONTAINER -->
 
   <div
@@ -169,6 +169,7 @@
 </template>
 
 <script>
+import { getErrorMessage } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import _ from 'lodash';
 
@@ -235,7 +236,7 @@
           await vm.updateImageUrls();
         } catch (error) {
           // const obj = {
-          //   message: `${error.response.statusText}`,
+          //   message: getErrorMessage(error),
           //   color: "error",
           // };
           // vm.$root.openSnackbar(obj);

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-title class="headline pb-2">Manufacturer Settings</v-card-title>
     <v-card-text>
@@ -319,6 +319,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue';
   import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
 
@@ -405,11 +406,7 @@
           );
           this.emails = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchForms() {
@@ -419,11 +416,7 @@
           vm.forms = resp.data.filter((el) => el.garmentType);
           vm.update();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturers() {
@@ -464,11 +457,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturerPrefix(manuId) {
@@ -479,11 +468,7 @@
 
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         return null;
       },
@@ -504,11 +489,7 @@
 
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         return [];
       },

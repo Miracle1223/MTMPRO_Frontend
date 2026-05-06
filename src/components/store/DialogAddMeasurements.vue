@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -170,6 +170,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import ModalButtons from '@/components/utility/ModalButtons.vue';
   import draggable from 'vuedraggable';
   import { mapGetters } from 'vuex';
@@ -290,7 +291,7 @@
       //     this.isLoadedManuShows = true;
       //   } catch (error) {
       //     const obj = {
-      //       message: `${error.response.statusText}`,
+      //       message: getErrorMessage(error),
       //       color: "error",
       //     };
       //     vm.$root.openSnackbar(obj);
@@ -304,10 +305,7 @@
           this.manuShows = respShows.data;
           this.isLoadedManuShows = true;
         } catch (error) {
-          const errorMessage = error.response
-            ? error.response.statusText
-            : 'An error occurred';
-          this.openSnackbar({ message: errorMessage, color: 'error' });
+          globalErrorShow(this, error);
         }
       },
 
@@ -364,11 +362,7 @@
             console.error(error);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveCustomerFieldOption() {
@@ -388,11 +382,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       cancel() {

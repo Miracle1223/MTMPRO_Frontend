@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-sheet class="px-6">
       <!-- template if iOS and no mobile app v-if="showInstallMessage"-->
@@ -559,6 +559,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
   // import DialogWelcome from "@/components/store/DialogWelcome";
   import DialogAddOrder from '@/components/store/DialogAddOrder';
@@ -621,11 +622,7 @@
         }
         this.setLoading(false);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        this.$root.openSnackbar(obj);
+        globalErrorShow(this, error);
       }
     },
     data() {
@@ -1025,11 +1022,7 @@
           }));
           this.unSubmittedTotal = total;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
 
@@ -1099,11 +1092,7 @@
           });
           this.issuedGarments = issuedGarments;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       getMonths(range) {

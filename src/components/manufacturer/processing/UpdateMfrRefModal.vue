@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
       <v-card-title>Mfr Reference #</v-card-title>
@@ -27,6 +27,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   export default {
     props: {
       activator: String,
@@ -75,11 +76,7 @@
           this.cancel();
           this.$emit('update-garments', ids);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       handleEnter() {

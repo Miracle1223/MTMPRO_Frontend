@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -224,6 +224,7 @@
 </template>
 
 <script>
+import { getErrorMessage } from '@/utils/utils';
   import { mapGetters } from 'vuex';
 
   export default {
@@ -296,7 +297,7 @@
           this.cancel();
         } catch (error) {
           this.$root.openSnackbar({
-            message: error.response.statusText,
+            message: getErrorMessage(error),
             color: 'error',
           });
         }
@@ -332,7 +333,7 @@
             }));
         } catch (error) {
           this.$root.openSnackbar({
-            message: error.response.statusText,
+            message: getErrorMessage(error),
             color: 'error',
           });
         }
@@ -353,7 +354,7 @@
           });
         } catch (error) {
           this.$root.openSnackbar({
-            message: error.response.statusText,
+            message: getErrorMessage(error),
             color: 'error',
           });
         }

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
       <v-card-title>Copy fields from different form</v-card-title>
@@ -243,6 +243,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { inputTypeMap } from '@/utils/utils';
   import _ from 'lodash';
@@ -415,11 +416,7 @@
             return 0;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufacturers() {
@@ -451,11 +448,7 @@
             return 0;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchForms() {
@@ -485,11 +478,7 @@
             return 0;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchMeasurementFields() {
@@ -510,11 +499,7 @@
           vm.sectionFields = vm.allFields.filter((el) => el.sectionId);
           vm.fields = vm.mainFields;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       applyMeasurementField() {

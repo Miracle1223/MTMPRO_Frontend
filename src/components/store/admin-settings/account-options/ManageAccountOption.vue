@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="pb-2">Account Name</v-card-title>
@@ -42,6 +42,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   import UploadLogo from '@/components/store/admin-settings/account-options/UploadLogo.vue';
@@ -74,11 +75,7 @@
             vm.name = vm.store.name;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateStoreName() {
@@ -96,11 +93,7 @@
           localStorage.removeItem('storeName');
           location.reload();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateLogo() {
@@ -125,11 +118,7 @@
           vm.setLoading(true);
           location.reload();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleImgUpload(imagetobeuploaded) {

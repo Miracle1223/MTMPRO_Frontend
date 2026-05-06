@@ -46,6 +46,7 @@
 
 <script lang="ts">
   import VSnackbars from 'v-snackbars';
+  import { getErrorMessage } from '@/utils/utils';
 
   export default {
     components: {
@@ -92,7 +93,7 @@
           this.aliasId = resp.data.aliasId;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: getErrorMessage(error),
             color: 'error',
           };
           this.openSnackbar(obj);

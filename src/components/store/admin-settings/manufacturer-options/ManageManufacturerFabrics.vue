@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card ref="options" flat>
       <v-row>
@@ -569,6 +569,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   // import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
   import { mapGetters } from 'vuex';
   export default {
@@ -726,11 +727,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleShowSupplierModal() {
@@ -754,11 +751,7 @@
           });
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async removeFabricSource(item) {
@@ -773,11 +766,7 @@
           vm.$root.openSnackbar(obj);
           vm.updateInfo();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleClickEdit(item) {

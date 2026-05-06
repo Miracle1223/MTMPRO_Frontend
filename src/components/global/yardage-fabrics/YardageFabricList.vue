@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-title class="headline">
       <v-row>
@@ -253,6 +253,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   export default {
     data() {
       return {
@@ -562,11 +563,7 @@
           });
           vm.$refs.chart.refresh();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getMfrOrderedFabricInfoForChart() {
@@ -604,11 +601,7 @@
           });
           vm.$refs.chart1.refresh();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getSubmittedGarmentInfoForChart() {
@@ -673,11 +666,7 @@
           });
           vm.$refs.chart2.refresh();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       clearInput() {

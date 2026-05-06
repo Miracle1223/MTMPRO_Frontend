@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card max-width="400" min-width="400" width="400" class="notification-menu">
     <!-- Item -->
     <div v-for="(notie, i) in notifications" :key="notie.id">
@@ -112,6 +112,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
 
@@ -177,11 +178,7 @@
             isRead,
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async remove(notie) {
@@ -192,11 +189,7 @@
           );
           vm.removeNotification(notie.id);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

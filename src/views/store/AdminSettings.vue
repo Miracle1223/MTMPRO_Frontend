@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container v-if="!loading">
     <v-card flat class="mt-2">
       <v-card-text
@@ -214,6 +214,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import AdminSettingsDash from '@/components/store/admin-settings/AdminSettingsDash.vue';
   import LinkedMeasurements from '@/components/store/admin-settings/linked-measurements/LinkedMeasurements';
@@ -526,11 +527,7 @@
 
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         return [];
       },
@@ -561,11 +558,7 @@
             vm.selectedItem = 'settingsHome';
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
 
         vm.loading = false;

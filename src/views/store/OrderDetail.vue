@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-container>
       <v-card flat>
@@ -946,6 +946,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import draggable from 'vuedraggable';
   import _ from 'lodash';
   import moment from 'moment';
@@ -1314,11 +1315,7 @@
           }
           vm.isloadingCO = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.isloadingCO = false;
         }
       },
@@ -1359,11 +1356,7 @@
             return true;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       copyLink() {
@@ -1426,11 +1419,7 @@
             garmentCard.activeProfileIds = resp.data.activeProfileIds;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleAddGarment(item) {
@@ -1478,11 +1467,7 @@
           vm.addToGarments(true);
           vm.addingShortcut = null;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.addingShortcut = null;
         }
       },
@@ -1512,11 +1497,7 @@
           vm.saleType = vm.order.saleType || 'Standard';
           return true;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1862,11 +1843,7 @@
             });
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         setTimeout(() => {
           vm.hardreload = true;
@@ -2104,11 +2081,7 @@
             callback();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchMeasurementTemplatesByManuIds(manuIds) {
@@ -2124,11 +2097,7 @@
           );
           vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchMasterMeasurementTemplates() {
@@ -2139,11 +2108,7 @@
           );
           vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       closeEMModal() {
@@ -2351,11 +2316,7 @@
               );
             } catch (error) {
               console.error('error', error);
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           }
           if (vm.linearLoading > 0) {
@@ -2570,11 +2531,7 @@
               vm.closeEMModal();
             }
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
             vm.loadingEMModal = false;
           }
         } else {
@@ -2605,11 +2562,7 @@
           vm.$root.openSnackbar(obj);
           vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           this.setLoading(false);
         }
@@ -2729,11 +2682,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveNotes(e) {
@@ -2764,11 +2713,7 @@
           vm.$root.openSnackbar(obj);
           // }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufacturerFabricSources() {
@@ -2791,11 +2736,7 @@
           });
           this.manufacturerFabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchSelectedFabricSources() {
@@ -2811,11 +2752,7 @@
           });
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchPinnedGarments() {
@@ -2824,11 +2761,7 @@
           const resp = await vm.$http.get(`/garment-shortcuts/${vm.storeId}`);
           vm.pinnedGarments = Array.isArray(resp.data) ? resp.data : [];
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       onPinnedGarmentsReorder(ordered) {
@@ -2841,11 +2774,7 @@
           );
           this.measurementSavedData = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getStoreLocations() {
@@ -2863,11 +2792,7 @@
           }
           await vm.changeLocation(true);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       // changeStoreLocation() {
@@ -2904,11 +2829,7 @@
           }
           vm.updateStoreLocation(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async changeOriginLocation() {
@@ -2932,11 +2853,7 @@
           vm.$root.openSnackbar(obj);
           vm.updateOriginStoreLocation(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       // callMultipleLock(ids) {
@@ -2964,11 +2881,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchMasterMeasurementFormFields() {
@@ -2980,11 +2893,7 @@
           );
           vm.measurementFields = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleOpenMasterMeasurementForm() {
@@ -3017,11 +2926,7 @@
           };
           vm.openEMModalForMasterMeasurementForm([payload]);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           vm.mmMeasureLoading = false;
         }
@@ -3109,11 +3014,7 @@
             }
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       previewGarment(garment) {
