@@ -97,6 +97,7 @@
 <script>
 import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
+  import _ from 'lodash';
   import mixin from '@/utils/mixin';
 
   export default {

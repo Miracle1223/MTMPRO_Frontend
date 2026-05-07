@@ -184,6 +184,7 @@ import { globalErrorShow } from '@/utils/utils';
   import bookendMeasurement from '@/utils/bookendMeasurment.json';
   import { isNotNullish } from '@/utils/utils.js';
   import { mapActions, mapGetters } from 'vuex';
+  import _ from 'lodash';
   import FileSaver from 'file-saver';
 
   export default {
