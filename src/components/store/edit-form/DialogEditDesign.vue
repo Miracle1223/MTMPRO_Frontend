@@ -1855,7 +1855,7 @@ import { globalErrorShow } from '@/utils/utils';
                         let selectedArray = [];
                         mapel.libraryOptions.forEach((optionsel, i) => {
                           const valFound = gtfselArray.find(
-                            (str) => str === optionsel.id
+                            (str) => str == optionsel.id
                           );
                           if (valFound) {
                             selectedArray.push(optionsel.id);
