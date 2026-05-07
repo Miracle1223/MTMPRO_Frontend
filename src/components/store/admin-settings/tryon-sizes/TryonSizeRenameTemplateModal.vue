@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="400">
     <v-card class="pa-1">
       <v-card-title>Rename Try-On Size</v-card-title>
@@ -64,6 +64,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import ModalButtons from '@/components/utility/ModalButtons.vue';
   import { mapGetters } from 'vuex';
   export default {
@@ -154,11 +155,7 @@
             this.$emit('updateData');
             this.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+            globalErrorShow(this, error);
           }
         }
         this.close();

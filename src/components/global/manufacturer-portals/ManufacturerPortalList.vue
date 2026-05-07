@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <v-card-title class="headline">Manufacturer Portals</v-card-title>
@@ -65,6 +65,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import AddPortalModal from '@/components/global/manufacturer-portals/AddPortalModal.vue';
   import { mapActions } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -101,11 +102,7 @@
           const resp = await vm.$http.get('/m/portals');
           vm.portals = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturers() {
@@ -114,11 +111,7 @@
           const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
           vm.manufacturers = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       navToPortal(portal) {

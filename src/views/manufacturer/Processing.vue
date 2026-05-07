@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-container class="px-0 pb-0" style="max-width: 1600px">
       <v-card flat>
@@ -594,6 +594,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import _ from 'lodash';
   import { updateDisplayName, LONG_TAP_TIMEOUT } from '@/utils/utils';
@@ -1043,11 +1044,7 @@
             vm.fabric3.isStockFabric = false;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getUserOption() {
@@ -1058,11 +1055,7 @@
           );
           vm.isDownloadOnReceived = resp.data.isDownloadOnReceived;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateDownloadInReceivedOption() {
@@ -1075,11 +1068,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       storeName(garment) {
@@ -1219,11 +1208,7 @@
           vm.updateManufactureShowName();
           vm.updateTotalCountsByStatus(totalByStatus);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.bAppend = false;
       },
@@ -1234,11 +1219,7 @@
           const resp = await vm.$http.get(`/garment/portal/${garmentId}`);
           vm.replaceGarment(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           // vm.setLoading(false);
         }
@@ -1251,11 +1232,7 @@
           );
           vm.storeIds = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       diffDate(arg0) {
@@ -1453,11 +1430,7 @@
           vm.$refs.downloadPdfSnack.close();
         } catch (error) {
           console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async downloadExcel(item, isMeasurement = false) {
@@ -1478,11 +1451,7 @@
           vm.$refs.downloadPdfSnack.close();
         } catch (error) {
           console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       formatDate(date) {
@@ -1505,11 +1474,7 @@
           );
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchManufacturerFabricSources(item) {
@@ -1532,11 +1497,7 @@
           });
           this.manufacturerFabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       updateInStockFabricName(item) {
@@ -1654,11 +1615,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1668,11 +1625,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1691,11 +1644,7 @@
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.loadingRLModal = false;
         }
       },
@@ -1788,11 +1737,7 @@
             setData(vm.garment);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         setTimeout(() => {
           vm.hardreload = true;
@@ -1951,11 +1896,7 @@
             vm.$refs.dialogLookup.open(item);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
 
@@ -1985,11 +1926,7 @@
             vm.replaceGarment(garment);
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       itemRowBackground(item) {
@@ -2142,11 +2079,7 @@
           vm.retailers = resp.data.filter((store) => !store.hidden);
           vm.retailers.sort((a, b) => a.name.localeCompare(b.name));
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleClearRetailer() {

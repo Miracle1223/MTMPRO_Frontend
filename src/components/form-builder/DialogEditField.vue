@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-navigation-drawer
     v-model="isOpen"
     :width="
@@ -1765,6 +1765,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import EditOptionModal from '@/components/form-builder/DialogEditFieldValue.vue';
   import EditLogicModal from '@/components/form-builder/EditLogicModal.vue';
   import LogicDescription from '@/components/form-builder/LogicDescription.vue';
@@ -2648,11 +2649,7 @@
             vm.$root.openSnackbar(obj);
           } catch (error) {
             console.error(error);
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loading = false;
           }
@@ -2716,20 +2713,7 @@
             vm.$root.openSnackbar(obj);
             vm.$emit('fieldCreated', data);
           } catch (error) {
-            console.error(error);
-            let message = 'Something went wrong';
-
-            if (error.response && error.response.statusText) {
-              message = error.response.statusText;
-            } else if (error.message) {
-              message = error.message;
-            }
-
-            const obj = {
-              message,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loading = false;
           }
@@ -3002,11 +2986,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

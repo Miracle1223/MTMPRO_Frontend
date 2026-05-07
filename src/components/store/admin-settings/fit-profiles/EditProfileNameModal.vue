@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
       <v-card-text>
@@ -21,6 +21,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import ModalButtons from '@/components/utility/ModalButtons.vue';
   import { formInputRules } from '@/utils/utils';
 
@@ -69,11 +70,7 @@
             vm.$emit('updateData');
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         }
         vm.updating = false;

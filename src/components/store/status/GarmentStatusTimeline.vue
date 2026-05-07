@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
@@ -289,6 +289,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { isEmptyNote } from '@/utils/utils';
   import { filters } from '@/utils/filters';
@@ -456,11 +457,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
 
         vm.$emit('fetch-data', this.garmentId);
@@ -558,11 +555,7 @@
             });
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           //     vm.setLoading(false);
         }
@@ -642,11 +635,7 @@
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
     },

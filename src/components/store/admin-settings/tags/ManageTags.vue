@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Groups</v-card-title>
@@ -88,6 +88,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddTagModal from '@/components/store/admin-settings/tags/AddTagModal.vue';
   import EditTagModal from '@/components/store/admin-settings/tags/EditTagModal.vue';
@@ -124,11 +125,7 @@
           const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
           vm.tags = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       deleteTag(item) {
@@ -146,11 +143,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();

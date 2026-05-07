@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <div class="relative mb-4 px-6">
@@ -218,6 +218,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
   import {
@@ -333,11 +334,7 @@
           );
           vm.store = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.loading = false;
         }
       },
@@ -352,11 +349,7 @@
           });
           vm.reps = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufRep() {
@@ -368,11 +361,7 @@
           vm.selectedAssignee = resp.data.userId;
           vm.carrier = resp.data.carrier;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       UpdateAvatarURL(url) {
@@ -449,11 +438,7 @@
           // vm.getCountsPerStatus(statuses);
         } catch (error) {
           console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.bAppend = false;
       },
@@ -538,11 +523,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleChangeCarrier() {
@@ -555,11 +536,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturerPrefix() {
@@ -572,11 +549,7 @@
             vm.prefix = resp.data[0].prefix;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         return null;
       },
@@ -595,11 +568,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         this.editPrefix = false;
       },

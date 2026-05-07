@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" max-width="800">
     <v-card class="pa-1">
       <v-card-title class="pb-0">Order Additional Fabric</v-card-title>
@@ -133,6 +133,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
 
@@ -232,11 +233,7 @@
             vm.customers.push(element);
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getCustomerGarments() {
@@ -260,11 +257,7 @@
             return b.created.getTime() - a.created.getTime();
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturers() {
@@ -288,11 +281,7 @@
           });
           vm.manufacturers = resp.data.filter((el) => el.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getSelectedFabricSources() {
@@ -303,11 +292,7 @@
           );
           vm.fabricSources = resp.data.filter((el) => !el.isStockFabric);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async savePurchaseOrder() {
@@ -335,11 +320,7 @@
           vm.close();
           vm.$emit('fetch-data');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

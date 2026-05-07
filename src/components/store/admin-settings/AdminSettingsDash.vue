@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat class="mb-12">
       <v-card-title class="headline px-0">
@@ -183,6 +183,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import AddTemplateModal from '@/components/store/admin-settings/design-templates/AddTemplateModal.vue';
   import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
@@ -461,11 +462,7 @@
           vm.storeInfo = resp.data;
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       getNumberOfItem(item) {
@@ -486,11 +483,7 @@
           const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           vm.forms = resp.data.filter((el) => el.garmentType);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchLinkedMeasurements() {
@@ -501,11 +494,7 @@
           );
           vm.linkedMeasurements = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

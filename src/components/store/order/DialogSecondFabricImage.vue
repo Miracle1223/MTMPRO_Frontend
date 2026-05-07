@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card>
       <v-card-title>Add Fabric Image</v-card-title>
@@ -178,6 +178,7 @@
   </v-dialog>
 </template>
 <script lang="ts">
+import { getErrorMessage } from '@/utils/utils';
   import WebCam from '@/components/store/edit-form/child-fields/WebCam.vue';
   import mixin from '@/utils/mixin';
   import { mapGetters } from 'vuex';
@@ -399,7 +400,7 @@
         //   this.garment.garmentImage = obj.value;
         // } catch (error) {
         //   const obj = {
-        //     message: `${error.response.statusText}`,
+        //     message: getErrorMessage(error),
         //     color: "error",
         //   };
         //   vm.$root.openSnackbar(obj);

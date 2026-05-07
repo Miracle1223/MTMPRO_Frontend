@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card flat class="pb-4 pr-0">
       <v-row>
@@ -230,6 +230,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { formInputRules } from '@/utils/utils';
   import { mapActions } from 'vuex';
   export default {
@@ -360,11 +361,7 @@
             vm.setLoading(true);
             location.reload();
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loadingUpdPwd = false;
           }
@@ -398,11 +395,7 @@
             vm.setLoading(true);
             location.reload();
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           } finally {
             vm.loadingSave = false;
             vm.loadingSaveImg = false;

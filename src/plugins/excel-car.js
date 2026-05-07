@@ -8,6 +8,7 @@ import {
   isNotNullish,
   isGarmentShowBasted,
   parseWriteInContentForMultiSelect,
+  globalErrorShow,
 } from '@/utils/utils';
 import { filters, trimZero } from '@/utils/filters';
 import {
@@ -497,11 +498,7 @@ export class CarExcelGenerator {
       const resp = await http.post(`/trimming-library/all`, payload);
       vm.trimmingLibraries = resp.data;
     } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: 'error',
-      };
-      vm.$root.openSnackbar(obj);
+      globalErrorShow(vm, error);
     }
   }
 

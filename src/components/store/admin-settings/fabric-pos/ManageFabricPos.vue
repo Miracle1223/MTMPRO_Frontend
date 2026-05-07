@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline">Purchase Orders</v-card-title>
@@ -485,6 +485,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import { formInputRules, times, am_pm, timezones } from '@/utils/utils';
   import EditShippingModal from '@/components/store/admin-settings/fabric-pos/EditShippingModal';
@@ -662,11 +663,7 @@
           });
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getManufacturers() {
@@ -710,11 +707,7 @@
             vm.manufacturers.map((manu) => manu.id)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturerPrefixes() {
@@ -738,11 +731,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         return null;
       },
@@ -765,11 +754,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       editShippingAddress(item) {
@@ -804,11 +789,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       addEmailField(index) {
@@ -822,11 +803,7 @@
             await this.$http.delete(`/fabric-sources/email/${data.id}`);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       // save Emails
@@ -855,11 +832,7 @@
 
           item.count = this.calculateEmailCount(item); // Update the email count
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       // show email on page load
@@ -892,11 +865,7 @@
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchScheduleData() {
@@ -926,11 +895,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchReplyEmail() {
@@ -940,11 +905,7 @@
           );
           this.replyEmail = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async saveReplyEmail() {
@@ -970,11 +931,7 @@
             this.$root.openSnackbar(obj);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchSpecialShippingAddresses() {
@@ -986,11 +943,7 @@
           );
           vm.fabricShippings = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       showDeleteSpecialShipping(item) {
@@ -1018,11 +971,7 @@
           vm.fetchSpecialShippingAddresses();
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
       },

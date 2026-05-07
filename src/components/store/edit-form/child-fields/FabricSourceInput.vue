@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="pt-3">
     <v-list
       flat
@@ -95,6 +95,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
 
@@ -286,11 +287,7 @@
           });
           this.manufacturerFabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchSelectedFabricSources() {
@@ -305,11 +302,7 @@
           });
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       updateInStockFabricName() {

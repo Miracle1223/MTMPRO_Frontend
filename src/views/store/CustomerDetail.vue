@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-container>
       <v-card flat>
@@ -529,6 +529,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
   import CustomerOrdersListTable from '@/components/store/customer-detail/CustomerOrdersListTable';
   import CustomerAlterations from '@/components/store/customer-detail/CustomerAlterations';
@@ -716,11 +717,7 @@
           vm.$refs.removeuser.cancel();
           vm.$router.push('/customers');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.loading = false;
         }
       },
@@ -741,7 +738,7 @@
             return;
           } else {
             const obj = {
-              message: `${resp.response.status}: ${resp.response.statusText}`,
+              message: `${resp?.response?.status}: ${resp?.response?.statusText || 'An error occurred'}`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -774,7 +771,7 @@
           vm.customerOrder = { orders: resp.data };
         } else {
           const obj = {
-            message: `${resp.response.status}: ${resp.response.statusText}`,
+            message: `${resp?.response?.status}: ${resp?.response?.statusText || 'An error occurred'}`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -812,11 +809,7 @@
           }
         } catch (error) {
           console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           this.loading = false;
         }
       },
@@ -921,11 +914,7 @@
           });
           this.users = filteredData;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async putAssignee(param) {
@@ -938,11 +927,7 @@
             color: 'success',
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async deleteAsignee(param) {
@@ -951,11 +936,7 @@
             `customers/user/${this.ongoingCustomer.id}/${param}`
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchStoreTags() {
@@ -964,11 +945,7 @@
           const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
           vm.tags = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       // Wraps fetch with auth headers + keepalive:true so the request survives
@@ -1044,11 +1021,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       lowercase(e) {
@@ -1126,11 +1099,7 @@
           vm.alterationTickets = resp.data;
           vm.isLoadingAlterationTickets = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.isLoadingAlterationTickets = false;
         }
       },
@@ -1142,11 +1111,7 @@
           );
           this.locations = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async changeOriginLocation() {
@@ -1167,11 +1132,7 @@
           vm.$root.openSnackbar(obj);
           await vm.fetchCustomer({ customerId: vm.id });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-menu
       right
@@ -126,6 +126,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import SelectProfileName from '@/components/store/order/measurement-profiles/SelectProfileName.vue';
   import checkApp from '@/utils/checkApp';
   import { mapGetters } from 'vuex';
@@ -222,11 +223,7 @@
           vm.$root.openSnackbar(obj);
           vm.$emit('update-profile');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleCheckFields() {

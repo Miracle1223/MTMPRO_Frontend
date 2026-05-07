@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card
     :id="garment.id"
     class="mx-auto mx-2 garment-card hover-card-outline panel-shadow"
@@ -1832,6 +1832,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import _ from 'lodash';
   import moment from 'moment';
   import FabricImageModal from '@/components/store/order/DialogFabricImage';
@@ -3348,11 +3349,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleEditMeasurementsPrompt(item) {

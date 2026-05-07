@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -974,6 +974,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
   import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
@@ -2336,11 +2337,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -2577,11 +2574,7 @@
                 payload
               );
             } catch (error) {
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           }
           if (vm.linearLoading > 0) {
@@ -3371,11 +3364,7 @@
               vm.close();
             }
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         } else {
           if (loading) {
@@ -3416,11 +3405,7 @@
             });
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       selectedTemplate(param) {
@@ -3525,11 +3510,7 @@
           vm.$root.openSnackbar(obj);
           vm.close();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.handleDoneLoading = false;
       },
@@ -3620,11 +3601,7 @@
             this.thirdFabricObj.form[6].selected = third.fabric_length;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveSecondFabricSourceInfo(arr) {
@@ -3758,11 +3735,7 @@
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       // swapOrder(fields) {
@@ -3814,11 +3787,7 @@
             vm.showManuCode = resp.data.showManuCode;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isDisplaySearch(field) {
@@ -3841,11 +3810,7 @@
           vm.bAutoNextStyle = resp.data.bAutoNextStyle;
           vm.bFullScreenStyle = resp.data.bFullScreenStyle;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveAutoNextStyle() {
@@ -3860,11 +3825,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveFullScreenStyle() {
@@ -3879,11 +3840,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       checkFabricRequiredFields(arr) {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     persistent
@@ -174,6 +174,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import PublishAll from '@/components/form-builder/DialogPublishAll.vue';
   import FieldListForStyle from '@/components/form-builder/FieldListForStyle.vue';
   import FieldListForMeasurement from '@/components/form-builder/FieldListForMeasurement.vue';
@@ -382,11 +383,7 @@
           this.isLoading = false;
           // get selected fields, set fields and selected arrays as props to modals
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async save() {
@@ -450,11 +447,7 @@
             length: sectionGttToFields.length + designGttToFields.length,
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.savingData = false;
       },
@@ -473,11 +466,7 @@
             // emit updated form back to parent
             this.$emit('formUpdated', res.data);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         }
         // this.save();
@@ -591,11 +580,7 @@
           vm.$root.openSnackbar(obj);
           return true;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -669,11 +654,7 @@
             this.fetchFields();
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         } else if (vm.tab === 'measurements') {
           const fieldIds = [];
@@ -707,11 +688,7 @@
             this.fetchFields();
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         }
       },
@@ -827,11 +804,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       closePreviewMode() {
@@ -859,11 +832,7 @@
             `${vm.manufacturer.name} - ${vm.garmentType}.xlsx`
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

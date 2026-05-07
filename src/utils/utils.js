@@ -1,4 +1,4 @@
-import store from '@/store';
+﻿import store from '@/store';
 import { DATE_FORMATS } from './constant';
 
 const SEP_HEIGHT = '&&-HEIGHT-&&';
@@ -1071,13 +1071,34 @@ const getPronoun = (pronoun) => {
   return pronounsObj[pronoun] || pronoun;
 };
 
-const globalErrorShow = async (vmInstance, error) => {
-  const message = error?.response?.statusText || 'An error occurred';
-  const obj = {
-    message: `${message}`,
-    color: 'error',
-  };
-  vmInstance.$root.openSnackbar(obj);
+/**
+ * Safely extracts a human-readable message from any Axios/network error.
+ * Centralised here so all error handling across the app is fixed in one place.
+ */
+const getErrorMessage = (error) => {
+  return error?.response?.statusText || error?.message || 'An error occurred';
+};
+
+const isNetworkOrApiError = (error) => !!error?.response?.statusText;
+
+/**
+ * For use inside Vuex store actions.
+ * Commits a snackbar error message using the action's `commit` function.
+ */
+const commitErrorSnackbar = (commit, error) => {
+  if (isNetworkOrApiError(error)) {
+    commit('snackbar/showMessage', { message: error.response.statusText, color: 'error' }, { root: true });
+  } else {
+    console.error(error);
+  }
+};
+
+const globalErrorShow = (vmInstance, error) => {
+  if (isNetworkOrApiError(error)) {
+    vmInstance.$root.openSnackbar({ message: error.response.statusText, color: 'error' });
+  } else {
+    console.error(error);
+  }
 };
 
 export {
@@ -1127,5 +1148,7 @@ export {
   Carriers,
   addDelay,
   getPronoun,
+  getErrorMessage,
+  commitErrorSnackbar,
   globalErrorShow,
 };

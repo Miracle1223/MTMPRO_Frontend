@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card>
       <v-card-title>Add Fabric Image</v-card-title>
@@ -217,6 +217,7 @@
   </v-dialog>
 </template>
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import WebCam from '@/components/store/edit-form/child-fields/WebCam.vue';
   import mixin from '@/utils/mixin';
   import { mapGetters } from 'vuex';
@@ -469,11 +470,7 @@
           await vm.$http.put('/garment/solo/editValue', payload);
           this.garment.garmentImage = obj.value;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loading = false;
         vm.cancel();

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     persistent
@@ -100,6 +100,7 @@
 </template>
 
 <script>
+import { getErrorMessage, globalErrorShow } from '@/utils/utils';
   import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
   import bookendMeasurement from '@/utils/bookendMeasurment.json';
   import { mapActions, mapGetters } from 'vuex';
@@ -252,7 +253,7 @@
         //   // get selected fields, set fields and selected arrays as props to modals
         // } catch (error) {
         //   const obj = {
-        //     message: `${error.response.statusText}`,
+        //     message: getErrorMessage, globalErrorShow(error),
         //     color: "error",
         //   };
         //   vm.$root.openSnackbar(obj);
@@ -271,11 +272,7 @@
           vm.sectionFields = vm.measurementFields.filter((el) => el.sectionId);
           vm.isLoading = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async save() {
@@ -316,11 +313,7 @@
             options
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.savingData = false;
       },
@@ -354,11 +347,7 @@
             options
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.savingData = false;
       },
@@ -390,11 +379,7 @@
           vm.$root.openSnackbar(obj);
           return true;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -478,11 +463,7 @@
           this.fetchFields();
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       publishAll() {

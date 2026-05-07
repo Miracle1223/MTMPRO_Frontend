@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Style Templates</v-card-title>
@@ -195,6 +195,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import AddTemplateModal from '@/components/store/admin-settings/design-templates/AddTemplateModal.vue';
   import EditTemplateName from '@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
@@ -330,11 +331,7 @@
           });
           vm.manufacturers = resp.data.filter((item) => item.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async EditTemplate(val) {
@@ -450,11 +447,7 @@
           vm.fields.garmentType.childFields = childFields;
           vm.fields.garmentType.name = val.garmentType.name;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.btnloader = false;
         setTimeout(() => {
@@ -473,11 +466,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       expandTrimmingLibraries(options, libraries) {
@@ -526,11 +515,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -576,11 +561,7 @@
           });
           vm.items = resp.data.filter((el) => el.manufacturer.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchForms() {
@@ -617,11 +598,7 @@
           });
           vm.forms = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       close() {
@@ -642,11 +619,7 @@
           vm.$root.openSnackbar(obj);
           vm.fetchTemplates();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

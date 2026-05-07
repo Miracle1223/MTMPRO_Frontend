@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="400">
     <v-card>
       <v-card-title class="pb-2">
@@ -131,6 +131,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import ModalButtons from '@/components/utility/ModalButtons.vue';
   import { formInputRules } from '@/utils/utils';
   import { mapGetters } from 'vuex';
@@ -198,11 +199,7 @@
           );
           vm.presets = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveDefaultProfileName() {
@@ -228,11 +225,7 @@
             vm.$emit('update');
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.updating = false;
           vm.close();
@@ -261,11 +254,7 @@
             vm.$root.openSnackbar(obj);
             vm.$emit('update-profile');
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.updating = false;
           vm.close();
@@ -294,11 +283,7 @@
             vm.$emit('update');
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.updating = false;
           vm.close();

@@ -1,4 +1,5 @@
 import { http } from '@/plugins/http';
+import { commitErrorSnackbar } from '@/utils/utils';
 
 const state = {
   customer: {},
@@ -79,11 +80,7 @@ const actions = {
       commit('SET_GARMENT_TYPES', resp.data);
       return resp;
     } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: 'error',
-      };
-      commit('snackbar/showMessage', obj, { root: true });
+      commitErrorSnackbar(commit, error);
       return error;
     }
   },
