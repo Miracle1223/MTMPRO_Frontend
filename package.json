@@ -17,7 +17,7 @@
     "@vimeo/player": "^2.20.1",
     "a-detector-d": "^1.0.2",
     "apexcharts": "^3.44.1",
-    "auth0-js": "^9.20.2",
+    "auth0-js": "^10.0.0",
     "axios": "^0.21.4",
     "canvas-confetti": "^1.9.3",
     "chunk": "0.0.3",
