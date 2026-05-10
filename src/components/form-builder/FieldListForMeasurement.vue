@@ -71,7 +71,7 @@
         <i>{{ manufacturerName }}</i>
         garments that have this section enabled. This section typically includes
         posture and shoulder assessments.
-        <help-link path="premier-trial" />
+        <help-link path="body-profile-section" />
       </v-card-subtitle>
       <v-card-text>
         <v-switch
