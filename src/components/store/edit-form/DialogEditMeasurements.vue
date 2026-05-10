@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -1444,6 +1444,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
   import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
   import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
@@ -2639,11 +2640,7 @@
           vm.close();
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.handleDoneLoading = false;
       },
@@ -3077,11 +3074,7 @@
           vm.useTemplate = true;
           vm.templateGarmentName = param?.garmentType?.name;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isTemplateField(field) {
@@ -3205,11 +3198,7 @@
           }
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isDisplaySearch(field) {
@@ -3295,11 +3284,7 @@
           );
           vm.linkedMeasurements = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchAutoLinkOption() {
@@ -3313,11 +3298,7 @@
           vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
           vm.bFullScreenMeasurement = resp.data.bFullScreenStyle;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveAutoNextMeasurement() {
@@ -3335,11 +3316,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveAutoLink() {
@@ -3354,11 +3331,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveHideHeightWeight() {
@@ -3376,11 +3349,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTryonFields() {
@@ -3425,11 +3394,7 @@
           }
           vm.tryonSizeFields = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateTryonSizeField(tryonTemplate) {
@@ -3590,11 +3555,7 @@
           vm.$forceUpdate();
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       measurementUnit(curItem) {
@@ -3758,11 +3719,7 @@
           );
           vm.defaultNames = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveFullScreenMeasurement() {
@@ -3777,11 +3734,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getCustomerProfilesByFilter() {
@@ -3805,11 +3758,7 @@
           );
           vm.customerProfiles = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getDefaultCustomerProfilesByFilter() {
@@ -3846,11 +3795,7 @@
             return item;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isDifferentFromDefault(item) {
@@ -4043,11 +3988,7 @@
             vm.$forceUpdate();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.switchingSection = false;
       },
@@ -4077,11 +4018,7 @@
             vm.$forceUpdate();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.switchingSection = false;
       },
@@ -4121,11 +4058,7 @@
           vm.refreshRequired = !vm.refreshRequired;
           vm.$forceUpdate();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.switchingSection = false;
       },
@@ -4151,11 +4084,7 @@
           vm.refreshRequired = !vm.refreshRequired;
           vm.$forceUpdate();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.switchingSection = false;
       },

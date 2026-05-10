@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card>
     <v-card-title class="headline">
       <v-row>
@@ -71,6 +71,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import FabricSourceModal from '@/components/global/fabric-sources/FabricSourceModal.vue';
 
   export default {
@@ -100,11 +101,7 @@
           const resp = await vm.$http.get('/fabric-sources?fromGlobal=1');
           this.fabricSources = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       newFabricSourceCreated(fabricSource) {
@@ -132,11 +129,7 @@
           );
           this.allStores = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
     },

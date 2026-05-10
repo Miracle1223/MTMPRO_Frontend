@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Try-On Sizes</v-card-title>
@@ -192,6 +192,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import TryonSizeAddTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeAddTemplateModal.vue';
   import TryonSizeCopyTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeCopyTemplateModal.vue';
   import TryonSizeRenameTemplateModal from '@/components/store/admin-settings/tryon-sizes/TryonSizeRenameTemplateModal.vue';
@@ -398,11 +399,7 @@
           vm.garment = [obj];
           vm.checkMeasurementSections();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.btnloader = false;
         setTimeout(() => {
@@ -487,11 +484,7 @@
           vm.garment = [obj];
           vm.checkMeasurementSections();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.btnloader = false;
         setTimeout(() => {
@@ -553,11 +546,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -612,11 +601,7 @@
           });
           vm.manufacturers = resp.data.filter((item) => item.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTemplates() {
@@ -682,11 +667,7 @@
           });
           vm.items = resp.data.filter((el) => el.manufacturer.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchForms() {
@@ -723,11 +704,7 @@
           });
           vm.forms = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       close() {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" max-width="550" class="pa-1">
     <v-card class="pa-1">
       <v-card-title>Deactivate User Account</v-card-title>
@@ -143,6 +143,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   export default {
     props: {
@@ -258,11 +259,7 @@
             (el) => !el.blocked && el.id !== this.user.id
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

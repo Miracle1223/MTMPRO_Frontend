@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card
     flat
     style="max-height: calc(100vh - 118px); overflow-y: auto"
@@ -130,6 +130,7 @@
 </template>
 
 <script>
+import { getErrorMessage } from '@/utils/utils';
   import DateSpan from '@/components/utility/DateSpan.vue';
 
   export default {
@@ -240,7 +241,7 @@
           console.error(error);
           const obj = {
             message: `${
-              error.response ? error.response.statusText : error.message
+              error.response ? getErrorMessage(error) : error.message
             }`,
             color: 'error',
           };

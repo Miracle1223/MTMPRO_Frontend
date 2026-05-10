@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -523,6 +523,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { Carriers } from '@/utils/utils';
   import { filters } from '@/utils/filters';
@@ -741,11 +742,7 @@
             })
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateGarment(obj, item) {
@@ -849,11 +846,7 @@
           vm.cancel();
           vm.$emit('created');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchAccounts() {
@@ -865,11 +858,7 @@
           }
           vm.stores = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchAccountsShippingInfo() {
@@ -886,11 +875,7 @@
             );
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufRep() {
@@ -904,11 +889,7 @@
             vm.carrier = vm.defaultCarrier;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleChangeRep() {
@@ -921,11 +902,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleClickAdd1(e, item) {

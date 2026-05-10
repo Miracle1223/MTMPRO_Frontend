@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card class="pa-2">
       <v-card-title>Invite User</v-card-title>
@@ -225,6 +225,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   import { isBusinessEmail } from '@/utils/emailValidation';
@@ -304,11 +305,7 @@
           );
           vm.locations = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       triggerError(field) {
@@ -366,11 +363,7 @@
           vm.cancel();
           vm.$emit('created');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.sending = false;
       },

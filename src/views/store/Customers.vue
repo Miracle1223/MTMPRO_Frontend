@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <v-card-title class="pt-2 headline">Customers</v-card-title>
@@ -260,6 +260,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
   import DialogCustomerQuickAdd from '@/components/store/DialogCustomerQuickAdd';
   //import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
@@ -438,11 +439,7 @@
           const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
           vm.tags = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
 
@@ -493,11 +490,7 @@
 
           vm.setLoading(false);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getStoreUsers() {
@@ -527,11 +520,7 @@
           });
           this.users = filteredData;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleReloadCustomers(selectedTags) {

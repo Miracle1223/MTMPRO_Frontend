@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-btn
       color="primary"
@@ -97,6 +97,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   export default {
     name: 'CustomerOrderListTable',
@@ -189,11 +190,7 @@
           }
           vm.isloadingCO = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.isloadingCO = false;
         }
       },

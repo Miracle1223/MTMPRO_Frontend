@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-row v-if="isConnectedToPortal">
       <v-col class="col-md-12">
@@ -203,6 +203,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formInputRules } from '@/utils/utils';
   export default {
@@ -266,11 +267,7 @@
               this.$root.openSnackbar(obj);
             }
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+            globalErrorShow(this, error);
           }
         } else {
           try {
@@ -283,11 +280,7 @@
             };
             this.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+            globalErrorShow(this, error);
           }
         }
       },
@@ -310,11 +303,7 @@
               this.$root.openSnackbar(obj);
             }
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+            globalErrorShow(this, error);
           }
         }
       },
@@ -370,11 +359,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getEmails() {
@@ -384,11 +369,7 @@
             this.companyMail = resp.data[0].email;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       addEmailField() {
@@ -472,11 +453,7 @@
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
         this.isSaving = false;
       },

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card class="pa-1">
       <v-card-title>Adjust Quantity</v-card-title>
@@ -70,6 +70,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formatFabricLength } from '@/utils/utils';
 
@@ -155,11 +156,7 @@
           vm.$emit('updated');
           vm.dialog = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isNumber(evt) {

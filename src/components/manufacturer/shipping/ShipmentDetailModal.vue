@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="700">
     <v-card min-width="500" class="pa-1 pb-8">
       <v-btn
@@ -79,6 +79,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import {
     garmentStatuses,
     importantStatuses,
@@ -163,11 +164,7 @@
             return obj;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateGarment(obj, item) {

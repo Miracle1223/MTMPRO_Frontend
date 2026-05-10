@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <v-card-title class="headline pt-2">Pending Purchase Orders</v-card-title>
@@ -380,6 +380,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import AddNoteModal from '@/components/store/admin-settings/fabric-pos/AddNoteModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import DialogEditFabricQuantity from '@/components/store/DialogEditFabricQuantity.vue';
@@ -590,11 +591,7 @@
           this.purchasedFabrics = purchasedFabrics;
           this.calcFabricsCount();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       convertToUnit(purchasedFabric, fsStore) {
@@ -641,11 +638,7 @@
           });
           vm.fsUnits = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       showAddNoteModal(item) {
@@ -670,11 +663,7 @@
 
           await this.fetchFabricPOs(false);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async placeHold(item) {
@@ -698,11 +687,7 @@
             this.calcFabricsCount();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       showEditQuantityModal(item) {
@@ -726,11 +711,7 @@
           vm.$root.openSnackbar(obj);
           await vm.fetchFabricPOs();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -768,11 +749,7 @@
           item.status = 'Confirmed';
           this.calcFabricsCount();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async fetchFabricSourceInfo(garmentId) {
@@ -816,11 +793,7 @@
             this.secondFabric = false;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async viewForm(param) {
@@ -839,11 +812,7 @@
           vm.garment = resp.data;
           vm.openReviewLock(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async openReviewLock(item) {
@@ -976,11 +945,7 @@
             setData(vm.garment);
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         setTimeout(() => {
           vm.hardreload = true;
@@ -994,11 +959,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1008,11 +969,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1031,11 +988,7 @@
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.loadingRLModal = false;
         }
       },

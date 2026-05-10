@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-title class="pb-2">Manufacturer Shipping Information</v-card-title>
     <v-card-text class="pb-7">
@@ -40,6 +40,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddNoteModal from '@/components/store/admin-settings/fabric-pos/EditShippingModal.vue';
 
@@ -119,11 +120,7 @@
             };
             vm.$root.openSnackbar(obj);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
 
           vm.updatingUnit = false;
@@ -156,11 +153,7 @@
             vm.manufacturers.map((manu) => manu.id)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchShippingAddresses(manuIds) {
@@ -182,11 +175,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       editShippingAddress(item) {

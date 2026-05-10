@@ -10,6 +10,8 @@
 </template>
 
 <script lang="ts">
+  import { globalErrorShow } from '@/utils/utils';
+
   export default {
     props: {
       id: String,
@@ -25,11 +27,7 @@
         const resp = await vm.$http.get(`/stores/${vm.id}`);
         vm.store = resp.data;
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
+        globalErrorShow(vm, error);
       }
     },
   };

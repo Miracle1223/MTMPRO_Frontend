@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-btn
       color="primary"
@@ -157,6 +157,7 @@
   </div>
 </template>
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import AddTicketModal from '@/components/store/alterations/AddTicketModal';
   import EditTicketModal from '@/components/store/alterations/EditTicketModal';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
@@ -238,11 +239,7 @@
           vm.$root.openSnackbar(obj);
           vm.$emit('fetch-tickets');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -278,11 +275,7 @@
           a.click();
           window.URL.revokeObjectURL(url);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         } finally {
           this.$refs.downloadPdfSnack.close();
         }

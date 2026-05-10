@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-row>
       <v-col class="col-md-5">
@@ -90,6 +90,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   export default {
     props: {
@@ -133,11 +134,7 @@
           vm.$root.openSnackbar(obj);
           vm.updateInfo();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateManufacturerShowMeasurementType() {
@@ -155,11 +152,7 @@
           vm.$root.openSnackbar(obj);
           vm.updateInfo();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     persistent
@@ -794,6 +794,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formatFabricLengthForAlterations, isNullish } from '@/utils/utils';
   import { filters } from '@/utils/filters';
@@ -1054,11 +1055,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1068,11 +1065,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${garmentId}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -1263,11 +1256,7 @@
           }
           vm.isLoadingAlterations = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleImgUpload(imagetobeuploaded) {
@@ -1374,11 +1363,7 @@
             vm.reset();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getGarmentIds() {
@@ -1396,11 +1381,7 @@
             );
             vm.garmentInfoData = resp.data;
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
         }
       },
@@ -1436,11 +1417,7 @@
               parseInt(vm.selectedGarment.id)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async downloadTicketPDF(ticketId) {
@@ -1468,11 +1445,7 @@
           a.click();
           window.URL.revokeObjectURL(url);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         } finally {
           this.$refs.downloadPdfSnack.close();
         }

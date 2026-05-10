@@ -137,6 +137,23 @@
               >
             </v-list-item> -->
             <v-list-item
+              v-if="$auth.isAuthenticated"
+              class="px-2"
+              link
+              @click="showChangelogDrawer = true"
+            >
+              <v-list-item-icon>
+                <v-icon size="17" color="grey">mdi-bullhorn</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Changelog</v-list-item-title>
+              <div
+                v-if="changelogUnreadCount > 0"
+                class="menu-badge menu-badge--changelog"
+              >
+                {{ changelogUnreadCount > 99 ? '99+' : changelogUnreadCount }}
+              </div>
+            </v-list-item>
+            <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
                 $auth.isStoreOwner ||
@@ -206,15 +223,9 @@
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
-              <!-- display icon if billing condition -->
-              <v-icon
-                v-if="billingWarning"
-                class="ml-1 billing-warning"
-                color="error"
-                size="18"
-              >
-                mdi-alert-circle
-              </v-icon>
+              <div v-if="billingWarning" class="menu-badge menu-badge--alert">
+                !
+              </div>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
@@ -846,6 +857,7 @@
     <DialogAddOrder ref="DialogAddOrder" />
     <BillingPrompt ref="BillingPrompt" />
     <subscription-modal ref="SubscriptionModal" />
+    <ChangelogDrawer v-model="showChangelogDrawer" />
   </div>
 </template>
 
@@ -869,11 +881,13 @@
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
+  import ChangelogDrawer from '@/components/ChangelogDrawer.vue';
   import {
     hasNoSubscription,
     hasPaidSeatsMismatch,
     hasPaidLocationsMismatch,
   } from '@/utils/subscriptionUtils';
+  import { globalErrorShow } from '@/utils/utils';
 
   // import FastClick from "fastclick";
 
@@ -902,6 +916,7 @@
       Notifications,
       PinnedOrders,
       InternationlUserSettings,
+      ChangelogDrawer,
     },
     data: () => ({
       currentSubscription: null,
@@ -911,6 +926,7 @@
       displayCountdown: 100,
       congratsTimer: null,
       showMainMenu: true,
+      showChangelogDrawer: false,
       snackbarVisible: false,
       timeout: 2800,
       snackbarColor: null,
@@ -1086,6 +1102,7 @@
       this.$root.$on('update-default-camera', this.updateDefaultCamera);
       this.$root.$on('subscription-updated', this.fetchCurrentSubscription);
       this.getLatestAppVersion();
+      this.$store.dispatch('changelog/checkUnreadCount', this.$auth.user.sub);
       if (localStorage.getItem('justUpdated') === 'true') {
         localStorage.removeItem('justUpdated');
         this.showCongrats = true;
@@ -1224,11 +1241,7 @@
           vm.setPinNavDrawer(resp.data.pinNavDrawer);
           vm.setDefaultCamera(resp.data.defaultCamera);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateDefaultCamera(defaultCamera) {
@@ -1240,11 +1253,7 @@
           });
           vm.setDefaultCamera(defaultCamera);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async togglePinNavDrawer() {
@@ -1255,11 +1264,7 @@
           });
           vm.setPinNavDrawer(!vm.pinNavDrawer);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       login() {
@@ -1475,11 +1480,7 @@
           const respStore = await this.$http.get(`/garment/rush/${vm.storeId}`);
           vm.expectedData = respStore.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchUsers() {
@@ -1554,6 +1555,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
       }),
+      changelogUnreadCount() {
+        return this.$store.getters['changelog/unreadCount'];
+      },
       isPaywallActivated() {
         return this.$store.getters.store?.isPaywallActivated || false;
       },
@@ -1693,6 +1697,11 @@
           this.showNewNotificationAlert = false;
         }
       },
+      showChangelogDrawer(v) {
+        if (!v) {
+          this.$store.dispatch('changelog/markAsRead');
+        }
+      },
     },
   });
 </script>
@@ -1811,6 +1820,31 @@
   .main-menu-list::v-deep {
     .theme--dark.v-list-item {
       padding: 0 16px 0 12px !important;
+    }
+  }
+  .menu-badge {
+    margin-left: auto;
+    margin-top: 2px;
+    margin-right: -4px;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+
+    &--changelog {
+      background-color: var(--v-upgrade-base);
+    }
+
+    &--alert {
+      background-color: var(--v-error-base);
     }
   }
   .notification-banner {

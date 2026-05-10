@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Measurement Templates</v-card-title>
@@ -200,6 +200,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import MeasurementAddTemplateModal from '@/components/store/admin-settings/measurement-templates/MeasurementAddTemplateModal.vue';
   import MeasurementEditTemplateNameModal from '@/components/store/admin-settings/measurement-templates/MeasurementEditTemplateNameModal.vue';
   import DialogEditMeasurement from '@/components/store/edit-form/DialogEditMeasurements';
@@ -328,11 +329,7 @@
           });
           vm.manufacturers = resp.data.filter((item) => item.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async EditTemplate(val) {
@@ -413,11 +410,7 @@
           vm.garment = [obj];
           vm.checkMeasurementSections();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.btnloader = false;
         setTimeout(() => {
@@ -472,11 +465,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -524,11 +513,7 @@
           });
           vm.items = resp.data.filter((el) => el.manufacturer.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchForms() {
@@ -565,11 +550,7 @@
           });
           vm.forms = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       close() {
@@ -590,11 +571,7 @@
           vm.$root.openSnackbar(obj);
           vm.fetchTemplates();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

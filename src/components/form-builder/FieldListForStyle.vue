@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-col
     col="12"
     class="col-xs-11 col-md-8 col-sm-10"
@@ -494,6 +494,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import FieldListItem from './FieldListItem.vue';
   import AddItemBetween from './AddItemBetween.vue';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
@@ -689,11 +690,7 @@
           });
           this.disableSelectMultipleMode();
         } catch (err) {
-          const obj = {
-            message: `${err.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, err);
         }
       },
       updateSection(sectionField) {
@@ -947,11 +944,7 @@
           await vm.$http.post('/forms/apply', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async applyStyleField(fieldId) {
@@ -973,11 +966,7 @@
           await vm.$http.post('/forms/apply-field', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async applyMultipleStyleField(fieldIds) {
@@ -999,11 +988,7 @@
           await vm.$http.post('/forms/apply-fields', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateFieldSection(newField) {

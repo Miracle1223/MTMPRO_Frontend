@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
     <!-- highlight hint div -->
     <div
@@ -654,6 +654,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import FieldListItem from './FieldListItem.vue';
   import AddItemBetween from './AddItemBetween.vue';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
@@ -1047,11 +1048,7 @@
           await vm.$http.post('/forms/apply-measurement', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleToggleSection(isDisplay = null) {
@@ -1070,11 +1067,7 @@
             this.isDisplayPostureField = newDisplayValue;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async applyMeasurementField(fieldId) {
@@ -1096,11 +1089,7 @@
           await vm.$http.post('/forms/apply-field', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async applyMultipleMeasurementField(fieldIds) {
@@ -1122,11 +1111,7 @@
           await vm.$http.post('/forms/apply-fields', payload);
           vm.$emit('fetch-fields');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleUpdateSectionOrder() {
@@ -1148,11 +1133,7 @@
           vm.isDeleting = false;
           vm.handleUpdateSection(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       reorderSelectedSections(sections) {
@@ -1234,11 +1215,7 @@
           this.isDeleting = false;
           this.handleUpdateSection(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       setInitialSection() {
@@ -1256,11 +1233,7 @@
           this.handleUpdateSection(resp.data);
           return;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async handleChangeSection() {
@@ -1286,11 +1259,7 @@
           );
           this.handleUpdateSection(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async handleSectionSortOrderChange(sortOrder) {
@@ -1302,11 +1271,7 @@
           this.handleUpdateSection(resp.data);
           //this.setInitialSection();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       logicObj(field) {
