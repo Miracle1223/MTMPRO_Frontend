@@ -156,6 +156,7 @@ html {
 
 // HOVER LINK CLASS FOR EXCEPTIONS
 .v-card__text a:not(.v-tab):not(.v-btn),
+.v-card__subtitle a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
   text-decoration: none !important;
   border-color: inherit;
@@ -261,6 +262,11 @@ a.back-link {
   font-family: $header-font-family !important;
   font-weight: 400;
   padding: 16px 24px 8px 24px;
+
+  .v-btn {
+    font-family: $body-font-family;
+    letter-spacing: $btn-letter-spacing;
+  }
 
   &.large {
     font-size: 1.46rem !important;
@@ -640,14 +646,6 @@ $notice-background-red: #f8f2f2;
     #121339,
     #050b2b
   ) !important;
-}
-
-.trial-timer-notice {
-  border-top-right-radius: 0 !important;
-  border-top-left-radius: 0 !important;
-  border-bottom-right-radius: $border-radius-root !important;
-  border-bottom-left-radius: $border-radius-root !important;
-  background: #f0f0f0 !important;
 }
 
 .free-tier-chip {
