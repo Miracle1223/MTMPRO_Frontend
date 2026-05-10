@@ -836,7 +836,7 @@
   .onboarding-image {
     background-size: cover;
     background-position: center center;
-    background-image: url('/public/bg_basted.webp');
+    background-image: url('/bg_basted.webp');
     height: 100vh;
     position: sticky;
     top: 0;
