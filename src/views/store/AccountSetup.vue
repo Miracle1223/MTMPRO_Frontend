@@ -7,6 +7,7 @@
         md="6"
         lg="4"
         class="onboarding-image"
+        :style="{ backgroundImage: `url(/bg_basted.webp)` }"
       ></v-col>
 
       <v-col
@@ -836,7 +837,6 @@
   .onboarding-image {
     background-size: cover;
     background-position: center center;
-    background-image: url('/bg_basted.webp');
     height: 100vh;
     position: sticky;
     top: 0;
