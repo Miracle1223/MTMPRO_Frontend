@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -123,6 +123,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   export default {
     components: {},
     props: {
@@ -206,11 +207,7 @@
             vm.$emit('updated');
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.cancel();
       },

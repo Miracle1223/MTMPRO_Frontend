@@ -2640,6 +2640,7 @@
     isNotNullish,
     isGarmentShowBasted,
     parseWriteInContentForMultiSelect,
+    globalErrorShow,
   } from '@/utils/utils';
   import { filters, trimZero } from '@/utils/filters';
   import {
@@ -4278,11 +4279,7 @@
           const resp = await vm.$http.post(`/trimming-library/all`, payload);
           vm.trimmingLibraries = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchGarmentCards() {

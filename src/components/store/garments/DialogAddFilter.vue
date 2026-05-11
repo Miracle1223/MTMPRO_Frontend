@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
       <v-card-title class="pb-0">Filter Name</v-card-title>
@@ -41,6 +41,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
 
   export default {
@@ -89,11 +90,7 @@
           vm.dialog = false;
           vm.$emit('added');
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

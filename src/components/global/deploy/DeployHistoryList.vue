@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card>
     <div class="d-flex align-center">
       <v-card-title class="headline w-100">Deployment Updates</v-card-title>
@@ -117,6 +117,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   export default {
     data() {
       return {
@@ -178,11 +179,7 @@
           const resp = await vm.$http.get('/deploy-history');
           this.deployHistories = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async addNewDeployVersion() {
@@ -195,11 +192,7 @@
           this.$root.openSnackbar(obj);
           this.getData();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
     },

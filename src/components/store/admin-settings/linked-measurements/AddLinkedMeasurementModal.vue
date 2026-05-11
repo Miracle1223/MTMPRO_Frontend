@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     persistent
@@ -230,6 +230,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddMeasurementToLinkModal from '@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue';
   import AddOptionToLinkModal from '@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue';
@@ -527,11 +528,7 @@
             })
             .filter((el) => el.active);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       openAddModal() {
@@ -631,11 +628,7 @@
             vm.$emit('added');
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       getFieldIds() {
@@ -748,11 +741,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           vm.loadingSuggestions = false; // Set loading to false
         }

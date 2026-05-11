@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card>
     <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
       <v-list dense class="py-0">
@@ -28,6 +28,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { isNotNullish } from '@/utils/utils';
   import { mapGetters } from 'vuex';
 
@@ -116,11 +117,7 @@
             vm.$emit('updated', resp.data);
             vm.dialog = false;
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
 
           vm.savingLocation = false;

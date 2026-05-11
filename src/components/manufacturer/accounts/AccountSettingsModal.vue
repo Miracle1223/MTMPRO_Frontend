@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" max-width="800">
     <v-card flat>
       <div
@@ -178,6 +178,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
   import {
@@ -289,11 +290,7 @@
           );
           vm.store = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.loading = false;
         }
       },
@@ -308,11 +305,7 @@
           });
           vm.reps = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchManufRep() {
@@ -323,11 +316,7 @@
           );
           vm.selectedAssignee = resp.data.userId;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       UpdateAvatarURL(url) {
@@ -404,11 +393,7 @@
           // vm.getCountsPerStatus(statuses);
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.bAppend = false;
       },
@@ -493,11 +478,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

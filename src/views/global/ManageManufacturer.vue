@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card-text class="pb-0">
       <div class="relative">
@@ -813,6 +813,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { formInputRules, getOptions } from '@/utils/utils';
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal.vue';
   import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
@@ -937,11 +938,7 @@
 
           this.fetchForms();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       }
     },
@@ -953,11 +950,7 @@
           );
           this.emails = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       getOrderFormType(manufacturer) {
@@ -986,11 +979,7 @@
           this.loadingDisconnect = false;
           this.$refs.disconnetModal.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getAllStores(payload) {
@@ -998,11 +987,7 @@
           const resp = await this.$http.get(`manufacturers/stores/${payload}`);
           this.allStores = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getPortals() {
@@ -1011,11 +996,7 @@
           const resp = await vm.$http.get('/m/portals');
           vm.portals = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       isGlobalSwitched(val: boolean) {
@@ -1077,11 +1058,7 @@
             formData['tryonFittingType'] = this.form.tryonFittingType;
             const resp = await vm.$http.put(`/manufacturers/email`, formData);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.savingManufacturer = false;
         }
@@ -1093,11 +1070,7 @@
             `/manufacturers/formType/${vm.id}/${vm.orderFormType}`
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchForms() {
@@ -1108,11 +1081,7 @@
           vm.formsfortable = resp.data;
           vm.tryonFittingOptions = getOptions(this.form);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async crudForm(param, operation) {
@@ -1149,11 +1118,7 @@
           const resp = await this.$http.post(`/forms/${operation}`, payload);
           return resp;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       addNewForm(item) {
@@ -1284,11 +1249,7 @@
         } catch (error) {
           this.loadingRemove = false;
           this.itemToBeRemoved = null;
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTrimmingLibraries() {
@@ -1303,11 +1264,7 @@
             a.name.localeCompare(b.name)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

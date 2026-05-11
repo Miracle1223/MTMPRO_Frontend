@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
@@ -309,6 +309,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { filters } from '@/utils/filters';
   import ReplicateGarments from './ReplicateGarments.vue';
@@ -538,7 +539,7 @@
         } catch (error) {
           const obj = {
             message: `${
-              error.response.data?.message || error.response.statusText
+              error.response?.data?.message || error.response?.statusText || 'An error occurred'
             }`,
             color: 'error',
           };
@@ -558,11 +559,7 @@
             vm.sortBy = resp.data.garmentSortBy;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateSortByOption(sortBy) {
@@ -574,11 +571,7 @@
             garmentSortBy: sortBy,
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getGarments() {
@@ -748,13 +741,7 @@
           vm.$emit('garments', true);
           vm.closeModal();
         } catch (error) {
-          const obj = {
-            message: `${
-              error.response ? error.response.statusText : error.message
-            }`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           vm.isLoading = false;
         }

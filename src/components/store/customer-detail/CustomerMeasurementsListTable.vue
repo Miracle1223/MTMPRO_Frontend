@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-btn
       color="primary"
@@ -142,14 +142,14 @@
   import SelectProfileName from '@/components/store/order/measurement-profiles/SelectProfileName.vue';
   import mBookendTop from '@/utils/mBookendTop.json';
   // import mBookendBottom from "@/utils/mBookendBottom.json";
+  import mixin from '@/utils/mixin';
+  import { mapActions, mapGetters, mapMutations } from 'vuex';
+  import _ from 'lodash';
   import {
     convertMeasurementTemplates,
     parseWriteInContentForMultiSelect,
     globalErrorShow,
   } from '@/utils/utils';
-  import { mapActions, mapGetters, mapMutations } from 'vuex';
-  import mixin from '@/utils/mixin';
-  import _ from 'lodash';
   import CustomerMasterMeasurementButton from '@/components/store/customer-detail/CustomerMasterMeasurementButton.vue';
 
   const defaultForm = Object.freeze({
@@ -637,11 +637,7 @@
           return true;
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         return false;
       },
@@ -658,11 +654,7 @@
           );
           vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveIndividual(item) {
@@ -1108,11 +1100,7 @@
           );
           this.updateCustomerToStore(resp);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
 
         vm.$emit('updateOngoingCustomer');
@@ -1130,11 +1118,7 @@
           //   );
           // }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateChildFields({ list, item }) {
@@ -1162,11 +1146,7 @@
           );
           vm.customerProfiles = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getDefaultProfileNames() {
@@ -1177,11 +1157,7 @@
           );
           vm.defaultNames = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       getProfileName(item) {
@@ -1212,11 +1188,7 @@
             vm.manufacturerData = resp.data;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       checkUseFitProfileEnabledForManu(manufacturer) {
@@ -1249,11 +1221,7 @@
           );
           vm.measurementFields = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleOpenMasterMeasurementForm() {
@@ -1381,7 +1349,7 @@
         } catch (error) {
           console.error(error);
           // const obj = {
-          //   message: `${error.response.statusText}`,
+          //   message: getErrorMessage, globalErrorShow(error),
           //   color: 'error',
           // };
           // vm.$root.openSnackbar(obj);
@@ -1395,11 +1363,7 @@
           );
           vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

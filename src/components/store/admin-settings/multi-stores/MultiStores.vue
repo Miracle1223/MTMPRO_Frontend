@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-text v-if="!isMultiStoreEnabled">
       <div class="mt-4">
@@ -176,6 +176,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import AddStoreLocationModal from '@/components/store/admin-settings/multi-stores/AddStoreLocationModal';
   import AssignStoreLocationModal from '@/components/store/admin-settings/multi-stores/AssignStoreLocationModal';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
@@ -231,11 +232,7 @@
           }
           vm.$store.commit('setLocationCount', vm.locations.length);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async handleChangePreloadedLocationId() {
@@ -254,11 +251,7 @@
           vm.$root.openSnackbar(obj);
           vm.getStoreLocations();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async showDeleteModal(item) {
@@ -280,11 +273,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.loadingRemove = false;
         vm.$refs.removeModal.cancel();
@@ -335,11 +324,7 @@
 
           this.users = filteredData.filter((el) => !el.blocked);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getUserToStoreLocations() {
@@ -358,11 +343,7 @@
             }
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

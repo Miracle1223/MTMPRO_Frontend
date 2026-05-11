@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-card flat>
       <v-card-title class="headline d-flex align-center">
@@ -107,6 +107,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import ManufacturerModal from '@/components/global/manufacturers/ManufacturerModal.vue';
 
   export default {
@@ -147,11 +148,7 @@
           });
           this.manufacturers = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       newManufacturerCreated(manu) {
@@ -182,11 +179,7 @@
           const resp = await this.$http.get(`manufacturers/stores/${payload}`);
           this.allStores = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async getEmails(storeId, param) {
@@ -196,11 +189,7 @@
           );
           this.emails = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
     },

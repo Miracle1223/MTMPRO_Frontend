@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -919,6 +919,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import OrderConfirmationModal from './OrderConfirmationModal.vue';
   import { mapGetters } from 'vuex';
   import { isNotNullish, addDelay } from '@/utils/utils';
@@ -1100,11 +1101,7 @@
           );
           vm.manufacturers = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       initializeSubmittingStatus() {
@@ -1478,11 +1475,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async updateGarmentStatus(param) {
@@ -1502,11 +1495,7 @@
           await this.$http.post('/garment/prodStatus', payload);
           return true;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           return false;
         }
       },
@@ -1560,11 +1549,7 @@
           this.isLoading = false;
           return true;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
           return false;
         }
       },
@@ -1576,11 +1561,7 @@
 
           this.fabricSourceEmails = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       hasEmails(item) {
@@ -1650,11 +1631,7 @@
           );
           this.shippingAddresses = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       hasShippingInfo(manuId) {
@@ -1768,11 +1745,7 @@
           );
           vm.fabricShippings = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       checkRequiredField(item) {

@@ -4,6 +4,7 @@ import customer from './modules/customer.store';
 import snackbar from './modules/snackbar.store';
 import measurement from './modules/measurement.store';
 import { http } from '@/plugins/http';
+import { commitErrorSnackbar } from '@/utils/utils';
 import internationalUserSettings from './modules/internationalUserSettings.store';
 import changelog from './modules/changelog.store';
 import { set } from 'vue/types/umd';
@@ -320,11 +321,7 @@ export default new Vuex.Store({
         };
         commit('snackbar/showMessage', obj, { root: true });
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        commit('snackbar/showMessage', obj, { root: true });
+        commitErrorSnackbar(commit, error);
         return error;
       }
     },
@@ -335,11 +332,7 @@ export default new Vuex.Store({
           pinnedOrderIds,
         });
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        commit('snackbar/showMessage', obj, { root: true });
+        commitErrorSnackbar(commit, error);
         return error;
       }
     },
@@ -412,11 +405,7 @@ export default new Vuex.Store({
           filterOrderIds,
         });
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        commit('snackbar/showMessage', obj, { root: true });
+        commitErrorSnackbar(commit, error);
         return error;
       }
     },

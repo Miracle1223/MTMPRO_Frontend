@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card ref="options" flat>
       <v-row class="pt-5 pb-7">
@@ -89,6 +89,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   //import GoogleTranslate from '@/components/GoogleTranslate.vue';
 
@@ -116,11 +117,7 @@
           const resp = await vm.$http.get(`/m/portals/archived/${vm.portalId}`);
           vm.archivedDays = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -144,11 +141,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },

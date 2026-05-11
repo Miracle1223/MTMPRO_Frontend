@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent max-width="350">
     <v-card>
       <v-card-title>
@@ -49,6 +49,7 @@
   </v-dialog>
 </template>
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { createSectionField } from '@/utils/apiService';
 
@@ -110,19 +111,7 @@
           this.$root.openSnackbar(obj);
           this.$emit('fieldCreated', resp.data);
         } catch (error) {
-          let message = 'Something went wrong';
-
-          if (error.response && error.response.statusText) {
-            message = error.response.statusText;
-          } else if (error.message) {
-            message = error.message; // For your custom error
-          }
-
-          const obj = {
-            message,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         } finally {
           this.loading = false;
           this.dialog = false;
@@ -161,11 +150,7 @@
           this.$emit('fieldUpdated', field, changes);
           this.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         } finally {
           this.loading = false;
         }

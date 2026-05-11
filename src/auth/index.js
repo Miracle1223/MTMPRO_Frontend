@@ -10,6 +10,8 @@ const DEFAULT_REDIRECT_CALLBACK = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
 };
 
+const AUTH_STORAGE_KEY = 'mtmpro_auth';
+
 let instance;
 
 /** Returns the current instance of the SDK */
@@ -68,6 +70,8 @@ export const useAuth0 = ({
           this.accessToken = authResult.accessToken;
           this.accessTokenClaims = jwtDecode(this.accessToken);
           this.authLoading = false;
+
+          this._persistTokens(authResult);
           return;
         }
         if (resp.status === 403) {
@@ -148,22 +152,75 @@ export const useAuth0 = ({
         this.authLoading = false;
       },
 
+      _persistTokens(authResult) {
+        try {
+          const claims = jwtDecode(authResult.accessToken);
+          localStorage.setItem(
+            AUTH_STORAGE_KEY,
+            JSON.stringify({
+              accessToken: authResult.accessToken,
+              idToken: authResult.idToken,
+              idTokenPayload: authResult.idTokenPayload,
+              expiresAt: (claims.exp || 0) * 1000,
+            })
+          );
+        } catch (_) {}
+      },
+
+      _clearPersistedTokens() {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      },
+
+      _restoreTokens() {
+        try {
+          const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+          if (!raw) return null;
+          const stored = JSON.parse(raw);
+          if (!stored.accessToken || Date.now() >= stored.expiresAt) {
+            this._clearPersistedTokens();
+            return null;
+          }
+          return {
+            accessToken: stored.accessToken,
+            idToken: stored.idToken,
+            idTokenPayload: stored.idTokenPayload,
+          };
+        } catch (_) {
+          this._clearPersistedTokens();
+          return null;
+        }
+      },
+
       /** Authenticates the user using the credential */
       loginWithCredentials(username, password) {
         return new Promise((resolve, reject) => {
-          this.auth0Client.login(
+          this.auth0Client.client.login(
             {
               realm: process.env.VUE_APP_REALM,
               username: username,
               password: password,
+              scope:
+                'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
+              audience: options.audience,
             },
-            (err, authResult) => {
+            async (err, authResult) => {
               if (err) {
                 this.clearData(err);
                 reject(err);
                 return;
               }
-              this.setData(authResult);
+              if (!authResult.idTokenPayload && authResult.idToken) {
+                authResult.idTokenPayload = jwtDecode(authResult.idToken);
+              }
+              await this.setData(authResult);
+              this._tokenChannel.postMessage({
+                type: 'TOKEN_UPDATE',
+                token: authResult.accessToken,
+              });
+              onRedirectCallback(
+                { ...authResult, appState: { targetUrl: '/' } },
+                this
+              );
               resolve(authResult);
             }
           );
@@ -174,8 +231,14 @@ export const useAuth0 = ({
         return new Promise((resolve, reject) => {
           this.auth0Client.checkSession({}, (err, authResult) => {
             if (err) {
-              reject(err);
+              const restored = this._restoreTokens();
+              if (restored) {
+                resolve(restored.accessToken);
+              } else {
+                reject(err);
+              }
             } else {
+              this._persistTokens(authResult);
               resolve(authResult.accessToken);
             }
           });
@@ -183,6 +246,7 @@ export const useAuth0 = ({
       },
       /** Logs the user out and removes their session on the authorization server */
       logout(o) {
+        this._clearPersistedTokens();
         return this.auth0Client.logout(o);
       },
     },
@@ -224,7 +288,10 @@ export const useAuth0 = ({
         return;
       }
 
-      if (window.location.hash.includes('access_token=')) {
+      if (
+        window.location.hash.includes('access_token=') ||
+        window.location.hash.includes('error=')
+      ) {
         this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
             this.clearData(err);
@@ -240,7 +307,17 @@ export const useAuth0 = ({
       } else {
         this.auth0Client.checkSession({}, async (err, authResult) => {
           if (err) {
-            this.clearData(err);
+            const restored = this._restoreTokens();
+            if (restored) {
+              await this.setData(restored);
+              this._tokenChannel.postMessage({
+                type: 'TOKEN_UPDATE',
+                token: restored.accessToken,
+              });
+              onRedirectCallback(restored, this);
+            } else {
+              this.clearData(err);
+            }
             return;
           }
           if (authResult && authResult.accessToken && authResult.idToken) {

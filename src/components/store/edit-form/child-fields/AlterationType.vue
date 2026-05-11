@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
     <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
@@ -110,6 +110,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import { mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -316,11 +317,7 @@
             vm.applyToLinked();
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async applyToLinked() {
@@ -358,11 +355,7 @@
           vm.applied = true;
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
       },
@@ -409,11 +402,7 @@
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
       },

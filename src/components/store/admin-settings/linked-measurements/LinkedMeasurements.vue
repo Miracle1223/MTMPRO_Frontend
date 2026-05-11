@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Connected Measurements</v-card-title>
@@ -112,6 +112,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import AddLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue';
   // import EditLinkedMeasurementModal from '@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
@@ -177,11 +178,7 @@
           );
           vm.items = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async removeLinkedMeasurement() {
@@ -198,11 +195,7 @@
           vm.$refs.removeModal.cancel();
           vm.fetchLinkedMeasurements();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       close() {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-navigation-drawer
     app
     right
@@ -163,6 +163,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import DeactivateUserConfirmModal from '@/components/store/admin-settings/users/DeactivateUserConfirmModal';
   import ImageCropperModal from '@/components/ImageCropper.vue';
   import { mapActions, mapGetters } from 'vuex';
@@ -258,11 +259,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         setTimeout(() => {
           vm.updating = false;
@@ -287,11 +284,7 @@
           vm.$emit('updateData');
           vm.close();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.isDeactivating = false;
       },
@@ -346,11 +339,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
     },

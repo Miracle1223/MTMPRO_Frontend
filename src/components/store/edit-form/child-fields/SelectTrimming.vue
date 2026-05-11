@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
@@ -299,6 +299,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import mixin from '@/utils/mixin';
   import { mapActions, mapGetters } from 'vuex';
@@ -676,11 +677,7 @@
           });
           vm.fields = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleShowOverwriteModal() {
@@ -763,11 +760,7 @@
           vm.checkLinkedFields();
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
       },
@@ -812,11 +805,7 @@
           vm.applied = true;
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         vm.applying = false;
         vm.setIsApplying(false);

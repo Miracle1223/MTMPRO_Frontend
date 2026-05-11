@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Alterations</v-card-title>
@@ -40,6 +40,7 @@
   </div>
 </template>
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
   import EditAlterationModal from '@/components/store/admin-settings/alterations/EditAlterationModal.vue';
@@ -164,11 +165,7 @@
           });
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       editAlteration(item) {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
       <v-card-title>Copy Libraries From Another Manufacturer</v-card-title>
@@ -113,6 +113,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import _ from 'lodash';
 
@@ -207,11 +208,7 @@
             .filter((el) => el.id != vm.manu.id)
             .sort((a, b) => a.name.localeCompare(b.name));
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTrimmingLibraries() {
@@ -227,11 +224,7 @@
             a.name.localeCompare(b.name)
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async createLibFromMfr() {
@@ -256,10 +249,7 @@
           this.$emit('libraryCreated', resp.data);
           this.dialog = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
+          globalErrorShow(this, error);
         }
       },
     },
