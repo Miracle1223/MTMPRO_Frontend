@@ -514,7 +514,14 @@
                         Receipt #
                       </v-list-item-content>
                       <v-list-item-content>
-                        <v-text-field outlined dense hide-details single-line />
+                        <v-text-field
+                          v-model="receiptNumber"
+                          outlined
+                          dense
+                          hide-details
+                          single-line
+                          @blur="savePayment"
+                        />
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Payment Status -->
@@ -1197,6 +1204,7 @@
         originStoreLocationId: null,
         garmentCards: [],
         garmentPrices: {},
+        receiptNumber: '',
         paymentStatus: 'open',
         amountPaidDigits: '',
         showAddGarmentModal: false,
@@ -1307,6 +1315,12 @@
         if (!editor.focused) {
           editor.setContent(val, false);
         }
+      },
+      paymentStatus() {
+        this.savePayment();
+      },
+      amountPaidDigits() {
+        this.savePayment();
       },
     },
     computed: {
@@ -1465,6 +1479,20 @@
       },
       markAsPaid() {
         this.paymentStatus = 'paid';
+        this.savePayment();
+      },
+      async savePayment() {
+        if (!this.order || !this.order.id) return;
+        try {
+          await this.$http.put(`/orders/payment/${this.order.id}`, {
+            receiptNumber: this.receiptNumber || null,
+            paymentStatus: this.paymentStatus,
+            amountPaid: this.amountPaidCents,
+            balanceDue: this.balanceDueCents,
+          });
+        } catch (e) {
+          // silent — payment is a UI-only concern for now
+        }
       },
       closeTab() {
         window.close();
@@ -1718,6 +1746,11 @@
           vm.orderId = vm.order.id;
           vm.notes = vm.order.note;
           vm.saleType = vm.order.saleType || 'Standard';
+          vm.receiptNumber = vm.order.receiptNumber || '';
+          vm.paymentStatus = vm.order.paymentStatus || 'open';
+          if (vm.order.amountPaid) {
+            vm.amountPaidDigits = String(vm.order.amountPaid);
+          }
           return true;
         } catch (error) {
           globalErrorShow(vm, error);

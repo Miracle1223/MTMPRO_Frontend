@@ -2093,11 +2093,21 @@
       }
 
       // Removed: fabric data will load on-demand when fabric button is clicked
+
+      // Initialize price from existing garment data
+      if (this.garment.price != null) {
+        this.priceDigits = String(Math.round(Number(this.garment.price))) || '';
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      }
     },
     beforeDestroy() {
       clearTimeout(this._pulseReadyTimer);
       clearTimeout(this._stylePulseTimer);
       clearTimeout(this._measurePulseTimer);
+      clearTimeout(this._priceSaveTimer);
     },
     computed: {
       ...mapGetters({
@@ -2719,10 +2729,21 @@
       onPriceInput(val) {
         const digits = String(val ?? '').replace(/\D/g, '');
         this.priceDigits = digits.replace(/^0+/, '');
+        const cents = parseInt(this.priceDigits, 10) || 0;
         this.$emit('update:price', {
           id: this.garment.id,
-          cents: parseInt(this.priceDigits, 10) || 0,
+          cents,
         });
+        clearTimeout(this._priceSaveTimer);
+        this._priceSaveTimer = setTimeout(async () => {
+          try {
+            await this.$http.put(`/garment/price/${this.garment.id}`, {
+              price: cents,
+            });
+          } catch (e) {
+            // silent
+          }
+        }, 600);
       },
       handleOpenDuplicateModalClicked(garment) {
         if (this.isOlderThan30Days) {
