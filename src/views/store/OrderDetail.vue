@@ -487,7 +487,23 @@
                     </v-list-item> -->
                     <v-list-item>
                       <v-list-item-content class="font-weight-bold">
-                        Total
+                        <div class="d-flex flex-row align-center">
+                          Total
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            Does not include any applicable taxes (US/Can).
+                          </v-tooltip>
+                        </div>
                       </v-list-item-content>
                       <v-list-item-content>
                         <div>{{ formatCentsAsDollars(totalCents) }}</div>
