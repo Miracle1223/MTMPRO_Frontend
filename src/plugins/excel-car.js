@@ -1200,7 +1200,7 @@ export class CarExcelGenerator {
       JacketInformation: flags.HasJacket
         ? {
             TryonSize: this.getStyleValueWithID(328276, 'Jacket'),
-            Tuxedo: this.getStyleValueWithID(328215, 'Jacket'),
+            Tuxedo: this.getStyleValueWithID(328215, 'Jacket') || 'No',
             LapelWriteInContent: this.getStyleValueWithID(
               328168,
               'Jacket',
@@ -1260,7 +1260,7 @@ export class CarExcelGenerator {
             SleeveLengthRight: this.getMeasurementValueWithID(328283, 'Jacket'),
             SleeveLengthLeft: this.getMeasurementValueWithID(328284, 'Jacket'),
             SleeveBottom: this.getMeasurementValueWithID(328285, 'Jacket'),
-            Label: this.getStyleValueWithID(328191, 'Jacket'),
+            Label: this.getStyleValueWithID(328191, 'Jacket') || 'J.Mueser',
             Monogram: this.getStyleValueWithID(340513, 'Jacket'),
             Closure: this.getMeasurementValueWithID(340541, 'Jacket'),
             LiningStyleWriteInContent: this.getStyleValueWithID(
@@ -1286,11 +1286,8 @@ export class CarExcelGenerator {
               false
             ),
             GarmentType: this.getStyleValueWithID(328196, 'Jacket', false),
-            ShoulderSlopeRight: this.getMeasurementValueWithID(
-              328287,
-              'Jacket'
-            ),
-            ShoulderSlopeLeft: this.getMeasurementValueWithID(328064, 'Jacket'),
+            ShoulderSlopeRight: this.getMeasurementValueWithID(328287, null),
+            ShoulderSlopeLeft: this.getMeasurementValueWithID(328064, null),
             JacketStyleNote: this.stripHtml(
               this.getStyleValueWithID(328199, 'Jacket', false)
             ),
@@ -1301,7 +1298,7 @@ export class CarExcelGenerator {
         : null,
       TrousersInformation: flags.HasTrousers
         ? {
-            Tuxedo: this.getStyleValueWithID(340551, 'Trousers', false),
+            Tuxedo: this.getStyleValueWithID(340551, 'Trousers', false) || 'No',
             TrouserModelWriteInContent: this.getStyleValueWithID(
               328202,
               'Trousers',
@@ -1374,7 +1371,7 @@ export class CarExcelGenerator {
         : null,
       Vest: flags.HasVest
         ? {
-            Tuxedo: this.getStyleValueWithID(328088, 'Vest'),
+            Tuxedo: this.getStyleValueWithID(328088, 'Vest') || 'No',
             FrontLength: this.getMeasurementValueWithID(328107, 'Vest'),
             BackLength: this.getMeasurementValueWithID(328080, 'Vest'),
             VestWaist: this.getMeasurementValueWithID(328118, 'Vest'),
