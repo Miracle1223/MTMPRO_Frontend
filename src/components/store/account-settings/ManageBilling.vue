@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-text>
       <v-card
@@ -566,6 +566,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddPaymentMethod from './AddPaymentMethod.vue';
   import SubscriptionModal from './SubscriptionModal.vue';
@@ -802,11 +803,7 @@
           vm.inActiveUsersCount = resp.data.inactive;
           vm.totalUsersCount = resp.data.total;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getStoreUsers() {
@@ -860,11 +857,7 @@
           vm.users = filteredData.filter((el) => !el.blocked);
           vm.diabledUsers = filteredData.filter((el) => el.blocked);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       getFabricAddonStatus() {

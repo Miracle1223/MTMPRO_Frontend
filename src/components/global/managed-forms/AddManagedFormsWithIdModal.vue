@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="pb-1">
@@ -55,6 +55,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import Axios from 'axios';
   import { formInputRules } from '@/utils/utils.js';
@@ -116,11 +117,7 @@
           vm.creating = false;
           vm.reset();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           vm.reset();
           vm.creating = false;
         }

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-card flat>
     <v-card-title class="pb-2">Users and Permissions</v-card-title>
     <v-card-text :class="permittedUsers === 1 || !remainUsers ? 'pb-2' : ''">
@@ -189,6 +189,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import UserModal from '@/components/store/admin-settings/users/DialogManageUser';
   import InviteUser from '@/components/store/admin-settings/users/DialogInviteUser';
   import { mapGetters, mapActions } from 'vuex';
@@ -287,11 +288,7 @@
           vm.diabledUsers = filteredData.filter((el) => el.blocked);
           vm.$store.commit('setUserCount', vm.users.length);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getInvitations() {
@@ -300,11 +297,7 @@
           const resp = await vm.$http.get(`/stores/invitation/${vm.storeId}`);
           vm.invitations = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async resendInvitation(item) {
@@ -321,11 +314,7 @@
           vm.$root.openSnackbar(obj);
           vm.getInvitations();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async cancelInvitation(item) {
@@ -342,11 +331,7 @@
           vm.$root.openSnackbar(obj);
           vm.getInvitations();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateData() {
@@ -422,11 +407,7 @@
           vm.$root.openSnackbar(obj);
           vm.getStoreUsers();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       handleBuyMoreSeats() {

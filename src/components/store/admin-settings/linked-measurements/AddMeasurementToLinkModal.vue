@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     persistent
@@ -212,6 +212,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { isNullish } from '@/utils/utils';
 
@@ -344,11 +345,7 @@
           const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           vm.forms = resp.data.filter((el) => el.garmentType);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturers() {
@@ -386,11 +383,7 @@
             }
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getPostureFields() {
@@ -413,11 +406,7 @@
           vm.postureFields.sort((a, b) => a.sortOrder - b.sortOrder);
           vm.isLoadingPosture = false;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getFields() {
@@ -441,11 +430,7 @@
           );
           vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
         this.$nextTick(this.$refs.searchFields.focus);
       },
@@ -463,11 +448,7 @@
           );
           vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       addMeasurement() {

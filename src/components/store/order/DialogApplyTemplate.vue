@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     persistent
@@ -128,6 +128,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { getAllowance, isNotNullish } from '@/utils/utils';
   import _ from 'lodash';
 
@@ -331,11 +332,7 @@
           }
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       cancel() {

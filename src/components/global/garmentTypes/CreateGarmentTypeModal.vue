@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="headline">New Garment Type</v-card-title>
@@ -87,6 +87,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { formInputRules } from '@/utils/utils';
 
   export default {
@@ -166,11 +167,7 @@
             vm.dialog = false;
             vm.$emit('gtCreated', resp.data);
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            vm.$root.openSnackbar(obj);
+            globalErrorShow(vm, error);
           }
           vm.creatingGarmentType = false;
         }

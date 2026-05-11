@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" :activator="activator" max-width="400">
     <v-card>
       <v-card-text>
@@ -33,6 +33,7 @@
 </template>
 
 <script lang="ts">
+import { globalErrorShow } from '@/utils/utils';
   import { orderStatuses, convertOrderStatus } from '@/utils/statusUtils';
 
   export default {
@@ -96,11 +97,7 @@
           this.cancel();
           this.$emit('update-garments', true);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
     },

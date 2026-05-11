@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-container>
     <v-sheet>
       <v-card-title class="pt-2 headline">Orders</v-card-title>
@@ -129,6 +129,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import DialogAddOrder from '@/components/store/DialogAddOrder';
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
@@ -215,11 +216,7 @@
           );
           vm.orders = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         } finally {
           vm.setLoading(false);
         }

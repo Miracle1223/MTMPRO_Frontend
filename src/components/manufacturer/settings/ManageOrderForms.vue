@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-card flat>
       <v-card-title class="headline pb-2">Order Forms</v-card-title>
@@ -150,6 +150,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddPortalFormModal from '@/components/manufacturer/settings/AddPortalFormModal.vue';
   import FileSaver from 'file-saver';
@@ -231,11 +232,7 @@
           });
           vm.managedForms = managedForms;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchPortalForms() {
@@ -250,11 +247,7 @@
             };
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchTrimmingLibraries() {
@@ -316,11 +309,7 @@
             `${item.form.manufacturer.name} - ${item.garmentName}.xlsx`
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       publishForm(item) {
@@ -362,11 +351,7 @@
             .filter((m) => m.portal !== null)
             .filter((m) => m.portal.id === vm.portalId);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       addForm() {},

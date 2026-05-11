@@ -1,8 +1,9 @@
-<template>
+﻿<template>
   <DialogDatePicker ref="dialogDatePicker" @update="updateEstShippingDate" />
 </template>
 
 <script lang="ts">
+import { getErrorMessage } from '@/utils/utils';
   import DialogDatePicker from '@/components/store/garments/DialogDatePicker.vue';
 
   export default {
@@ -41,7 +42,7 @@
           this.$emit('update-garments', ids);
         } catch (error) {
           this.$root.openSnackbar({
-            message: error.response.statusText,
+            message: getErrorMessage(error),
             color: 'error',
           });
         }

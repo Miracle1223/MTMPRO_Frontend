@@ -887,6 +887,7 @@
     hasPaidSeatsMismatch,
     hasPaidLocationsMismatch,
   } from '@/utils/subscriptionUtils';
+  import { globalErrorShow } from '@/utils/utils';
 
   // import FastClick from "fastclick";
 
@@ -1240,11 +1241,7 @@
           vm.setPinNavDrawer(resp.data.pinNavDrawer);
           vm.setDefaultCamera(resp.data.defaultCamera);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async updateDefaultCamera(defaultCamera) {
@@ -1256,11 +1253,7 @@
           });
           vm.setDefaultCamera(defaultCamera);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async togglePinNavDrawer() {
@@ -1271,11 +1264,7 @@
           });
           vm.setPinNavDrawer(!vm.pinNavDrawer);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       login() {
@@ -1491,11 +1480,7 @@
           const respStore = await this.$http.get(`/garment/rush/${vm.storeId}`);
           vm.expectedData = respStore.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async fetchUsers() {

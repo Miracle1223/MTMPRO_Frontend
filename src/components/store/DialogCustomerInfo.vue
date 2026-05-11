@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="isOpen"
     width="580"
@@ -777,11 +777,7 @@
             el.userName = el.firstName + ' ' + el.lastName;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getUserOption() {
@@ -802,11 +798,7 @@
             el.isVisible = arr.includes(el.id);
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveCustomerFieldOption() {
@@ -823,11 +815,7 @@
             }
           );
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       toggleField(fieldId) {
@@ -953,11 +941,7 @@
             this.$refs.form.reset();
             this.isOpen = false;
           } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
+            globalErrorShow(this, error);
           } finally {
             if (this.editing) {
               this.originalForm = { ...this.form };
@@ -993,11 +977,7 @@
               const order = resp.data;
               vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
             } catch (error) {
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           } else {
             try {
@@ -1016,11 +996,7 @@
               const order = resp.data;
               vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
             } catch (error) {
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           }
           vm.saving1 = false;
@@ -1066,11 +1042,7 @@
                 });
               }
             } catch (error) {
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           } else {
             try {
@@ -1090,11 +1062,7 @@
                 vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
               }
             } catch (error) {
-              const obj = {
-                message: `${error.response.statusText}`,
-                color: 'error',
-              };
-              vm.$root.openSnackbar(obj);
+              globalErrorShow(vm, error);
             }
           }
           vm.saving = false;

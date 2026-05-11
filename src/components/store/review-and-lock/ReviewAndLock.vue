@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     :activator="activator"
@@ -594,6 +594,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import CustomListItem from '@/components/store/review-and-lock/CustomListItem';
   import UserGeneratedFormFields from '@/components/store/review-and-lock/UserGeneratedFormFields';
   import UserGeneratedFormFieldsTwoLine from '@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine';
@@ -1869,11 +1870,7 @@
           );
           vm.customerProfiles = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getDefaultCustomerProfilesByFilter() {
@@ -1918,11 +1915,7 @@
             return item;
           });
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async setFabricAndButton() {
@@ -2332,11 +2325,7 @@
           );
           vm.MMdata = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async downloadExcel() {
@@ -2537,11 +2526,7 @@
           // console.log(this.lastLockedMeasurementFields);
         } catch (error) {
           console.log(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       getLastLockedFieldForGarment(garmentType) {
@@ -2587,11 +2572,7 @@
           });
           vm.tryonSizeFields = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getMeasurementSectionsData() {
@@ -2609,11 +2590,7 @@
           vm.forms = forms;
           vm.customerMeasurementSections = customerMeasurementSections;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getUserOption() {
@@ -2625,11 +2602,7 @@
           vm.isShowConversions = resp.data.bShowConversion;
         } catch (error) {
           console.error(error);
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async saveIsShowConversion() {
@@ -2644,11 +2617,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getManufacturerData(manuId) {
@@ -2662,11 +2631,7 @@
             vm.manufacturerData = resp.data;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       updateFabricFields() {
@@ -2794,11 +2759,7 @@
             this.thirdFabric = false;
           }
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async getFieldsData(param) {
@@ -2809,11 +2770,7 @@
           );
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },
@@ -2823,11 +2780,7 @@
           const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
           return resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
           return false;
         }
       },

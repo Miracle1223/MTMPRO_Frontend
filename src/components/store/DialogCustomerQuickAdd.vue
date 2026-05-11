@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
     <v-card class="pa-1">
       <v-card-title class="pb-3">Add Multiple Customers</v-card-title>
@@ -173,6 +173,7 @@
 </template>
 
 <script>
+import { globalErrorShow } from '@/utils/utils';
   import { formInputRules } from '@/utils/utils';
   import ModalButtons from '@/components/utility/ModalButtons.vue';
   export default {
@@ -272,11 +273,7 @@
           this.$emit('reloadCustomers', this.selectedTags);
           this.cancel();
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          this.$root.openSnackbar(obj);
+          globalErrorShow(this, error);
         }
       },
       async saveClient(clientData, tags) {
@@ -291,11 +288,7 @@
           clientData.tags = tags;
           const resp = await vm.$http.post('/customers', clientData, options);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       removeClient() {
@@ -307,11 +300,7 @@
           const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
           vm.tags = resp.data;
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async onTagAdded(item) {
@@ -344,11 +333,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       async onTagRemoved(item) {
@@ -363,11 +348,7 @@
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: 'error',
-          };
-          vm.$root.openSnackbar(obj);
+          globalErrorShow(vm, error);
         }
       },
       lowercase(e) {

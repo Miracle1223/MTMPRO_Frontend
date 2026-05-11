@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog
     v-model="dialog"
     :activator="activator"
@@ -237,6 +237,7 @@
 </template>
 
 <script>
+import { getErrorMessage } from '@/utils/utils';
   import _ from 'lodash';
   import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
   import { filters } from '@/utils/filters';
@@ -324,7 +325,7 @@
           }
         } catch (error) {
           // const obj = {
-          //   message: `${error.response.statusText}`,
+          //   message: getErrorMessage(error),
           //   color: "error",
           // };
           // vm.$root.openSnackbar(obj);
