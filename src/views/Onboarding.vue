@@ -7,7 +7,12 @@
         md="4"
         class="onboarding-image"
       ></v-col> -->
-      <v-col cols="12" md="12" class="d-flex align-center onboarding-image">
+      <v-col
+        cols="12"
+        md="12"
+        class="d-flex align-center onboarding-image"
+        :style="{ backgroundImage: `url(/bg_basted.webp)` }"
+      >
         <v-card
           v-if="resetPassword"
           width="300"
@@ -655,6 +660,5 @@
   .onboarding-image {
     background-size: cover;
     background-position: center center;
-    background-image: url('/public/bg_basted.webp');
   }
 </style>
