@@ -1615,6 +1615,19 @@
         Need {{ garment.retNeedByDate | filteredDate }}
       </v-chip>
       <StatusIcons :garment="garment" />
+      <v-text-field
+        :value="priceDisplay"
+        @input="onPriceInput"
+        prefix="$"
+        outlined
+        dense
+        hide-details
+        placeholder="0.00"
+        inputmode="numeric"
+        class="ml-auto price-input"
+        style="max-width: 110px"
+        clearable
+      ></v-text-field>
     </v-card-text>
     <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
@@ -1832,7 +1845,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import _ from 'lodash';
   import moment from 'moment';
   import FabricImageModal from '@/components/store/order/DialogFabricImage';
@@ -1939,6 +1952,7 @@ import { globalErrorShow } from '@/utils/utils';
         measureLoading: false,
         stylePulse: null,
         measurePulse: null,
+        priceDigits: '',
         secondFabric: false,
         thirdFabric: false,
         form: Object.assign({}, defaultForm),
@@ -2096,6 +2110,15 @@ import { globalErrorShow } from '@/utils/utils';
       }),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
+      },
+      priceDisplay() {
+        const d = this.priceDigits;
+        if (!d) return '';
+        const padded = d.padStart(3, '0');
+        const dollars = padded.slice(0, -2).replace(/^0+(?=\d)/, '');
+        const cents = padded.slice(-2);
+        const dollarsWithCommas = dollars.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${dollarsWithCommas}.${cents}`;
       },
       tryonFittingLabel() {
         const tryonFittingType = this.garment.tryonFittingType;
@@ -2693,6 +2716,14 @@ import { globalErrorShow } from '@/utils/utils';
       }),
       isGarmentShowBasted,
       isGarmentNotShowBasted,
+      onPriceInput(val) {
+        const digits = String(val ?? '').replace(/\D/g, '');
+        this.priceDigits = digits.replace(/^0+/, '');
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      },
       handleOpenDuplicateModalClicked(garment) {
         if (this.isOlderThan30Days) {
           this.$refs.dialogOldOrderWarning.open({
