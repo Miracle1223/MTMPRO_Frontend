@@ -3,7 +3,7 @@
     <v-btn
       color="primary"
       :loading="isloadingCO"
-      id="add-orders-button"
+      id="add-order-profile-button"
       @click="createOrder()"
       class="btn-xs-100 mb-6 mt-2"
     >
@@ -97,7 +97,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   export default {
     name: 'CustomerOrderListTable',
