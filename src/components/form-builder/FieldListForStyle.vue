@@ -791,6 +791,13 @@
       },
       async openDeleteDialog(field) {
         this.fieldToBeRemoved = field;
+        if (
+          field.inputType === 'SECTION' ||
+          field.inputType === 'WRAP_SECTION'
+        ) {
+          this.$refs.removeModal.open(field.name, 0);
+          return;
+        }
         this.loadingUsageCountFieldId = field.id;
         try {
           const res = await this.$http.get(`/field/${field.id}/usage-count`);
