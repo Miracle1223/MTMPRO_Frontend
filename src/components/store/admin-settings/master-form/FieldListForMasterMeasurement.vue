@@ -233,9 +233,7 @@
                       >
                         mdi-drag-vertical
                       </v-icon>
-                      <v-card-text class="sub-field-title pa-0">
-                        {{ sectionName }}
-                      </v-card-text>
+                      <span class="sub-field-title">{{ sectionName }}</span>
                     </div>
                     <div
                       :class="[
@@ -509,7 +507,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem';
   import { parseLogicString } from '@/utils/logicUtils';

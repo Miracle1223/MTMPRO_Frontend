@@ -6,7 +6,7 @@
       :class="theme === 'ad' ? 'ad-link-color' : ''"
       rel="noopener"
     >
-      <span v-if="content">Learn more about {{ content }}</span>
+      <span v-if="content">{{ content }}</span>
       <span v-else>Learn more</span>
     </a>
     <v-icon

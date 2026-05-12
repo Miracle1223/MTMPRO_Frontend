@@ -250,9 +250,7 @@
                       >
                         mdi-drag-vertical
                       </v-icon>
-                      <v-card-text class="sub-field-title pa-0">
-                        {{ field.name }}
-                      </v-card-text>
+                      <span class="sub-field-title">{{ field.name }}</span>
                     </div>
                     <div
                       class="ml-auto d-flex align-center sub-field-buttons"
@@ -494,7 +492,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import FieldListItem from './FieldListItem.vue';
   import AddItemBetween from './AddItemBetween.vue';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';

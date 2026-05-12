@@ -6,8 +6,10 @@
         cols="12"
         md="6"
         lg="4"
-        class="onboarding-image"
-      ></v-col>
+        class="onboarding-image pa-0"
+      >
+        <img class="onboarding-image-bg" src="/bg_basted.webp" alt="" />
+      </v-col>
       <v-col cols="12" md="6" lg="4" class="d-flex align-center">
         <v-card width="320" flat style="margin: 0 auto" class="mt-n4">
           <!-- <v-card-subtitle class="caps text-center pb-0 grey--text">
@@ -324,8 +326,18 @@
   }
 
   .onboarding-image {
-    background-size: cover;
-    background-position: center center;
-    background-image: url('/public/bg_basted.webp');
+    position: relative;
+    overflow: hidden;
+    background-color: #1a1a1a;
+  }
+
+  .onboarding-image-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
   }
 </style>
