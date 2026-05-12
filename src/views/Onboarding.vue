@@ -11,7 +11,7 @@
         cols="12"
         md="12"
         class="d-flex align-center onboarding-image"
-        :style="{ backgroundImage: `url(/bg_basted.webp)` }"
+        :style="{ backgroundImage: `url(/public/bg_basted.webp)` }"
       >
         <v-card
           v-if="resetPassword"

@@ -7,7 +7,7 @@
         md="6"
         lg="4"
         class="onboarding-image"
-        :style="{ backgroundImage: `url(/bg_basted.webp)` }"
+        :style="{ backgroundImage: `url(/public/bg_basted.webp)` }"
       ></v-col>
 
       <v-col
