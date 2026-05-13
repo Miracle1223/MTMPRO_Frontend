@@ -580,6 +580,7 @@
                           <v-text-field
                             :value="amountPaidDisplay"
                             @input="onAmountPaidInput"
+                            @blur="savePayment"
                             prefix="$"
                             outlined
                             dense
@@ -1320,9 +1321,6 @@
         }
       },
       paymentStatus() {
-        this.savePayment();
-      },
-      amountPaidDigits() {
         this.savePayment();
       },
     },
