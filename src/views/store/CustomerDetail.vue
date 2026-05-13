@@ -529,7 +529,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
   import CustomerOrdersListTable from '@/components/store/customer-detail/CustomerOrdersListTable';
   import CustomerAlterations from '@/components/store/customer-detail/CustomerAlterations';
@@ -571,7 +571,7 @@ import { globalErrorShow } from '@/utils/utils';
         garments: [],
         alterationTickets: [],
         locations: [],
-        initializingTags: false,
+        preloadedTagIds: new Set(),
         originStoreLocationId: null,
         tagsActive: false,
       };
@@ -738,7 +738,9 @@ import { globalErrorShow } from '@/utils/utils';
             return;
           } else {
             const obj = {
-              message: `${resp?.response?.status}: ${resp?.response?.statusText || 'An error occurred'}`,
+              message: `${resp?.response?.status}: ${
+                resp?.response?.statusText || 'An error occurred'
+              }`,
               color: 'error',
             };
             vm.$root.openSnackbar(obj);
@@ -746,7 +748,6 @@ import { globalErrorShow } from '@/utils/utils';
         }
       },
       updateTags() {
-        this.initializingTags = true;
         const data = [];
         this.ongoingCustomer.tags.forEach((tag) => {
           let obj = this.tags.find((t) => t.id == tag.tagId);
@@ -754,10 +755,13 @@ import { globalErrorShow } from '@/utils/utils';
             data.push(obj);
           }
         });
+        // Track which tag IDs are preloaded from the customer so we can ignore
+        // the tag-added events the child component emits when v-model is set
+        // programmatically. Without this, every page load triggers a spurious
+        // "Customer added to group" snackbar (and POST request) for each
+        // existing tag.
+        this.preloadedTagIds = new Set(data.map((t) => t.id));
         this.selectedTags = data;
-        this.$nextTick(() => {
-          this.initializingTags = false;
-        });
       },
       async getCustomerOrder() {
         const vm = this;
@@ -771,7 +775,9 @@ import { globalErrorShow } from '@/utils/utils';
           vm.customerOrder = { orders: resp.data };
         } else {
           const obj = {
-            message: `${resp?.response?.status}: ${resp?.response?.statusText || 'An error occurred'}`,
+            message: `${resp?.response?.status}: ${
+              resp?.response?.statusText || 'An error occurred'
+            }`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -967,7 +973,14 @@ import { globalErrorShow } from '@/utils/utils';
       },
       async onTagAdded(item) {
         this.tagsActive = false;
-        if (this.initializingTags) return;
+        // Skip the tag-added events the child emits while initializing
+        // v-model from the customer's existing tags. Each preloaded tag is
+        // consumed exactly once so re-adding the same tag after a removal
+        // still goes through normally.
+        if (item && item.id && this.preloadedTagIds.has(item.id)) {
+          this.preloadedTagIds.delete(item.id);
+          return;
+        }
         try {
           if (item.id) {
             await this.addExistingTagToCustomer(item.id);

@@ -1176,7 +1176,8 @@
       }
       // @ts-ignore
       window.usetifulTags = {
-        userId: this.getFullName(),
+        userId: this.$auth.user.sub,
+        email: this.$auth.user.email,
         role: this.getRole(),
       };
       this.loadUsetifulScript();
@@ -1471,14 +1472,18 @@
       getRole() {
         if (this.$auth.isGlobalAdmin) {
           return 'global-admin';
-        } else if (this.$auth.isStoreAdmin || this.$auth.isStoreOwner) {
-          return 'store-admin';
+        } else if (this.$auth.isStoreOwner) {
+          return 'owner';
+        } else if (this.$auth.isStoreAdmin) {
+          return 'admin';
+        } else if (this.$auth.isStoreUser) {
+          return 'associate';
         } else if (this.$auth.isManufAdmin) {
           return 'manufacturer-admin';
         } else if (this.$auth.isManufRep) {
           return 'manufacturer-rep';
         } else {
-          return 'non-admin';
+          return 'unknown';
         }
       },
       loadUsetifulScript() {

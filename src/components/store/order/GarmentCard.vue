@@ -656,6 +656,7 @@
                   icon
                   @click="getGarmentIds"
                   class="mr-1"
+                  id="edit-garment-info-button"
                 >
                   <v-icon size="21">mdi-square-edit-outline</v-icon>
                 </v-btn>
@@ -926,6 +927,7 @@
                   :disabled="
                     garment.garmentStatus == 'locked' || !garment.isAllowFabric
                   "
+                  id="edit-garment-fabric-button"
                 >
                   <v-icon size="17">$fabricIcon</v-icon>
                 </v-btn>
@@ -1444,6 +1446,7 @@
               v-on="{ ...onTooltip }"
               class="mr-1"
               :loading="isPreviewLoading"
+              id="preview-garment-button"
             >
               <v-icon size="19" style="margin-top: 0px">
                 mdi-file-eye-outline
@@ -1461,6 +1464,7 @@
               @click="handleOpenDuplicateModalClicked(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
+              id="clone-garment-button"
             >
               <v-icon size="17">mdi-content-copy</v-icon>
             </v-btn>
@@ -1626,6 +1630,7 @@
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked' || styleLoading"
             text
+            id="edit-style-button"
           >
             <div
               class="garment-status-icon"
@@ -1678,6 +1683,7 @@
             large
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked' || measureLoading"
+            id="edit-measurements-button"
           >
             <div
               class="garment-status-icon"
@@ -1832,7 +1838,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import _ from 'lodash';
   import moment from 'moment';
   import FabricImageModal from '@/components/store/order/DialogFabricImage';
