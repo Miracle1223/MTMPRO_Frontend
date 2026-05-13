@@ -742,6 +742,7 @@
                 :loading="isloadingCO"
                 :disabled="isFreeTier && garmentsCount >= 10"
                 @click="handleAddGarmentsClicked"
+                id="add-garments-button"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
                 <span v-if="$vuetify.breakpoint.smAndUp">Add&nbsp;</span>
@@ -766,6 +767,7 @@
                     ? 'mr-2'
                     : 'mr-2'
                 "
+                id="measure-garments-button"
               >
                 <v-icon left size="16">mdi-calculator</v-icon>
                 Measure Garments
@@ -778,6 +780,7 @@
                 "
                 :mmMeasureLoading="mmMeasureLoading"
                 @open-mm-form="handleOpenMasterMeasurementForm"
+                id="master-measurement-button"
               />
 
               <!--Delete Button-->
@@ -788,6 +791,7 @@
                 :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
                 @click="removeItem()"
                 depressed
+                id="delete-empty-order-button"
               >
                 <v-icon left color="error" size="16">
                   mdi-trash-can-outline
@@ -821,7 +825,7 @@
                 "
                 @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
-                elevation="1"
+                id="mark-for-review-button"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
                 <v-icon size="18" left>mdi-clipboard-check-outline</v-icon>
@@ -840,8 +844,7 @@
                 :disabled="loadCards"
                 @click="showIncompleteModal(2)"
                 :block="$vuetify.breakpoint.xs"
-                id="submit-garments"
-                elevation="1"
+                id="check-and-submit-button"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
                 <v-icon size="18" left>mdi-send-check-outline</v-icon>

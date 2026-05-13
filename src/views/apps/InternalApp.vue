@@ -457,14 +457,23 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-4">
-              <v-btn v-bind="attrs" v-on="on" style="margin-top: 2px">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                style="margin-top: 2px"
+                id="new-button"
+              >
                 <v-icon left size="18">mdi-plus-circle</v-icon>
                 New
               </v-btn>
             </div>
           </template>
           <v-list dense>
-            <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+            <v-list-item
+              selectable
+              @click="$refs.DialogCustomerInfo.open()"
+              id="new-customer-button"
+            >
               <v-list-item-icon>
                 <v-icon>mdi-account-circle</v-icon>
               </v-list-item-icon>

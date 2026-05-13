@@ -253,7 +253,7 @@
 </template>
 
 <script lang="ts">
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   export default {
     data() {
       return {
