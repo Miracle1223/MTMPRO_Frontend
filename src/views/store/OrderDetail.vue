@@ -43,174 +43,214 @@
         <v-card-text v-if="!hideDetails" class="pt-3">
           <v-row class="d-flex gx-6">
             <v-col class="col-12 col-xs-12 col-sm-6 col-md-3">
-              <!-- :class="
-                isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
-                  ? 'col-md-4'
-                  : 'col-md-5'
-              " -->
-              <v-list dense class="list-table py-0">
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    Customer
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <div>
-                      <router-link
-                        v-if="customer"
-                        class="underline"
-                        :to="'../../customers/' + customer.id"
-                      >
-                        {{ customer | name }}
-                      </router-link>
-                      <span v-if="customer && customer.pronouns">
-                        ({{ getPronoun(customer.pronouns) }})
-                      </span>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-                <!-- Date -->
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    Date
-                  </v-list-item-content>
-                  <v-list-item-content class="">
-                    <!-- hover-div cursor-pointer -->
-                    <div class="d-flex flex-row align-center">
-                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
-                      <div>
-                        <date-span :date="order.createdDate" />
-                      </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-                <!-- Sales Rep -->
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Sales Rep
-                      <!-- <v-icon class="ml-2" size="15" color="grey lighten-1"
-                        >mdi-information-outline</v-icon
-                      > -->
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <div class="d-flex flex-row align-center">
-                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
-                      <v-avatar
-                        v-if="$vuetify.breakpoint.smAndUp"
-                        size="24"
-                        class="user-avatar"
-                        :class="{ primary: !order.storeUserNickName }"
-                      >
-                        <img
-                          v-if="order.storeUserPicture"
-                          :src="order.storeUserPicture"
-                          class="img-optimize"
-                        />
-                      </v-avatar>
-                      <div class="ml-2">
-                        {{ order.storeUserFirstName }}
-                        <!-- {{ order.storeUserLastName }} -->
-                      </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-                <!-- Order # -->
-                <v-list-item>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <div
-                        class="d-flex flex-row align-center font-weight-bold"
-                      >
-                        Order #
-                        <v-tooltip bottom max-width="200">
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-icon
-                              class="ml-2"
-                              size="15"
-                              color="grey lighten-1"
-                              v-on="on"
-                              v-bind="attrs"
-                            >
-                              mdi-information-outline
-                            </v-icon>
-                          </template>
-                          For internal reference only. This number not submitted
-                          to any manufacturers.
-                        </v-tooltip>
-                      </div>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <div class="d-flex flex-row align-center">
-                        <div>{{ `${storeId}${order.aliasId}` }}</div>
-                        <v-tooltip bottom max-width="200">
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-btn
-                              icon
-                              small
-                              class="ml-3"
-                              @click="copyLink"
-                              v-on="on"
-                              v-bind="attrs"
-                            >
-                              <v-icon size="18" class="" color="grey">
-                                mdi-link
-                              </v-icon>
-                            </v-btn>
-                          </template>
-                          <span>Copy order link</span>
-                        </v-tooltip>
-                      </div>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
+              <v-card outlined height="100%">
+                <v-card-text>
+                  <v-list dense class="list-table py-0">
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Customer
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <div>
+                          <router-link
+                            v-if="customer"
+                            class="underline"
+                            :to="'../../customers/' + customer.id"
+                          >
+                            {{ customer | name }}
+                          </router-link>
+                          <span v-if="customer && customer.pronouns">
+                            ({{ getPronoun(customer.pronouns) }})
+                          </span>
+                        </div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Date -->
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Date
+                      </v-list-item-content>
+                      <v-list-item-content class="">
+                        <div class="d-flex flex-row align-center">
+                          <div>
+                            <date-span :date="order.createdDate" />
+                          </div>
+                        </div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Sales Rep -->
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          Sales Rep
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <div class="d-flex flex-row align-center">
+                          <v-avatar
+                            v-if="$vuetify.breakpoint.smAndUp"
+                            size="24"
+                            class="user-avatar"
+                            :class="{ primary: !order.storeUserNickName }"
+                          >
+                            <img
+                              v-if="order.storeUserPicture"
+                              :src="order.storeUserPicture"
+                              class="img-optimize"
+                            />
+                          </v-avatar>
+                          <div class="ml-2">
+                            {{ order.storeUserFirstName }}
+                          </div>
+                        </div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Order # -->
+                    <v-list-item>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <div
+                            class="d-flex flex-row align-center font-weight-bold"
+                          >
+                            Order #
+                            <v-tooltip bottom max-width="200">
+                              <template v-slot:activator="{ on, attrs }">
+                                <v-icon
+                                  class="ml-2"
+                                  size="15"
+                                  color="grey lighten-1"
+                                  v-on="on"
+                                  v-bind="attrs"
+                                >
+                                  mdi-information-outline
+                                </v-icon>
+                              </template>
+                              For internal reference only. This number not
+                              submitted to any manufacturers.
+                            </v-tooltip>
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <div class="d-flex flex-row align-center">
+                            <div>{{ `${storeId}${order.aliasId}` }}</div>
+                            <v-tooltip bottom max-width="200">
+                              <template v-slot:activator="{ on, attrs }">
+                                <v-btn
+                                  icon
+                                  small
+                                  class="ml-3"
+                                  @click="copyLink"
+                                  v-on="on"
+                                  v-bind="attrs"
+                                >
+                                  <v-icon size="18" class="" color="grey">
+                                    mdi-link
+                                  </v-icon>
+                                </v-btn>
+                              </template>
+                              <span>Copy order link</span>
+                            </v-tooltip>
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
 
-                <!-- Location -->
-                <v-list-item
-                  v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
-                >
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <div
-                        class="d-flex flex-row align-center font-weight-bold"
-                      >
-                        Origin Location
-                        <v-tooltip bottom max-width="200">
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-icon
-                              class="ml-2"
-                              size="15"
-                              color="grey lighten-1"
-                              v-on="on"
-                              v-bind="attrs"
-                            >
-                              mdi-information-outline
-                            </v-icon>
-                          </template>
-                          For internal reference only. This is the location
-                          where the order was created.
-                        </v-tooltip>
-                      </div>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <div
-                        v-if="$auth.isStoreUser"
-                        v-html="originalStoreLocationName"
-                      ></div>
-                      <div v-else>
+                    <!-- Location -->
+                    <v-list-item
+                      v-if="
+                        isMultiStoreEnabled && $vuetify.breakpoint.smAndDown
+                      "
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <div
+                            class="d-flex flex-row align-center font-weight-bold"
+                          >
+                            Origin Location
+                            <v-tooltip bottom max-width="200">
+                              <template v-slot:activator="{ on, attrs }">
+                                <v-icon
+                                  class="ml-2"
+                                  size="15"
+                                  color="grey lighten-1"
+                                  v-on="on"
+                                  v-bind="attrs"
+                                >
+                                  mdi-information-outline
+                                </v-icon>
+                              </template>
+                              For internal reference only. This is the location
+                              where the order was created.
+                            </v-tooltip>
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <div
+                            v-if="$auth.isStoreUser"
+                            v-html="originalStoreLocationName"
+                          ></div>
+                          <div v-else>
+                            <v-select
+                              v-model="originStoreLocationId"
+                              @change="changeOriginLocation"
+                              :items="locations"
+                              item-text="location"
+                              item-value="id"
+                              dense
+                              solo
+                              flat
+                              color="grey darken-4"
+                              :menu-props="{
+                                offsetY: true,
+                                transition: 'slide-y-transition',
+                                nudgeBottom: 2,
+                              }"
+                              class="inline-select"
+                              hide-details
+                            ></v-select>
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item
+                      v-if="
+                        isMultiStoreEnabled && $vuetify.breakpoint.smAndDown
+                      "
+                    >
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          Ship To
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-2"
+                                size="15"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            This is the location that the garment will be
+                            shipped to. This information is sent to the
+                            manufacturer, and is included on each garment PDF in
+                            this order.
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content class="cursor-pointer">
                         <v-select
-                          v-model="originStoreLocationId"
-                          @change="changeOriginLocation"
+                          v-model="storeLocationId"
+                          @change="changeLocation"
                           :items="locations"
                           item-text="location"
                           item-value="id"
                           dense
-                          solo
-                          flat
                           color="grey darken-4"
                           :menu-props="{
                             offsetY: true,
@@ -218,110 +258,57 @@
                             nudgeBottom: 2,
                           }"
                           class="inline-select"
+                          solo
+                          flat
                           hide-details
                         ></v-select>
-                      </div>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-list-item
-                  v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
-                >
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Ship To
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-2"
-                            size="15"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            mdi-information-outline
-                          </v-icon>
-                        </template>
-                        This is the location that the garment will be shipped
-                        to. This information is sent to the manufacturer, and is
-                        included on each garment PDF in this order.
-                      </v-tooltip>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content class="cursor-pointer">
-                    <v-select
-                      v-model="storeLocationId"
-                      @change="changeLocation"
-                      :items="locations"
-                      item-text="location"
-                      item-value="id"
-                      dense
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      solo
-                      flat
-                      hide-details
-                    ></v-select>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-list-item
-                  v-if="$vuetify.breakpoint.smAndDown && hasRTCGarments"
-                >
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      RTC Sale Type
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-1"
-                            size="14"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            mdi-information-outline
-                          </v-icon>
-                        </template>
-                        Applies to all Rochester Tailoring Company garments on
-                        this order.
-                      </v-tooltip>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content class="cursor-pointer">
-                    <v-select
-                      v-model="saleType"
-                      @change="changeSaleType"
-                      :items="saleTypes"
-                      dense
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      solo
-                      flat
-                      hide-details
-                    ></v-select>
-                  </v-list-item-content>
-                </v-list-item>
-
-                <!-- <v-list-item>
-                  <v-list-item-content class="font-weight-bold">Order Type</v-list-item-content>
-                  <v-list-item-content class="hover-div cursor-pointer">
-                    <div class="d-flex flex-row align-center">
-                      <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">In Person</div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item> -->
-              </v-list>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item
+                      v-if="$vuetify.breakpoint.smAndDown && hasRTCGarments"
+                    >
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          RTC Sale Type
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            Applies to all Rochester Tailoring Company garments
+                            on this order.
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content class="cursor-pointer">
+                        <v-select
+                          v-model="saleType"
+                          @change="changeSaleType"
+                          :items="saleTypes"
+                          dense
+                          color="grey darken-4"
+                          :menu-props="{
+                            offsetY: true,
+                            transition: 'slide-y-transition',
+                            nudgeBottom: 2,
+                          }"
+                          class="inline-select"
+                          solo
+                          flat
+                          hide-details
+                        ></v-select>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-card-text>
+              </v-card>
             </v-col>
             <!-- Middle Col -->
             <v-col
@@ -329,152 +316,315 @@
               class="col-12 col-xs-12 col-md-3"
             >
               <!-- Location -->
-              <v-list
-                v-if="isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp"
-                dense
-                class="list-table py-0"
-              >
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Origin Location
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-1"
-                            size="14"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            mdi-information-outline
-                          </v-icon>
-                        </template>
-                        For internal reference only. This is the location where
-                        the order was created.
-                      </v-tooltip>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <!-- <div
-                      v-if="$auth.isStoreUser"
-                      v-html="originalStoreLocationName"
-                    ></div> -->
-                    <div>
-                      <v-select
-                        v-model="originStoreLocationId"
-                        @change="changeOriginLocation"
-                        :items="locations"
-                        item-text="location"
-                        item-value="id"
-                        dense
-                        color="grey darken-4"
-                        :menu-props="{
-                          offsetY: true,
-                          transition: 'slide-y-transition',
-                          nudgeBottom: 2,
-                        }"
-                        class="inline-select"
-                        solo
-                        flat
-                        hide-details
-                      ></v-select>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Ship To
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-1"
-                            size="14"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            mdi-information-outline
-                          </v-icon>
-                        </template>
-                        This is the location that the garment will be shipped
-                        to. This information is sent to the manufacturer, and is
-                        included on each garment PDF in this order.
-                      </v-tooltip>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <v-select
-                      v-model="storeLocationId"
-                      @change="changeLocation"
-                      :items="locations"
-                      item-text="location"
-                      item-value="id"
-                      dense
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      solo
-                      flat
-                      hide-details
-                    ></v-select>
-                  </v-list-item-content>
-                </v-list-item>
-                <!-- RTC Sale Type -->
-                <v-list-item v-if="hasRTCGarments" style="margin-top: 38px">
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      RTC Sale Type
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-1"
-                            size="14"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            mdi-information-outline
-                          </v-icon>
-                        </template>
-                        Applies to all Rochester Tailoring Company garments on
-                        this order.
-                      </v-tooltip>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <v-select
-                      v-model="saleType"
-                      @change="changeSaleType"
-                      :items="saleTypes"
-                      dense
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      solo
-                      flat
-                      hide-details
-                    >
-                      <!-- append-icon="" -->
-                    </v-select>
-                  </v-list-item-content>
-                </v-list-item>
-              </v-list>
+              <v-card outlined height="100%">
+                <v-card-text>
+                  <v-list
+                    v-if="isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp"
+                    dense
+                    class="list-table py-0"
+                  >
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          Origin Location
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            For internal reference only. This is the location
+                            where the order was created.
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <!-- <div
+                          v-if="$auth.isStoreUser"
+                          v-html="originalStoreLocationName"
+                        ></div> -->
+                        <div>
+                          <v-select
+                            v-model="originStoreLocationId"
+                            @change="changeOriginLocation"
+                            :items="locations"
+                            item-text="location"
+                            item-value="id"
+                            dense
+                            color="grey darken-4"
+                            :menu-props="{
+                              offsetY: true,
+                              transition: 'slide-y-transition',
+                              nudgeBottom: 2,
+                            }"
+                            class="inline-select"
+                            solo
+                            flat
+                            hide-details
+                          ></v-select>
+                        </div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          Ship To
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            This is the location that the garment will be
+                            shipped to. This information is sent to the
+                            manufacturer, and is included on each garment PDF in
+                            this order.
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-select
+                          v-model="storeLocationId"
+                          @change="changeLocation"
+                          :items="locations"
+                          item-text="location"
+                          item-value="id"
+                          dense
+                          color="grey darken-4"
+                          :menu-props="{
+                            offsetY: true,
+                            transition: 'slide-y-transition',
+                            nudgeBottom: 2,
+                          }"
+                          class="inline-select"
+                          solo
+                          flat
+                          hide-details
+                        ></v-select>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- RTC Sale Type -->
+                    <v-list-item v-if="hasRTCGarments" style="margin-top: 38px">
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          RTC Sale Type
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            Applies to all Rochester Tailoring Company garments
+                            on this order.
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-select
+                          v-model="saleType"
+                          @change="changeSaleType"
+                          :items="saleTypes"
+                          dense
+                          color="grey darken-4"
+                          :menu-props="{
+                            offsetY: true,
+                            transition: 'slide-y-transition',
+                            nudgeBottom: 2,
+                          }"
+                          class="inline-select"
+                          solo
+                          flat
+                          hide-details
+                        >
+                          <!-- append-icon="" -->
+                        </v-select>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-card-text>
+              </v-card>
             </v-col>
             <v-col
-              class="col-12 col-xs-12 col-sm-6 pt-2 ml-auto"
-              :class="isMultiStoreEnabled ? 'col-md-5' : 'col-md-6'"
+              v-if="$vuetify.breakpoint.mdAndUp"
+              class="col-12 col-xs-12 col-md-3"
             >
-              <div class="pt-4">
+              <v-card outlined height="100%">
+                <v-card-text>
+                  <v-list dense class="list-table py-0">
+                    <!-- <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Subtotal
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <div>{{ subTotal }}</div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Tax
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <div>{{ subTotal }}</div>
+                      </v-list-item-content>
+                    </v-list-item> -->
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        <div class="d-flex flex-row align-center">
+                          Total
+                          <v-tooltip bottom max-width="200">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                class="ml-1"
+                                size="14"
+                                color="grey lighten-1"
+                                v-on="on"
+                                v-bind="attrs"
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            Does not include any applicable taxes (US/Can).
+                          </v-tooltip>
+                        </div>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <div>{{ formatCentsAsDollars(totalCents) }}</div>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Receipt #
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-text-field
+                          v-model="receiptNumber"
+                          outlined
+                          dense
+                          hide-details
+                          single-line
+                          @blur="savePayment"
+                        />
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Payment Status -->
+                    <v-list-item>
+                      <v-list-item-content class="font-weight-bold">
+                        Payment Status
+                      </v-list-item-content>
+                      <v-list-item-content class="cursor-pointer">
+                        <v-select
+                          v-model="paymentStatus"
+                          :items="paymentStatusOptions"
+                          item-text="label"
+                          item-value="value"
+                          dense
+                          color="grey darken-4"
+                          :menu-props="{
+                            offsetY: true,
+                            transition: 'slide-y-transition',
+                            nudgeBottom: 2,
+                          }"
+                          class="inline-select"
+                          solo
+                          flat
+                          hide-details
+                        >
+                          <template v-slot:selection="{ item }">
+                            <v-chip
+                              small
+                              label
+                              :color="item.color"
+                              :text-color="item.textColor"
+                            >
+                              {{ item.label }}
+                            </v-chip>
+                          </template>
+                          <template v-slot:item="{ item }">
+                            <v-chip
+                              small
+                              label
+                              :color="item.color"
+                              :text-color="item.textColor"
+                            >
+                              {{ item.label }}
+                            </v-chip>
+                          </template>
+                        </v-select>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Balance Due details -->
+                    <template v-if="paymentStatus === 'balance_due'">
+                      <v-list-item>
+                        <v-list-item-content class="font-weight-bold">
+                          Amount Paid
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          <v-text-field
+                            :value="amountPaidDisplay"
+                            @input="onAmountPaidInput"
+                            @blur="savePayment"
+                            prefix="$"
+                            outlined
+                            dense
+                            hide-details
+                            placeholder="0.00"
+                            inputmode="numeric"
+                            single-line
+                            clearable
+                          ></v-text-field>
+                        </v-list-item-content>
+                      </v-list-item>
+                      <v-list-item>
+                        <v-list-item-content class="font-weight-bold">
+                          Balance Due
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          <div>{{ balanceDueDisplay }}</div>
+                        </v-list-item-content>
+                      </v-list-item>
+                      <v-list-item>
+                        <v-list-item-content>
+                          <v-btn
+                            color="success"
+                            depressed
+                            small
+                            block
+                            @click="markAsPaid"
+                            dark
+                          >
+                            Mark as Paid
+                          </v-btn>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </template>
+                  </v-list>
+                </v-card-text>
+              </v-card>
+            </v-col>
+            <!-- Notes -->
+            <v-col
+              class="col-12 col-xs-12 col-sm-6 ml-auto"
+              :class="isMultiStoreEnabled ? 'col-md-3' : 'col-md-6'"
+            >
+              <div style="height: 100%">
                 <v-hover v-slot="{ hover }">
                   <v-card
                     :outlined="!isFocused"
@@ -511,11 +661,20 @@
                         <div v-if="notes" v-html="notes"></div>
                         <div v-else>
                           <div
-                            class="grey--text"
+                            class="grey--text d-flex align-center"
                             :class="
                               !hover ? 'text--lighten-1' : 'text--darken-2'
                             "
                           >
+                            <v-icon
+                              left
+                              size="15"
+                              :color="
+                                !hover ? 'grey lighten-1' : 'grey darken-2'
+                              "
+                            >
+                              mdi-pencil
+                            </v-icon>
                             Add Internal Notes
                           </div>
                           <div v-if="hover" class="caption">
@@ -771,6 +930,7 @@
                     @softreset="softreset"
                     @preview="previewGarment"
                     @createNewOrder="createNewOrder"
+                    @update:price="handleGarmentPriceUpdate"
                   />
                 </v-slide-y-reverse-transition>
 
@@ -1047,6 +1207,10 @@
         storeLocationId: null,
         originStoreLocationId: null,
         garmentCards: [],
+        garmentPrices: {},
+        receiptNumber: '',
+        paymentStatus: 'open',
+        amountPaidDigits: '',
         showAddGarmentModal: false,
         submitOrderData: [],
         garForMeasurement: [],
@@ -1156,6 +1320,9 @@
           editor.setContent(val, false);
         }
       },
+      paymentStatus() {
+        this.savePayment();
+      },
     },
     computed: {
       ...mapGetters([
@@ -1177,6 +1344,54 @@
       },
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
+      },
+      totalCents() {
+        return this.garmentCards.reduce((sum, g) => {
+          return sum + (this.garmentPrices[g.id] || 0);
+        }, 0);
+      },
+      // subTotal() {
+      //   return this.formatCentsAsDollars(this.totalCents);
+      // },
+      paymentStatusOptions() {
+        return [
+          {
+            value: 'open',
+            label: 'Open',
+            color: 'grey lighten-2',
+            textColor: 'grey darken-2',
+          },
+          {
+            value: 'balance_due',
+            label: 'Balance Due',
+            color: 'warning',
+            textColor: 'white',
+          },
+          {
+            value: 'paid',
+            label: 'Paid',
+            color: 'success',
+            textColor: 'white',
+          },
+        ];
+      },
+      amountPaidCents() {
+        return parseInt(this.amountPaidDigits, 10) || 0;
+      },
+      balanceDueCents() {
+        return Math.max(0, this.totalCents - this.amountPaidCents);
+      },
+      amountPaidDisplay() {
+        const d = this.amountPaidDigits;
+        if (!d) return '';
+        const padded = d.padStart(3, '0');
+        const dollars = padded.slice(0, -2).replace(/^0+(?=\d)/, '');
+        const cents = padded.slice(-2);
+        const dollarsWithCommas = dollars.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${dollarsWithCommas}.${cents}`;
+      },
+      balanceDueDisplay() {
+        return this.formatCentsAsDollars(this.balanceDueCents);
       },
       originalStoreLocationName() {
         if (!this.originStoreLocationId) {
@@ -1246,6 +1461,40 @@
         fetchStoreStatuses: 'fetchStoreStatuses',
       }),
       getPronoun,
+      handleGarmentPriceUpdate({ id, cents }) {
+        this.$set(this.garmentPrices, id, cents);
+      },
+      formatCentsAsDollars(totalCents) {
+        const safe = Math.max(0, totalCents || 0);
+        const dollars = Math.floor(safe / 100);
+        const cents = String(safe % 100).padStart(2, '0');
+        const dollarsWithCommas = String(dollars).replace(
+          /\B(?=(\d{3})+(?!\d))/g,
+          ','
+        );
+        return `$${dollarsWithCommas}.${cents}`;
+      },
+      onAmountPaidInput(val) {
+        const digits = String(val ?? '').replace(/\D/g, '');
+        this.amountPaidDigits = digits.replace(/^0+/, '');
+      },
+      markAsPaid() {
+        this.paymentStatus = 'paid';
+        this.savePayment();
+      },
+      async savePayment() {
+        if (!this.order || !this.order.id) return;
+        try {
+          await this.$http.put(`/orders/payment/${this.order.id}`, {
+            receiptNumber: this.receiptNumber || null,
+            paymentStatus: this.paymentStatus,
+            amountPaid: this.amountPaidCents,
+            balanceDue: this.balanceDueCents,
+          });
+        } catch (e) {
+          // silent — payment is a UI-only concern for now
+        }
+      },
       closeTab() {
         window.close();
       },
@@ -1498,6 +1747,11 @@
           vm.orderId = vm.order.id;
           vm.notes = vm.order.note;
           vm.saleType = vm.order.saleType || 'Standard';
+          vm.receiptNumber = vm.order.receiptNumber || '';
+          vm.paymentStatus = vm.order.paymentStatus || 'open';
+          if (vm.order.amountPaid) {
+            vm.amountPaidDigits = String(vm.order.amountPaid);
+          }
           return true;
         } catch (error) {
           globalErrorShow(vm, error);

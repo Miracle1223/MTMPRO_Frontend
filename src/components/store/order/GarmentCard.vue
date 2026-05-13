@@ -1619,6 +1619,20 @@
         Need {{ garment.retNeedByDate | filteredDate }}
       </v-chip>
       <StatusIcons :garment="garment" />
+      <v-text-field
+        :value="priceDisplay"
+        @input="onPriceInput"
+        @blur="savePriceToBackend"
+        prefix="$"
+        outlined
+        dense
+        hide-details
+        placeholder="0.00"
+        inputmode="numeric"
+        class="ml-auto price-input"
+        style="max-width: 110px"
+        clearable
+      ></v-text-field>
     </v-card-text>
     <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
@@ -1945,6 +1959,7 @@
         measureLoading: false,
         stylePulse: null,
         measurePulse: null,
+        priceDigits: '',
         secondFabric: false,
         thirdFabric: false,
         form: Object.assign({}, defaultForm),
@@ -2085,6 +2100,15 @@
       }
 
       // Removed: fabric data will load on-demand when fabric button is clicked
+
+      // Initialize price from existing garment data
+      if (this.garment.price != null) {
+        this.priceDigits = String(Math.round(Number(this.garment.price))) || '';
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      }
     },
     beforeDestroy() {
       clearTimeout(this._pulseReadyTimer);
@@ -2102,6 +2126,15 @@
       }),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
+      },
+      priceDisplay() {
+        const d = this.priceDigits;
+        if (!d) return '';
+        const padded = d.padStart(3, '0');
+        const dollars = padded.slice(0, -2).replace(/^0+(?=\d)/, '');
+        const cents = padded.slice(-2);
+        const dollarsWithCommas = dollars.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${dollarsWithCommas}.${cents}`;
       },
       tryonFittingLabel() {
         const tryonFittingType = this.garment.tryonFittingType;
@@ -2699,6 +2732,24 @@
       }),
       isGarmentShowBasted,
       isGarmentNotShowBasted,
+      onPriceInput(val) {
+        const digits = String(val ?? '').replace(/\D/g, '');
+        this.priceDigits = digits.replace(/^0+/, '');
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      },
+      async savePriceToBackend() {
+        const cents = parseInt(this.priceDigits, 10) || 0;
+        try {
+          await this.$http.put(`/garment/price/${this.garment.id}`, {
+            price: cents,
+          });
+        } catch (e) {
+          // silent
+        }
+      },
       handleOpenDuplicateModalClicked(garment) {
         if (this.isOlderThan30Days) {
           this.$refs.dialogOldOrderWarning.open({

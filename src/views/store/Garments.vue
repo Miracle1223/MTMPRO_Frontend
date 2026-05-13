@@ -1060,6 +1060,14 @@
                 :dateFormat="resolvedDateFormat"
               />
             </template>
+            <template v-slot:[`item.receiptNumber`]="{ item }">
+              <span>{{ item.receiptNumber || '' }}</span>
+            </template>
+            <template v-slot:[`item.price`]="{ item }">
+              <span v-if="item.price != null">
+                {{ formatCentsAsDollars(item.price) }}
+              </span>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
                 offset-x
@@ -1589,6 +1597,20 @@
             value: 'statusDate',
             align: 'center',
             width: '1%',
+            sortable: false,
+            show: true,
+          },
+          {
+            id: 21,
+            text: 'Receipt #',
+            value: 'receiptNumber',
+            sortable: false,
+            show: true,
+          },
+          {
+            id: 22,
+            text: 'Price',
+            value: 'price',
             sortable: false,
             show: true,
           },
@@ -2125,6 +2147,16 @@
       },
     },
     methods: {
+      formatCentsAsDollars(totalCents) {
+        const safe = Math.max(0, Math.round(Number(totalCents)) || 0);
+        const dollars = Math.floor(safe / 100);
+        const cents = String(safe % 100).padStart(2, '0');
+        const dollarsWithCommas = String(dollars).replace(
+          /\B(?=(\d{3})+(?!\d))/g,
+          ','
+        );
+        return `$${dollarsWithCommas}.${cents}`;
+      },
       // Check if form data and order/store context are complete
       isFormDataComplete(garment) {
         if (!garment || !garment.form) return false;
