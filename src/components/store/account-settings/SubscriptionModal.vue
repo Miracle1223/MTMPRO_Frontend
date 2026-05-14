@@ -1393,6 +1393,19 @@
         animate();
       },
 
+      getLocationPricingTier(locationPricingArray, selectedLocations) {
+        if (!locationPricingArray || !Array.isArray(locationPricingArray)) {
+          return locationPricingArray; // return as-is if it's the old object format
+        }
+
+        // Only look for exact match
+        return locationPricingArray.find((pricing) => {
+          const locationsPerUnit =
+            parseInt(pricing.metadata?.locations_per_unit) || 1;
+          return locationsPerUnit === selectedLocations;
+        });
+      },
+
       calculatePlanTotal(plan) {
         const baseAmount = this.formatAmount(plan.totalAmount);
         let total = parseInt(baseAmount);

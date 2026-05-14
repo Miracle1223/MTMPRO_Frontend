@@ -284,13 +284,6 @@ a.back-link {
 
 .v-card__actions {
   padding: 8px 24px 18px 24px !important;
-
-  // Vuetify overrides the standard -4px icon-left margin to 4px inside card
-  // actions. Restore the standard value so buttons with the `left` prop look
-  // consistent with the rest of the app.
-  .v-application--is-ltr & > .v-btn.v-btn .v-icon--left {
-    margin-left: -4px;
-  }
 }
 
 .v-toolbar__title {

@@ -81,6 +81,17 @@
           <v-icon left size="18">mdi-file-excel-outline</v-icon>
           Download Excel
         </v-btn>
+        <!-- <v-btn
+          dark
+          depressed
+          @click="downloadCaraciolloExcel"
+          class="mr-3"
+          color="grey--text text--lighten-3"
+          v-if="!hideDownloadButton"
+        >
+          <v-icon left size="18">mdi-file-excel-outline</v-icon>
+          Download Excel(Car)
+        </v-btn> -->
         <!-- Close Button -->
         <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
@@ -2197,21 +2208,16 @@ import { globalErrorShow } from '@/utils/utils';
             vm.garment.form.compositeGarmentType &&
             vm.garment.form.compositeGarmentType.garmentTypeData
           ) {
-            const gtData = vm.garment.form.compositeGarmentType.garmentTypeData;
-            if (
-              gtData[0] &&
-              gtData[0].availableMMBookend &&
-              gtData[0].availableMMBookend.length
-            ) {
-              gtData[0].availableMMBookend.forEach((el) => {
+            vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
+              (el) => {
                 let obj = {};
                 obj['value'] = el.field.selectedItem
                   ? el.field.selectedItem
                   : '';
                 obj['fieldId'] = el.field.id;
                 data.push(obj);
-              });
-            }
+              }
+            );
           }
         }
 
