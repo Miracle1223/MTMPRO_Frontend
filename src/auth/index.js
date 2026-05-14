@@ -45,38 +45,48 @@ export const useAuth0 = ({
       ...mapActions(['setStoreId', 'setPortalId']),
 
       async setData(authResult) {
-        const resp = await fetch(
-          `${process.env.VUE_APP_BASE_API_URL}/stores/check`,
-          {
-            headers: {
-              Authorization: `Bearer ${authResult.accessToken}`,
-              'X-Device-ID': localStorage.getItem('deviceId') || '',
-            },
-          }
-        );
-        if (resp.ok) {
-          const intlResponse = await this.fetchInternationalSettings(
-            authResult.idTokenPayload.sub,
-            authResult.accessToken
+        try {
+          const resp = await fetch(
+            `${process.env.VUE_APP_BASE_API_URL}/stores/check`,
+            {
+              headers: {
+                Authorization: `Bearer ${authResult.accessToken}`,
+                'X-Device-ID': localStorage.getItem('deviceId') || '',
+              },
+            }
           );
-          console.log('intl response ACTION', intlResponse);
-          this.error = '';
-          this.user = {
-            language: intlResponse?.language,
-            datePreference: intlResponse?.datePreference,
-            ...authResult.idTokenPayload,
-          };
-          this.isAuthenticated = true;
-          this.accessToken = authResult.accessToken;
-          this.accessTokenClaims = jwtDecode(this.accessToken);
-          this.authLoading = false;
+          if (resp.ok) {
+            const intlResponse = await this.fetchInternationalSettings(
+              authResult.idTokenPayload.sub,
+              authResult.accessToken
+            );
+            console.log('intl response ACTION', intlResponse);
+            this.error = '';
+            this.user = {
+              language: intlResponse?.language,
+              datePreference: intlResponse?.datePreference,
+              ...authResult.idTokenPayload,
+            };
+            this.isAuthenticated = true;
+            this.accessToken = authResult.accessToken;
+            this.accessTokenClaims = jwtDecode(this.accessToken);
+            this.authLoading = false;
 
-          this._persistTokens(authResult);
-          return;
-        }
-        if (resp.status === 403) {
-          this.isDisabled = true;
-          this.clearData('Your account is disabled');
+            this._persistTokens(authResult);
+            return;
+          }
+          if (resp.status === 403) {
+            this.isDisabled = true;
+            this.clearData('Your account is disabled');
+            return;
+          }
+          // 401 (expired/invalid token) or any other non-success status —
+          // clear auth state so the app does not hang with authLoading = true.
+          this._clearPersistedTokens();
+          this.clearData(null);
+        } catch (err) {
+          // Network error or unexpected exception during the check call.
+          this.clearData(err);
         }
       },
       /** Fetches the international settings */
@@ -298,11 +308,13 @@ export const useAuth0 = ({
             return;
           }
           await this.setData(authResult);
-          this._tokenChannel.postMessage({
-            type: 'TOKEN_UPDATE',
-            token: authResult.accessToken,
-          });
-          onRedirectCallback(authResult, this);
+          if (this.isAuthenticated) {
+            this._tokenChannel.postMessage({
+              type: 'TOKEN_UPDATE',
+              token: authResult.accessToken,
+            });
+            onRedirectCallback(authResult, this);
+          }
         });
       } else {
         this.auth0Client.checkSession({}, async (err, authResult) => {
@@ -310,11 +322,13 @@ export const useAuth0 = ({
             const restored = this._restoreTokens();
             if (restored) {
               await this.setData(restored);
-              this._tokenChannel.postMessage({
-                type: 'TOKEN_UPDATE',
-                token: restored.accessToken,
-              });
-              onRedirectCallback(restored, this);
+              if (this.isAuthenticated) {
+                this._tokenChannel.postMessage({
+                  type: 'TOKEN_UPDATE',
+                  token: restored.accessToken,
+                });
+                onRedirectCallback(restored, this);
+              }
             } else {
               this.clearData(err);
             }
@@ -322,11 +336,16 @@ export const useAuth0 = ({
           }
           if (authResult && authResult.accessToken && authResult.idToken) {
             await this.setData(authResult);
-            this._tokenChannel.postMessage({
-              type: 'TOKEN_UPDATE',
-              token: authResult.accessToken,
-            });
-            onRedirectCallback(authResult, this);
+            if (this.isAuthenticated) {
+              this._tokenChannel.postMessage({
+                type: 'TOKEN_UPDATE',
+                token: authResult.accessToken,
+              });
+              onRedirectCallback(authResult, this);
+            }
+          } else {
+            // checkSession returned no usable result — treat as unauthenticated.
+            this.clearData(null);
           }
         });
       }

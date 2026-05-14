@@ -250,9 +250,7 @@
                       >
                         mdi-drag-vertical
                       </v-icon>
-                      <v-card-text class="sub-field-title pa-0">
-                        {{ field.name }}
-                      </v-card-text>
+                      <span class="sub-field-title">{{ field.name }}</span>
                     </div>
                     <div
                       class="ml-auto d-flex align-center sub-field-buttons"
@@ -494,7 +492,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import FieldListItem from './FieldListItem.vue';
   import AddItemBetween from './AddItemBetween.vue';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
@@ -793,6 +791,13 @@ import { globalErrorShow } from '@/utils/utils';
       },
       async openDeleteDialog(field) {
         this.fieldToBeRemoved = field;
+        if (
+          field.inputType === 'SECTION' ||
+          field.inputType === 'WRAP_SECTION'
+        ) {
+          this.$refs.removeModal.open(field.name, 0);
+          return;
+        }
         this.loadingUsageCountFieldId = field.id;
         try {
           const res = await this.$http.get(`/field/${field.id}/usage-count`);

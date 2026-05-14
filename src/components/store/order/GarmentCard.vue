@@ -656,6 +656,7 @@
                   icon
                   @click="getGarmentIds"
                   class="mr-1"
+                  id="edit-garment-info-button"
                 >
                   <v-icon size="21">mdi-square-edit-outline</v-icon>
                 </v-btn>
@@ -926,6 +927,7 @@
                   :disabled="
                     garment.garmentStatus == 'locked' || !garment.isAllowFabric
                   "
+                  id="edit-garment-fabric-button"
                 >
                   <v-icon size="17">$fabricIcon</v-icon>
                 </v-btn>
@@ -1444,6 +1446,7 @@
               v-on="{ ...onTooltip }"
               class="mr-1"
               :loading="isPreviewLoading"
+              id="preview-garment-button"
             >
               <v-icon size="19" style="margin-top: 0px">
                 mdi-file-eye-outline
@@ -1461,6 +1464,7 @@
               @click="handleOpenDuplicateModalClicked(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
+              id="clone-garment-button"
             >
               <v-icon size="17">mdi-content-copy</v-icon>
             </v-btn>
@@ -1615,6 +1619,20 @@
         Need {{ garment.retNeedByDate | filteredDate }}
       </v-chip>
       <StatusIcons :garment="garment" />
+      <v-text-field
+        :value="priceDisplay"
+        @input="onPriceInput"
+        @blur="savePriceToBackend"
+        prefix="$"
+        outlined
+        dense
+        hide-details
+        placeholder="0.00"
+        inputmode="numeric"
+        class="ml-auto price-input"
+        style="max-width: 110px"
+        clearable
+      ></v-text-field>
     </v-card-text>
     <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
@@ -1626,6 +1644,7 @@
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked' || styleLoading"
             text
+            id="edit-style-button"
           >
             <div
               class="garment-status-icon"
@@ -1678,6 +1697,7 @@
             large
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked' || measureLoading"
+            id="edit-measurements-button"
           >
             <div
               class="garment-status-icon"
@@ -1832,7 +1852,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import _ from 'lodash';
   import moment from 'moment';
   import FabricImageModal from '@/components/store/order/DialogFabricImage';
@@ -1939,6 +1959,7 @@ import { globalErrorShow } from '@/utils/utils';
         measureLoading: false,
         stylePulse: null,
         measurePulse: null,
+        priceDigits: '',
         secondFabric: false,
         thirdFabric: false,
         form: Object.assign({}, defaultForm),
@@ -2079,6 +2100,15 @@ import { globalErrorShow } from '@/utils/utils';
       }
 
       // Removed: fabric data will load on-demand when fabric button is clicked
+
+      // Initialize price from existing garment data
+      if (this.garment.price != null) {
+        this.priceDigits = String(Math.round(Number(this.garment.price))) || '';
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      }
     },
     beforeDestroy() {
       clearTimeout(this._pulseReadyTimer);
@@ -2096,6 +2126,15 @@ import { globalErrorShow } from '@/utils/utils';
       }),
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
+      },
+      priceDisplay() {
+        const d = this.priceDigits;
+        if (!d) return '';
+        const padded = d.padStart(3, '0');
+        const dollars = padded.slice(0, -2).replace(/^0+(?=\d)/, '');
+        const cents = padded.slice(-2);
+        const dollarsWithCommas = dollars.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${dollarsWithCommas}.${cents}`;
       },
       tryonFittingLabel() {
         const tryonFittingType = this.garment.tryonFittingType;
@@ -2693,6 +2732,24 @@ import { globalErrorShow } from '@/utils/utils';
       }),
       isGarmentShowBasted,
       isGarmentNotShowBasted,
+      onPriceInput(val) {
+        const digits = String(val ?? '').replace(/\D/g, '');
+        this.priceDigits = digits.replace(/^0+/, '');
+        this.$emit('update:price', {
+          id: this.garment.id,
+          cents: parseInt(this.priceDigits, 10) || 0,
+        });
+      },
+      async savePriceToBackend() {
+        const cents = parseInt(this.priceDigits, 10) || 0;
+        try {
+          await this.$http.put(`/garment/price/${this.garment.id}`, {
+            price: cents,
+          });
+        } catch (e) {
+          // silent
+        }
+      },
       handleOpenDuplicateModalClicked(garment) {
         if (this.isOlderThan30Days) {
           this.$refs.dialogOldOrderWarning.open({

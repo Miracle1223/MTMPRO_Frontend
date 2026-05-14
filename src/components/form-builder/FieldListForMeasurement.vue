@@ -66,8 +66,12 @@
         Body Profile Section
       </v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
-        For posture and shoulder assessments that automatically repeat on
-        enabled garments
+        Data entered in the Body Profile section will automatically sync between
+        all
+        <i>{{ manufacturerName }}</i>
+        garments that have this section enabled. This section typically includes
+        posture and shoulder assessments.
+        <help-link path="body-profile-section" />
       </v-card-subtitle>
       <v-card-text>
         <v-switch
@@ -81,13 +85,11 @@
         >
           <template v-slot:label>
             <!-- Body Profile section notice -->
-            <v-card-text class="pa-0">
-              <div>
-                Display repeated section for
-                {{ manufacturerName }}
-                <span style="text-transform: lowercase">{{ garmentType }}</span>
-              </div>
-            </v-card-text>
+            <span>
+              Enable section for
+              <i>{{ manufacturerName }}</i>
+              {{ garmentType }}
+            </span>
           </template>
         </v-switch>
       </v-card-text>
@@ -358,18 +360,17 @@
                     >
                       mdi-drag-vertical
                     </v-icon>
-                    <v-card-text class="pa-0">
-                      <v-chip
-                        small
-                        label
-                        dark
-                        class="mr-3"
-                        color="rgba(255,255,255,.12)"
-                      >
-                        Tab
-                      </v-chip>
-                      <span class="sub-field-title">{{ sectionName }}</span>
-                    </v-card-text>
+
+                    <v-chip
+                      small
+                      label
+                      dark
+                      class="mr-3"
+                      color="rgba(255,255,255,.12)"
+                    >
+                      Tab
+                    </v-chip>
+                    <span class="sub-field-title">{{ sectionName }}</span>
                   </div>
                   <div
                     :class="[
@@ -654,7 +655,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import FieldListItem from './FieldListItem.vue';
   import AddItemBetween from './AddItemBetween.vue';
   import FieldModal from '@/components/form-builder/DialogEditField.vue';
@@ -669,6 +670,7 @@ import { globalErrorShow } from '@/utils/utils';
   import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
   import { parseLogicString } from '@/utils/logicUtils';
   import StickyButtons from './StickyButtons.vue';
+  import HelpLink from '../help/HelpLink.vue';
 
   export default {
     mixins: [checkApp],
@@ -682,6 +684,7 @@ import { globalErrorShow } from '@/utils/utils';
       FieldListItem,
       AddItemBetween,
       StickyButtons,
+      HelpLink,
     },
     props: {
       fields: {
@@ -910,6 +913,13 @@ import { globalErrorShow } from '@/utils/utils';
       },
       async openDeleteDialog(field) {
         this.fieldToBeRemoved = field;
+        if (
+          field.inputType === 'SECTION' ||
+          field.inputType === 'WRAP_SECTION'
+        ) {
+          this.$refs.removeModal.open(field.name, 0);
+          return;
+        }
         this.loadingUsageCountFieldId = field.id;
         try {
           const res = await this.$http.get(`/field/${field.id}/usage-count`);
@@ -1335,11 +1345,12 @@ import { globalErrorShow } from '@/utils/utils';
   }
 
   .posture-switch::v-deep {
+    margin-bottom: 4px;
     .v-input__slot {
       align-items: flex-start;
 
       .v-input--selection-controls__input {
-        margin-top: 3px;
+        margin-top: -1px;
       }
     }
   }

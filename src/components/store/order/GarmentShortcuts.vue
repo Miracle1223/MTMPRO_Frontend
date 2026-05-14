@@ -37,6 +37,7 @@
                     ? 'min-height: 75px;'
                     : 'min-height: 48px;'
                 "
+                :id="`shortcut-${index}`"
               >
                 <v-list-item-content>
                   <div

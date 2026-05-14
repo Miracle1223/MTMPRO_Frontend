@@ -167,7 +167,9 @@
         </v-card-text>
         <div>
           <div style="max-width: 116px; margin-left: -6px; margin-bottom: 4px">
-            <v-btn block @click="selectAll">Select All</v-btn>
+            <v-btn block @click="selectAll" id="select-all-button">
+              Select All
+            </v-btn>
           </div>
           <!-- sticky checkbox headers -->
 
@@ -846,6 +848,7 @@
               color="primary"
               class="mt-6 px-4"
               block
+              id="submit-garments-button"
             >
               <v-icon left class="mr-2">mdi-send-outline</v-icon>
               Submit
@@ -919,7 +922,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import OrderConfirmationModal from './OrderConfirmationModal.vue';
   import { mapGetters } from 'vuex';
   import { isNotNullish, addDelay } from '@/utils/utils';

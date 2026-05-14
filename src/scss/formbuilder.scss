@@ -310,7 +310,8 @@
     }
   }
 
-  .formBuilderSection {
+  .formBuilderSection,
+  .formBuilderTabs {
     // background: linear-gradient(
     //   0deg,
     //   var(--v-formBuilderSection-base) 50%,
@@ -346,6 +347,8 @@
   &-title {
     color: white !important;
     font-weight: 500;
+    font-size: $card-text-font-size;
+    letter-spacing: $card-text-letter-spacing;
   }
 
   &-text {
