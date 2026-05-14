@@ -1444,7 +1444,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
   import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
   import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
@@ -3697,6 +3697,45 @@ import { globalErrorShow } from '@/utils/utils';
       handleLinkApplied(data) {
         this.getDefaultCustomerProfilesByFilter();
         this.$emit('linked-applied', data);
+
+        const fieldId = data?.item?.id;
+        if (
+          !fieldId ||
+          !this.garment?.length ||
+          !this.linkedMeasurements?.length
+        )
+          return;
+
+        const group = this.linkedMeasurements.find((g) =>
+          (g.fields || []).some((f) => f?.field?.id === fieldId)
+        );
+        if (!group) return;
+
+        const valueMap = {};
+        for (const lf of group.fields || []) {
+          if (!lf?.field?.id) continue;
+          if (group.type === 'options' && lf.fieldOption) {
+            valueMap[lf.field.id] = lf.fieldOption.value;
+          } else {
+            valueMap[lf.field.id] = data.item.selected;
+          }
+        }
+
+        this.garment.forEach((ele) => {
+          ele.form.forEach((el) => {
+            if (el.id in valueMap && el !== data.item) {
+              el.selected = valueMap[el.id];
+            }
+          });
+        });
+        this.refreshRequired = !this.refreshRequired;
+        this.$forceUpdate();
+      },
+      remountCurrentField() {
+        this.showComponent = false;
+        this.$nextTick(() => {
+          this.showComponent = true;
+        });
       },
       async getDefaultProfileNamesByFilter() {
         const vm = this;

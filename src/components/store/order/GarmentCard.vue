@@ -2051,6 +2051,18 @@
       };
     },
     mounted() {
+      this._cmAppliedHandler = ({ customerId }) => {
+        if (
+          customerId &&
+          this.ongoingCustomer &&
+          customerId === this.ongoingCustomer.id &&
+          this.childFields.length
+        ) {
+          this.updateChildFields();
+        }
+      };
+      this.$root.$on('cm-applied', this._cmAppliedHandler);
+
       this._pulseReady = false;
       this._pulseReadyTimer = setTimeout(() => {
         this._pulseReady = true;
@@ -2111,6 +2123,7 @@
       }
     },
     beforeDestroy() {
+      this.$root.$off('cm-applied', this._cmAppliedHandler);
       clearTimeout(this._pulseReadyTimer);
       clearTimeout(this._stylePulseTimer);
       clearTimeout(this._measurePulseTimer);
@@ -4704,22 +4717,43 @@
         const fs = this.fabricSourcesForGarment[index + 1];
         return fs && fs.isStockFabric != item.isStockFabric;
       },
-      updateChildFields({ list, item }) {
-        this.childFields.forEach((gr) => {
-          gr.form.forEach((el) => {
-            const data = list.find((gtfs) => gtfs.id === el.gtfsId);
-            if (!data || el === item) {
-              return;
-            }
-            if (
-              el.inputType === 'NUMERIC' ||
-              el.inputType === 'NUMERIC_ALLOWANCE'
-            ) {
-              el.selected = data.value;
-            }
+      async updateChildFields() {
+        try {
+          const resp = await this.$http.get(
+            `measurement/master/garment/${this.ongoingCustomer.id}/${this.storeId}/${this.garment.id}`
+          );
+          const mastermeasurement = resp.data;
+          if (!mastermeasurement || !this.childFields.length) return;
+
+          this.childFields.forEach((gr) => {
+            const manufacturer = gr.manufacturer;
+            if (!manufacturer) return;
+            gr.form.forEach((el) => {
+              const mm = mastermeasurement.find(
+                (elem) =>
+                  elem.gtfs.fieldId === el.id &&
+                  elem.manufacturer &&
+                  elem.manufacturer.name === manufacturer.name
+              );
+              if (!mm) return;
+              const { inputType } = mm.field;
+              if (inputType === 'MULTI_SELECT') {
+                el.selected = this.setValueMultiselectID(mm);
+              } else if (inputType === 'SINGLE_SELECT') {
+                el.selected = this.setValueSingleselectID(mm);
+              } else if (inputType === 'TRIMMING_LIBRARY') {
+                el.selected = this.setValueTrimmingLibrarySelectID(mm);
+              } else {
+                el.selected = mm.gtfs.value;
+              }
+              el.gtfsId = mm.gtfs.id;
+            });
           });
-        });
-        this.childFields = [...this.childFields];
+          this.childFields = [...this.childFields];
+          this.$refs.addMeasurementsModal?.remountCurrentField?.();
+        } catch (e) {
+          // silent — field refresh is best-effort
+        }
       },
       isShippedGarment(garment) {
         const { garmentWorkflowStatusHistory } = garment;

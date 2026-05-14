@@ -512,13 +512,12 @@
                     @click="item.action"
                     v-if="item.show()"
                     :id="{
-                      'save-profile-button': item.action === this.saveCustomer,
-                      'save-order-button':
-                        item.action === this.saveCustomerAndOrder,
+                      'save-profile-button': item.action === saveCustomer,
+                      'save-order-button': item.action === saveCustomerAndOrder,
                       'save-measurements-button':
-                        item.action === this.saveCustomerAndMeasurements,
+                        item.action === saveCustomerAndMeasurements,
                       'save-master-measurements-button':
-                        item.action === this.saveCustomerAndMasterMeasurements,
+                        item.action === saveCustomerAndMasterMeasurements,
                     }"
                   >
                     <v-list-item-title>{{ item.title }}</v-list-item-title>

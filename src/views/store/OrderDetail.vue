@@ -1243,9 +1243,22 @@
     mounted() {
       window.scroll(0, 0);
       document.addEventListener('keydown', this.garmentKey);
+      this._cmAppliedHandler = () => {
+        this.fetchGarmentCards();
+      };
+      this.$root.$on('cm-applied', this._cmAppliedHandler);
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
+      if (this._cmAppliedHandler) {
+        this.$root.$off('cm-applied', this._cmAppliedHandler);
+      }
+      if (this.tabLockWatchCancel) {
+        this.tabLockWatchCancel();
+      }
+      if (this.tabLockRelease) {
+        this.tabLockRelease();
+      }
     },
     watch: {
       notes(val) {
