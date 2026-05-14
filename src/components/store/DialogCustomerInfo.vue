@@ -511,6 +511,15 @@
                     selectable
                     @click="item.action"
                     v-if="item.show()"
+                    :id="{
+                      'save-profile-button': item.action === this.saveCustomer,
+                      'save-order-button':
+                        item.action === this.saveCustomerAndOrder,
+                      'save-measurements-button':
+                        item.action === this.saveCustomerAndMeasurements,
+                      'save-master-measurements-button':
+                        item.action === this.saveCustomerAndMasterMeasurements,
+                    }"
                   >
                     <v-list-item-title>{{ item.title }}</v-list-item-title>
                     <v-list-item-action-text>

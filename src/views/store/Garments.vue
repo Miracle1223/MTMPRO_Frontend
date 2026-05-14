@@ -618,6 +618,59 @@
                   </v-card-actions>
                 </v-card>
               </v-menu>
+              <!-- Group By -->
+              <v-menu offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn v-on="onMenu" class="ml-2">
+                    <v-icon left>mdi-format-list-group</v-icon>
+                    Group
+                    <span
+                      class="filters-indicator d-flex justify-center"
+                      v-if="options.groupBy && options.groupBy.length"
+                    >
+                      1
+                    </span>
+                  </v-btn>
+                </template>
+                <v-card min-width="200">
+                  <v-list dense class="padded">
+                    <v-list-item
+                      v-for="opt in groupByOptions"
+                      :key="opt.value"
+                      @click="setGroupBy(opt.value)"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title
+                          :class="{
+                            'primary--text font-weight-medium': isGroupedBy(
+                              opt.value
+                            ),
+                          }"
+                        >
+                          {{ opt.text }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                      <v-list-item-icon
+                        class="my-0 align-self-center"
+                        v-if="isGroupedBy(opt.value)"
+                      >
+                        <v-icon size="18" color="primary">mdi-check</v-icon>
+                      </v-list-item-icon>
+                    </v-list-item>
+                    <template v-if="options.groupBy && options.groupBy.length">
+                      <v-divider class="my-1"></v-divider>
+                      <v-list-item @click="setGroupBy(null)">
+                        <v-list-item-icon class="mr-3 my-0 align-self-center">
+                          <v-icon size="17">mdi-close</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                          <v-list-item-title>None</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </template>
+                  </v-list>
+                </v-card>
+              </v-menu>
               <v-btn
                 class="ml-2"
                 text
@@ -690,6 +743,7 @@
             :search="search"
             :options.sync="options"
             :server-items-length="total"
+            :custom-group="customGroup"
             no-data-text="No Data"
             :item-class="itemRowBackground"
             :loading="isLoading && !isScrollLoading"
@@ -702,6 +756,45 @@
                 v-bind="{ ...props, color: 'primary' }"
                 @click="handleHeaderSelectAllClick"
               ></v-simple-checkbox>
+            </template>
+            <!-- Group Header -->
+            <template
+              v-slot:group.header="{
+                group,
+                groupBy,
+                items,
+                headers: groupHeaders,
+                isOpen,
+                toggle,
+              }"
+            >
+              <td :colspan="groupHeaders.length" class="group-header-cell">
+                <div class="d-flex align-center">
+                  <v-btn icon small @click="toggle" class="mr-2">
+                    <v-icon size="22">
+                      {{ isOpen ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
+                    </v-icon>
+                  </v-btn>
+                  <span class="font-weight-medium">
+                    {{ groupByLabel(groupBy[0]) }}:
+                  </span>
+                  <span class="ml-1">
+                    {{ formatGroupValue(groupBy[0], group) }}
+                  </span>
+                  <span class="grey--text text--darken-1 ml-2 caption">
+                    ({{ items.length }})
+                  </span>
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    icon
+                    small
+                    @click="setGroupBy(null)"
+                    title="Clear grouping"
+                  >
+                    <v-icon size="18">mdi-close</v-icon>
+                  </v-btn>
+                </div>
+              </td>
             </template>
             <!--  :loading="isLoading" -->
             <!-- :loading="isLoading" :custom-sort="customSort"            
@@ -967,6 +1060,14 @@
                 :dateFormat="resolvedDateFormat"
               />
             </template>
+            <template v-slot:[`item.receiptNumber`]="{ item }">
+              <span>{{ item.receiptNumber || '' }}</span>
+            </template>
+            <template v-slot:[`item.price`]="{ item }">
+              <span v-if="item.price != null">
+                {{ formatCentsAsDollars(item.price) }}
+              </span>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
                 offset-x
@@ -1224,6 +1325,10 @@
   import StatusIcons from '@/components/store/status/StatusIcons.vue';
   import DialogAlertConfirmCancelled from '@/components/manufacturer/status/DialogAlertConfirmCancelled';
   import DialogExportModal from '@/components/store/garments/DialogExportModal.vue';
+
+  // Sentinel key used by customGroup() so empty/null group values share a
+  // single bucket, and so the group header slot can detect it for "(none)" display.
+  const NONE_GROUP_KEY = '__none__';
 
   export default {
     mixins: [mixin, checkApp],
@@ -1496,6 +1601,20 @@
             show: true,
           },
           {
+            id: 21,
+            text: 'Receipt #',
+            value: 'receiptNumber',
+            sortable: false,
+            show: true,
+          },
+          {
+            id: 22,
+            text: 'Price',
+            value: 'price',
+            sortable: false,
+            show: true,
+          },
+          {
             id: 16,
             text: '',
             value: 'action',
@@ -1634,6 +1753,14 @@
         resetSavedFilter: 0,
         isSubmitPromptModalLoading: false,
         formCache: new Map(), // Cache for complete form data to avoid re-fetching
+        groupByOptions: [
+          { text: 'Customer Name', value: 'customer' },
+          { text: 'Date', value: 'createdDateFormatted' },
+          { text: 'Group', value: 'groupTagLabel' },
+          { text: 'Mfr Ref #', value: 'mfrRef' },
+          { text: 'Order #', value: 'order.aliasId' },
+          { text: 'Rep', value: 'groupRepLabel' },
+        ],
       };
     },
     watch: {
@@ -1738,6 +1865,14 @@
         });
 
         this.$refs.garmentColumns.updateColumns();
+      },
+      // Refresh the per-garment group label if the tag list loads or
+      // changes after the garments have already been rendered.
+      tags() {
+        if (!this.garments?.length) return;
+        this.garments.forEach((g) => {
+          this.$set(g, 'groupTagLabel', this.computeGroupTagLabel(g));
+        });
       },
     },
     computed: {
@@ -1977,6 +2112,16 @@
       allLocations() {
         return [...this.locations, { id: -1, location: 'Unassigned' }];
       },
+      // Lookup map of tag id → tag_name. Customer.tags entries only carry
+      // tagId, so we resolve the display name against the global tags list
+      // (same pattern used by CustomerPreviewCard).
+      tagsMap() {
+        const map = new Map();
+        (this.tags || []).forEach((t) => {
+          if (t && t.id != null) map.set(t.id, t.tag_name);
+        });
+        return map;
+      },
       filteredHeaders() {
         const visibleHeaders = this.headers.filter((el) => el.show);
         const actionHeaders = visibleHeaders.filter((el) => el.action);
@@ -2002,6 +2147,16 @@
       },
     },
     methods: {
+      formatCentsAsDollars(totalCents) {
+        const safe = Math.max(0, Math.round(Number(totalCents)) || 0);
+        const dollars = Math.floor(safe / 100);
+        const cents = String(safe % 100).padStart(2, '0');
+        const dollarsWithCommas = String(dollars).replace(
+          /\B(?=(\d{3})+(?!\d))/g,
+          ','
+        );
+        return `$${dollarsWithCommas}.${cents}`;
+      },
       // Check if form data and order/store context are complete
       isFormDataComplete(garment) {
         if (!garment || !garment.form) return false;
@@ -2120,6 +2275,24 @@
         if (!g.customerObj) {
           g.customerObj = g.order?.customer || null;
         }
+        // Stable string fields used by Group By (Vuetify v-data-table
+        // grouping needs a single scalar value per row).
+        g.groupTagLabel = this.computeGroupTagLabel(g);
+        g.groupRepLabel =
+          g.createdByName ||
+          `${g.storeUserFirstName || ''} ${g.storeUserLastName || ''}`.trim() ||
+          '';
+      },
+      computeGroupTagLabel(g) {
+        const tagIds = (g.customerObj?.tags || [])
+          .map((t) => t?.tagId)
+          .filter((id) => id != null);
+        if (!tagIds.length) return '';
+        const map = this.tagsMap;
+        return tagIds
+          .map((id) => map.get(id))
+          .filter(Boolean)
+          .join(', ');
       },
       itemRowBackground(item) {
         return item.isExpired ? 'red-bg' : '';
@@ -2192,6 +2365,76 @@
       },
       openLockModal() {
         this.$refs.lockPromptModal.open();
+      },
+      isGroupedBy(field) {
+        return (
+          this.options.groupBy &&
+          this.options.groupBy.length > 0 &&
+          this.options.groupBy[0] === field
+        );
+      },
+      groupByLabel(field) {
+        const opt = this.groupByOptions.find((o) => o.value === field);
+        return opt ? opt.text : field;
+      },
+      formatGroupValue(field, value) {
+        // customGroup() collapses all empty/null values under this key.
+        if (
+          value === null ||
+          value === undefined ||
+          value === '' ||
+          value === NONE_GROUP_KEY
+        ) {
+          return '(none)';
+        }
+        // Order # is displayed as `${storeId}${aliasId}` in the table cell,
+        // so format the group header to match.
+        if (field === 'order.aliasId') {
+          return `${this.storeId}${value}`;
+        }
+        return value;
+      },
+      customGroup(items, groupBy /* , groupDesc */) {
+        const key = groupBy && groupBy[0];
+        if (!key) return [];
+
+        // Bucket items by their group value, collapsing empty/null/undefined
+        // into a single NONE bucket so the "(none)" group only appears once.
+        const buckets = new Map();
+        items.forEach((item) => {
+          const raw = _.get(item, key);
+          const isEmpty = raw === null || raw === undefined || raw === '';
+          const groupKey = isEmpty ? NONE_GROUP_KEY : String(raw);
+          if (!buckets.has(groupKey)) buckets.set(groupKey, []);
+          buckets.get(groupKey).push(item);
+        });
+
+        // Sort group keys alphabetically (case-insensitive), with the
+        // "(none)" bucket pinned to the end.
+        const sortedKeys = [...buckets.keys()].sort((a, b) => {
+          if (a === NONE_GROUP_KEY) return 1;
+          if (b === NONE_GROUP_KEY) return -1;
+          return a.toLowerCase().localeCompare(b.toLowerCase());
+        });
+
+        // Vuetify v2's VDataTable.genGroupedRows expects an array of
+        // { name, items } — see vuetify/lib/components/VDataTable/VDataTable.js
+        // and the default groupItems() in vuetify/lib/util/helpers.js.
+        return sortedKeys.map((name) => ({ name, items: buckets.get(name) }));
+      },
+      setGroupBy(field) {
+        // Suppress the options watcher so toggling group-by doesn't
+        // trigger an unnecessary refetch — grouping is purely client-side.
+        this._suppressOptions = true;
+        const isClearing = !field || this.isGroupedBy(field);
+        this.options = {
+          ...this.options,
+          groupBy: isClearing ? [] : [field],
+          groupDesc: isClearing ? [] : [false],
+        };
+        this.$nextTick(() => {
+          this._suppressOptions = false;
+        });
       },
       ...mapActions({
         setLoading: 'setLoading',
@@ -3930,6 +4173,12 @@
     justify-content: center;
     font-weight: 400;
   }
+  .group-header-cell {
+    background-color: #f5f5f5;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 0 12px !important;
+    height: 40px;
+  }
 
   /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
@@ -4005,7 +4254,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-weight: 600;
+      font-weight: 500;
     }
     .col-garment-no,
     .col-mfr-ref-no {

@@ -319,23 +319,46 @@
           </v-card-text>
         </v-card> -->
 
-        <v-card-text
+        <v-card
           v-if="storeId && daysLeft"
-          class="pa-0 mr-5"
-          style="max-width: fit-content; text-wrap: nowrap; font-size: 0.875rem"
+          flat
+          class="mr-2 trial-timer-notice"
+          style="height: 58px"
         >
-          <v-progress-circular
-            :color="progressColor"
-            size="36"
-            width="5"
-            class="trial-timer"
-            :value="progressPercentage"
-            :rotate="rotateValue"
+          <!--  && daysLeft -->
+          <v-card-text
+            class="px-4 d-flex flex-row align-center"
+            style="
+              width: max-content;
+              height: 100%;
+              padding-top: 0;
+              padding-bottom: 0;
+            "
           >
-            <span class="font-weight-bold">{{ daysLeft }}</span>
-          </v-progress-circular>
-          <span class="ml-2">days remaining</span>
-        </v-card-text>
+            <v-progress-circular
+              :color="progressColor"
+              size="40"
+              width="5"
+              class="trial-timer"
+              :value="progressPercentage"
+              :rotate="rotateValue"
+            >
+              <span class="font-weight-bold" style="font-size: 0.75rem">
+                {{ daysLeft }}
+              </span>
+            </v-progress-circular>
+            <div class="ml-2" style="font-size: 0.725rem">
+              <div style="text-wrap: nowrap">
+                days remaining in your Premier trial period
+              </div>
+              <help-link
+                path="premier-trial"
+                content="Get the most out of Premier"
+                style="margin-top: -6px"
+              ></help-link>
+            </div>
+          </v-card-text>
+        </v-card>
 
         <!-- Freemium garment count / hides on phone -->
         <v-card
@@ -347,11 +370,16 @@
           "
           flat
           class="mr-4 free-tier-notice"
-          style="margin-top: 6px !important"
+          style="height: 58px"
         >
           <v-card-text
             class="px-4 d-flex flex-row align-center"
-            style="width: max-content; padding-top: 2px; padding-bottom: 4px"
+            style="
+              width: max-content;
+              height: 100%;
+              padding-top: 0;
+              padding-bottom: 0;
+            "
           >
             <div>
               <v-card-subtitle
@@ -403,11 +431,7 @@
               class="ml-3 px-1"
               dark
               elevation="0"
-              @click="
-                $router.push('/account?tab=billing').catch((err) => {
-                  if (err.name !== 'NavigationDuplicated') throw err;
-                })
-              "
+              @click="$refs.SubscriptionModal.open()"
             >
               Upgrade
             </v-btn>
@@ -433,14 +457,23 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-4">
-              <v-btn v-bind="attrs" v-on="on" style="margin-top: 2px">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                style="margin-top: 2px"
+                id="new-button"
+              >
                 <v-icon left size="18">mdi-plus-circle</v-icon>
                 New
               </v-btn>
             </div>
           </template>
           <v-list dense>
-            <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+            <v-list-item
+              selectable
+              @click="$refs.DialogCustomerInfo.open()"
+              id="new-customer-button"
+            >
               <v-list-item-icon>
                 <v-icon>mdi-account-circle</v-icon>
               </v-list-item-icon>
@@ -1143,7 +1176,8 @@
       }
       // @ts-ignore
       window.usetifulTags = {
-        userId: this.getFullName(),
+        userId: this.$auth.user.sub,
+        email: this.$auth.user.email,
         role: this.getRole(),
       };
       this.loadUsetifulScript();
@@ -1438,14 +1472,18 @@
       getRole() {
         if (this.$auth.isGlobalAdmin) {
           return 'global-admin';
-        } else if (this.$auth.isStoreAdmin || this.$auth.isStoreOwner) {
-          return 'store-admin';
+        } else if (this.$auth.isStoreOwner) {
+          return 'owner';
+        } else if (this.$auth.isStoreAdmin) {
+          return 'admin';
+        } else if (this.$auth.isStoreUser) {
+          return 'associate';
         } else if (this.$auth.isManufAdmin) {
           return 'manufacturer-admin';
         } else if (this.$auth.isManufRep) {
           return 'manufacturer-rep';
         } else {
-          return 'non-admin';
+          return 'unknown';
         }
       },
       loadUsetifulScript() {
@@ -1742,6 +1780,15 @@
 
   .trial-timer::v-deep .v-progress-circular__underlay {
     stroke: rgba(158, 158, 158, 0.2);
+  }
+
+  .trial-timer-notice {
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+    border-bottom-right-radius: $border-radius-root;
+    border-bottom-left-radius: $border-radius-root;
+    background: #f7f7f7;
+    border: 1px solid #e0e0e0;
   }
 
   .pin-container {
