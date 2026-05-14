@@ -3444,7 +3444,7 @@
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.reviewAndLock.close();
-          vm.$emit('reviewed');
+          vm.$emit('reviewed', vm.garment.id);
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
           vm.loadingRLModal = false;
         } catch (error) {
