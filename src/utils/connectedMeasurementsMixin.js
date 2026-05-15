@@ -343,7 +343,7 @@ export default {
         };
 
         const { data } = await this.$http.post(
-          '/linked-measurement/apply-to-empty',
+          '/linked-measurement/apply-to-empty-v2',
           { payload }
         );
 
