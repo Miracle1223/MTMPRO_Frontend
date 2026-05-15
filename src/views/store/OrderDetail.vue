@@ -1363,13 +1363,6 @@
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
       ]),
-      isMultiStoreOrderUi() {
-        const fromOrderStore = this.order?.store;
-        const fromOrder =
-          fromOrderStore?.isMultiStoreEnabled ??
-          fromOrderStore?.multiLocationEnabled;
-        return this.isMultiStoreEnabled === true || fromOrder === true;
-      },
       canUseBrowserBack() {
         return window.history.length > 1;
       },
