@@ -42,7 +42,10 @@
         </div>
         <v-card-text v-if="!hideDetails" class="pt-3">
           <v-row class="d-flex gx-6">
-            <v-col class="col-12 col-xs-12 col-sm-6 col-md-3">
+            <v-col
+              class="col-12 col-xs-12 col-sm-6"
+              :class="isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4'"
+            >
               <v-card outlined height="100%">
                 <v-card-text>
                   <v-list dense class="list-table py-0">
@@ -160,7 +163,7 @@
                     <!-- Location -->
                     <v-list-item
                       v-if="
-                        isMultiStoreEnabled && $vuetify.breakpoint.smAndDown
+                        isMultiStoreOrderUi && $vuetify.breakpoint.smAndDown
                       "
                     >
                       <v-list-item-content>
@@ -218,7 +221,7 @@
                     </v-list-item>
                     <v-list-item
                       v-if="
-                        isMultiStoreEnabled && $vuetify.breakpoint.smAndDown
+                        isMultiStoreOrderUi && $vuetify.breakpoint.smAndDown
                       "
                     >
                       <v-list-item-content class="font-weight-bold">
@@ -265,7 +268,10 @@
                       </v-list-item-content>
                     </v-list-item>
                     <v-list-item
-                      v-if="$vuetify.breakpoint.smAndDown && hasRTCGarments"
+                      v-if="
+                        hasRTCGarments &&
+                        ($vuetify.breakpoint.smAndDown || !isMultiStoreOrderUi)
+                      "
                     >
                       <v-list-item-content class="font-weight-bold">
                         <div class="d-flex flex-row align-center">
@@ -312,14 +318,14 @@
             </v-col>
             <!-- Middle Col -->
             <v-col
-              v-if="$vuetify.breakpoint.mdAndUp && isMultiStoreEnabled"
+              v-if="$vuetify.breakpoint.mdAndUp && isMultiStoreOrderUi"
               class="col-12 col-xs-12 col-md-3"
             >
               <!-- Location -->
               <v-card outlined height="100%">
                 <v-card-text>
                   <v-list
-                    v-if="isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp"
+                    v-if="isMultiStoreOrderUi && $vuetify.breakpoint.mdAndUp"
                     dense
                     class="list-table py-0"
                   >
@@ -464,7 +470,8 @@
             </v-col>
             <v-col
               v-if="$vuetify.breakpoint.mdAndUp"
-              class="col-12 col-xs-12 col-md-3"
+              class="col-12 col-xs-12"
+              :class="isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4'"
             >
               <v-card outlined height="100%">
                 <v-card-text>
@@ -621,8 +628,11 @@
             </v-col>
             <!-- Notes -->
             <v-col
-              class="col-12 col-xs-12 col-sm-6 ml-auto"
-              :class="isMultiStoreEnabled ? 'col-md-3' : 'col-md-6'"
+              class="col-12 col-xs-12 col-sm-6"
+              :class="[
+                isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4',
+                !$vuetify.breakpoint.mdAndUp ? 'ml-auto' : '',
+              ]"
             >
               <div style="height: 100%">
                 <v-hover v-slot="{ hover }">
@@ -1339,6 +1349,13 @@
         'isMasterMeasurementFormEnabled',
         'isMasterMeasurementFormEnabledForStore',
       ]),
+      isMultiStoreOrderUi() {
+        const fromOrderStore = this.order?.store;
+        const fromOrder =
+          fromOrderStore?.isMultiStoreEnabled ??
+          fromOrderStore?.multiLocationEnabled;
+        return this.isMultiStoreEnabled === true || fromOrder === true;
+      },
       canUseBrowserBack() {
         return window.history.length > 1;
       },
