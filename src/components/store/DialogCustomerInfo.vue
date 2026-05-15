@@ -900,7 +900,10 @@
       },
       open(cust = null) {
         this.fetchCustomers();
-        this.form.notes = '';
+        this.editing = false;
+        this.form = Object.assign({}, defaultForm);
+        this.pronounRadioValue = null;
+        this.pronounCustomValue = '';
         if (cust) {
           this.editing = true;
           this.form = _.cloneDeep(cust);
@@ -911,7 +914,10 @@
       },
       cancel() {
         this.saveCustomerFieldOption();
-        this.originalForm = { ...this.form };
+        this.editing = false;
+        this.form = Object.assign({}, defaultForm);
+        this.pronounRadioValue = null;
+        this.pronounCustomValue = '';
         this.$refs.form.reset();
         this.isOpen = false;
       },
