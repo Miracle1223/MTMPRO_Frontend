@@ -23,11 +23,15 @@
       </v-card-text>
       <v-card-actions class="pt-2">
         <v-spacer></v-spacer>
-        <v-btn color="primary" @click="confirmLock">
-          <!-- <v-icon size="16" left>mdi-lock</v-icon> -->
+        <v-btn
+          color="primary"
+          @click="confirmLock"
+          :loading="isLoading"
+          :disabled="isLoading"
+        >
           Lock Garments
         </v-btn>
-        <v-btn text @click="close()">Cancel</v-btn>
+        <v-btn text @click="close()" :disabled="isLoading">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -38,6 +42,10 @@
     props: {
       activator: String,
       multiple: {
+        type: Boolean,
+        default: false,
+      },
+      isLoading: {
         type: Boolean,
         default: false,
       },
@@ -60,7 +68,6 @@
       },
       confirmLock() {
         this.$emit('lock-confirm', this.status);
-        this.isOpen = false;
       },
     },
   };

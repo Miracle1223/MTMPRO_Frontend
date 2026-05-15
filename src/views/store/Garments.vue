@@ -1245,6 +1245,7 @@
       <LockPromptModal
         ref="lockPromptModal"
         multiple
+        :isLoading="isLockLoading"
         @lock-confirm="lockSelectedGarment"
       />
       <GarmentStatusTimeline
@@ -1655,6 +1656,7 @@
         order: {},
         fields: {},
         loadingRLModal: false,
+        isLockLoading: false,
         gtfsData: [],
         viewReport: [],
         selectedGarments: [],
@@ -2939,10 +2941,14 @@
       },
       async submitGarment() {
         this.isSubmitPromptModalLoading = true;
-        await this.curGarmentStatusList.selectUpdateStatus();
-        await this.lockGarment();
-        this.isSubmitPromptModalLoading = false;
-        this.$refs.submitPromptModal.close();
+        try {
+          await this.curGarmentStatusList.selectUpdateStatus();
+          await this.lockGarment();
+        } catch (error) {
+          console.error(error);
+          this.isSubmitPromptModalLoading = false;
+          this.$refs.submitPromptModal.close();
+        }
       },
       async lockGarment() {
         this.ReviewLockParam = {
@@ -3168,6 +3174,10 @@
             color: 'info',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
           vm.$refs.reviewAndLock.close();
           vm.$emit('reviewed');
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
@@ -3178,6 +3188,13 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
+          if (vm.$refs.reviewAndLock) {
+            vm.$refs.reviewAndLock.closeLockModal();
+          }
           vm.loadingRLModal = false;
         }
       },
@@ -3756,6 +3773,7 @@
       },
       async lockSelectedGarment(status) {
         const vm = this;
+        vm.isLockLoading = true;
         const lockGarmentIds = this.selectedGarments.map(
           (garment) => garment.id
         );
@@ -3790,6 +3808,8 @@
           };
           vm.$root.openSnackbar(obj);
         }
+        vm.isLockLoading = false;
+        vm.$refs.lockPromptModal.close();
         vm.updateSelected();
       },
       getStatus(workflowStatus) {
