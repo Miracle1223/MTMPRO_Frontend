@@ -732,9 +732,6 @@ export class CarExcelGenerator {
     if (!this.garment) {
       return true;
     }
-    if (this.garment.form.compositeGarmentType) {
-      return true;
-    }
     if (this.garment.garmentStatus === 'locked') {
       return this.garment.isDisplayPostureField;
     } else {
