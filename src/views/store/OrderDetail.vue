@@ -1313,9 +1313,16 @@
     mounted() {
       window.scroll(0, 0);
       document.addEventListener('keydown', this.garmentKey);
+      this._cmAppliedHandler = () => {
+        this.fetchGarmentCards();
+      };
+      this.$root.$on('cm-applied', this._cmAppliedHandler);
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
+      if (this._cmAppliedHandler) {
+        this.$root.$off('cm-applied', this._cmAppliedHandler);
+      }
       if (this.tabLockWatchCancel) {
         this.tabLockWatchCancel();
       }
@@ -1335,6 +1342,13 @@
       },
     },
     computed: {
+      isMultiStoreOrderUi() {
+        const fromOrderStore = this.order?.store;
+        const fromOrder =
+          fromOrderStore?.isMultiStoreEnabled ??
+          fromOrderStore?.multiLocationEnabled;
+        return this.isMultiStoreEnabled === true || fromOrder === true;
+      },
       ...mapGetters([
         'garmentsCount',
         'isFreeTier',

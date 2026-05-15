@@ -244,7 +244,7 @@ export default {
     },
 
     // ---------------- modal (preselect + sort) ----------------
-    handleShowOverwriteModal() {
+    async handleShowOverwriteModal() {
       (this.fields || []).forEach(
         (el) => (el.selected = this._isEmpty(el?.value))
       );
@@ -268,7 +268,8 @@ export default {
         return 0;
       });
 
-      this.checkLinkedFields();
+      this.lastSig = null;
+      await this.checkLinkedFields();
       this.$refs.overwriteModal?.open?.(this.linkedItem);
     },
 
@@ -304,7 +305,11 @@ export default {
         });
         this.applied = true;
 
+        this.lastSig = null;
         this.checkLinkedFields();
+        this.$root?.$emit?.('cm-applied', {
+          customerId: this.ongoingCustomer?.id,
+        });
         this.$refs.overwriteModal?.cancel?.();
       } catch (error) {
         this.$root?.openSnackbar?.({
@@ -360,6 +365,13 @@ export default {
         }
 
         this.applied = true;
+        if (!this._isDestroyed) {
+          this.lastSig = null;
+          this.checkLinkedFields();
+        }
+        this.$root?.$emit?.('cm-applied', {
+          customerId: this.ongoingCustomer?.id,
+        });
         this.$refs.overwriteModal?.cancel?.();
       } catch (error) {
         console.error(error);
