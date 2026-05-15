@@ -110,7 +110,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import { mapGetters } from 'vuex';
   import mixin from '@/utils/mixin';
@@ -345,14 +345,17 @@ import { globalErrorShow } from '@/utils/utils';
             value: vm.curValue,
             customerId: vm.ongoingCustomer.id,
           };
-          await vm.$http.post('/linked-measurement/apply', { payload });
-          vm.$emit('linked-applied');
+          const { data } = await vm.$http.post('/linked-measurement/apply', {
+            payload,
+          });
+          vm.$emit('linked-applied', { list: data, item: vm.item });
           const obj = {
             message: 'Connected measurement applied',
             color: 'success',
           };
           vm.$root.openSnackbar(obj);
           vm.applied = true;
+          vm.$root.$emit('cm-applied', { customerId: vm.ongoingCustomer.id });
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
           globalErrorShow(vm, error);
@@ -385,13 +388,16 @@ import { globalErrorShow } from '@/utils/utils';
             customerId: vm.ongoingCustomer.id,
             bAutoLink,
           };
-          await vm.$http.post('/linked-measurement/apply-to-empty', {
-            payload,
-          });
+          const { data } = await vm.$http.post(
+            '/linked-measurement/apply-to-empty-v2',
+            {
+              payload,
+            }
+          );
           if (vm._isDestroyed) {
-            vm.$listeners['linked-applied']();
+            vm.$listeners['linked-applied']({ list: data, item: vm.item });
           } else {
-            vm.$emit('linked-applied');
+            vm.$emit('linked-applied', { list: data, item: vm.item });
           }
           const obj = {
             message: 'Connected measurement applied',
@@ -399,6 +405,7 @@ import { globalErrorShow } from '@/utils/utils';
           };
           vm.$root.openSnackbar(obj);
           vm.applied = true;
+          vm.$root.$emit('cm-applied', { customerId: vm.ongoingCustomer.id });
           vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
         } catch (error) {
           console.error(error);
