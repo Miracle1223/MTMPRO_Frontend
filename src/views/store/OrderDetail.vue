@@ -1467,8 +1467,8 @@
       hasRTCGarments() {
         return this.garmentCards.some(
           (el) =>
-            el.form.manufacturer.name === 'Rochester Tailored Clothing' ||
-            el.form.manufacturer.name ===
+            el.form?.manufacturer?.name === 'Rochester Tailored Clothing' ||
+            el.form?.manufacturer?.name ===
               'Rochester Tailored Clothing (Preloaded)'
         );
       },

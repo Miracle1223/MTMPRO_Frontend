@@ -2356,9 +2356,9 @@
       },
       hasSaleType() {
         return (
-          this.garment.form.manufacturer.name ===
+          this.garment.form?.manufacturer?.name ===
             'Rochester Tailored Clothing' ||
-          this.garment.form.manufacturer.name ===
+          this.garment.form?.manufacturer?.name ===
             'Rochester Tailored Clothing (Preloaded)'
         );
       },
