@@ -501,6 +501,7 @@
                     :whFields="indx === 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
+                    :isDisplayPostureField="isDisplayPostureField"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
                     :customerProfiles="customerProfiles"
@@ -583,7 +584,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import CustomListItem from '@/components/store/review-and-lock/CustomListItem';
   import UserGeneratedFormFields from '@/components/store/review-and-lock/UserGeneratedFormFields';
   import UserGeneratedFormFieldsTwoLine from '@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine';
@@ -810,9 +811,6 @@ import { globalErrorShow } from '@/utils/utils';
       },
       isDisplayPostureField() {
         if (!this.garment) return false;
-        if (this.garment.form.compositeGarmentType) {
-          return true;
-        }
         if (this.garment.garmentStatus === 'locked') {
           return this.garment.isDisplayPostureField;
         } else {

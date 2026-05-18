@@ -2358,9 +2358,6 @@
         );
       },
       isDisplayPostureField() {
-        if (this.garment.form.compositeGarmentType) {
-          return true;
-        }
         return this.garment.garmentStatus === 'locked'
           ? this.garment.isDisplayPostureField
           : this.garment.form.isDisplayPostureField;
