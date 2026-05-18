@@ -3,6 +3,17 @@
   <div>
     <!-- <v-app id="screen"> -->
     <template v-if="!$auth.authLoading">
+      <!-- Global warning bar (sits above the v-app-bar, sticky to top on scroll) -->
+      <div class="global-warning-bar" role="alert">
+        <v-icon class="global-warning-bar__icon" color="white" size="18">
+          mdi-alert
+        </v-icon>
+        <span class="global-warning-bar__text">
+          There is an issue with your current payment method. Please update your
+          billing info to prevent any interruption to your service.
+        </span>
+        <v-btn class="ml-4" small>Update Billing</v-btn>
+      </div>
       <!-- MAIN NAV DRAWER -->
       <v-navigation-drawer
         v-model="showMainMenu"
@@ -1744,6 +1755,55 @@
   });
 </script>
 <style lang="scss" scoped>
+  $global-warning-bar-height: 36px;
+
+  .global-warning-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10; // above v-navigation-drawer (z-index: 7) and v-app-bar
+    width: 100%;
+    min-height: $global-warning-bar-height;
+    background-color: var(--v-error-darken2);
+    color: #ffffff;
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+
+    &__icon {
+      flex-shrink: 0;
+    }
+
+    // Exact text formatting preserved from previous App.vue version.
+    &__text {
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.842rem;
+      font-weight: 400;
+      line-height: 1.6rem;
+      letter-spacing: -0.014rem;
+      text-transform: none;
+    }
+  }
+
+  // Vuetify's v-app-bar (absolute) and v-navigation-drawer (fixed) ignore
+  // normal flow and would overlap the warning bar at top:0. Push them down
+  // by the bar's height so they sit below it.
+  ::v-deep {
+    .v-app-bar.v-toolbar--absolute,
+    .v-app-bar.v-app-bar--fixed {
+      top: $global-warning-bar-height !important;
+    }
+
+    .v-navigation-drawer--fixed {
+      top: $global-warning-bar-height !important;
+      max-height: calc(100% - #{$global-warning-bar-height}) !important;
+    }
+  }
+
   // .menu-min-width {
   //   min-width: min-content !important;
   // }
