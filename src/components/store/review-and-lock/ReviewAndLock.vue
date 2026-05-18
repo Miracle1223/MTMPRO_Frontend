@@ -575,6 +575,7 @@
       <!-- dialogue confirm lock -->
       <LockPromptModal
         ref="lockPromptModal"
+        :isLoading="isLockLoading"
         @toggleLock="toggleLock"
         @lock-confirm="lockGarment()"
       />
@@ -668,6 +669,7 @@
           measurements: 'Measurements',
         },
         dialog: false,
+        isLockLoading: false,
         storeName: localStorage.getItem('storeName') || '',
         MMdata: [],
         designBookendGarmentInfoAndGeneralInfo: [],
@@ -1298,7 +1300,10 @@
           this.fabricAndButton['img'] = childFields_FAB.filter(
             (el) => el.inputType === 'IMAGE'
           );
-          if (this.fabricAndButton.img[0].selectedItem) {
+          if (
+            this.fabricAndButton.img.length &&
+            this.fabricAndButton.img[0].selectedItem
+          ) {
             this.fabricAndButton.img[0].selectedItem =
               await this.UpdateFabricURL(
                 this.fabricAndButton.img[0].selectedItem
@@ -1308,8 +1313,16 @@
       },
       close() {
         this.dialog = false;
-        // this.$refs.scrolldiv.scrollTop = 0;
-        // this.edit = true;
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
+      },
+      closeLockModal() {
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
       },
       // shakeCLI(val) {
       //   this.showCLI = false;
@@ -1947,7 +1960,10 @@
           this.fabricAndButton['img'] = childFields_FAB.filter(
             (el) => el.inputType === 'IMAGE'
           );
-          if (this.fabricAndButton.img[0].selectedItem) {
+          if (
+            this.fabricAndButton.img.length &&
+            this.fabricAndButton.img[0].selectedItem
+          ) {
             this.fabricAndButton.img[0].selectedItem =
               await this.UpdateFabricURL(
                 this.fabricAndButton.img[0].selectedItem
@@ -1956,6 +1972,7 @@
         }
       },
       async lockGarment(param = null) {
+        this.isLockLoading = true;
         await this.fetchMMData();
         const vm = this;
         let data = [];
@@ -2295,9 +2312,6 @@
         });
 
         vm.disableLock = false;
-        if (param !== 'orderCard') {
-          vm.$refs.lockPromptModal.close();
-        }
 
         //now we are calling lock api from different component and sending payload in that
         payload = {

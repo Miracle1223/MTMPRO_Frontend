@@ -561,6 +561,7 @@
       <!-- dialogue confirm lock -->
       <LockPromptModal
         ref="lockPromptModal"
+        :isLoading="isLockLoading"
         @toggleLock="toggleLock"
         @lock-confirm="lockGarment()"
       />
@@ -641,6 +642,7 @@
         fabricRotate2: null,
         fabricRotate3: null,
         disableLock: false,
+        isLockLoading: false,
         secondFabricObj: _.cloneDeep(SECOND_FABRIC),
         thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
         lastLockedMeasurementFields: [],
@@ -1398,8 +1400,16 @@
       },
       close() {
         this.dialog = false;
-        // this.$refs.scrolldiv.scrollTop = 0;
-        // this.edit = true;
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
+      },
+      closeLockModal() {
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
       },
       // shakeCLI(val) {
       //   this.showCLI = false;
@@ -2052,6 +2062,7 @@
         }
       },
       async lockGarment(param = null) {
+        this.isLockLoading = true;
         await this.fetchMMData();
         const vm = this;
         let data = [];
@@ -2391,9 +2402,6 @@
         });
 
         vm.disableLock = false;
-        if (param !== 'orderCard') {
-          vm.$refs.lockPromptModal.close();
-        }
 
         //now we are calling lock api from different component and sending payload in that
         vm.$emit('done', payload);

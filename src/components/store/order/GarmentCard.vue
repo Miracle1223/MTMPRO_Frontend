@@ -1820,7 +1820,11 @@
       ref="reviewAndLock"
       @modalhide="$emit('softreset')"
     />
-    <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
+    <LockPromptModal
+      ref="lockPromptModal"
+      :isLoading="isLockLoading"
+      @lock-confirm="lockGarment"
+    />
     <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     <DuplicateModal
       ref="duplicateModal"
@@ -1967,6 +1971,7 @@
         loadingEMModal: false,
         loadingEDModal: false,
         loadingRLModal: false,
+        isLockLoading: false,
         loadingGarmentInfo: false,
         childFields: [],
         linearLoading: 0,
@@ -3453,6 +3458,10 @@
             color: 'info',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
           vm.$refs.reviewAndLock.close();
           vm.$emit('reviewed', vm.garment.id);
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
@@ -3464,6 +3473,13 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
+          if (vm.$refs.reviewAndLock) {
+            vm.$refs.reviewAndLock.closeLockModal();
+          }
           vm.loadingRLModal = false;
         }
       },
@@ -4311,14 +4327,19 @@
       },
       async submitGarment() {
         this.isSubmitPromptModalLoading = true;
-        if (this.curStatusRef) {
-          await this.curStatusRef.selectUpdateStatus();
-          await this.lockGarment();
+        try {
+          if (this.curStatusRef) {
+            await this.curStatusRef.selectUpdateStatus();
+            await this.lockGarment();
+          }
+        } catch (error) {
+          console.error(error);
+          this.isSubmitPromptModalLoading = false;
+          this.$refs.submitPromptModal.close();
         }
-        this.isSubmitPromptModalLoading = false;
-        this.$refs.submitPromptModal.close();
       },
       async lockGarment() {
+        this.isLockLoading = true;
         this.ReviewLockParam = {
           openModal: false,
           action: 'lock',
