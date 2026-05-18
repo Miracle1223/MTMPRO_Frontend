@@ -3109,6 +3109,11 @@
             vm.$root.openSnackbar(obj);
           }
           vm.updateStoreLocation(resp.data);
+          vm.garmentCards.forEach((g) => {
+            if (g.order) {
+              g.order.storeLocation = resp.data;
+            }
+          });
         } catch (error) {
           globalErrorShow(vm, error);
         }
@@ -3133,6 +3138,11 @@
           };
           vm.$root.openSnackbar(obj);
           vm.updateOriginStoreLocation(resp.data);
+          vm.garmentCards.forEach((g) => {
+            if (g.order) {
+              g.order.originStoreLocation = resp.data;
+            }
+          });
         } catch (error) {
           globalErrorShow(vm, error);
         }
@@ -3155,6 +3165,13 @@
         };
         try {
           await vm.$http.put(`/orders/sale-type/${vm.orderId}`, payload);
+
+          vm.order.saleType = vm.saleType;
+          vm.garmentCards.forEach((g) => {
+            if (g.order) {
+              g.order.saleType = vm.saleType;
+            }
+          });
 
           const obj = {
             message: 'Sale type updated',
