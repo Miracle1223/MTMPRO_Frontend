@@ -4193,13 +4193,6 @@
     justify-content: center;
     font-weight: 400;
   }
-  .group-header-cell {
-    background-color: #f5f5f5;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    padding: 0 12px !important;
-    height: 40px;
-  }
-
   /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
     background: white;
@@ -4243,6 +4236,21 @@
 
   /* 3. MAIN TABLE LOGIC (.v-data-table + .custom-scroll) */
   .v-data-table.custom-scroll::v-deep {
+    /* Group header row — match Vuetify's selector specificity or border-bottom loses */
+    &.theme--light
+      > .v-data-table__wrapper
+      > table
+      > tbody
+      > tr.v-row-group__header
+      > td.group-header-cell {
+      background: #fbfbfb !important;
+      border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
+      padding: 0 12px !important;
+      height: 40px !important;
+      position: static !important;
+      box-shadow: none !important;
+    }
+
     /* Header & Z-Index Management */
     th {
       z-index: 6;
@@ -4291,7 +4299,7 @@
       }
     }
 
-    tr:not(.v-data-table__progress) {
+    tr:not(.v-data-table__progress):not(.v-row-group__header) {
       height: 40px !important;
       td {
         height: 40px !important;
