@@ -890,13 +890,14 @@ nav.v-navigation-drawer {
   padding: 13px 24px !important;
 }
 
-.v-expansion-panel-header .v-icon.v-icon {
+.v-expansion-panel-header .v-icon.v-icon.mdi-chevron-down {
   font-size: 18px;
   transition: transform 0.3s ease;
   transform: rotate(180deg) !important;
 }
 
-.v-expansion-panel-header.v-expansion-panel-header--active .v-icon.v-icon {
+.v-expansion-panel-header.v-expansion-panel-header--active
+  .v-icon.v-icon.mdi-chevron-down {
   transform: rotate(0deg) !important;
 }
 
