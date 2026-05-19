@@ -1660,7 +1660,11 @@
         return false;
       },
       showPaymentDeclinedWarning() {
-        if (!this.$auth.isStoreOwner) return false;
+        if (
+          !this.$auth.isStoreOwner &&
+          !(this.$auth.isGlobalAdmin && this.storeId)
+        )
+          return false;
         if (!this.currentSubscription?.subscription) return false;
         const status = this.currentSubscription.subscription.status;
         return status === 'past_due' || status === 'incomplete';
