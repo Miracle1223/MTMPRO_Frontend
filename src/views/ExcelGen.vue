@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import ExcelJS from 'exceljs';
   import { saveAs } from 'file-saver';
 
@@ -1219,9 +1219,6 @@ import { globalErrorShow } from '@/utils/utils';
       },
       isDisplayPostureField() {
         if (!this.garment) {
-          return true;
-        }
-        if (this.garment.form.compositeGarmentType) {
           return true;
         }
         if (this.garment.garmentStatus === 'locked') {

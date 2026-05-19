@@ -241,6 +241,20 @@ export const useAuth0 = ({
         return new Promise((resolve, reject) => {
           this.auth0Client.checkSession({}, (err, authResult) => {
             if (err) {
+              // If Auth0 explicitly reports that the session has expired or requires
+              // user interaction, the stored token is also invalid — don't use it as a
+              // fallback because it will just cause another 401 on the next API call.
+              const isAuthSessionError = [
+                'login_required',
+                'consent_required',
+                'interaction_required',
+              ].includes(err.error);
+              if (isAuthSessionError) {
+                this._clearPersistedTokens();
+                reject(err);
+                return;
+              }
+              // For transient errors (network timeout, etc.) try the stored token.
               const restored = this._restoreTokens();
               if (restored) {
                 resolve(restored.accessToken);

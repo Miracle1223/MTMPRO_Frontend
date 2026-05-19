@@ -136,9 +136,23 @@ new Vue({
             return new Promise(() => {});
           }
           if (this.failureCount >= 3) {
-            window.location.reload();
+            this.$auth._clearPersistedTokens();
+            this.$auth.clearData(null);
+            router.push('/signin');
+            return new Promise(() => {});
           }
-          this.$auth.accessToken = await this.$auth.getTokenSilently();
+          let refreshedToken: string;
+          try {
+            refreshedToken = await this.$auth.getTokenSilently();
+          } catch (_refreshError) {
+            // Cannot obtain a valid token — session has expired.
+            // Clear all auth state and send the user back to sign-in.
+            this.$auth._clearPersistedTokens();
+            this.$auth.clearData(null);
+            router.push('/signin');
+            return new Promise(() => {});
+          }
+          this.$auth.accessToken = refreshedToken;
           this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
           this.$auth._tokenChannel.postMessage({
             type: 'TOKEN_UPDATE',

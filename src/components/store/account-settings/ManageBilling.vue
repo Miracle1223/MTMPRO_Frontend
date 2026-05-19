@@ -566,7 +566,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import AddPaymentMethod from './AddPaymentMethod.vue';
   import SubscriptionModal from './SubscriptionModal.vue';
@@ -894,6 +894,10 @@ import { globalErrorShow } from '@/utils/utils';
 
         // Refresh payment methods list
         this.fetchPaymentMethods();
+
+        // Re-fetch subscription so InternalApp updates the payment declined warning bar
+        this.fetchCurrentSubscription();
+        this.$root.$emit('subscription-updated');
       },
       toggleAddPaymentMethod() {
         this.showAddPaymentMethod = !this.showAddPaymentMethod;

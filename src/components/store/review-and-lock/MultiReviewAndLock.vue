@@ -505,6 +505,7 @@
                     :whFields="indx === 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
+                    :isDisplayPostureField="isDisplayPostureField"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
                     :customerProfiles="customerProfiles"
@@ -560,6 +561,7 @@
       <!-- dialogue confirm lock -->
       <LockPromptModal
         ref="lockPromptModal"
+        :isLoading="isLockLoading"
         @toggleLock="toggleLock"
         @lock-confirm="lockGarment()"
       />
@@ -569,7 +571,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import CustomListItem from '@/components/store/review-and-lock/CustomListItem';
   import UserGeneratedFormFields from '@/components/store/review-and-lock/UserGeneratedFormFields';
   import UserGeneratedFormFieldsTwoLine from '@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine';
@@ -640,6 +642,7 @@ import { globalErrorShow } from '@/utils/utils';
         fabricRotate2: null,
         fabricRotate3: null,
         disableLock: false,
+        isLockLoading: false,
         secondFabricObj: _.cloneDeep(SECOND_FABRIC),
         thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
         lastLockedMeasurementFields: [],
@@ -812,9 +815,6 @@ import { globalErrorShow } from '@/utils/utils';
       },
       isDisplayPostureField() {
         if (!this.garment) return false;
-        if (this.garment.form.compositeGarmentType) {
-          return true;
-        }
         if (this.garment.garmentStatus === 'locked') {
           return this.garment.isDisplayPostureField;
         } else {
@@ -1400,8 +1400,16 @@ import { globalErrorShow } from '@/utils/utils';
       },
       close() {
         this.dialog = false;
-        // this.$refs.scrolldiv.scrollTop = 0;
-        // this.edit = true;
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
+      },
+      closeLockModal() {
+        this.isLockLoading = false;
+        if (this.$refs.lockPromptModal) {
+          this.$refs.lockPromptModal.close();
+        }
       },
       // shakeCLI(val) {
       //   this.showCLI = false;
@@ -2054,6 +2062,7 @@ import { globalErrorShow } from '@/utils/utils';
         }
       },
       async lockGarment(param = null) {
+        this.isLockLoading = true;
         await this.fetchMMData();
         const vm = this;
         let data = [];
@@ -2393,9 +2402,6 @@ import { globalErrorShow } from '@/utils/utils';
         });
 
         vm.disableLock = false;
-        if (param !== 'orderCard') {
-          vm.$refs.lockPromptModal.close();
-        }
 
         //now we are calling lock api from different component and sending payload in that
         vm.$emit('done', payload);
