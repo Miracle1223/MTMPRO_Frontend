@@ -1,8 +1,23 @@
 <template>
   <!-- <v-container fluid> -->
-  <div>
+  <div :class="{ 'has-warning-bar': showPaymentDeclinedWarning }">
     <!-- <v-app id="screen"> -->
     <template v-if="!$auth.authLoading">
+      <!-- Global warning bar (sits above the v-app-bar, sticky to top on scroll) -->
+      <div
+        v-if="showPaymentDeclinedWarning"
+        class="global-warning-bar"
+        role="alert"
+      >
+        <v-icon class="global-warning-bar__icon" color="white" size="18">
+          mdi-alert
+        </v-icon>
+        <span class="global-warning-bar__text">
+          There is an issue with your current payment method. Please update your
+          billing info to prevent any interruption to your service.
+        </span>
+        <v-btn class="ml-4" small @click="goToBilling">Update Billing</v-btn>
+      </div>
       <!-- MAIN NAV DRAWER -->
       <v-navigation-drawer
         v-model="showMainMenu"
@@ -1304,6 +1319,9 @@
       login() {
         this.$auth.loginWithRedirect();
       },
+      goToBilling() {
+        this.$router.push('/account?tab=billing');
+      },
       // Log the user out
       logout() {
         this.$auth.logout({
@@ -1641,6 +1659,16 @@
           return true;
         return false;
       },
+      showPaymentDeclinedWarning() {
+        if (
+          !this.$auth.isStoreOwner &&
+          !(this.$auth.isGlobalAdmin && this.storeId)
+        )
+          return false;
+        if (!this.currentSubscription?.subscription) return false;
+        const status = this.currentSubscription.subscription.status;
+        return status === 'past_due' || status === 'incomplete';
+      },
       setDrawer() {
         const vm = this;
         vm.drawer = true;
@@ -1744,6 +1772,51 @@
   });
 </script>
 <style lang="scss" scoped>
+  $global-warning-bar-height: 36px;
+
+  .global-warning-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10; // above v-navigation-drawer (z-index: 7) and v-app-bar
+    width: 100%;
+    min-height: $global-warning-bar-height;
+    background-color: var(--v-error-darken2);
+    color: #ffffff;
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+
+    &__icon {
+      flex-shrink: 0;
+    }
+
+    // Exact text formatting preserved from previous App.vue version.
+    &__text {
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.842rem;
+      font-weight: 400;
+      line-height: 1.6rem;
+      letter-spacing: -0.014rem;
+      text-transform: none;
+    }
+  }
+
+  // Only push the app-bar and nav-drawer down when the warning bar is visible.
+  .has-warning-bar ::v-deep .v-app-bar.v-toolbar--absolute,
+  .has-warning-bar ::v-deep .v-app-bar.v-app-bar--fixed {
+    top: $global-warning-bar-height !important;
+  }
+
+  .has-warning-bar ::v-deep .v-navigation-drawer--fixed {
+    top: $global-warning-bar-height !important;
+    max-height: calc(100% - #{$global-warning-bar-height}) !important;
+  }
+
   // .menu-min-width {
   //   min-width: min-content !important;
   // }

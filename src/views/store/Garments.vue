@@ -1245,6 +1245,7 @@
       <LockPromptModal
         ref="lockPromptModal"
         multiple
+        :isLoading="isLockLoading"
         @lock-confirm="lockSelectedGarment"
       />
       <GarmentStatusTimeline
@@ -1655,6 +1656,7 @@
         order: {},
         fields: {},
         loadingRLModal: false,
+        isLockLoading: false,
         gtfsData: [],
         viewReport: [],
         selectedGarments: [],
@@ -2939,10 +2941,14 @@
       },
       async submitGarment() {
         this.isSubmitPromptModalLoading = true;
-        await this.curGarmentStatusList.selectUpdateStatus();
-        await this.lockGarment();
-        this.isSubmitPromptModalLoading = false;
-        this.$refs.submitPromptModal.close();
+        try {
+          await this.curGarmentStatusList.selectUpdateStatus();
+          await this.lockGarment();
+        } catch (error) {
+          console.error(error);
+          this.isSubmitPromptModalLoading = false;
+          this.$refs.submitPromptModal.close();
+        }
       },
       async lockGarment() {
         this.ReviewLockParam = {
@@ -3168,6 +3174,10 @@
             color: 'info',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
           vm.$refs.reviewAndLock.close();
           vm.$emit('reviewed');
           vm.$set(vm.garment, ['garmentStatus'], 'locked');
@@ -3178,6 +3188,13 @@
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
+          vm.$refs.lockPromptModal.close();
+          vm.isLockLoading = false;
+          vm.isSubmitPromptModalLoading = false;
+          vm.$refs.submitPromptModal.close();
+          if (vm.$refs.reviewAndLock) {
+            vm.$refs.reviewAndLock.closeLockModal();
+          }
           vm.loadingRLModal = false;
         }
       },
@@ -3756,6 +3773,7 @@
       },
       async lockSelectedGarment(status) {
         const vm = this;
+        vm.isLockLoading = true;
         const lockGarmentIds = this.selectedGarments.map(
           (garment) => garment.id
         );
@@ -3790,6 +3808,8 @@
           };
           vm.$root.openSnackbar(obj);
         }
+        vm.isLockLoading = false;
+        vm.$refs.lockPromptModal.close();
         vm.updateSelected();
       },
       getStatus(workflowStatus) {
@@ -4173,13 +4193,6 @@
     justify-content: center;
     font-weight: 400;
   }
-  .group-header-cell {
-    background-color: #f5f5f5;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    padding: 0 12px !important;
-    height: 40px;
-  }
-
   /* 2. COMPONENT & INPUT OVERRIDES (Pickers, Checkboxes, etc.) */
   .v-input.v-text-field {
     background: white;
@@ -4223,6 +4236,21 @@
 
   /* 3. MAIN TABLE LOGIC (.v-data-table + .custom-scroll) */
   .v-data-table.custom-scroll::v-deep {
+    /* Group header row — match Vuetify's selector specificity or border-bottom loses */
+    &.theme--light
+      > .v-data-table__wrapper
+      > table
+      > tbody
+      > tr.v-row-group__header
+      > td.group-header-cell {
+      background: #fbfbfb !important;
+      border-bottom: thin solid rgba(0, 0, 0, 0.12) !important;
+      padding: 0 12px !important;
+      height: 40px !important;
+      position: static !important;
+      box-shadow: none !important;
+    }
+
     /* Header & Z-Index Management */
     th {
       z-index: 6;
@@ -4271,7 +4299,7 @@
       }
     }
 
-    tr:not(.v-data-table__progress) {
+    tr:not(.v-data-table__progress):not(.v-row-group__header) {
       height: 40px !important;
       td {
         height: 40px !important;
