@@ -1,10 +1,14 @@
 <template>
   <!-- <v-container fluid> -->
-  <div>
+  <div :class="{ 'has-warning-bar': showPaymentDeclinedWarning }">
     <!-- <v-app id="screen"> -->
     <template v-if="!$auth.authLoading">
       <!-- Global warning bar (sits above the v-app-bar, sticky to top on scroll) -->
-      <div class="global-warning-bar" role="alert">
+      <div
+        v-if="showPaymentDeclinedWarning"
+        class="global-warning-bar"
+        role="alert"
+      >
         <v-icon class="global-warning-bar__icon" color="white" size="18">
           mdi-alert
         </v-icon>
@@ -12,7 +16,7 @@
           There is an issue with your current payment method. Please update your
           billing info to prevent any interruption to your service.
         </span>
-        <v-btn class="ml-4" small>Update Billing</v-btn>
+        <v-btn class="ml-4" small @click="goToBilling">Update Billing</v-btn>
       </div>
       <!-- MAIN NAV DRAWER -->
       <v-navigation-drawer
@@ -1315,6 +1319,9 @@
       login() {
         this.$auth.loginWithRedirect();
       },
+      goToBilling() {
+        this.$router.push('/account?tab=billing');
+      },
       // Log the user out
       logout() {
         this.$auth.logout({
@@ -1652,6 +1659,12 @@
           return true;
         return false;
       },
+      showPaymentDeclinedWarning() {
+        if (!this.$auth.isStoreOwner) return false;
+        if (!this.currentSubscription?.subscription) return false;
+        const status = this.currentSubscription.subscription.status;
+        return status === 'past_due' || status === 'incomplete';
+      },
       setDrawer() {
         const vm = this;
         vm.drawer = true;
@@ -1789,19 +1802,15 @@
     }
   }
 
-  // Vuetify's v-app-bar (absolute) and v-navigation-drawer (fixed) ignore
-  // normal flow and would overlap the warning bar at top:0. Push them down
-  // by the bar's height so they sit below it.
-  ::v-deep {
-    .v-app-bar.v-toolbar--absolute,
-    .v-app-bar.v-app-bar--fixed {
-      top: $global-warning-bar-height !important;
-    }
+  // Only push the app-bar and nav-drawer down when the warning bar is visible.
+  .has-warning-bar ::v-deep .v-app-bar.v-toolbar--absolute,
+  .has-warning-bar ::v-deep .v-app-bar.v-app-bar--fixed {
+    top: $global-warning-bar-height !important;
+  }
 
-    .v-navigation-drawer--fixed {
-      top: $global-warning-bar-height !important;
-      max-height: calc(100% - #{$global-warning-bar-height}) !important;
-    }
+  .has-warning-bar ::v-deep .v-navigation-drawer--fixed {
+    top: $global-warning-bar-height !important;
+    max-height: calc(100% - #{$global-warning-bar-height}) !important;
   }
 
   // .menu-min-width {
