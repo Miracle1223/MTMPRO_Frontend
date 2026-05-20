@@ -234,18 +234,43 @@
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
+                <v-text-field
+                  v-model="business.name"
+                  label="Business Name"
+                  outlined
+                  hide-details
+                  :error="businessErrors.name"
+                  @input="businessErrors.name = false"
+                  autocomplete="off"
+                  autofocus
+                ></v-text-field>
+
+                <v-text-field
+                  v-model="business.website"
+                  label="Website"
+                  outlined
+                  hide-details
+                  prefix="https://"
+                  class="mt-3"
+                  :error="businessErrors.website"
+                  @input="businessErrors.website = false"
+                ></v-text-field>
+
+                <v-card-subtitle class="caps mt-4 px-0 pb-3">
+                  Business Address
+                </v-card-subtitle>
+
                 <div style="position: relative">
                   <v-text-field
-                    v-model="business.name"
-                    label="Business Name"
+                    v-model="business.street1"
+                    label="Street Address Line 1"
                     outlined
                     hide-details
-                    :error="businessErrors.name"
+                    :error="businessErrors.street1"
                     :loading="isSearchingPlaces"
-                    @input="onBusinessNameInput"
+                    @input="onStreetAddressInput"
                     @blur="hidePlacesDelayed"
                     autocomplete="off"
-                    autofocus
                   ></v-text-field>
                   <v-card
                     v-if="placesResults.length > 0 && showPlacesDropdown"
@@ -270,31 +295,6 @@
                     </v-list>
                   </v-card>
                 </div>
-
-                <v-text-field
-                  v-model="business.website"
-                  label="Website"
-                  outlined
-                  hide-details
-                  prefix="https://"
-                  class="mt-3"
-                  :error="businessErrors.website"
-                  @input="businessErrors.website = false"
-                ></v-text-field>
-
-                <v-card-subtitle class="caps mt-4 px-0 pb-3">
-                  Business Address
-                </v-card-subtitle>
-
-                <v-text-field
-                  v-model="business.street1"
-                  label="Street Address Line 1"
-                  outlined
-                  hide-details
-                  :error="businessErrors.street1"
-                  autocomplete="off"
-                  @input="businessErrors.street1 = false"
-                ></v-text-field>
 
                 <v-text-field
                   v-model="business.street2"
@@ -719,7 +719,7 @@
     },
     data() {
       return {
-        panel: 2,
+        panel: 0,
         form: {
           firstName: '',
           lastName: '',
@@ -878,7 +878,7 @@
             responseType: 'token id_token',
             scope: 'openid profile email',
           },
-          (err, authResult) => {
+          async (err, authResult) => {
             this.isGoogleLoading = false;
             if (err) {
               if (err.error !== 'access_denied') {
@@ -891,6 +891,29 @@
               this.showFreeEmailBanner = true;
               return;
             }
+
+            this.isGoogleLoading = true;
+            try {
+              const { data } = await this.$http.post(
+                '/stores/user/self-register/validate-email-domain',
+                { email }
+              );
+              if (!data.valid) {
+                this.apiError =
+                  data.reason ||
+                  'This email domain is not eligible for registration.';
+                this.isGoogleLoading = false;
+                return;
+              }
+            } catch (e) {
+              this.apiError =
+                e.response?.data?.message ||
+                'Unable to verify your email domain. Please try again.';
+              this.isGoogleLoading = false;
+              return;
+            }
+            this.isGoogleLoading = false;
+
             this.form.firstName = authResult.idTokenPayload.given_name || '';
             this.form.lastName = authResult.idTokenPayload.family_name || '';
             this.form.email = email;
@@ -993,10 +1016,22 @@
             this.form.firstName = status.firstName || this.form.firstName;
             this.form.lastName = status.lastName || this.form.lastName;
 
-            if (status.businessName && status.businessAddress) {
+            if (status.businessName) {
               this.business.name = status.businessName;
-              this.business.street1 = status.businessAddress;
               this.business.website = status.website || '';
+              if (status.street1) {
+                this.business.street1 = status.street1;
+                this.business.street2 = status.street2 || '';
+                this.business.city = status.city || '';
+                this.business.state = status.state || '';
+                this.business.zipcode = status.zipcode || '';
+                if (status.country) {
+                  const matched = matchCountry(status.country);
+                  if (matched) this.business.country = matched.code;
+                }
+              } else if (status.businessAddress) {
+                this.business.street1 = status.businessAddress;
+              }
               this.panel = this.form.password ? 2 : 0;
             } else {
               this.panel = 1;
@@ -1102,12 +1137,12 @@
         }
       },
 
-      onBusinessNameInput(val) {
-        this.businessErrors.name = false;
+      onStreetAddressInput(val) {
+        this.businessErrors.street1 = false;
         if (this.placesDebounceTimer) {
           clearTimeout(this.placesDebounceTimer);
         }
-        if (!val || val.trim().length < 2) {
+        if (!val || val.trim().length < 3) {
           this.placesResults = [];
           this.showPlacesDropdown = false;
           return;
@@ -1135,10 +1170,35 @@
       },
 
       selectPlace(place) {
-        this.business.name = place.name;
-        if (place.address) {
+        if (place.name) {
+          this.business.name = place.name;
+          this.businessErrors.name = false;
+        }
+        if (place.street1) {
+          this.business.street1 = place.street1;
+          this.businessErrors.street1 = false;
+        } else if (place.address) {
           this.business.street1 = place.address;
           this.businessErrors.street1 = false;
+        }
+        if (place.city) {
+          this.business.city = place.city;
+          this.businessErrors.city = false;
+        }
+        if (place.state) {
+          this.business.state = place.state;
+          this.businessErrors.state = false;
+        }
+        if (place.zipcode) {
+          this.business.zipcode = place.zipcode;
+          this.businessErrors.zipcode = false;
+        }
+        if (place.country) {
+          const matched = matchCountry(place.country);
+          if (matched) {
+            this.business.country = matched.code;
+            this.businessErrors.country = false;
+          }
         }
         if (place.website) {
           this.business.website = place.website;
@@ -1266,28 +1326,6 @@
         }
       },
 
-      formatBusinessAddressForApi(): string {
-        const lines: string[] = [];
-        const line1 = [this.business.street1, this.business.street2]
-          .map((s) => (s || '').trim())
-          .filter(Boolean)
-          .join(', ');
-        if (line1) lines.push(line1);
-        const locality = [
-          (this.business.city || '').trim(),
-          (this.business.state || '').trim(),
-          (this.business.zipcode || '').trim(),
-        ]
-          .filter(Boolean)
-          .join(' ');
-        if (locality) lines.push(locality);
-        const countryRow = COUNTRIES.find(
-          (c) => c.code === this.business.country
-        );
-        if (countryRow) lines.push(countryRow.name);
-        return lines.join(', ');
-      },
-
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
         this.businessErrors = {
@@ -1348,7 +1386,12 @@
             {
               token: this.verificationToken,
               businessName: this.business.name.trim(),
-              businessAddress: this.formatBusinessAddressForApi(),
+              street1: this.business.street1.trim(),
+              street2: this.business.street2.trim() || '',
+              city: this.business.city.trim(),
+              state: this.business.state.trim(),
+              zipcode: this.business.zipcode.trim(),
+              country: this.business.country,
               website: this.business.website.trim() || '',
             }
           );
