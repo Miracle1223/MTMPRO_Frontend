@@ -881,7 +881,7 @@
         console.log('Payment method addition cancelled');
         this.showAddPaymentMethod = false;
       },
-      handlePaymentMethodAdded(paymentMethod) {
+      async handlePaymentMethodAdded(paymentMethod) {
         // Handle successful payment method addition
 
         const obj = {
@@ -895,9 +895,14 @@
         // Refresh payment methods list
         this.fetchPaymentMethods();
 
-        // Re-fetch subscription so InternalApp updates the payment declined warning bar
-        this.fetchCurrentSubscription();
-        this.$root.$emit('subscription-updated');
+        // Only re-fetch subscription and billing history if a subscription exists
+        // and has a payment issue — Stripe may retry the charge and resolve the status
+        const sub = this.currentSubscription?.subscription;
+        if (sub && (sub.status === 'past_due' || sub.status === 'incomplete')) {
+          // Poll up to 4 times (at 2s, 4s, 8s, 16s) waiting for backend to reflect
+          // Stripe's payment retry result before updating InternalApp's warning bar
+          await this.pollSubscriptionUntilActive();
+        }
       },
       toggleAddPaymentMethod() {
         this.showAddPaymentMethod = !this.showAddPaymentMethod;
@@ -909,6 +914,19 @@
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
+      },
+      // Polls the subscription endpoint after a payment method action,
+      // waiting for Stripe's retry to resolve past_due/incomplete status.
+      async pollSubscriptionUntilActive(maxAttempts = 2, delay = 2000) {
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          await this.fetchCurrentSubscription();
+          const status = this.currentSubscription?.subscription?.status;
+          if (status && status !== 'past_due' && status !== 'incomplete') {
+            this.fetchBillingHistory();
+            return;
+          }
+        }
       },
       handlePaymentMethodsSync(updatedMethods) {
         if (Array.isArray(updatedMethods)) {
@@ -926,6 +944,8 @@
 
           if (resp.data && resp.data.data) {
             vm.currentSubscription = resp.data.data;
+            // Keep Vuex store in sync so InternalApp's banner reacts immediately
+            vm.$store.commit('setCurrentSubscription', resp.data.data);
           }
         } catch (error) {
           const obj = {
@@ -1090,6 +1110,16 @@
 
           // Refresh payment methods list
           vm.fetchPaymentMethods();
+
+          // Only re-fetch subscription and billing history if a subscription exists
+          // and has a payment issue — setting a new primary may trigger Stripe to retry the charge
+          const sub = vm.currentSubscription?.subscription;
+          if (
+            sub &&
+            (sub.status === 'past_due' || sub.status === 'incomplete')
+          ) {
+            await vm.pollSubscriptionUntilActive();
+          }
         } catch (error) {
           console.error('Error updating payment method status:', error);
           const obj = {

@@ -49,6 +49,7 @@ export default new Vuex.Store({
     storeStatuses: [],
     userCount: 0,
     locationCount: 0,
+    currentSubscription: null,
   },
   mutations: {
     setSWUpdate(state, registration) {
@@ -214,6 +215,9 @@ export default new Vuex.Store({
     },
     setLocationCount(state, count) {
       state.locationCount = count;
+    },
+    setCurrentSubscription(state, subscription) {
+      state.currentSubscription = subscription;
     },
   },
   actions: {
@@ -567,6 +571,7 @@ export default new Vuex.Store({
     mmUnit: (state) => state.store && state.store.mmUnit,
     userCount: (state) => state.userCount,
     locationCount: (state) => state.locationCount,
+    currentSubscription: (state) => state.currentSubscription,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,
