@@ -1469,7 +1469,8 @@
           (el) =>
             el.form.manufacturer.name === 'Rochester Tailored Clothing' ||
             el.form.manufacturer.name ===
-              'Rochester Tailored Clothing (Preloaded)'
+              'Rochester Tailored Clothing (Preloaded)' ||
+            el.form.manufacturer.name === 'Rochester Tailored Clothing Default'
         );
       },
     },

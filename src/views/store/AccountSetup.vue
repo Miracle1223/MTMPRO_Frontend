@@ -1,38 +1,53 @@
 <template>
   <v-container fluid class="pa-0 fill-height">
-    <v-row no-gutters style="min-height: 100vh">
+    <v-row no-gutters style="min-height: 100vh" class="background-color-grey">
       <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
-        lg="4"
-        class="onboarding-image"
-        :style="{ backgroundImage: `url(/public/bg_basted.webp)` }"
-      ></v-col>
+        lg="3"
+        class="onboarding-image pa-0"
+      >
+        <img class="onboarding-image-bg" src="/bg_basted.webp" alt="" />
+      </v-col>
 
       <v-col
         cols="12"
         md="6"
-        lg="8"
-        class="d-flex align-center justify-center white py-12"
+        lg="6"
+        class="d-flex align-center justify-center py-12"
       >
-        <div style="width: 100%; max-width: 480px">
+        <div
+          class="account-setup-expansion"
+          style="width: 100%; max-width: 480px"
+        >
           <v-expansion-panels v-model="panel" readonly>
             <v-expansion-panel>
               <v-expansion-panel-header>
                 <v-card-title class="pt-1 pb-0 px-0">
-                  <span class="step-number">1</span>
+                  <span
+                    class="step-number"
+                    :class="{ 'step-number--complete': isStepComplete(0) }"
+                  >
+                    <v-icon
+                      v-if="isStepComplete(0)"
+                      size="14"
+                      color="white"
+                      class="step-number__check"
+                    >
+                      mdi-check
+                    </v-icon>
+                    <template v-else>1</template>
+                  </span>
                   Create Your Free Account
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <v-card-text class="pt-2 px-0 pb-1">
-                  <v-card-text
-                    class="notice-info notice-info-text explainer mb-8 py-3 px-4"
-                  >
-                    MTMPRO is for MTM and bespoke retail businesses only. Please
-                    sign up with a work email or company account.
-                  </v-card-text>
+                <v-card-text class="pt-0 px-0 pb-1">
+                  <div class="explainer mb-8 grey--text text--darken-1">
+                    Please sign up with a work email or a Google company
+                    account.
+                  </div>
 
                   <div>
                     <v-btn
@@ -48,16 +63,15 @@
                         class="google-logo"
                         alt="Google Logo"
                       />
-                      Sign in with Google
+                      Sign up with Google
                     </v-btn>
                     <v-expand-transition>
                       <v-card-text
                         v-if="showFreeEmailBanner"
                         class="notice-error error--text text--darken-1 explainer mt-4 mb-5 py-3 px-4"
                       >
-                        Thanks for your interest! To protect our community and
-                        product, we currently only accept registrations from
-                        company email domains.
+                        Thanks for your interest! We currently only accept
+                        registrations from company email domains.
                       </v-card-text>
                     </v-expand-transition>
                   </div>
@@ -97,7 +111,7 @@
                     outlined
                     hide-details
                     :error="domainError || errors.email"
-                    class="mb-1 mt-6"
+                    class="mb-1 mt-3"
                     @input="clearEmailErrors"
                     @blur="validateEmailDomain"
                   ></v-text-field>
@@ -107,9 +121,8 @@
                       v-if="domainError"
                       class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
                     >
-                      Thanks for your interest! To protect our community and
-                      product, we currently only accept registrations from
-                      company email domains.
+                      Thanks for your interest! We currently only accept
+                      registrations from company email domains.
                     </v-card-text>
                   </v-expand-transition>
 
@@ -141,7 +154,7 @@
                         :type="showPassword ? 'text' : 'password'"
                         :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                         :error="errors.password"
-                        :class="{ 'mt-6': !domainError }"
+                        :class="{ 'mt-3': !domainError }"
                         @click:append="toggleShowPassword"
                         @input="handlePasswordInput"
                         @focus="showPasswordChecker = true"
@@ -158,7 +171,7 @@
                     />
                   </v-menu>
 
-                  <div class="mt-6 grey--text text--darken-3 explainer">
+                  <div class="mt-8 grey--text text--darken-3 explainer">
                     By continuing with Google or email, you agree to our
                     <!-- prettier-ignore -->
                     <span>
@@ -166,10 +179,7 @@
                         href="https://www.mtmpro.com/legal/terms-of-service"
                         target="_blank"
                         class="underline"
-                      >
-                        Terms of Service
-                      </a>
-                    </span>
+                      >Terms of Service</a></span>
                     and
                     <!-- prettier-ignore -->
                     <span>
@@ -177,17 +187,13 @@
                         href="https://www.mtmpro.com/legal/privacy-policy"
                         target="_blank"
                         class="underline"
-                      >
-                        Privacy Policy
-                      </a>
-                      .
-                    </span>
+                      >Privacy Policy</a>.</span>
                   </div>
 
                   <v-expand-transition>
                     <v-card-text
                       v-if="apiError"
-                      class="notice-error error--text text--darken-1 explainer mt-4 py-3 px-4"
+                      class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
                     >
                       {{ apiError }}
                     </v-card-text>
@@ -210,20 +216,59 @@
             <v-expansion-panel :disabled="panel < 1">
               <v-expansion-panel-header>
                 <v-card-title class="py-1 px-0">
-                  <span class="step-number">2</span>
+                  <span
+                    class="step-number"
+                    :class="{ 'step-number--complete': isStepComplete(1) }"
+                  >
+                    <v-icon
+                      v-if="isStepComplete(1)"
+                      size="14"
+                      color="white"
+                      class="step-number__check"
+                    >
+                      mdi-check
+                    </v-icon>
+                    <template v-else>2</template>
+                  </span>
                   Business Details
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
+                <v-text-field
+                  v-model="business.name"
+                  label="Business Name"
+                  outlined
+                  hide-details
+                  :error="businessErrors.name"
+                  @input="businessErrors.name = false"
+                  autocomplete="off"
+                  autofocus
+                ></v-text-field>
+
+                <v-text-field
+                  v-model="business.website"
+                  label="Website"
+                  outlined
+                  hide-details
+                  prefix="https://"
+                  class="mt-3"
+                  :error="businessErrors.website"
+                  @input="businessErrors.website = false"
+                ></v-text-field>
+
+                <v-card-subtitle class="caps mt-4 px-0 pb-3">
+                  Business Address
+                </v-card-subtitle>
+
                 <div style="position: relative">
                   <v-text-field
-                    v-model="business.name"
-                    label="Business Name"
+                    v-model="business.street1"
+                    label="Street Address Line 1"
                     outlined
                     hide-details
-                    :error="businessErrors.name"
+                    :error="businessErrors.street1"
                     :loading="isSearchingPlaces"
-                    @input="onBusinessNameInput"
+                    @input="onStreetAddressInput"
                     @blur="hidePlacesDelayed"
                     autocomplete="off"
                   ></v-text-field>
@@ -250,25 +295,68 @@
                     </v-list>
                   </v-card>
                 </div>
+
                 <v-text-field
-                  v-model="business.address"
-                  label="Business Address"
+                  v-model="business.street2"
+                  label="Street Address Line 2 (optional)"
                   outlined
                   hide-details
-                  class="mt-6"
-                  :error="businessErrors.address"
-                  @input="businessErrors.address = false"
+                  class="mt-3"
+                  autocomplete="off"
                 ></v-text-field>
-                <v-text-field
-                  v-model="business.website"
-                  label="Website"
-                  outlined
-                  hide-details
-                  prefix="https://"
-                  class="mt-6"
-                  :error="businessErrors.website"
-                  @input="businessErrors.website = false"
-                ></v-text-field>
+
+                <v-row dense class="mt-2">
+                  <v-col cols="12" sm="7">
+                    <v-text-field
+                      v-model="business.city"
+                      :label="addressLabels.city"
+                      outlined
+                      hide-details
+                      :error="businessErrors.city"
+                      autocomplete="off"
+                      @input="businessErrors.city = false"
+                    ></v-text-field>
+                  </v-col>
+                  <v-col cols="12" sm="5">
+                    <v-text-field
+                      v-model="business.state"
+                      :label="addressLabels.state"
+                      outlined
+                      hide-details
+                      :error="businessErrors.state"
+                      autocomplete="off"
+                      @input="businessErrors.state = false"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+
+                <v-row dense class="mt-2">
+                  <v-col cols="12" sm="5">
+                    <v-text-field
+                      v-model="business.zipcode"
+                      :label="addressLabels.zip"
+                      outlined
+                      hide-details
+                      :error="businessErrors.zipcode"
+                      autocomplete="off"
+                      @input="businessErrors.zipcode = false"
+                    ></v-text-field>
+                  </v-col>
+                  <v-col cols="12" sm="7">
+                    <v-autocomplete
+                      v-model="business.country"
+                      :items="countryOptions"
+                      item-text="name"
+                      item-value="code"
+                      label="Country"
+                      outlined
+                      hide-details
+                      :error="businessErrors.country"
+                      autocomplete="off"
+                      @input="businessErrors.country = false"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
 
                 <v-expand-transition>
                   <v-card-text
@@ -279,15 +367,7 @@
                   </v-card-text>
                 </v-expand-transition>
 
-                <v-card-text
-                  class="notice-info notice-info-text explainer mt-6 mb-4 py-3 px-4"
-                >
-                  MTM and Bespoke Retail businesses only. Please sign up with a
-                  work email or company account. Personal or non-business
-                  domains may be subject to account restrictions.
-                </v-card-text>
-
-                <div class="d-flex mt-4">
+                <div class="d-flex mt-8 mb-1">
                   <v-btn text class="mr-2" @click="panel = 0">Previous</v-btn>
                   <v-btn
                     color="primary"
@@ -304,92 +384,124 @@
             <v-expansion-panel :disabled="panel < 2">
               <v-expansion-panel-header class="font-weight-bold">
                 <v-card-title class="py-1 px-0">
-                  <span class="step-number">3</span>
-                  Payment Method
+                  <span
+                    class="step-number"
+                    :class="{ 'step-number--complete': isStepComplete(2) }"
+                  >
+                    <v-icon
+                      v-if="isStepComplete(2)"
+                      size="14"
+                      color="white"
+                      class="step-number__check"
+                    >
+                      mdi-check
+                    </v-icon>
+                    <template v-else>3</template>
+                  </span>
+                  Activate Your Workspace
                 </v-card-title>
               </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <div class="mb-4">
-                  Add a payment method to complete your account setup.
-                </div>
+                <v-card-text class="pt-0 px-0 pb-1">
+                  <div class="font-weight-bold mb-2 success--text">
+                    <v-icon color="success">mdi-check</v-icon>
+                    Your workspace is ready
+                  </div>
 
-                <div v-if="!isStripeLoaded" class="text-center py-4">
-                  <v-progress-circular
-                    color="primary"
-                    indeterminate
-                    :size="40"
-                    :width="3"
-                  />
-                  <div class="mt-2 text-caption">Loading payment form...</div>
-                </div>
+                  <div class="mb-4 explainer">
+                    For security, a payment method is required to activate your
+                    workspace. Your card will not be charged unless you choose
+                    to upgrade.
+                  </div>
 
-                <div v-show="isStripeLoaded">
-                  <div class="mb-4">
-                    <label class="stripe-label">
-                      Card Number
-                      <span class="stripe-required">*</span>
-                    </label>
-                    <div
-                      id="card-number-element"
-                      class="stripe-field-input"
-                      :class="{ 'stripe-field-error': cardNumberError }"
-                    ></div>
-                    <div
-                      v-if="cardNumberError"
-                      class="stripe-error-message mt-1"
+                  <div v-if="!isStripeLoaded" class="text-center py-4">
+                    <v-progress-circular
+                      color="grey lighten-1"
+                      indeterminate
+                      :size="40"
+                      :width="2"
+                    />
+                    <div class="mt-2 caption">Loading payment form...</div>
+                  </div>
+                  <div v-show="isStripeLoaded">
+                    <div class="d-flex align-center mt-8 mb-2 grey--text">
+                      <v-icon size="17" class="mr-1" color="grey ">
+                        mdi-lock
+                      </v-icon>
+                      Powered by
+                      <img
+                        src="@/assets/imgs/stripe.png"
+                        alt="Stripe"
+                        height="16px"
+                        class="ml-1"
+                        style="filter: saturate(0.8)"
+                      />
+                    </div>
+                    <div class="mb-2">
+                      <label class="stripe-label">
+                        Card Number
+                        <span class="stripe-required">*</span>
+                      </label>
+                      <div
+                        id="card-number-element"
+                        class="stripe-field-input"
+                        :class="{ 'stripe-field-error': cardNumberError }"
+                      ></div>
+                      <div
+                        v-if="cardNumberError"
+                        class="stripe-error-message mt-1"
+                      >
+                        {{ cardNumberError }}
+                      </div>
+                    </div>
+                    <div class="expiry-cvc-row mb-4">
+                      <div class="expiry-field">
+                        <label class="stripe-label">
+                          Expiry Date
+                          <span class="stripe-required">*</span>
+                        </label>
+                        <div
+                          id="card-expiry-element"
+                          class="stripe-field-input small-field"
+                          :class="{ 'stripe-field-error': cardExpiryError }"
+                        ></div>
+                        <div
+                          v-if="cardExpiryError"
+                          class="stripe-error-message mt-1"
+                        >
+                          {{ cardExpiryError }}
+                        </div>
+                      </div>
+                      <div class="cvc-field">
+                        <label class="stripe-label">
+                          CVC
+                          <span class="stripe-required">*</span>
+                        </label>
+                        <div
+                          id="card-cvc-element"
+                          class="stripe-field-input small-field"
+                          :class="{ 'stripe-field-error': cardCvcError }"
+                        ></div>
+                        <div
+                          v-if="cardCvcError"
+                          class="stripe-error-message mt-1"
+                        >
+                          {{ cardCvcError }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="completionError"
+                      class="notice-error error--text text--darken-1 explainer mt-2 mb-4 py-3 px-4"
                     >
-                      {{ cardNumberError }}
-                    </div>
-                  </div>
+                      {{ completionError }}
+                    </v-card-text>
+                  </v-expand-transition>
+                </v-card-text>
 
-                  <div class="expiry-cvc-row mb-4">
-                    <div class="expiry-field">
-                      <label class="stripe-label">
-                        Expiry Date
-                        <span class="stripe-required">*</span>
-                      </label>
-                      <div
-                        id="card-expiry-element"
-                        class="stripe-field-input small-field"
-                        :class="{ 'stripe-field-error': cardExpiryError }"
-                      ></div>
-                      <div
-                        v-if="cardExpiryError"
-                        class="stripe-error-message mt-1"
-                      >
-                        {{ cardExpiryError }}
-                      </div>
-                    </div>
-                    <div class="cvc-field">
-                      <label class="stripe-label">
-                        CVC
-                        <span class="stripe-required">*</span>
-                      </label>
-                      <div
-                        id="card-cvc-element"
-                        class="stripe-field-input small-field"
-                        :class="{ 'stripe-field-error': cardCvcError }"
-                      ></div>
-                      <div
-                        v-if="cardCvcError"
-                        class="stripe-error-message mt-1"
-                      >
-                        {{ cardCvcError }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <v-expand-transition>
-                  <v-card-text
-                    v-if="completionError"
-                    class="notice-error error--text text--darken-1 explainer mt-2 mb-4 py-3 px-4"
-                  >
-                    {{ completionError }}
-                  </v-card-text>
-                </v-expand-transition>
-
-                <div class="d-flex align-center mt-4">
+                <div class="d-flex align-center mt-4 mb-1">
                   <v-btn
                     text
                     @click="panel = 1"
@@ -397,16 +509,15 @@
                   >
                     Previous
                   </v-btn>
-                  <v-spacer></v-spacer>
                   <v-btn
                     color="success"
-                    depressed
-                    large
+                    dark
                     :loading="isCompletingRegistration"
-                    :disabled="!allCardFieldsComplete"
                     @click="completeRegistration"
+                    class="ml-2"
                   >
-                    Finish Onboarding
+                    <!-- :disabled="!allCardFieldsComplete" -->
+                    Activate and Start Exploring
                   </v-btn>
                 </div>
               </v-expansion-panel-content>
@@ -509,6 +620,98 @@
 
   const SPECIALS_REGEX = /[!@#$%^&*]/;
 
+  const ADMIN_AREA_LABEL_INCLUSIVE = 'State / Province / Region';
+  const POSTAL_LABEL_INCLUSIVE = 'Postal Code';
+  const CITY_LABEL_INCLUSIVE = 'City / Town';
+
+  const C = (code, name, stateLabel, zipLabel) => ({
+    code,
+    name,
+    stateLabel,
+    zipLabel,
+  });
+
+  const COUNTRIES = [
+    C('US', 'United States', 'State', 'Postal Code'),
+    C('CA', 'Canada', 'Province', 'Postal Code'),
+    C('GB', 'United Kingdom', 'County', 'Postcode'),
+    C('IE', 'Ireland', 'County', 'Eircode'),
+    C('AU', 'Australia', 'State', 'Postcode'),
+    C('NZ', 'New Zealand', 'Region', 'Postcode'),
+    C('AT', 'Austria', 'State', 'Postal Code'),
+    C('BE', 'Belgium', 'Province', 'Postal Code'),
+    C('BR', 'Brazil', 'State', 'CEP'),
+    C('CH', 'Switzerland', 'Canton', 'Postal Code'),
+    C('CN', 'China', 'Province', 'Postal Code'),
+    C('CZ', 'Czechia', 'Region', 'Postal Code'),
+    C('DE', 'Germany', 'State', 'Postal Code'),
+    C('DK', 'Denmark', 'Region', 'Postal Code'),
+    C('ES', 'Spain', 'Province', 'Postal Code'),
+    C('FI', 'Finland', 'Region', 'Postal Code'),
+    C('FR', 'France', 'Region', 'Postal Code'),
+    C('HK', 'Hong Kong', 'District', 'Postal Code'),
+    C('IL', 'Israel', 'District', 'Postal Code'),
+    C('IN', 'India', 'State', 'PIN Code'),
+    C('IT', 'Italy', 'Province', 'Postal Code'),
+    C('JP', 'Japan', 'Prefecture', 'Postal Code'),
+    C('KR', 'South Korea', 'Province', 'Postal Code'),
+    C('MX', 'Mexico', 'State', 'Postal Code'),
+    C('NL', 'Netherlands', 'Province', 'Postal Code'),
+    C('NO', 'Norway', 'County', 'Postal Code'),
+    C('PH', 'Philippines', 'Province', 'Postal Code'),
+    C('PL', 'Poland', 'Voivodeship', 'Postal Code'),
+    C('PT', 'Portugal', 'District', 'Postal Code'),
+    C('SE', 'Sweden', 'County', 'Postal Code'),
+    C('SG', 'Singapore', 'Region', 'Postal Code'),
+    C('TR', 'Turkey', 'Province', 'Postal Code'),
+    C('UA', 'Ukraine', 'Oblast', 'Postal Code'),
+    C('ZA', 'South Africa', 'Province', 'Postal Code'),
+    C('AE', 'United Arab Emirates', 'Emirate', 'Postal Code'),
+    C('AR', 'Argentina', 'Province', 'Postal Code'),
+    C('CL', 'Chile', 'Region', 'Postal Code'),
+    C('CO', 'Colombia', 'Department', 'Postal Code'),
+    C('MY', 'Malaysia', 'State', 'Postal Code'),
+    C('TH', 'Thailand', 'Province', 'Postal Code'),
+    C('VN', 'Vietnam', 'Province', 'Postal Code'),
+    C('ID', 'Indonesia', 'Province', 'Postal Code'),
+    C('EG', 'Egypt', 'Governorate', 'Postal Code'),
+    C('SA', 'Saudi Arabia', 'Region', 'Postal Code'),
+  ];
+
+  const COUNTRY_ALIASES = {
+    USA: 'US',
+    'U.S.A.': 'US',
+    'U.S.': 'US',
+    'UNITED STATES OF AMERICA': 'US',
+    UK: 'GB',
+    'U.K.': 'GB',
+    'GREAT BRITAIN': 'GB',
+    ENGLAND: 'GB',
+    SCOTLAND: 'GB',
+    WALES: 'GB',
+    'NORTHERN IRELAND': 'GB',
+    'UNITED ARAB EMIRATES': 'AE',
+    UAE: 'AE',
+    'HONG KONG SAR': 'HK',
+    'SOUTH KOREA': 'KR',
+    'REPUBLIC OF KOREA': 'KR',
+    KOREA: 'KR',
+  };
+
+  function matchCountry(token) {
+    if (!token) return null;
+    const key = token.trim().toUpperCase();
+    const aliased = COUNTRY_ALIASES[key];
+    if (aliased) {
+      return COUNTRIES.find((c) => c.code === aliased) || null;
+    }
+    return (
+      COUNTRIES.find(
+        (c) => c.name.toUpperCase() === key || c.code.toUpperCase() === key
+      ) || null
+    );
+  }
+
   export default {
     name: 'AccountSetup',
     components: {
@@ -552,13 +755,22 @@
 
         business: {
           name: '',
-          address: '',
           website: '',
+          street1: '',
+          street2: '',
+          city: '',
+          state: '',
+          zipcode: '',
+          country: 'US',
         },
         businessErrors: {
           name: false,
-          address: false,
           website: false,
+          street1: false,
+          city: false,
+          state: false,
+          zipcode: false,
+          country: false,
         },
         businessError: '',
         isSavingBusiness: false,
@@ -626,6 +838,21 @@
         const safeEmail = encodeURIComponent(this.form.email);
         return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
       },
+      countryOptions() {
+        return COUNTRIES;
+      },
+      addressLabels(): {
+        city: string;
+        state: string;
+        zip: string;
+      } {
+        const row = matchCountry(this.business.country);
+        return {
+          city: CITY_LABEL_INCLUSIVE,
+          state: ADMIN_AREA_LABEL_INCLUSIVE,
+          zip: row?.zipLabel || POSTAL_LABEL_INCLUSIVE,
+        };
+      },
     },
     beforeDestroy() {
       if (this.placesDebounceTimer) {
@@ -636,6 +863,9 @@
       if (this.cardCvcElement) this.cardCvcElement.unmount();
     },
     methods: {
+      isStepComplete(stepIndex) {
+        return this.panel > stepIndex;
+      },
       signInWithGoogle() {
         this.showFreeEmailBanner = false;
         this.apiError = '';
@@ -648,7 +878,7 @@
             responseType: 'token id_token',
             scope: 'openid profile email',
           },
-          (err, authResult) => {
+          async (err, authResult) => {
             this.isGoogleLoading = false;
             if (err) {
               if (err.error !== 'access_denied') {
@@ -661,6 +891,29 @@
               this.showFreeEmailBanner = true;
               return;
             }
+
+            this.isGoogleLoading = true;
+            try {
+              const { data } = await this.$http.post(
+                '/stores/user/self-register/validate-email-domain',
+                { email }
+              );
+              if (!data.valid) {
+                this.apiError =
+                  data.reason ||
+                  'This email domain is not eligible for registration.';
+                this.isGoogleLoading = false;
+                return;
+              }
+            } catch (e) {
+              this.apiError =
+                e.response?.data?.message ||
+                'Unable to verify your email domain. Please try again.';
+              this.isGoogleLoading = false;
+              return;
+            }
+            this.isGoogleLoading = false;
+
             this.form.firstName = authResult.idTokenPayload.given_name || '';
             this.form.lastName = authResult.idTokenPayload.family_name || '';
             this.form.email = email;
@@ -763,10 +1016,22 @@
             this.form.firstName = status.firstName || this.form.firstName;
             this.form.lastName = status.lastName || this.form.lastName;
 
-            if (status.businessName && status.businessAddress) {
+            if (status.businessName) {
               this.business.name = status.businessName;
-              this.business.address = status.businessAddress;
               this.business.website = status.website || '';
+              if (status.street1) {
+                this.business.street1 = status.street1;
+                this.business.street2 = status.street2 || '';
+                this.business.city = status.city || '';
+                this.business.state = status.state || '';
+                this.business.zipcode = status.zipcode || '';
+                if (status.country) {
+                  const matched = matchCountry(status.country);
+                  if (matched) this.business.country = matched.code;
+                }
+              } else if (status.businessAddress) {
+                this.business.street1 = status.businessAddress;
+              }
               this.panel = this.form.password ? 2 : 0;
             } else {
               this.panel = 1;
@@ -872,12 +1137,12 @@
         }
       },
 
-      onBusinessNameInput(val) {
-        this.businessErrors.name = false;
+      onStreetAddressInput(val) {
+        this.businessErrors.street1 = false;
         if (this.placesDebounceTimer) {
           clearTimeout(this.placesDebounceTimer);
         }
-        if (!val || val.trim().length < 2) {
+        if (!val || val.trim().length < 3) {
           this.placesResults = [];
           this.showPlacesDropdown = false;
           return;
@@ -905,10 +1170,35 @@
       },
 
       selectPlace(place) {
-        this.business.name = place.name;
-        if (place.address) {
-          this.business.address = place.address;
-          this.businessErrors.address = false;
+        if (place.name) {
+          this.business.name = place.name;
+          this.businessErrors.name = false;
+        }
+        if (place.street1) {
+          this.business.street1 = place.street1;
+          this.businessErrors.street1 = false;
+        } else if (place.address) {
+          this.business.street1 = place.address;
+          this.businessErrors.street1 = false;
+        }
+        if (place.city) {
+          this.business.city = place.city;
+          this.businessErrors.city = false;
+        }
+        if (place.state) {
+          this.business.state = place.state;
+          this.businessErrors.state = false;
+        }
+        if (place.zipcode) {
+          this.business.zipcode = place.zipcode;
+          this.businessErrors.zipcode = false;
+        }
+        if (place.country) {
+          const matched = matchCountry(place.country);
+          if (matched) {
+            this.business.country = matched.code;
+            this.businessErrors.country = false;
+          }
         }
         if (place.website) {
           this.business.website = place.website;
@@ -1038,15 +1328,39 @@
 
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
-        this.businessErrors = { name: false, address: false, website: false };
+        this.businessErrors = {
+          name: false,
+          website: false,
+          street1: false,
+          city: false,
+          state: false,
+          zipcode: false,
+          country: false,
+        };
 
         let isValid = true;
         if (!this.business.name.trim()) {
           this.businessErrors.name = true;
           isValid = false;
         }
-        if (!this.business.address.trim()) {
-          this.businessErrors.address = true;
+        if (!this.business.street1.trim()) {
+          this.businessErrors.street1 = true;
+          isValid = false;
+        }
+        if (!this.business.city.trim()) {
+          this.businessErrors.city = true;
+          isValid = false;
+        }
+        if (!this.business.state.trim()) {
+          this.businessErrors.state = true;
+          isValid = false;
+        }
+        if (!this.business.zipcode.trim()) {
+          this.businessErrors.zipcode = true;
+          isValid = false;
+        }
+        if (!this.business.country) {
+          this.businessErrors.country = true;
           isValid = false;
         }
         if (!isValid) return;
@@ -1072,7 +1386,12 @@
             {
               token: this.verificationToken,
               businessName: this.business.name.trim(),
-              businessAddress: this.business.address.trim(),
+              street1: this.business.street1.trim(),
+              street2: this.business.street2.trim() || '',
+              city: this.business.city.trim(),
+              state: this.business.state.trim(),
+              zipcode: this.business.zipcode.trim(),
+              country: this.business.country,
               website: this.business.website.trim() || '',
             }
           );
@@ -1096,11 +1415,48 @@
   }
 
   .onboarding-image {
-    background-size: cover;
-    background-position: center center;
-    height: 100vh;
     position: sticky;
     top: 0;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #1a1a1a;
+  }
+
+  .onboarding-image-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  /* Flush inner corners where two collapsed panels meet (single outer outline) */
+  .account-setup-expansion::v-deep {
+    .v-expansion-panel:not(.v-expansion-panel--active):has(
+        + .v-expansion-panel:not(.v-expansion-panel--active)
+      ) {
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+
+    .v-expansion-panel:not(.v-expansion-panel--active)
+      + .v-expansion-panel:not(.v-expansion-panel--active) {
+      border-top-left-radius: 0 !important;
+      border-top-right-radius: 0 !important;
+    }
+
+    .v-expansion-panel-header:not(.v-expansion-panel-header--active):has(
+        .step-number--complete
+      ):hover {
+      background: #fff !important;
+      background-color: #fff !important;
+
+      &::before {
+        opacity: 0 !important;
+      }
+    }
   }
 
   .v-expansion-panel::v-deep {
@@ -1122,6 +1478,16 @@
         font-size: 16px;
         font-weight: 500;
         margin-right: 12px;
+
+        &--complete {
+          background-color: rgba(69, 138, 119, 0.35);
+
+          .step-number__check.v-icon {
+            color: #fff !important;
+            caret-color: #fff !important;
+            transform: none !important;
+          }
+        }
       }
       &.v-expansion-panel-header--active {
         background-color: white;
@@ -1129,8 +1495,8 @@
 
         .v-card__title {
           color: #000 !important;
-          .step-number {
-            background-color: #1976d2;
+          .step-number:not(.step-number--complete) {
+            background-color: #465d6a;
             color: white;
           }
         }
@@ -1172,9 +1538,9 @@
   }
 
   .stripe-label {
-    font-size: 14px;
-    color: rgba(0, 0, 0, 0.87);
-    margin-bottom: 8px;
+    font-size: 0.842rem;
+    color: rgba(0, 0, 0, 0.75) !important;
+    margin-bottom: -1px;
     display: block;
     font-weight: 500;
   }
@@ -1226,11 +1592,10 @@
   .stripe-field-input::v-deep {
     border: 1px solid rgba(0, 0, 0, 0.16);
     border-radius: $border-radius-root;
-    padding: 18px 12px;
-    height: 47px !important;
+    padding: 10px 12px;
+    height: 42px !important;
     background: white;
     transition: border-color 0.3s ease;
-    min-height: 56px;
     width: 100%;
     position: relative;
     outline: solid 3px transparent;
@@ -1258,5 +1623,8 @@
     &.stripe-field-error {
       border-color: #f44336;
     }
+  }
+  .background-color-grey::v-deep {
+    background-color: #fafafa;
   }
 </style>
