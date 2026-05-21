@@ -24,20 +24,21 @@
               <!--  -->
               <v-icon
                 color="warning darken-2"
-                class="mr-2"
-                style="margin-top: 6px"
+                class="mr-3"
+                style="margin-top: 3px"
+                size="19"
               >
-                mdi-exit-to-app
+                mdi-laptop-account
               </v-icon>
               <div>
                 <div class="font-weight-bold warning--text text--darken-2">
-                  You've been signed out
+                  You're signed in on another device
                 </div>
                 <div class="warning--text text--darken-2">
-                  Your account is currently signed in on another device. User
-                  accounts are limited to one active session at a time.
+                  For security, your account can only be signed in on one device
+                  at a time.
                   <!-- prettier-ignore -->
-                  <span>
+                  <!-- <span>
                     <a
                       href="https://www.mtmpro.com/legal/terms-of-service#4"
                       class="underline"
@@ -50,7 +51,7 @@
                     >
                       mdi-open-in-new
                     </v-icon>
-                  </span>
+                  </span> -->
                 </div>
               </div>
             </v-card-text>
