@@ -2,6 +2,17 @@
 import { mapGetters, mapActions } from 'vuex';
 import { normalizeLinkedRow } from '@/utils/cm-helpers';
 
+let _applyQueue = Promise.resolve();
+
+export function getApplyQueue() {
+  return {
+    enqueue(fn) {
+      _applyQueue = _applyQueue.then(fn, fn);
+      return _applyQueue;
+    },
+  };
+}
+
 export default {
   // Components should set: cmValueKey: '<data key for the current value>'
   // e.g. Numeric.vue -> 'numeric', NumericAllowance.vue -> 'curValue'
@@ -321,68 +332,71 @@ export default {
       }
     },
 
-    async applyToEmpty(bAutoLink = false) {
+    applyToEmpty(bAutoLink = false) {
       if (this.applying) return;
 
       this.applying = true;
-      this.setIsApplying(true);
-      try {
-        const pair = this._getLinkedPair();
-        if (!pair) return;
 
-        this.linkedItem = pair.linked;
+      const doApply = async () => {
+        try {
+          const pair = this._getLinkedPair();
+          if (!pair) return;
 
-        const payload = {
-          linkedId: pair.linked.id,
-          linkedFieldId: pair.linkedField.id,
-          garmentId: this.garmentId,
-          storeId: this.storeId,
-          value: this[this._cmValueKey],
-          customerId: this.ongoingCustomer?.id,
-          bAutoLink,
-        };
+          this.linkedItem = pair.linked;
 
-        const { data } = await this.$http.post(
-          '/linked-measurement/apply-to-empty-v2',
-          { payload }
-        );
+          const payload = {
+            linkedId: pair.linked.id,
+            linkedFieldId: pair.linkedField.id,
+            garmentId: this.garmentId,
+            storeId: this.storeId,
+            value: this[this._cmValueKey],
+            customerId: this.ongoingCustomer?.id,
+            bAutoLink,
+          };
 
-        // legacy destroyed case
-        if (this._isDestroyed) {
-          this.$listeners?.['linked-applied']?.({
-            list: data,
-            item: this.item,
+          const { data } = await this.$http.post(
+            '/linked-measurement/apply-to-empty-v2',
+            { payload }
+          );
+
+          if (this._isDestroyed) {
+            this.$listeners?.['linked-applied']?.({
+              list: data,
+              item: this.item,
+            });
+          } else {
+            this.$emit?.('linked-applied', { list: data, item: this.item });
+          }
+
+          if ((this.fields || []).some((i) => !i?.value)) {
+            this.$root?.openSnackbar?.({
+              message: 'Connected measurement applied',
+              color: 'success',
+            });
+          }
+
+          this.applied = true;
+          if (!this._isDestroyed) {
+            this.lastSig = null;
+            this.checkLinkedFields();
+          }
+          this.$root?.$emit?.('cm-applied', {
+            customerId: this.ongoingCustomer?.id,
           });
-        } else {
-          this.$emit?.('linked-applied', { list: data, item: this.item });
-        }
-
-        if ((this.fields || []).some((i) => !i?.value)) {
+          this.$refs.overwriteModal?.cancel?.();
+        } catch (error) {
+          console.error(error);
           this.$root?.openSnackbar?.({
-            message: 'Connected measurement applied',
-            color: 'success',
+            message: `${error?.response?.statusText || error?.message}`,
+            color: 'error',
           });
+        } finally {
+          this.applying = false;
         }
+      };
 
-        this.applied = true;
-        if (!this._isDestroyed) {
-          this.lastSig = null;
-          this.checkLinkedFields();
-        }
-        this.$root?.$emit?.('cm-applied', {
-          customerId: this.ongoingCustomer?.id,
-        });
-        this.$refs.overwriteModal?.cancel?.();
-      } catch (error) {
-        console.error(error);
-        this.$root?.openSnackbar?.({
-          message: `${error?.response?.statusText || error?.message}`,
-          color: 'error',
-        });
-      } finally {
-        this.applying = false;
-        this.setIsApplying(false);
-      }
+      _applyQueue = _applyQueue.then(doApply, doApply);
+      return _applyQueue;
     },
 
     // ----------- compatibility aliases (for legacy templates) -----------

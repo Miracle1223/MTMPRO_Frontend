@@ -9,7 +9,6 @@
         spellcheck="false"
         v-model="singleLine"
         :suffix="unit ? 'meters' : 'yards'"
-        :readonly="isApplying"
         solo
         flat
         hide-details

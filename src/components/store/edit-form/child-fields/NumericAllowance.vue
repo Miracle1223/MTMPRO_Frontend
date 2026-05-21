@@ -25,7 +25,7 @@
               @focus="curInput = $refs.textField1"
               @blur="checkLinkedMeasurement($event)"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos || isApplying"
+              :readonly="isIos"
               @keydown.backspace.prevent="handleBackspaceKeyboard(1)"
             />
           </v-col>
@@ -49,7 +49,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly || isIos || isApplying"
+              :readonly="isReadonly || isIos"
               :class="
                 isIos && curInput === $refs.textField2
                   ? 'v-input--is-focused'
