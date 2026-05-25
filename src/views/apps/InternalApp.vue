@@ -1035,6 +1035,11 @@
           path: '/deploy',
           icon: 'mdi-pen',
         },
+        {
+          title: 'Domains',
+          path: '/business-domains',
+          icon: 'mdi-web',
+        },
       ],
       storeLinks: [
         {
