@@ -967,7 +967,6 @@
       ChangelogDrawer,
     },
     data: () => ({
-      currentSubscription: null,
       subscriptionLoading: true,
       countsLoaded: false,
       showCongrats: false,
@@ -1035,6 +1034,11 @@
           title: 'Deployments',
           path: '/deploy',
           icon: 'mdi-pen',
+        },
+        {
+          title: 'Domains',
+          path: '/business-domains',
+          icon: 'mdi-web',
         },
       ],
       storeLinks: [
@@ -1565,7 +1569,7 @@
       },
       async fetchCurrentSubscription() {
         if (!this.storeId) {
-          this.currentSubscription = null;
+          this.$store.commit('setCurrentSubscription', null);
           return;
         }
         this.subscriptionLoading = true;
@@ -1574,11 +1578,11 @@
             `/stripe/subscriptions/${this.storeId}`
           );
           if (resp.data && resp.data.success === false) {
-            this.currentSubscription = null;
+            this.$store.commit('setCurrentSubscription', null);
             return;
           }
           if (resp.data && resp.data.data) {
-            this.currentSubscription = resp.data.data;
+            this.$store.commit('setCurrentSubscription', resp.data.data);
           }
         } catch (error) {
           console.error('Error fetching subscription:', error);
@@ -1610,6 +1614,7 @@
         hideGlobalUi: 'isGlobal',
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
+        currentSubscription: 'currentSubscription',
       }),
       changelogUnreadCount() {
         return this.$store.getters['changelog/unreadCount'];
