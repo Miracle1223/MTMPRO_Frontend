@@ -69,6 +69,13 @@
     color: var(--mtm-fg-4);
     margin-bottom: 6px;
   }
+  /* Custom-component icons (e.g. $fabricIcon) render as inline SVG with no
+     fill attribute, which would default to black. Inherit the v-icon's
+     color so they match the MDI icons in the same surface. */
+  .dash-root .es__ico svg,
+  .dash-root .es__ico svg path {
+    fill: currentColor;
+  }
   .dash-root .es__title {
     font-family: var(--mtm-font-display);
     font-size: 0.95rem;

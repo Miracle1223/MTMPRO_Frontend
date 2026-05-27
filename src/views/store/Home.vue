@@ -1297,7 +1297,7 @@
               </div>
               <card-empty
                 v-else
-                icon="mdi-spool-of-thread"
+                icon="$fabricIcon"
                 title="No fabric usage yet"
                 body="Once fabric POs are submitted and garments enter production, your most-used fabric suppliers will rank here."
               />
