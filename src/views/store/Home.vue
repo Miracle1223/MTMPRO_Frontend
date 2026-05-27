@@ -92,11 +92,17 @@
             <div class="ro-card__top">
               <span class="ro-card__alias">
                 {{ o.alias }}
-                <span v-if="o.rush" class="rush" title="Rush">
-                  <v-icon size="11" color="#ca8a0a">mdi-timer-alert</v-icon>
+                <span
+                  v-if="o.rushCount > 0"
+                  class="rush"
+                  :title="`${o.rushCount} rush garment${
+                    o.rushCount === 1 ? '' : 's'
+                  }`"
+                >
+                  <v-icon size="12" color="error">mdi-timer-outline</v-icon>
                 </span>
               </span>
-              <span :class="`inv-pill inv-pill--${o.invoice}`">
+              <span :class="`inv-pill inv-pill--${invoiceClass(o.invoice)}`">
                 <span class="dot"></span>
                 {{ invoiceLabel(o.invoice) }}
               </span>
@@ -121,7 +127,7 @@
               <div class="ro-card__amount-row">
                 <span class="ro-card__amount">{{ fmtMoney(o.amount) }}</span>
                 <span
-                  v-if="o.balance > 0 && o.invoice !== 'paid'"
+                  v-if="o.balance > 0 && o.invoice === 'balance-due'"
                   class="ro-card__balance"
                 >
                   {{ fmtMoney(o.balance) }} due
@@ -187,40 +193,31 @@
                   <span class="feed__flags">
                     <v-tooltip v-if="f.isRush" bottom>
                       <template #activator="{ on }">
-                        <v-icon
-                          v-on="on"
-                          size="14"
-                          color="error"
-                          class="feed__flag"
-                        >
-                          mdi-timer-outline
-                        </v-icon>
+                        <span v-on="on" class="feed__flag feed__flag--rush">
+                          <v-icon size="13" color="error">
+                            mdi-timer-outline
+                          </v-icon>
+                        </span>
                       </template>
                       <span>Rush Order</span>
                     </v-tooltip>
                     <v-tooltip v-if="f.isRemake" bottom>
                       <template #activator="{ on }">
-                        <v-icon
-                          v-on="on"
-                          size="15"
-                          color="warning"
-                          class="feed__flag"
-                        >
-                          mdi-reload-alert
-                        </v-icon>
+                        <span v-on="on" class="feed__flag feed__flag--remake">
+                          <v-icon size="14" color="warning">
+                            mdi-reload-alert
+                          </v-icon>
+                        </span>
                       </template>
                       <span>Remake</span>
                     </v-tooltip>
                     <v-tooltip v-if="f.shipToCustomer" bottom>
                       <template #activator="{ on }">
-                        <v-icon
-                          v-on="on"
-                          size="14"
-                          color="#3772b5"
-                          class="feed__flag"
-                        >
-                          mdi-package-variant-closed
-                        </v-icon>
+                        <span v-on="on" class="feed__flag feed__flag--ship">
+                          <v-icon size="13" color="#3772b5">
+                            mdi-package-variant-closed
+                          </v-icon>
+                        </span>
                       </template>
                       <span>Ship to Customer</span>
                     </v-tooltip>
@@ -243,40 +240,31 @@
                 <span class="feed__flags">
                   <v-tooltip v-if="f.isRush" bottom>
                     <template #activator="{ on }">
-                      <v-icon
-                        v-on="on"
-                        size="14"
-                        color="error"
-                        class="feed__flag"
-                      >
-                        mdi-timer-outline
-                      </v-icon>
+                      <span v-on="on" class="feed__flag feed__flag--rush">
+                        <v-icon size="13" color="error">
+                          mdi-timer-outline
+                        </v-icon>
+                      </span>
                     </template>
                     <span>Rush Order</span>
                   </v-tooltip>
                   <v-tooltip v-if="f.isRemake" bottom>
                     <template #activator="{ on }">
-                      <v-icon
-                        v-on="on"
-                        size="15"
-                        color="warning"
-                        class="feed__flag"
-                      >
-                        mdi-reload-alert
-                      </v-icon>
+                      <span v-on="on" class="feed__flag feed__flag--remake">
+                        <v-icon size="14" color="warning">
+                          mdi-reload-alert
+                        </v-icon>
+                      </span>
                     </template>
                     <span>Remake</span>
                   </v-tooltip>
                   <v-tooltip v-if="f.shipToCustomer" bottom>
                     <template #activator="{ on }">
-                      <v-icon
-                        v-on="on"
-                        size="14"
-                        color="#3772b5"
-                        class="feed__flag"
-                      >
-                        mdi-package-variant-closed
-                      </v-icon>
+                      <span v-on="on" class="feed__flag feed__flag--ship">
+                        <v-icon size="13" color="#3772b5">
+                          mdi-package-variant-closed
+                        </v-icon>
+                      </span>
                     </template>
                     <span>Ship to Customer</span>
                   </v-tooltip>
@@ -2437,9 +2425,13 @@
           paid: 'Paid',
           open: 'Open',
           'balance-due': 'Balance Due',
-          draft: 'Draft',
         };
-        return MAP[inv] || inv || 'Open';
+        return MAP[inv] || 'Open';
+      },
+      // Normalise any legacy / unknown status (e.g. 'draft') to 'open' so the
+      // pill always lands on a real CSS class and renders the background.
+      invoiceClass(inv) {
+        return inv === 'paid' || inv === 'balance-due' ? inv : 'open';
       },
 
       rankCls(i) {
@@ -2656,10 +2648,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: rgba(202, 138, 10, 0.15);
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    /* Match the rush chip used in StatusIcons.vue — light-pink ground,
+       red mdi-timer-outline icon. */
+    background: #fdf2f2;
   }
   .inv-pill {
     display: inline-flex;
@@ -2690,10 +2684,6 @@
   .inv-pill--balance-due {
     color: #6e5418;
     background: rgba(140, 110, 50, 0.14);
-  }
-  .inv-pill--draft {
-    color: #7a2810;
-    background: rgba(164, 52, 21, 0.1);
   }
   .ro-card__cust {
     font-size: 0.92rem;
@@ -3184,13 +3174,31 @@
   .feed__ctx-sep {
     color: var(--mtm-fg-6);
   }
-  /* rush / remake / ship-to-customer flag icons */
+  /* rush / remake / ship-to-customer flag chips — match StatusIcons.vue
+     so the same visual vocabulary follows the user across the app. */
   .feed__flags {
     display: inline-flex;
     align-items: center;
     gap: 3px;
     margin-left: 6px;
-    vertical-align: -2px;
+    vertical-align: -4px;
+  }
+  .feed__flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+  }
+  .feed__flag--rush {
+    background: #fdf2f2;
+  }
+  .feed__flag--remake {
+    background: #fef6eb;
+  }
+  .feed__flag--ship {
+    background: #f2f6ff;
   }
 
   /* ---------- Due This Week ---------- */
@@ -3875,19 +3883,22 @@
   .dash-root .cust-avatar__img {
     filter: saturate(0.5);
   }
+  /* Match the canonical customer-tag pill used elsewhere in the app
+     (see CustomerPreviewCard.vue → .tag-badge): deep-purple ground,
+     white text, 5px rounding. Scaled to fit the dense Top Customers row. */
   .tag-chip {
-    font-size: 0.65rem;
-    padding: 1px 6px;
-    border-radius: 3px;
-    background: #f7f2e8;
-    color: #7a6730;
-    font-weight: 600;
-    letter-spacing: var(--mtm-ls-caps);
-    text-transform: uppercase;
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    padding: 2px 7px 3px;
+    border-radius: 5px;
+    background: #504156;
+    color: #fff;
+    letter-spacing: 0.01rem;
   }
   .tag-chip--vip {
-    background: #f0e8d7;
-    color: #6a5210;
+    background: #504156;
+    color: #fff;
   }
 
   /* ---------- Top Garments table ---------- */

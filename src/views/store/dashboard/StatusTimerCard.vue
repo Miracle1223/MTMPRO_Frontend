@@ -412,13 +412,24 @@
     top: 6px;
     bottom: 6px;
     border-radius: 2px;
-    opacity: 0.85;
   }
+  /* Each variance bar fades from softer near the centre axis to fully
+     saturated at the tip — emphasises magnitude without adding noise. */
   .dash-root .div-row__fill--under {
-    background: var(--timer-under);
+    /* under bar extends LEFT from centre: tip is on the left. */
+    background: linear-gradient(
+      to right,
+      var(--timer-under) 0%,
+      rgba(63, 122, 90, 0.35) 100%
+    );
   }
   .dash-root .div-row__fill--over {
-    background: var(--timer-over);
+    /* over bar extends RIGHT from centre: tip is on the right. */
+    background: linear-gradient(
+      to right,
+      rgba(181, 74, 54, 0.35) 0%,
+      var(--timer-over) 100%
+    );
   }
   .dash-root .div-row__cap {
     position: absolute;
