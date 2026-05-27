@@ -93,6 +93,32 @@
                 </div>
               </div>
             </div>
+
+            <div>
+              <v-btn
+                block
+                depressed
+                large
+                :loading="googleLoading"
+                :disabled="loading"
+                @click="signInWithGoogle"
+              >
+                <img
+                  src="@/assets/imgs/google-icon.png"
+                  width="18"
+                  class="google-logo"
+                  alt="Google Logo"
+                />
+                Sign in with Google
+              </v-btn>
+            </div>
+
+            <div class="d-flex align-center mt-4 mb-2">
+              <v-divider></v-divider>
+              <div class="mx-2 grey--text">or</div>
+              <v-divider></v-divider>
+            </div>
+
             <!-- data fields -->
             <div>
               <v-form autoComplete="nope" ref="form">
@@ -184,6 +210,7 @@
         showPassword: false,
         valid_password: false,
         loading: false,
+        googleLoading: false,
         autofilled: false,
         emailChanged: false,
         passwordChanged: false,
@@ -257,6 +284,15 @@
         this.snackbarMessage = null;
         this.snackbarColor = null;
         this.timeout = 4000;
+      },
+      signInWithGoogle() {
+        this.googleLoading = true;
+        this.$auth.auth0Client.authorize({
+          connection: 'google-oauth2',
+          responseType: 'token id_token',
+          scope:
+            'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
+        });
       },
       async handleSignIn() {
         // 1. Validates ALL rules (required AND email format)
@@ -339,5 +375,10 @@
     height: 100%;
     object-fit: cover;
     object-position: center center;
+  }
+
+  .google-logo {
+    margin-right: 8px;
+    image-rendering: -webkit-optimize-contrast;
   }
 </style>
