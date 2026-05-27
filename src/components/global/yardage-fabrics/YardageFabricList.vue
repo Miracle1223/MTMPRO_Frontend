@@ -7,6 +7,52 @@
     </v-card-title>
     <v-card-text>
       <v-row class="mt-3">
+        <!-- Order Activity heatmap -->
+        <v-col class="col-sm-12 col-md-6">
+          <v-card outlined>
+            <v-card-title>
+              Order Activity
+              <v-tooltip top max-width="220">
+                <template v-slot:activator="{ on }">
+                  <v-icon
+                    size="15"
+                    color="grey"
+                    class="ml-2"
+                    style="margin-top: 3px"
+                    v-on="on"
+                  >
+                    mdi-information-outline
+                  </v-icon>
+                </template>
+                <span>
+                  Orders created by weekday and hour across all stores (last 4
+                  weeks)
+                </span>
+              </v-tooltip>
+              <v-spacer></v-spacer>
+              <span class="text-caption grey--text">
+                orders · last 4 weeks · all stores
+              </span>
+            </v-card-title>
+            <activity-heatmap
+              v-if="activityHeatmap && activityHeatmap.length"
+              :activity="activityHeatmap"
+            ></activity-heatmap>
+            <div
+              v-else
+              class="d-flex align-center justify-center"
+              style="min-height: 160px"
+            >
+              <v-progress-circular
+                v-if="activityLoading"
+                indeterminate
+                color="primary"
+                size="24"
+              ></v-progress-circular>
+              <span v-else class="grey--text">No recent order activity</span>
+            </div>
+          </v-card>
+        </v-col>
         <!-- CMT fabric chart -->
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
@@ -254,9 +300,15 @@
 
 <script lang="ts">
   import { globalErrorShow } from '@/utils/utils';
+  import ActivityHeatmap from '@/views/store/dashboard/ActivityHeatmap.vue';
   export default {
+    components: {
+      ActivityHeatmap,
+    },
     data() {
       return {
+        activityHeatmap: [],
+        activityLoading: true,
         headers: [
           { text: 'Name', value: 'name' },
           { text: '', value: 'action', align: 'right' },
@@ -501,11 +553,23 @@
       };
     },
     mounted() {
+      this.getActivityHeatmap();
       this.getCMTFabricInfoForChart();
       this.getMfrOrderedFabricInfoForChart();
       this.getSubmittedGarmentInfoForChart();
     },
     methods: {
+      async getActivityHeatmap() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/dashboard/admin/activity-heatmap');
+          vm.activityHeatmap = resp.data?.activityHeatmap || [];
+        } catch (error) {
+          globalErrorShow(vm, error);
+        } finally {
+          vm.activityLoading = false;
+        }
+      },
       handleChangeCondition1() {
         if (this.condition1 !== 'custom') {
           this.getCMTFabricInfoForChart();
