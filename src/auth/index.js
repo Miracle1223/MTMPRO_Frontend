@@ -307,7 +307,16 @@ export const useAuth0 = ({
 
       // If this window was opened as a popup (e.g. Google SSO during registration),
       // hand the result back to the opener and stop — don't run the normal auth flow.
-      if (window.opener && window.opener !== window) {
+      // window.opener alone is not enough: it's set on any tab opened via target="_blank"
+      // or middle/ctrl-click, which would otherwise leave those tabs blank and close them
+      // on refresh. Require the URL hash to carry actual auth-callback params so this
+      // branch only catches a real Auth0 popup callback.
+      const isAuthCallbackHash =
+        window.location.hash.includes('access_token=') ||
+        window.location.hash.includes('id_token=') ||
+        window.location.hash.includes('code=') ||
+        window.location.hash.includes('error=');
+      if (window.opener && window.opener !== window && isAuthCallbackHash) {
         this.auth0Client.popup.callback();
         return;
       }

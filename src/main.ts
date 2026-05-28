@@ -55,13 +55,15 @@ Vue.use(Auth0Plugin, {
         if (targetUrl === '/') {
           return router.push({ name: 'manage-stores' });
         }
-      } else if (
-        $auth.isStoreOwner ||
-        $auth.isStoreAdmin ||
-        $auth.isStoreUser
-      ) {
+      } else if ($auth.isStoreOwner || $auth.isStoreAdmin) {
         if (targetUrl === '/') {
           return router.push({ name: 'home-store' });
+        }
+      } else if ($auth.isStoreUser) {
+        // Store associates don't have access to the beta dashboard; land on
+        // /customers (the dashboard route is guarded for admins/owners only).
+        if (targetUrl === '/') {
+          return router.push({ name: 'Customers' });
         }
       } else if ($auth.isManufAdmin || $auth.isManufRep) {
         if (targetUrl === '/') {

@@ -129,4 +129,15 @@ export const globalRoutes = [
       resetPortalIdGuard,
     ]),
   },
+  {
+    path: '/business-domains',
+    name: 'business-domains',
+    component: () => import('@/views/global/BusinessDomains.vue'),
+    beforeEnter: multiguard([
+      authGuard,
+      globalAdminGuard,
+      resetStoreIdGuard,
+      resetPortalIdGuard,
+    ]),
+  },
 ];
