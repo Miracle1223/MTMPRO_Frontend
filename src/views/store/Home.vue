@@ -178,6 +178,9 @@
                 <span class="feed__group-sep">·</span>
                 <span class="feed__group-cust">
                   {{ g.customer || 'Unknown' }}
+                  <span v-if="g.continued" class="feed__group-continued">
+                    (continued)
+                  </span>
                 </span>
                 <span class="feed__group-count">
                   {{ g.items.length }}
@@ -1607,22 +1610,55 @@
         return groups;
       },
 
-      // Pack whole groups into pages targeting ~feedPerPage events per page
-      // (groups are never split across pages).
+      // Pack groups into pages of ~feedPerPage events. Short groups stay whole
+      // (bumped to the next page if they don't fit). A group longer than a full
+      // page is split across pages — each continuation chunk is flagged so the
+      // header can show "(continued)".
       groupedPages() {
+        const per = this.feedPerPage;
         const pages = [];
         let cur = [],
           count = 0;
-        for (const g of this.groupedFeed) {
-          if (cur.length && count + g.items.length > this.feedPerPage) {
+        const flush = () => {
+          if (cur.length) {
             pages.push(cur);
             cur = [];
             count = 0;
           }
-          cur.push(g);
-          count += g.items.length;
+        };
+        for (const g of this.groupedFeed) {
+          const isLong = g.items.length > per;
+          // Start a fresh page if this group can't sit where the cursor is:
+          // long groups always begin at the top of a page; short groups move
+          // down only when they'd overflow the current page.
+          if (cur.length && (isLong || count + g.items.length > per)) {
+            flush();
+          }
+          if (!isLong) {
+            cur.push({
+              key: g.key,
+              order: g.order,
+              customer: g.customer,
+              items: g.items,
+              continued: false,
+            });
+            count += g.items.length;
+          } else {
+            for (let idx = 0; idx < g.items.length; idx += per) {
+              const chunk = g.items.slice(idx, idx + per);
+              cur.push({
+                key: idx === 0 ? g.key : `${g.key}#${idx}`,
+                order: g.order,
+                customer: g.customer,
+                items: chunk,
+                continued: idx > 0,
+              });
+              count += chunk.length;
+              if (count >= per) flush();
+            }
+          }
         }
-        if (cur.length) pages.push(cur);
+        flush();
         return pages;
       },
       feedPageCount() {
@@ -3144,6 +3180,12 @@
   .feed__group-cust {
     font-weight: 500;
     color: var(--mtm-fg-2);
+  }
+  .feed__group-continued {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--mtm-fg-5);
+    margin-left: 2px;
   }
   .feed__group-count {
     margin-left: auto;
