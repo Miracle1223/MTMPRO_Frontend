@@ -1015,11 +1015,7 @@
                     >
                       {{ c.name }}
                     </span>
-                    <span
-                      v-for="t in c.tags"
-                      :key="t"
-                      :class="`tag-chip ${t === 'VIP' ? 'tag-chip--vip' : ''}`"
-                    >
+                    <span v-for="t in c.tags" :key="t" class="tag-chip">
                       {{ t }}
                     </span>
                   </div>
@@ -3840,7 +3836,12 @@
     color: var(--mtm-fg-1);
     display: flex;
     align-items: center;
-    gap: 8px;
+    /* 6px between chips; the first chip gets an extra 8px of breathing room
+       from the customer name via its left margin below. */
+    gap: 6px;
+  }
+  .tc-row__name .tag-chip:first-of-type {
+    margin-left: 8px;
   }
   .tc-row__meta {
     font-size: 0.74rem;
@@ -3884,21 +3885,21 @@
     filter: saturate(0.5);
   }
   /* Match the canonical customer-tag pill used elsewhere in the app
-     (see CustomerPreviewCard.vue → .tag-badge): deep-purple ground,
-     white text, 5px rounding. Scaled to fit the dense Top Customers row. */
+     match the group chips on the customer profile (CustomerDetail.vue
+     .tags-input-badge): light-lavender pill, dark blue-purple text, no
+     close icon. */
   .tag-chip {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 400;
-    padding: 2px 7px 3px;
-    border-radius: 5px;
-    background: #504156;
-    color: #fff;
-    letter-spacing: 0.01rem;
-  }
-  .tag-chip--vip {
-    background: #504156;
-    color: #fff;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 16px;
+    background: #f2f2f9;
+    color: #2d4274;
+    &:first-of-type {
+      margin-left: 8px;
+    }
   }
 
   /* ---------- Top Garments table ---------- */
