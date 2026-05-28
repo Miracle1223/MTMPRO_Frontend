@@ -1969,10 +1969,31 @@
 
     &--changelog {
       background-color: var(--v-upgrade-base);
+      animation: changelog-hop 3.2s ease-in-out infinite;
     }
 
     &--alert {
       background-color: var(--v-error-base);
+    }
+  }
+
+  @keyframes changelog-hop {
+    0%,
+    12%,
+    100% {
+      transform: translateY(0);
+    }
+    4% {
+      transform: translateY(-4px);
+    }
+    8% {
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-badge--changelog {
+      animation: none;
     }
   }
   .notification-banner {

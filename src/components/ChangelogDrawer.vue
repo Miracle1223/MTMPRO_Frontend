@@ -63,13 +63,11 @@
           class="mb-6 changelog-card"
           outlined
         >
-          <div class="grey lighten-5">
-            <div class="px-4 pt-2 caption grey--text">
+          <div class="secondary post-meta">
+            <div class="px-4 pt-2 caption">
               {{ relativeFromNow(post.date) }}
             </div>
-            <v-card-subtitle
-              class="px-4 py-0 mt-n1 pb-1 caps grey--text text--darken-1 post-date"
-            >
+            <v-card-subtitle class="px-4 py-0 mt-n1 pb-1 caps post-date">
               {{ formatDate(post.date) }}
             </v-card-subtitle>
           </div>
@@ -203,12 +201,12 @@
         const now = moment();
         const then = moment(date);
         const days = now.diff(then, 'days');
-        if (days < 1) return 'today';
-        if (days === 1) return 'yesterday';
+        if (days < 1) return 'Today';
+        if (days === 1) return 'Yesterday';
         if (days < 90) return `${days} days ago`;
-        if (now.diff(then, 'years') >= 1) return 'over a year ago';
+        if (now.diff(then, 'years') >= 1) return 'Over a year ago';
         const months = now.diff(then, 'months');
-        return `about ${months} month${months === 1 ? '' : 's'} ago`;
+        return `About ${months} month${months === 1 ? '' : 's'} ago`;
       },
       renderedContent(post) {
         return (post && post.content && post.content.rendered) || '';
@@ -263,6 +261,14 @@
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     font-weight: 600;
+  }
+  .post-meta::v-deep {
+    .caption {
+      color: rgba(255, 255, 255, 0.7) !important;
+    }
+    .post-date {
+      color: rgba(255, 255, 255, 0.92) !important;
+    }
   }
   .changelog-body::v-deep {
     p {

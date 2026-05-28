@@ -1,17 +1,14 @@
 <template>
   <div class="dash-root">
-    <!-- Loading -->
-    <div v-if="loading" class="dash-loading">
-      <v-progress-circular indeterminate color="primary" size="48" />
-    </div>
-
     <!-- Error -->
-    <div v-else-if="loadError" class="dash-error">
+    <div v-if="loadError" class="dash-error">
       <v-alert type="error" outlined class="ma-4">{{ loadError }}</v-alert>
     </div>
 
-    <!-- Dashboard -->
-    <v-container v-else class="page page--dash">
+    <!-- Dashboard. While loading we render nothing here: the app's global
+         logo loader (InternalApp's v-overlay, driven by setLoading) covers
+         the screen until the data arrives. -->
+    <v-container v-else-if="!loading" class="page page--dash">
       <!-- ================================================================
            BETA NOTICE
       ================================================================ -->
@@ -178,6 +175,9 @@
                 <span class="feed__group-sep">·</span>
                 <span class="feed__group-cust">
                   {{ g.customer || 'Unknown' }}
+                  <span v-if="g.continued" class="feed__group-continued">
+                    (continued)
+                  </span>
                 </span>
                 <span class="feed__group-count">
                   {{ g.items.length }}
@@ -1015,11 +1015,7 @@
                     >
                       {{ c.name }}
                     </span>
-                    <span
-                      v-for="t in c.tags"
-                      :key="t"
-                      :class="`tag-chip ${t === 'VIP' ? 'tag-chip--vip' : ''}`"
-                    >
+                    <span v-for="t in c.tags" :key="t" class="tag-chip">
                       {{ t }}
                     </span>
                   </div>
@@ -1424,7 +1420,7 @@
 </template>
 
 <script>
-  import { mapGetters } from 'vuex';
+  import { mapGetters, mapActions } from 'vuex';
   import SparklineSvg from './dashboard/SparklineSvg.vue';
   import VolumeByRepChart from './dashboard/VolumeByRepChart.vue';
   import VolumeByMfrChart from './dashboard/VolumeByMfrChart.vue';
@@ -1611,22 +1607,55 @@
         return groups;
       },
 
-      // Pack whole groups into pages targeting ~feedPerPage events per page
-      // (groups are never split across pages).
+      // Pack groups into pages of ~feedPerPage events. Short groups stay whole
+      // (bumped to the next page if they don't fit). A group longer than a full
+      // page is split across pages — each continuation chunk is flagged so the
+      // header can show "(continued)".
       groupedPages() {
+        const per = this.feedPerPage;
         const pages = [];
         let cur = [],
           count = 0;
-        for (const g of this.groupedFeed) {
-          if (cur.length && count + g.items.length > this.feedPerPage) {
+        const flush = () => {
+          if (cur.length) {
             pages.push(cur);
             cur = [];
             count = 0;
           }
-          cur.push(g);
-          count += g.items.length;
+        };
+        for (const g of this.groupedFeed) {
+          const isLong = g.items.length > per;
+          // Start a fresh page if this group can't sit where the cursor is:
+          // long groups always begin at the top of a page; short groups move
+          // down only when they'd overflow the current page.
+          if (cur.length && (isLong || count + g.items.length > per)) {
+            flush();
+          }
+          if (!isLong) {
+            cur.push({
+              key: g.key,
+              order: g.order,
+              customer: g.customer,
+              items: g.items,
+              continued: false,
+            });
+            count += g.items.length;
+          } else {
+            for (let idx = 0; idx < g.items.length; idx += per) {
+              const chunk = g.items.slice(idx, idx + per);
+              cur.push({
+                key: idx === 0 ? g.key : `${g.key}#${idx}`,
+                order: g.order,
+                customer: g.customer,
+                items: chunk,
+                continued: idx > 0,
+              });
+              count += chunk.length;
+              if (count >= per) flush();
+            }
+          }
         }
-        if (cur.length) pages.push(cur);
+        flush();
         return pages;
       },
       feedPageCount() {
@@ -2056,12 +2085,18 @@
       if (this._repRO) this._repRO.disconnect();
       window.removeEventListener('resize', this.measureTrend);
       window.removeEventListener('resize', this._syncRep);
+      // Don't leave the global loader stuck on if we navigate away mid-load.
+      this.setLoading(false);
     },
 
     methods: {
+      ...mapActions(['setLoading']),
       // -------- API ------------------------------------------------------------
       async loadDashboard() {
         this.loading = true;
+        // Use the app-wide branded loader (InternalApp's logo overlay) instead
+        // of an inline spinner.
+        this.setLoading(true);
         this.loadError = null;
         this.feedPage = 1;
         // Kick off the secondary widgets in parallel with the main payload so
@@ -2080,6 +2115,7 @@
             'Failed to load dashboard';
         } finally {
           this.loading = false;
+          this.setLoading(false);
         }
         // The trend SVG renders once data arrives — measure it so the viewBox is 1:1.
         this.$nextTick(() => {
@@ -2390,7 +2426,18 @@
             return '$' + (n / 1_000_000).toFixed(2) + 'M';
           return '$' + (n / 1000).toFixed(1) + 'k';
         }
-        return '$' + (n || 0).toLocaleString('en-US');
+        // Show cents only when the value actually has them, so whole-dollar
+        // figures stay clean ($150) while invoice balances keep precision
+        // ($149.50).
+        const v = n || 0;
+        const hasCents = Math.round(v * 100) % 100 !== 0;
+        return (
+          '$' +
+          v.toLocaleString('en-US', {
+            minimumFractionDigits: hasCents ? 2 : 0,
+            maximumFractionDigits: 2,
+          })
+        );
       },
 
       compactK(n) {
@@ -2482,7 +2529,6 @@
   }
 
   /* ---------- Loading / Error ---------- */
-  .dash-loading,
   .dash-error {
     display: flex;
     justify-content: center;
@@ -2773,7 +2819,9 @@
   }
   .ro-card__balance {
     font-size: 0.72rem;
-    color: var(--mtm-warning);
+    /* Amber a touch darker than --mtm-warning for legibility, but lighter than
+       the Balance Due pill text. */
+    color: #8a6a1f;
     font-feature-settings: 'tnum';
     white-space: nowrap;
   }
@@ -3135,6 +3183,12 @@
   .feed__group-cust {
     font-weight: 500;
     color: var(--mtm-fg-2);
+  }
+  .feed__group-continued {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--mtm-fg-5);
+    margin-left: 2px;
   }
   .feed__group-count {
     margin-left: auto;
@@ -3840,7 +3894,12 @@
     color: var(--mtm-fg-1);
     display: flex;
     align-items: center;
-    gap: 8px;
+    /* 6px between chips; the first chip gets an extra 8px of breathing room
+       from the customer name via its left margin below. */
+    gap: 6px;
+  }
+  .tc-row__name .tag-chip:first-of-type {
+    margin-left: 8px;
   }
   .tc-row__meta {
     font-size: 0.74rem;
@@ -3884,21 +3943,21 @@
     filter: saturate(0.5);
   }
   /* Match the canonical customer-tag pill used elsewhere in the app
-     (see CustomerPreviewCard.vue → .tag-badge): deep-purple ground,
-     white text, 5px rounding. Scaled to fit the dense Top Customers row. */
+     match the group chips on the customer profile (CustomerDetail.vue
+     .tags-input-badge): light-lavender pill, dark blue-purple text, no
+     close icon. */
   .tag-chip {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 400;
-    padding: 2px 7px 3px;
-    border-radius: 5px;
-    background: #504156;
-    color: #fff;
-    letter-spacing: 0.01rem;
-  }
-  .tag-chip--vip {
-    background: #504156;
-    color: #fff;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 16px;
+    background: #f2f2f9;
+    color: #2d4274;
+    &:first-of-type {
+      margin-left: 8px;
+    }
   }
 
   /* ---------- Top Garments table ---------- */
