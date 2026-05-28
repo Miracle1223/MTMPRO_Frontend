@@ -553,26 +553,29 @@
                           solo
                           flat
                           hide-details
+                          @change="notifyPaymentStatusUpdated"
                         >
                           <template v-slot:selection="{ item }">
-                            <v-chip
-                              small
-                              label
-                              :color="item.color"
-                              :text-color="item.textColor"
+                            <span
+                              :class="[
+                                'pay-pill',
+                                'pay-pill--' + item.value.replace('_', '-'),
+                              ]"
                             >
+                              <span class="pay-pill__dot"></span>
                               {{ item.label }}
-                            </v-chip>
+                            </span>
                           </template>
                           <template v-slot:item="{ item }">
-                            <v-chip
-                              small
-                              label
-                              :color="item.color"
-                              :text-color="item.textColor"
+                            <span
+                              :class="[
+                                'pay-pill',
+                                'pay-pill--' + item.value.replace('_', '-'),
+                              ]"
                             >
+                              <span class="pay-pill__dot"></span>
                               {{ item.label }}
-                            </v-chip>
+                            </span>
                           </template>
                         </v-select>
                       </v-list-item-content>
@@ -621,6 +624,14 @@
                           </v-btn>
                         </v-list-item-content>
                       </v-list-item>
+                    </template>
+                    <!-- Open with a non-zero total: offer a one-click Mark as Paid -->
+                    <template
+                      v-else-if="paymentStatus === 'open' && totalCents > 0"
+                    >
+                      <v-btn block small @click="markAsPaid" class="mt-3">
+                        Mark as Paid
+                      </v-btn>
                     </template>
                   </v-list>
                 </v-card-text>
@@ -1506,6 +1517,16 @@
       markAsPaid() {
         this.paymentStatus = 'paid';
         this.savePayment();
+        this.notifyPaymentStatusUpdated();
+      },
+      // Toast shown on user-driven payment-status changes (dropdown selection
+      // and the Mark as Paid button). Not fired on initial load or programmatic
+      // sync, so the user only sees it when they actually change the status.
+      notifyPaymentStatusUpdated() {
+        this.$root.openSnackbar({
+          message: 'Payment status updated',
+          color: 'info',
+        });
       },
       async savePayment() {
         if (!this.order || !this.order.id) return;
@@ -3341,6 +3362,39 @@
 </script>
 
 <style scoped lang="scss">
+  /* Payment-status pills — mirror the dashboard invoice pills
+     (Home.vue .inv-pill): colored dot + uppercase text on a light tint. */
+  .pay-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.025rem;
+    text-transform: uppercase;
+  }
+  .pay-pill__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .pay-pill--paid {
+    color: #2e7060;
+    background: rgba(69, 138, 119, 0.1);
+  }
+  .pay-pill--open {
+    color: #3e5e7c;
+    background: rgba(81, 120, 152, 0.1);
+  }
+  .pay-pill--balance-due {
+    color: #6e5418;
+    background: rgba(140, 110, 50, 0.14);
+  }
+
   .notes-card {
     border-radius: $border-radius-root;
   }
