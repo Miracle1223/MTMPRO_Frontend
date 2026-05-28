@@ -8,6 +8,7 @@
 // import Forms from "../views/store/Forms.vue";
 // import AdminSettings from "../views/store/AdminSettings.vue";
 import { storeAdminGuard } from '../auth/storeAdminGuard.js';
+import { dashboardAccessGuard } from '../auth/dashboardAccessGuard.js';
 import { authGuard } from '../auth/authGuard';
 import { nullStoreGuard } from '../auth/nullStoreGuard';
 import { multiguard } from '../auth/multiguard';
@@ -17,7 +18,7 @@ export const storeRoutes = [
     path: '/home',
     name: 'home-store',
     component: () => import('../views/store/Home.vue'),
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    beforeEnter: multiguard([authGuard, dashboardAccessGuard, nullStoreGuard]),
   },
   {
     path: '/customers',

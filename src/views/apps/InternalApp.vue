@@ -25,7 +25,7 @@
         :mini-variant="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         :expand-on-hover="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         mini-variant-width="62"
-        width="162"
+        width="170"
         :permanent="$vuetify.breakpoint.mdAndUp"
         style="z-index: 7"
         class="secondary menu-min-width custom-scroll"
@@ -1035,10 +1035,15 @@
           path: '/deploy',
           icon: 'mdi-pen',
         },
+        {
+          title: 'Domains',
+          path: '/business-domains',
+          icon: 'mdi-web',
+        },
       ],
       storeLinks: [
         {
-          title: 'Home',
+          title: 'Dashboard',
           path: '/home',
           icon: 'mdi-view-dashboard',
         },
@@ -1630,6 +1635,9 @@
           links = links.filter((link) => link.path != '/fabric-orders');
           if (this.$auth.isStoreUser) {
             links = links.filter((link) => link.path != '/shipments');
+            // Dashboard is in beta — admin/owner only. Hide from the sidebar
+            // for associates so the nav matches the route guard.
+            links = links.filter((link) => link.path != '/home');
           }
         }
         if (!this.hasManuPortal) {

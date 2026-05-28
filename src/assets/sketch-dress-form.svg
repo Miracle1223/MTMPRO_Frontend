@@ -1,0 +1,214 @@
+﻿<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 560" fill="none" stroke="#2b261f" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="5" result="t"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="1.6"></feDisplacementMap>
+    </filter>
+    <filter id="ink2" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="t"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3"></feDisplacementMap>
+    </filter>
+  </defs>
+
+  
+  <ellipse cx="220" cy="290" rx="200" ry="240" fill="#f1ead9" stroke="none" opacity="0.32"></ellipse>
+
+  
+  
+  <g filter="url(#ink)" stroke-width="1.1">
+
+    
+    <path d="&#xA;      M 220 102&#xA;      L 188 108&#xA;      C 168 112, 156 122, 156 138&#xA;      C 156 156, 162 174, 166 192&#xA;      C 170 212, 168 226, 164 244&#xA;      C 160 258, 158 274, 168 288&#xA;      C 178 302, 184 316, 182 332&#xA;      C 180 348, 178 362, 180 376&#xA;      L 186 388"></path>
+    
+    <path d="&#xA;      M 220 102&#xA;      L 252 108&#xA;      C 272 112, 284 122, 284 138&#xA;      C 284 156, 278 174, 274 192&#xA;      C 270 212, 272 226, 276 244&#xA;      C 280 258, 282 274, 272 288&#xA;      C 262 302, 256 316, 258 332&#xA;      C 260 348, 262 362, 260 376&#xA;      L 254 388"></path>
+    
+    <path d="M 186 388 C 200 384, 240 384, 254 388"></path>
+
+    
+    <g opacity="0.4" stroke-width="0.9">
+      <path d="&#xA;        M 222 104&#xA;        L 190 110&#xA;        C 170 114, 158 124, 158 140&#xA;        C 158 158, 164 176, 168 194&#xA;        C 172 214, 170 228, 166 246&#xA;        C 162 260, 160 276, 170 290&#xA;        C 180 304, 186 318, 184 334&#xA;        C 182 350, 180 364, 182 378&#xA;        L 188 390"></path>
+      <path d="&#xA;        M 222 104&#xA;        L 254 110&#xA;        C 274 114, 286 124, 286 140&#xA;        C 286 158, 280 176, 276 194&#xA;        C 272 214, 274 228, 278 246&#xA;        C 282 260, 284 276, 274 290&#xA;        C 264 304, 258 318, 260 334&#xA;        C 262 350, 264 364, 262 378&#xA;        L 256 390"></path>
+    </g>
+
+    
+    <path d="M 168 116 C 184 110, 256 110, 272 116" stroke-width="0.9"></path>
+    <path d="M 170 119 C 186 113, 254 113, 270 119" opacity="0.4" stroke-width="0.7"></path>
+
+    
+    <path d="M 200 108 C 200 92, 240 92, 240 108"></path>
+    <ellipse cx="220" cy="92" rx="20" ry="3.5"></ellipse>
+    <ellipse cx="220" cy="94" rx="20" ry="3.5" opacity="0.5"></ellipse>
+
+    
+    <path d="M 192 124 C 188 168, 188 218, 192 264 C 196 308, 200 346, 204 386" stroke-width="0.7" opacity="0.55"></path>
+    <path d="M 248 124 C 252 168, 252 218, 248 264 C 244 308, 240 346, 236 386" stroke-width="0.7" opacity="0.55"></path>
+
+    
+    <path d="M 220 116 L 220 388" stroke-width="0.55" stroke-dasharray="1.5 3" opacity="0.45"></path>
+
+    
+    <path d="M 200 188 L 204 196" stroke-width="0.6" opacity="0.55"></path>
+    <path d="M 240 188 L 236 196" stroke-width="0.6" opacity="0.55"></path>
+
+    
+    
+    <g stroke-width="0.5" opacity="0.55">
+      <path d="M 260 152 L 270 178"></path>
+      <path d="M 262 148 L 272 174"></path>
+      <path d="M 264 146 L 274 172"></path>
+      <path d="M 267 146 L 276 170"></path>
+      <path d="M 270 148 L 278 170"></path>
+      <path d="M 273 152 L 280 172"></path>
+    </g>
+    
+    <g stroke-width="0.5" opacity="0.5">
+      <path d="M 264 238 L 274 268"></path>
+      <path d="M 267 240 L 276 270"></path>
+      <path d="M 269 244 L 277 272"></path>
+    </g>
+    
+    <g stroke-width="0.5" opacity="0.5">
+      <path d="M 256 326 L 264 348"></path>
+      <path d="M 258 330 L 264 352"></path>
+    </g>
+    
+    <g stroke-width="0.45" opacity="0.35">
+      <path d="M 172 244 L 166 268"></path>
+      <path d="M 169 250 L 164 272"></path>
+    </g>
+    
+    <path d="M 196 218 C 210 222, 234 222, 248 218" stroke-width="0.6" opacity="0.45"></path>
+  </g>
+
+  
+  <g filter="url(#ink)" stroke-width="1">
+    
+    <path d="M 216 388 L 216 488"></path>
+    <path d="M 224 388 L 224 488"></path>
+    <g opacity="0.4" stroke-width="0.4">
+      <path d="M 217 404 L 223 408"></path>
+      <path d="M 217 424 L 223 428"></path>
+      <path d="M 217 444 L 223 448"></path>
+      <path d="M 217 464 L 223 468"></path>
+    </g>
+    
+    <circle cx="220" cy="430" r="5"></circle>
+    <path d="M 220 425 L 220 435" stroke-width="0.5" opacity="0.6"></path>
+
+    
+    <path d="M 220 488 C 204 500, 158 514, 132 522"></path>
+    <path d="M 220 488 C 220 504, 220 518, 220 528"></path>
+    <path d="M 220 488 C 236 500, 282 514, 308 522"></path>
+    <g opacity="0.4" stroke-width="0.8">
+      <path d="M 220 490 C 204 502, 158 516, 134 524"></path>
+      <path d="M 220 490 C 236 502, 282 516, 306 524"></path>
+    </g>
+    
+    <ellipse cx="132" cy="524" rx="6" ry="2.5"></ellipse>
+    <ellipse cx="220" cy="530" rx="6" ry="2.5"></ellipse>
+    <ellipse cx="308" cy="524" rx="6" ry="2.5"></ellipse>
+    
+    <g stroke-width="0.4" opacity="0.3">
+      <path d="M 100 540 L 340 540"></path>
+      <path d="M 124 545 L 316 545"></path>
+    </g>
+  </g>
+
+  
+  
+  <g filter="url(#ink2)" stroke-width="0.85">
+    
+    <path d="&#xA;      M 270 108&#xA;      C 304 116, 322 142, 314 172&#xA;      C 308 196, 286 208, 272 232&#xA;      C 260 254, 268 280, 254 304&#xA;      C 242 326, 218 336, 200 360&#xA;      C 188 376, 184 398, 196 416"></path>
+    
+    <path d="&#xA;      M 276 112&#xA;      C 310 120, 328 146, 320 176&#xA;      C 314 200, 292 212, 278 236&#xA;      C 266 258, 274 284, 260 308&#xA;      C 248 330, 224 340, 206 364&#xA;      C 194 380, 190 402, 202 420"></path>
+
+    
+    <g stroke-width="0.6">
+      <path d="M 304 132 L 310 134"></path>
+      <path d="M 314 150 L 320 152"></path>
+      <path d="M 318 168 L 324 170"></path>
+      <path d="M 316 188 L 322 190"></path>
+      <path d="M 308 204 L 314 206"></path>
+      <path d="M 294 220 L 300 222"></path>
+      <path d="M 280 238 L 286 240"></path>
+      <path d="M 270 258 L 276 260"></path>
+      <path d="M 268 278 L 274 280"></path>
+      <path d="M 262 298 L 268 300"></path>
+      <path d="M 250 316 L 256 318"></path>
+      <path d="M 234 330 L 240 332"></path>
+      <path d="M 218 344 L 224 346"></path>
+      <path d="M 204 362 L 210 364"></path>
+      <path d="M 196 380 L 202 382"></path>
+      <path d="M 192 400 L 198 402"></path>
+    </g>
+    
+    <g font-family="Georgia, serif" font-style="italic" font-size="6" fill="#2b261f" stroke="none" opacity="0.55">
+      <text x="316" y="160">12</text>
+      <text x="284" y="232">24</text>
+      <text x="262" y="296">36</text>
+      <text x="208" y="360">48</text>
+    </g>
+    
+    <rect x="194" y="416" width="14" height="6" rx="1"></rect>
+    <path d="M 198 418 L 206 418" opacity="0.5"></path>
+  </g>
+
+  
+  <g filter="url(#ink2)" stroke-width="0.9" transform="translate(350,500)">
+    <ellipse cx="0" cy="-24" rx="20" ry="5"></ellipse>
+    <ellipse cx="0" cy="-25" rx="20" ry="5" opacity="0.5"></ellipse>
+    <ellipse cx="0" cy="0" rx="20" ry="5"></ellipse>
+    <path d="M -20 -24 L -20 0"></path>
+    <path d="M 20 -24 L 20 0"></path>
+    
+    <g stroke-width="0.35" opacity="0.7">
+      <path d="M -17 -20 L 17 -20"></path>
+      <path d="M -17 -18 L 17 -18"></path>
+      <path d="M -17 -16 L 17 -16"></path>
+      <path d="M -17 -14 L 17 -14"></path>
+      <path d="M -17 -12 L 17 -12"></path>
+      <path d="M -17 -10 L 17 -10"></path>
+      <path d="M -17 -8 L 17 -8"></path>
+      <path d="M -17 -6 L 17 -6"></path>
+      <path d="M -17 -4 L 17 -4"></path>
+    </g>
+    
+    <path d="M 20 -12 C 36 -8, 46 4, 40 18 C 36 28, 22 30, 8 24" stroke-width="0.55"></path>
+  </g>
+
+  
+  <g filter="url(#ink2)" stroke-width="0.9" transform="translate(100,500) rotate(-18)">
+    
+    <circle cx="0" cy="-6" r="9"></circle>
+    <circle cx="0" cy="-6" r="6" opacity="0.5"></circle>
+    <circle cx="0" cy="8" r="9"></circle>
+    <circle cx="0" cy="8" r="6" opacity="0.5"></circle>
+    
+    <circle cx="20" cy="0" r="2.5" fill="#2b261f"></circle>
+    
+    <path d="M 9 -2 L 56 6 L 58 9 L 11 4 Z"></path>
+    <path d="M 9 4 L 56 -3 L 58 0 L 11 6 Z"></path>
+    <g stroke-width="0.3" opacity="0.4">
+      <path d="M 24 -1 L 50 4"></path>
+      <path d="M 24 3 L 50 -1"></path>
+    </g>
+  </g>
+
+  
+  <g filter="url(#ink2)" stroke-width="0.7">
+    <g transform="translate(170,514) rotate(18)">
+      <line x1="0" y1="0" x2="22" y2="0"></line>
+      <circle cx="0" cy="0" r="2.5" fill="#2b261f"></circle>
+    </g>
+    <g transform="translate(266,510) rotate(-12)">
+      <line x1="0" y1="0" x2="20" y2="0"></line>
+      <circle cx="20" cy="0" r="2.5" fill="#2b261f"></circle>
+    </g>
+  </g>
+
+  
+  <g font-family="Georgia, serif" font-style="italic" font-size="11" fill="#8a7e64" stroke="none" opacity="0.65">
+    <text x="350" y="540">no.1</text>
+  </g>
+</svg>
