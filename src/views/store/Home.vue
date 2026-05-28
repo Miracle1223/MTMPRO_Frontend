@@ -1,17 +1,14 @@
 <template>
   <div class="dash-root">
-    <!-- Loading -->
-    <div v-if="loading" class="dash-loading">
-      <v-progress-circular indeterminate color="primary" size="48" />
-    </div>
-
     <!-- Error -->
-    <div v-else-if="loadError" class="dash-error">
+    <div v-if="loadError" class="dash-error">
       <v-alert type="error" outlined class="ma-4">{{ loadError }}</v-alert>
     </div>
 
-    <!-- Dashboard -->
-    <v-container v-else class="page page--dash">
+    <!-- Dashboard. While loading we render nothing here: the app's global
+         logo loader (InternalApp's v-overlay, driven by setLoading) covers
+         the screen until the data arrives. -->
+    <v-container v-else-if="!loading" class="page page--dash">
       <!-- ================================================================
            BETA NOTICE
       ================================================================ -->
@@ -1423,7 +1420,7 @@
 </template>
 
 <script>
-  import { mapGetters } from 'vuex';
+  import { mapGetters, mapActions } from 'vuex';
   import SparklineSvg from './dashboard/SparklineSvg.vue';
   import VolumeByRepChart from './dashboard/VolumeByRepChart.vue';
   import VolumeByMfrChart from './dashboard/VolumeByMfrChart.vue';
@@ -2088,12 +2085,18 @@
       if (this._repRO) this._repRO.disconnect();
       window.removeEventListener('resize', this.measureTrend);
       window.removeEventListener('resize', this._syncRep);
+      // Don't leave the global loader stuck on if we navigate away mid-load.
+      this.setLoading(false);
     },
 
     methods: {
+      ...mapActions(['setLoading']),
       // -------- API ------------------------------------------------------------
       async loadDashboard() {
         this.loading = true;
+        // Use the app-wide branded loader (InternalApp's logo overlay) instead
+        // of an inline spinner.
+        this.setLoading(true);
         this.loadError = null;
         this.feedPage = 1;
         // Kick off the secondary widgets in parallel with the main payload so
@@ -2112,6 +2115,7 @@
             'Failed to load dashboard';
         } finally {
           this.loading = false;
+          this.setLoading(false);
         }
         // The trend SVG renders once data arrives — measure it so the viewBox is 1:1.
         this.$nextTick(() => {
@@ -2514,7 +2518,6 @@
   }
 
   /* ---------- Loading / Error ---------- */
-  .dash-loading,
   .dash-error {
     display: flex;
     justify-content: center;
