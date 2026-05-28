@@ -2390,7 +2390,18 @@
             return '$' + (n / 1_000_000).toFixed(2) + 'M';
           return '$' + (n / 1000).toFixed(1) + 'k';
         }
-        return '$' + (n || 0).toLocaleString('en-US');
+        // Show cents only when the value actually has them, so whole-dollar
+        // figures stay clean ($150) while invoice balances keep precision
+        // ($149.50).
+        const v = n || 0;
+        const hasCents = Math.round(v * 100) % 100 !== 0;
+        return (
+          '$' +
+          v.toLocaleString('en-US', {
+            minimumFractionDigits: hasCents ? 2 : 0,
+            maximumFractionDigits: 2,
+          })
+        );
       },
 
       compactK(n) {
@@ -2773,7 +2784,9 @@
   }
   .ro-card__balance {
     font-size: 0.72rem;
-    color: var(--mtm-warning);
+    /* Amber a touch darker than --mtm-warning for legibility, but lighter than
+       the Balance Due pill text. */
+    color: #8a6a1f;
     font-feature-settings: 'tnum';
     white-space: nowrap;
   }
