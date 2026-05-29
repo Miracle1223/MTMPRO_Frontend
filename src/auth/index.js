@@ -236,6 +236,43 @@ export const useAuth0 = ({
           );
         });
       },
+      /**
+       * Silently authenticates using an existing Auth0 SSO session (e.g. the one
+       * established by the Google signup popup) and routes into the app, mirroring
+       * loginWithCredentials. Used to drop a freshly-registered Google user straight
+       * into their new account without a password. Rejects if there is no session.
+       */
+      loginSilently(targetUrl = '/') {
+        return new Promise((resolve, reject) => {
+          this.auth0Client.checkSession({}, async (err, authResult) => {
+            if (err) {
+              reject(err);
+              return;
+            }
+            if (authResult && authResult.accessToken && authResult.idToken) {
+              if (!authResult.idTokenPayload && authResult.idToken) {
+                authResult.idTokenPayload = jwtDecode(authResult.idToken);
+              }
+              await this.setData(authResult);
+              if (this.isAuthenticated) {
+                this._tokenChannel.postMessage({
+                  type: 'TOKEN_UPDATE',
+                  token: authResult.accessToken,
+                });
+                onRedirectCallback(
+                  { ...authResult, appState: { targetUrl } },
+                  this
+                );
+                resolve(authResult);
+              } else {
+                reject(new Error('Silent login did not authenticate'));
+              }
+            } else {
+              reject(new Error('No active session for silent login'));
+            }
+          });
+        });
+      },
       /** Returns the access token. If the token is invalid or missing, a new one is retrieved */
       getTokenSilently() {
         return new Promise((resolve, reject) => {

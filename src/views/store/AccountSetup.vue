@@ -751,6 +751,7 @@
         isSendingCode: false,
         showFreeEmailBanner: false,
         isGoogleLoading: false,
+        isGoogleSignup: false,
         apiError: '',
 
         business: {
@@ -912,12 +913,32 @@
               this.isGoogleLoading = false;
               return;
             }
-            this.isGoogleLoading = false;
-
-            this.form.firstName = authResult.idTokenPayload.given_name || '';
-            this.form.lastName = authResult.idTokenPayload.family_name || '';
-            this.form.email = email;
-            this.panel = 1;
+            // Establish a verified registration + token on the backend (Google
+            // already proved email ownership, so this stands in for OTP).
+            try {
+              const { data: googleData } = await this.$http.post(
+                '/stores/user/self-register/google',
+                { accessToken: authResult.accessToken }
+              );
+              this.verificationToken = googleData.token;
+              this.isGoogleSignup = true;
+              this.form.firstName =
+                googleData.firstName ||
+                authResult.idTokenPayload.given_name ||
+                '';
+              this.form.lastName =
+                googleData.lastName ||
+                authResult.idTokenPayload.family_name ||
+                '';
+              this.form.email = email;
+              this.panel = 1;
+            } catch (e) {
+              this.apiError =
+                e.response?.data?.message ||
+                'Unable to start Google sign-up. Please try again.';
+            } finally {
+              this.isGoogleLoading = false;
+            }
           }
         );
       },
@@ -1222,21 +1243,24 @@
           }
 
           const elements = this.stripe.elements();
+          // Stripe Elements run in a cross-origin iframe and can't read the
+          // page's CSS vars, so the theme colours are mirrored as literals
+          // (text rgba(0,0,0,.87), error #954345 = --v-error-base).
           const elementStyles = {
             style: {
               base: {
                 fontSize: '16px',
-                color: '#424242',
+                color: 'rgba(0, 0, 0, 0.87)',
                 fontFamily: 'Roboto, sans-serif',
                 fontWeight: '400',
                 fontSmoothing: 'antialiased',
                 '::placeholder': {
-                  color: '#9e9e9e',
+                  color: 'rgba(0, 0, 0, 0.6)',
                 },
               },
               invalid: {
-                color: '#f44336',
-                iconColor: '#f44336',
+                color: '#954345',
+                iconColor: '#954345',
               },
             },
           };
@@ -1281,7 +1305,11 @@
       },
 
       async completeRegistration() {
-        if (!this.allCardFieldsComplete) return;
+        if (!this.allCardFieldsComplete) {
+          this.completionError =
+            'Please enter your complete card details to continue.';
+          return;
+        }
 
         this.isCompletingRegistration = true;
         this.completionError = '';
@@ -1309,20 +1337,45 @@
           );
 
           if (data.success) {
-            this.$router.push({
-              path: '/signin',
-              query: { registered: 'true' },
-            });
-          } else {
-            this.completionError =
-              data.message || 'Registration failed. Please try again.';
+            // Sign the brand-new user in and drop them straight into their
+            // account. Keep the loading state on through the redirect.
+            await this.signInAfterRegistration();
+            return;
           }
+
+          this.completionError =
+            data.message || 'Registration failed. Please try again.';
+          this.isCompletingRegistration = false;
         } catch (err) {
           this.completionError =
             err.response?.data?.message ||
             'Something went wrong. Please try again.';
-        } finally {
           this.isCompletingRegistration = false;
+        }
+      },
+
+      // After a successful registration, authenticate the new user and route
+      // them into their account. Email users log in with the password they just
+      // set; Google users use the SSO session from the signup popup. Either way,
+      // if auto-login fails we fall back to the sign-in page so they're never
+      // stranded on a finished registration.
+      async signInAfterRegistration() {
+        try {
+          if (this.isGoogleSignup) {
+            await this.$auth.loginSilently('/');
+          } else {
+            await this.$auth.loginWithCredentials(
+              this.form.email,
+              this.form.password
+            );
+          }
+          // loginWithCredentials / loginSilently navigate into the app via the
+          // plugin's onRedirectCallback, so nothing else to do here.
+        } catch (e) {
+          this.$router.push({
+            path: '/signin',
+            query: { registered: 'true' },
+          });
         }
       },
 
@@ -1590,15 +1643,18 @@
   }
 
   .stripe-field-input::v-deep {
-    border: 1px solid rgba(0, 0, 0, 0.16);
+    // Mirror Vuetify outlined text fields: same resting/hover border and a
+    // primary-coloured focus ring (via box-shadow so the box never shifts).
+    border: 1px solid rgba(0, 0, 0, 0.38);
     border-radius: $border-radius-root;
     padding: 10px 12px;
     height: 42px !important;
     background: white;
-    transition: border-color 0.3s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
     width: 100%;
     position: relative;
-    outline: solid 3px transparent;
 
     .StripeElement {
       width: 100%;
@@ -1607,21 +1663,25 @@
       border: none;
       background: transparent;
     }
-    .StripeElement--focus {
-      outline: solid 3px rgba(0, 0, 0, 0.08);
-    }
     &.small-field {
       max-width: 200px;
     }
     &:hover {
-      outline: solid 3px rgba(0, 0, 0, 0.08);
+      border-color: rgba(0, 0, 0, 0.86);
     }
-    &:focus-within {
-      border-color: #1976d2;
-      border-width: 2px;
+    // Stripe focuses inside a cross-origin iframe; key off both :focus-within
+    // and the .StripeElement--focus class Stripe adds, for reliability.
+    &:focus-within,
+    &:has(.StripeElement--focus) {
+      border-color: var(--v-primary-base);
+      box-shadow: inset 0 0 0 1px var(--v-primary-base);
     }
     &.stripe-field-error {
-      border-color: #f44336;
+      border-color: var(--v-error-base);
+    }
+    &.stripe-field-error:focus-within,
+    &.stripe-field-error:has(.StripeElement--focus) {
+      box-shadow: inset 0 0 0 1px var(--v-error-base);
     }
   }
   .background-color-grey::v-deep {
