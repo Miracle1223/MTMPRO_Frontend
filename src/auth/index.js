@@ -33,6 +33,7 @@ export const useAuth0 = ({
         authLoading: true,
         isAuthenticated: false,
         isDisabled: false,
+        sessionExpired: false,
         user: {},
         accessToken: null,
         accessTokenClaims: null,
@@ -68,11 +69,13 @@ export const useAuth0 = ({
               ...authResult.idTokenPayload,
             };
             this.isAuthenticated = true;
+            this.sessionExpired = false;
             this.accessToken = authResult.accessToken;
             this.accessTokenClaims = jwtDecode(this.accessToken);
             this.authLoading = false;
 
             this._persistTokens(authResult);
+            this._scheduleRefresh();
             return;
           }
           if (resp.status === 403) {
@@ -83,6 +86,7 @@ export const useAuth0 = ({
           // 401 (expired/invalid token) or any other non-success status —
           // clear auth state so the app does not hang with authLoading = true.
           this._clearPersistedTokens();
+          this.sessionExpired = true;
           this.clearData(null);
         } catch (err) {
           // Network error or unexpected exception during the check call.
@@ -160,6 +164,48 @@ export const useAuth0 = ({
         this.accessToken = null;
         this.accessTokenClaims = null;
         this.authLoading = false;
+        this._clearRefreshTimer();
+      },
+
+      _scheduleRefresh() {
+        this._clearRefreshTimer();
+        if (!this.accessTokenClaims || !this.accessTokenClaims.exp) return;
+        const REFRESH_LEAD_MS = 60 * 1000;
+        const msUntilRefresh =
+          this.accessTokenClaims.exp * 1000 - Date.now() - REFRESH_LEAD_MS;
+        if (msUntilRefresh <= 0) {
+          this._proactiveRefresh();
+          return;
+        }
+        this._refreshTimer = setTimeout(
+          () => this._proactiveRefresh(),
+          msUntilRefresh
+        );
+      },
+
+      _clearRefreshTimer() {
+        if (this._refreshTimer) {
+          clearTimeout(this._refreshTimer);
+          this._refreshTimer = null;
+        }
+      },
+
+      async _proactiveRefresh() {
+        if (!this.isAuthenticated) return;
+        try {
+          const newToken = await this.getTokenSilently();
+          this.accessToken = newToken;
+          this.accessTokenClaims = jwtDecode(newToken);
+          this._tokenChannel.postMessage({
+            type: 'TOKEN_UPDATE',
+            token: newToken,
+          });
+          this._scheduleRefresh();
+        } catch (_) {
+          // Silent refresh failed. Don't force a sign-out here — the next API
+          // request will hit the 401 interceptor, which handles the redirect
+          // with the proper reason + returnTo.
+        }
       },
 
       _persistTokens(authResult) {
@@ -202,7 +248,7 @@ export const useAuth0 = ({
       },
 
       /** Authenticates the user using the credential */
-      loginWithCredentials(username, password) {
+      loginWithCredentials(username, password, targetUrl = '/') {
         return new Promise((resolve, reject) => {
           this.auth0Client.client.login(
             {
@@ -228,12 +274,49 @@ export const useAuth0 = ({
                 token: authResult.accessToken,
               });
               onRedirectCallback(
-                { ...authResult, appState: { targetUrl: '/' } },
+                { ...authResult, appState: { targetUrl } },
                 this
               );
               resolve(authResult);
             }
           );
+        });
+      },
+      /**
+       * Silently authenticates using an existing Auth0 SSO session (e.g. the one
+       * established by the Google signup popup) and routes into the app, mirroring
+       * loginWithCredentials. Used to drop a freshly-registered Google user straight
+       * into their new account without a password. Rejects if there is no session.
+       */
+      loginSilently(targetUrl = '/') {
+        return new Promise((resolve, reject) => {
+          this.auth0Client.checkSession({}, async (err, authResult) => {
+            if (err) {
+              reject(err);
+              return;
+            }
+            if (authResult && authResult.accessToken && authResult.idToken) {
+              if (!authResult.idTokenPayload && authResult.idToken) {
+                authResult.idTokenPayload = jwtDecode(authResult.idToken);
+              }
+              await this.setData(authResult);
+              if (this.isAuthenticated) {
+                this._tokenChannel.postMessage({
+                  type: 'TOKEN_UPDATE',
+                  token: authResult.accessToken,
+                });
+                onRedirectCallback(
+                  { ...authResult, appState: { targetUrl } },
+                  this
+                );
+                resolve(authResult);
+              } else {
+                reject(new Error('Silent login did not authenticate'));
+              }
+            } else {
+              reject(new Error('No active session for silent login'));
+            }
+          });
         });
       },
       /** Returns the access token. If the token is invalid or missing, a new one is retrieved */
