@@ -1243,24 +1243,21 @@
           }
 
           const elements = this.stripe.elements();
-          // Stripe Elements run in a cross-origin iframe and can't read the
-          // page's CSS vars, so the theme colours are mirrored as literals
-          // (text rgba(0,0,0,.87), error #954345 = --v-error-base).
           const elementStyles = {
             style: {
               base: {
                 fontSize: '16px',
-                color: 'rgba(0, 0, 0, 0.87)',
+                color: '#424242',
                 fontFamily: 'Roboto, sans-serif',
                 fontWeight: '400',
                 fontSmoothing: 'antialiased',
                 '::placeholder': {
-                  color: 'rgba(0, 0, 0, 0.6)',
+                  color: '#9e9e9e',
                 },
               },
               invalid: {
-                color: '#954345',
-                iconColor: '#954345',
+                color: '#f44336',
+                iconColor: '#f44336',
               },
             },
           };
@@ -1643,18 +1640,15 @@
   }
 
   .stripe-field-input::v-deep {
-    // Mirror Vuetify outlined text fields: same resting/hover border and a
-    // primary-coloured focus ring (via box-shadow so the box never shifts).
-    border: 1px solid rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(0, 0, 0, 0.16);
     border-radius: $border-radius-root;
     padding: 10px 12px;
     height: 42px !important;
     background: white;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    transition: border-color 0.3s ease;
     width: 100%;
     position: relative;
+    outline: solid 3px transparent;
 
     .StripeElement {
       width: 100%;
@@ -1663,25 +1657,25 @@
       border: none;
       background: transparent;
     }
+    .StripeElement--focus {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
+    }
     &.small-field {
       max-width: 200px;
     }
     &:hover {
-      border-color: rgba(0, 0, 0, 0.86);
+      outline: solid 3px rgba(0, 0, 0, 0.08);
     }
-    // Stripe focuses inside a cross-origin iframe; key off both :focus-within
-    // and the .StripeElement--focus class Stripe adds, for reliability.
+    // Focus state: match the rest of the app's outlined fields
+    // (see style.scss .v-text-field--outlined.v-input--is-focused).
+    // :has() catches Stripe's own .StripeElement--focus on the inner element,
+    // which the cross-origin iframe doesn't reliably surface to :focus-within.
     &:focus-within,
     &:has(.StripeElement--focus) {
-      border-color: var(--v-primary-base);
-      box-shadow: inset 0 0 0 1px var(--v-primary-base);
+      outline: solid 3px rgba(0, 0, 0, 0.08);
     }
     &.stripe-field-error {
-      border-color: var(--v-error-base);
-    }
-    &.stripe-field-error:focus-within,
-    &.stripe-field-error:has(.StripeElement--focus) {
-      box-shadow: inset 0 0 0 1px var(--v-error-base);
+      border-color: #f44336;
     }
   }
   .background-color-grey::v-deep {
