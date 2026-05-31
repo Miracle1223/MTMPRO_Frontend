@@ -85,12 +85,20 @@ export const useAuth0 = ({
           }
           // 401 (expired/invalid token) or any other non-success status —
           // clear auth state so the app does not hang with authLoading = true.
+          // Capture the status in this.error so callers (e.g. loginWithCredentials)
+          // can surface a meaningful message instead of silently swallowing it.
           this._clearPersistedTokens();
           this.sessionExpired = true;
-          this.clearData(null);
+          this.clearData(
+            new Error(`Session check failed (status ${resp.status})`)
+          );
         } catch (err) {
           // Network error or unexpected exception during the check call.
-          this.clearData(err);
+          // Tag it so loginWithCredentials can distinguish "server unreachable"
+          // from "token rejected" when building the user-facing message.
+          this.clearData(
+            err || new Error('Network error while contacting server')
+          );
         }
       },
       /** Fetches the international settings */
@@ -269,6 +277,29 @@ export const useAuth0 = ({
                 authResult.idTokenPayload = jwtDecode(authResult.idToken);
               }
               await this.setData(authResult);
+              // setData can leave us unauthenticated for several reasons:
+              //  - account disabled (403): isDisabled = true; SignIn.vue has a
+              //    dedicated v-if block for this, so don't raise a snackbar.
+              //  - any other non-success status (401, 5xx, etc.) or a network
+              //    error: surface a useful message so the form doesn't appear
+              //    to silently reset.
+              if (!this.isAuthenticated) {
+                if (this.isDisabled) {
+                  resolve(authResult);
+                  return;
+                }
+                const cause = this.error;
+                const causeMsg =
+                  (cause &&
+                    (cause.message ||
+                      (typeof cause === 'string' ? cause : ''))) ||
+                  '';
+                const description = causeMsg
+                  ? `Could not verify your session with the server (${causeMsg}). Please try again.`
+                  : 'Could not verify your session with the server. Please try again.';
+                reject({ description });
+                return;
+              }
               this._tokenChannel.postMessage({
                 type: 'TOKEN_UPDATE',
                 token: authResult.accessToken,
