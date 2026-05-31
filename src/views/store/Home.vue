@@ -2228,11 +2228,16 @@
     },
 
     mounted() {
-      // Pull saved section order first so the initial render of the
-      // .dash-sections flex container already has the user's preferred
-      // ordering applied — no visible reshuffle after mount.
-      this._restoreSectionOrder();
+      // 1. Synchronous restore from the localStorage cache so the very
+      //    first paint of .dash-sections already reflects the user's
+      //    last-known order — no visible reshuffle after mount.
+      this._restoreSectionOrderFromCache();
       if (this.storeId) this.loadDashboard();
+      // 2. Async fetch from backend (authoritative). Overrides the cache
+      //    if it differs — e.g. the user reordered on another device.
+      //    Fire-and-forget: dashboard renders immediately with the
+      //    cached order while this resolves in the background.
+      this._fetchSectionOrderFromBackend();
       // Keep the trend SVG's viewBox width matched to its real pixel width so the
       // viewBox is 1:1 — prevents the axis text and hover circles from squishing.
       this.$nextTick(this.measureTrend);
@@ -2261,6 +2266,18 @@
       ...mapActions(['setLoading']),
 
       // -------- Section reorder ------------------------------------------------
+      // Persistence is two-tiered:
+      //   1. Backend  — source of truth, syncs across browsers/devices via
+      //      /stores/user/dashboard-section-order. Authoritative.
+      //   2. localStorage  — optimistic cache so the very first paint after
+      //      a reload uses the user's last-known order instantly, without
+      //      waiting for the API round-trip.
+      //
+      // Flow:
+      //   mounted() → restore from cache → render → fetch from backend →
+      //   if different, update Vue state AND cache. Drag end writes to
+      //   cache immediately + fires a fire-and-forget PUT to the backend.
+
       // Source-of-truth default order. Editing here changes the order for any
       // user who hasn't dragged sections yet, and is the fallback for any
       // section that doesn't appear in a saved order (e.g. brand-new sections
@@ -2278,6 +2295,11 @@
           { id: 'pipeline', label: 'Pipeline' },
         ];
       },
+      // User-keyed cache so two people sharing a browser don't see each
+      // other's leftover order in the milliseconds before the backend
+      // fetch overrides. Returns null when sub isn't available yet — the
+      // restore/persist methods treat that as "skip cache, fall back to
+      // defaults / no-op".
       _sectionStorageKey() {
         const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
         return sub ? `mtm.dashboard.sectionOrder:${sub}` : null;
@@ -2289,9 +2311,25 @@
         return { order: idx >= 0 ? idx : 999 };
       },
       onSectionDragEnd() {
-        this._persistSectionOrder();
+        // 1. Write to local cache so a reload-before-network paints with
+        //    the new order. 2. Push to backend so the order follows the
+        //    user to other browsers/devices.
+        this._persistSectionOrderToCache();
+        this._pushSectionOrderToBackend();
       },
-      _persistSectionOrder() {
+      // Pure merge helper shared by cache- and backend-driven restores.
+      // Honours saved order for known ids; appends any default that
+      // wasn't in the saved list so future sections still appear without
+      // forcing a reset.
+      _mergeSectionOrder(savedIds, defaults) {
+        const byId = new Map(defaults.map((s) => [s.id, s]));
+        const known = savedIds
+          .filter((id) => byId.has(id))
+          .map((id) => byId.get(id));
+        const remaining = defaults.filter((s) => !savedIds.includes(s.id));
+        return [...known, ...remaining];
+      },
+      _persistSectionOrderToCache() {
         const key = this._sectionStorageKey();
         if (!key) return;
         try {
@@ -2301,7 +2339,7 @@
           );
         } catch (_) {}
       },
-      _restoreSectionOrder() {
+      _restoreSectionOrderFromCache() {
         const defaults = this.defaultSectionOrder();
         const key = this._sectionStorageKey();
         if (!key) {
@@ -2315,16 +2353,53 @@
             return;
           }
           const savedIds = JSON.parse(raw);
-          const byId = new Map(defaults.map((s) => [s.id, s]));
-          // Honour saved order for known ids; append any new ids at the end so
-          // future sections still appear without forcing a reset.
-          const known = savedIds
-            .filter((id) => byId.has(id))
-            .map((id) => byId.get(id));
-          const remaining = defaults.filter((s) => !savedIds.includes(s.id));
-          this.sectionOrder = [...known, ...remaining];
+          this.sectionOrder = this._mergeSectionOrder(savedIds, defaults);
         } catch (_) {
           this.sectionOrder = defaults;
+        }
+      },
+      async _fetchSectionOrderFromBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        try {
+          const resp = await this.$http.get(
+            `/stores/user/dashboard-section-order/${sub}`
+          );
+          const csv = (resp && resp.data && resp.data.order) || '';
+          // Empty string means "user has never customised" — keep
+          // whatever we restored from cache (which will be defaults
+          // for a never-seen user). Don't overwrite with empty.
+          if (!csv) return;
+          const savedIds = csv.split(',').filter(Boolean);
+          if (!savedIds.length) return;
+          this.sectionOrder = this._mergeSectionOrder(
+            savedIds,
+            this.defaultSectionOrder()
+          );
+          // Update cache so the next first-paint matches the latest
+          // backend value even before the API responds.
+          this._persistSectionOrderToCache();
+        } catch (_) {
+          // Backend down / 4xx / 5xx — silently keep the cached order
+          // so the dashboard stays usable. Drag-saves keep going to
+          // the cache; the next successful drag pushes to backend.
+        }
+      },
+      async _pushSectionOrderToBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        const order = this.sectionOrder.map((s) => s.id).join(',');
+        try {
+          await this.$http.put(`/stores/user/update-dashboard-section-order`, {
+            userId: sub,
+            order,
+          });
+        } catch (_) {
+          // Swallow — local cache holds the value; the next successful
+          // drag will retry the round-trip. We deliberately don't
+          // queue/retry here because dashboard order is low-stakes:
+          // worst case a single offline drag is "lost" and the user
+          // re-drags when they're back online.
         }
       },
 
