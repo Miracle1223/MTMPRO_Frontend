@@ -29,6 +29,70 @@
           <div class="dash-hd__sub">{{ dateRangeLabel }}</div>
         </div>
         <div class="dash-hd__spacer"></div>
+        <!-- Reorder gear: opens a draggable list of dashboard sections.
+             Sits immediately to the left of the date-range segmented
+             control to mirror the "table-tools" placement users see on
+             Garments / Orders. -->
+        <v-menu
+          v-model="isReorderMenuOpen"
+          :close-on-content-click="false"
+          transition="slide-y-transition"
+          offset-y
+          bottom
+          left
+          z-index="11"
+          content-class="dash-section-reorder-menu"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <button
+              type="button"
+              aria-label="Reorder dashboard sections"
+              v-bind="attrs"
+              v-on="on"
+              id="dashboard-reorder-gear"
+              class="dash-hd__gear"
+            >
+              <v-icon size="18" color="grey darken-1">mdi-cog</v-icon>
+            </button>
+          </template>
+          <v-card class="dash-section-reorder">
+            <v-card-text class="caption pb-0 px-5">
+              Reorder Dashboard Sections
+            </v-card-text>
+            <v-list class="padded pt-1" dense>
+              <draggable
+                :list="sectionOrder"
+                animation="200"
+                handle=".handle"
+                force-fallback="true"
+                chosen-class="sortable-chosen"
+                ghost-class="sortable-ghost"
+                drag-class="sortable-drag"
+                @end="onSectionDragEnd"
+              >
+                <v-list-item
+                  v-for="(s, i) in sectionOrder"
+                  :key="s.id"
+                  dense
+                  class="pl-1 pr-2 py-4 filter-item column-item"
+                  :class="!i ? 'mt-1' : ''"
+                >
+                  <v-icon
+                    class="handle move mr-2"
+                    color="grey"
+                    size="20"
+                    @click.stop
+                  >
+                    mdi-drag-vertical
+                  </v-icon>
+                  <v-list-item-content>
+                    <v-list-item-title>{{ s.label }}</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </draggable>
+            </v-list>
+          </v-card>
+        </v-menu>
         <div class="seg" role="tablist">
           <button
             v-for="r in RANGES"
@@ -53,1366 +117,1457 @@
       />
 
       <!-- ================================================================
+           REORDERABLE SECTIONS
+
+           Everything inside .dash-sections is a flex column where each
+           direct child carries its own CSS `order` from sectionStyle(id).
+           Drag interactions in the header's reorder dropdown mutate
+           this.sectionOrder, which is persisted per user to localStorage
+           and read back on mount. DOM source order is the fallback for
+           any section the user hasn't customised.
+      ================================================================ -->
+      <div class="dash-sections">
+        <!-- ================================================================
            RECENT ORDERS STRIP
       ================================================================ -->
-      <div v-else class="ro-strip">
-        <div class="ro-strip__hd">
-          <h3>RECENT ACTIVITY</h3>
-          <div class="spacer"></div>
-          <span class="sub" v-if="recentOrders.length">
-            last {{ rangeDays }}d · {{ recentOrders.length }} orders shown
-          </span>
-          <a
-            v-if="recentOrders.length"
-            class="mtm-link"
-            @click="$router.push('/store/orders')"
-          >
-            View all orders
-          </a>
-        </div>
-        <card-empty
-          v-if="!recentOrders.length"
-          icon="mdi-cart-outline"
-          title="No recent orders yet"
-          body="Orders you create will surface here as a horizontal strip so you can jump back to them quickly."
-          action-label="Create an order"
-          action-to="/orders"
-          :min-height="180"
-        />
-        <div v-else class="ro-scroller">
-          <div
-            v-for="o in recentOrders"
-            :key="o.id"
-            class="ro-card"
-            @click="$router.push(`/orders/${storeId}/${o.aliasId}`)"
-          >
-            <div class="ro-card__top">
-              <span class="ro-card__alias">
-                {{ o.alias }}
-                <span
-                  v-if="o.rushCount > 0"
-                  class="rush"
-                  :title="`${o.rushCount} rush garment${
-                    o.rushCount === 1 ? '' : 's'
-                  }`"
-                >
-                  <v-icon size="12" color="error">mdi-timer-outline</v-icon>
-                </span>
-              </span>
-              <span :class="`inv-pill inv-pill--${invoiceClass(o.invoice)}`">
-                <span class="dot"></span>
-                {{ invoiceLabel(o.invoice) }}
-              </span>
-            </div>
-            <div class="ro-card__cust">{{ o.customer }}</div>
-            <div class="ro-card__meta">
-              <span class="mini-avatar">
-                <img v-if="o.repPicture" :src="o.repPicture" :alt="o.rep" />
-                <template v-else>{{ initials(o.rep) }}</template>
-              </span>
-              <span>{{ o.rep }}</span>
-              <span class="dot-sep"></span>
-              <span>{{ shortDate(o.created) }}</span>
-            </div>
-            <div class="ro-card__summary">
-              <span class="units">
-                {{ o.units }} item{{ o.units !== 1 ? 's' : '' }}
-              </span>
-              {{ o.summary }}
-            </div>
-            <div class="ro-card__bottom">
-              <div class="ro-card__amount-row">
-                <span class="ro-card__amount">{{ fmtMoney(o.amount) }}</span>
-                <span
-                  v-if="o.balance > 0 && o.invoice === 'balance-due'"
-                  class="ro-card__balance"
-                >
-                  {{ fmtMoney(o.balance) }} due
-                </span>
-              </div>
-              <span class="ro-card__open" aria-hidden="true">
-                <v-icon size="15">mdi-arrow-top-right</v-icon>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           ACTIVITY LOG (below recent orders, above performance)
-      ================================================================ -->
-      <div style="margin-bottom: 14px">
-        <div class="dcard">
-          <div class="dcard__hd">
-            <h3>Activity Log</h3>
-            <span class="sub">
-              across all users ·
-              {{ activityFeed ? activityFeed.length : 0 }} events
-            </span>
+        <div
+          v-if="isSetupComplete"
+          class="dash-section ro-strip"
+          :style="sectionStyle('recent-orders')"
+        >
+          <div class="ro-strip__hd">
+            <h3>RECENT ORDERS</h3>
             <div class="spacer"></div>
-            <v-switch
-              v-if="activityFeed && activityFeed.length"
-              v-model="groupByOrder"
-              dense
-              hide-details
-              inset
-              class="feed-toggle"
-              label="Group by order"
-            />
+            <span class="sub" v-if="recentOrders.length">
+              last {{ rangeDays }}d · {{ recentOrders.length }} orders shown
+            </span>
+            <a
+              v-if="recentOrders.length"
+              class="mtm-link"
+              @click="$router.push('/store/orders')"
+            >
+              View all orders
+            </a>
           </div>
           <card-empty
-            v-if="!activityFeed || !activityFeed.length"
-            icon="mdi-message-text-outline"
-            title="Quiet around here"
-            body="Order updates, status changes, PO submissions, fittings, and notes from your team will stream into this log."
+            v-if="!recentOrders.length"
+            icon="mdi-cart-outline"
+            title="No recent orders yet"
+            body="Orders you create will surface here as a horizontal strip so you can jump back to them quickly."
+            action-label="Create an order"
+            action-to="/orders"
             :min-height="180"
           />
-          <!-- Grouped by order · customer -->
-          <div v-else-if="groupByOrder" class="feed">
-            <div v-for="g in pagedGroups" :key="g.key" class="feed__group">
-              <div class="feed__group-hd">
-                <span class="feed__group-order">{{ g.order || '—' }}</span>
-                <span class="feed__group-sep">·</span>
-                <span class="feed__group-cust">
-                  {{ g.customer || 'Unknown' }}
-                  <span v-if="g.continued" class="feed__group-continued">
-                    (continued)
+          <div v-else class="ro-scroller">
+            <div
+              v-for="o in recentOrders"
+              :key="o.id"
+              class="ro-card"
+              @click="$router.push(`/orders/${storeId}/${o.aliasId}`)"
+            >
+              <div class="ro-card__top">
+                <span class="ro-card__alias">
+                  {{ o.alias }}
+                  <span
+                    v-if="o.rushCount > 0"
+                    class="rush"
+                    :title="`${o.rushCount} rush garment${
+                      o.rushCount === 1 ? '' : 's'
+                    }`"
+                  >
+                    <v-icon size="12" color="error">mdi-timer-outline</v-icon>
                   </span>
                 </span>
-                <span class="feed__group-count">
-                  {{ g.items.length }}
-                  {{ g.items.length === 1 ? 'event' : 'events' }}
+                <span :class="`inv-pill inv-pill--${invoiceClass(o.invoice)}`">
+                  <span class="dot"></span>
+                  {{ invoiceLabel(o.invoice) }}
                 </span>
               </div>
-              <div v-for="f in g.items" :key="f.id" class="feed__row">
-                <span class="feed__icon" :style="{ color: f.color }">
-                  <v-icon :size="14" :color="f.color">{{ f.icon }}</v-icon>
+              <div class="ro-card__cust">{{ o.customer }}</div>
+              <div class="ro-card__meta">
+                <span class="mini-avatar">
+                  <img v-if="o.repPicture" :src="o.repPicture" :alt="o.rep" />
+                  <template v-else>{{ initials(o.rep) }}</template>
                 </span>
-                <div>
-                  {{ f.text }}
-                  <span class="feed__flags">
-                    <v-tooltip v-if="f.isRush" bottom>
-                      <template #activator="{ on }">
-                        <span v-on="on" class="feed__flag feed__flag--rush">
-                          <v-icon size="13" color="error">
-                            mdi-timer-outline
-                          </v-icon>
-                        </span>
-                      </template>
-                      <span>Rush Order</span>
-                    </v-tooltip>
-                    <v-tooltip v-if="f.isRemake" bottom>
-                      <template #activator="{ on }">
-                        <span v-on="on" class="feed__flag feed__flag--remake">
-                          <v-icon size="14" color="warning">
-                            mdi-reload-alert
-                          </v-icon>
-                        </span>
-                      </template>
-                      <span>Remake</span>
-                    </v-tooltip>
-                    <v-tooltip v-if="f.shipToCustomer" bottom>
-                      <template #activator="{ on }">
-                        <span v-on="on" class="feed__flag feed__flag--ship">
-                          <v-icon size="13" color="#3772b5">
-                            mdi-package-variant-closed
-                          </v-icon>
-                        </span>
-                      </template>
-                      <span>Ship to Customer</span>
-                    </v-tooltip>
+                <span>{{ o.rep }}</span>
+                <span class="dot-sep"></span>
+                <span>{{ shortDate(o.created) }}</span>
+              </div>
+              <div class="ro-card__summary">
+                <span class="units">
+                  {{ o.units }} item{{ o.units !== 1 ? 's' : '' }}
+                </span>
+                {{ o.summary }}
+              </div>
+              <div class="ro-card__bottom">
+                <div class="ro-card__amount-row">
+                  <span class="ro-card__amount">{{ fmtMoney(o.amount) }}</span>
+                  <span
+                    v-if="o.balance > 0 && o.invoice === 'balance-due'"
+                    class="ro-card__balance"
+                  >
+                    {{ fmtMoney(o.balance) }} due
                   </span>
                 </div>
-                <div class="feed__when">{{ f.when }}</div>
-              </div>
-            </div>
-          </div>
-          <!-- Flat list — customer / PO# shown inline per row -->
-          <div v-else class="feed">
-            <div v-for="f in pagedActivityFeed" :key="f.id" class="feed__row">
-              <span class="feed__icon" :style="{ color: f.color }">
-                <v-icon :size="14" :color="f.color">{{ f.icon }}</v-icon>
-              </span>
-              <div>
-                <span class="feed__ctx">{{ feedRowLabel(f) }}</span>
-                <span class="feed__ctx-sep">·</span>
-                {{ f.text }}
-                <span class="feed__flags">
-                  <v-tooltip v-if="f.isRush" bottom>
-                    <template #activator="{ on }">
-                      <span v-on="on" class="feed__flag feed__flag--rush">
-                        <v-icon size="13" color="error">
-                          mdi-timer-outline
-                        </v-icon>
-                      </span>
-                    </template>
-                    <span>Rush Order</span>
-                  </v-tooltip>
-                  <v-tooltip v-if="f.isRemake" bottom>
-                    <template #activator="{ on }">
-                      <span v-on="on" class="feed__flag feed__flag--remake">
-                        <v-icon size="14" color="warning">
-                          mdi-reload-alert
-                        </v-icon>
-                      </span>
-                    </template>
-                    <span>Remake</span>
-                  </v-tooltip>
-                  <v-tooltip v-if="f.shipToCustomer" bottom>
-                    <template #activator="{ on }">
-                      <span v-on="on" class="feed__flag feed__flag--ship">
-                        <v-icon size="13" color="#3772b5">
-                          mdi-package-variant-closed
-                        </v-icon>
-                      </span>
-                    </template>
-                    <span>Ship to Customer</span>
-                  </v-tooltip>
+                <span class="ro-card__open" aria-hidden="true">
+                  <v-icon size="15">mdi-arrow-top-right</v-icon>
                 </span>
               </div>
-              <div class="feed__when">{{ f.when }}</div>
             </div>
-          </div>
-          <div v-if="feedPageCount > 1" class="feed__pager">
-            <button
-              class="feed__pager-btn"
-              :disabled="feedPage === 1"
-              @click="feedPage--"
-            >
-              <v-icon size="16">mdi-chevron-left</v-icon>
-            </button>
-            <span class="feed__pager-info">
-              {{ feedPage }} / {{ feedPageCount }}
-            </span>
-            <button
-              class="feed__pager-btn"
-              :disabled="feedPage === feedPageCount"
-              @click="feedPage++"
-            >
-              <v-icon size="16">mdi-chevron-right</v-icon>
-            </button>
           </div>
         </div>
-      </div>
 
-      <!-- ================================================================
-           DUE SOON (lazy)
+        <div class="dash-section" :style="sectionStyle('performance')">
+          <!-- ================================================================
+           PERFORMANCE
       ================================================================ -->
-      <div v-if="dueLoading || dueThisWeek" style="margin-bottom: 14px">
-        <div class="dcard">
-          <div class="dcard__hd">
-            <h3>Due Soon</h3>
-            <span class="sub" v-if="!dueLoading">
-              {{ dueRangeLabel }} · {{ dueTotal }} item{{
-                dueTotal !== 1 ? 's' : ''
-              }}
+          <div class="section-hd">
+            <span class="section-hd__label">Performance</span>
+            <span class="section-hd__sub">
+              Last {{ rangeDays }} days · vs previous period
             </span>
-            <div class="spacer"></div>
           </div>
-          <div v-if="dueLoading" class="due__loading">
-            <v-progress-circular
-              indeterminate
-              size="22"
-              width="2"
-              color="grey lighten-1"
-            />
-          </div>
-          <card-empty
-            v-else-if="dueTotal === 0"
-            icon="mdi-calendar-check"
-            title="Nothing due in the next 5 days"
-            body="Customer & retailer need-by dates, est-shipping, alterations, and upcoming status-timer expirations will surface here as they're scheduled."
-            :min-height="160"
-          />
-          <div v-else class="due">
-            <div v-for="g in dueGroups" :key="g.key" class="due__group">
-              <div class="due__group-hd">
-                <span class="due__chip" :style="{ background: g.color }">
-                  <v-icon size="12" color="white" class="mr-1">
-                    {{ g.icon }}
-                  </v-icon>
-                  {{ g.label }}
-                </span>
-                <span class="due__count">{{ g.items.length }}</span>
+
+          <!-- KPI Strip -->
+          <div class="kpi-row" v-if="kpis">
+            <!-- Revenue -->
+            <div class="kpi">
+              <div class="kpi__label">Revenue</div>
+              <div class="kpi__value">
+                <sup>$</sup>
+                {{ compactK(kpis.revenue.value) }}
               </div>
-              <div
-                v-for="it in duePagedItems(g)"
-                :key="g.key + '-' + it.id"
-                class="due__row"
-              >
-                <span class="due__num">
-                  {{ it.garmentNumber || '#' + it.id }}
-                </span>
-                <span class="due__cust">{{ it.customer }}</span>
-                <span
-                  v-if="g.key === 'timersExpiring'"
-                  class="due__type due__status"
+              <div class="kpi__row2">
+                <div>
+                  <kpi-delta :value="kpis.revenue.deltaPct" unit="%" />
+                  <div class="kpi__sub">
+                    <template v-if="kpis.revenue.deltaPct == null">
+                      No prior period
+                    </template>
+                    <template v-else>
+                      vs ${{ compactK(kpis.revenue.prev) }} prev
+                    </template>
+                  </div>
+                </div>
+                <sparkline-svg :data="last8(trend.revThis)" color="#458a77" />
+              </div>
+            </div>
+
+            <!-- Orders -->
+            <div class="kpi">
+              <div class="kpi__label">Orders</div>
+              <div class="kpi__value">{{ kpis.orders.value }}</div>
+              <div class="kpi__row2">
+                <div>
+                  <kpi-delta :value="kpis.orders.deltaPct" unit="%" />
+                  <div class="kpi__sub">
+                    <template v-if="kpis.orders.deltaPct == null">
+                      No prior period
+                    </template>
+                    <template v-else>vs {{ kpis.orders.prev }} prev</template>
+                  </div>
+                </div>
+                <sparkline-svg :data="last8(trend.ordThis)" color="#517898" />
+              </div>
+            </div>
+
+            <!-- AOV -->
+            <div class="kpi">
+              <div class="kpi__label">Avg Order Value</div>
+              <div class="kpi__value">
+                <sup>$</sup>
+                {{ (kpis.aov.value || 0).toLocaleString() }}
+              </div>
+              <div class="kpi__row2">
+                <div>
+                  <kpi-delta :value="kpis.aov.deltaPct" unit="%" />
+                  <div class="kpi__sub">
+                    <template v-if="kpis.aov.deltaPct == null">
+                      No prior period
+                    </template>
+                    <template v-else>
+                      vs ${{ (kpis.aov.prev || 0).toLocaleString() }} prev
+                    </template>
+                  </div>
+                </div>
+                <sparkline-svg :data="last8(trend.revThis)" color="#706d62" />
+              </div>
+            </div>
+
+            <!-- Remake Rate (current period) -->
+            <div class="kpi" v-if="kpis.remakeRate">
+              <div class="kpi__label">Remake Rate</div>
+              <div class="kpi__value">
+                {{ (kpis.remakeRate.value || 0).toFixed(1) }}
+                <sup>%</sup>
+              </div>
+              <div class="kpi__row2">
+                <div>
+                  <kpi-delta
+                    :value="kpis.remakeRate.deltaPts"
+                    unit="pts"
+                    lower-is-better
+                  />
+                  <div class="kpi__sub">
+                    <template v-if="kpis.remakeRate.deltaPts == null">
+                      No prior period
+                    </template>
+                    <template v-else>
+                      {{ kpis.remakeRate.count }} of
+                      {{ kpis.remakeRate.total }} garments
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Repeat Order Rate (lifetime) -->
+            <div class="kpi" v-if="kpis.repeatRate">
+              <div class="kpi__label">Repeat Order Rate</div>
+              <div class="kpi__value">
+                {{ (kpis.repeatRate.value || 0).toFixed(1) }}
+                <sup>%</sup>
+              </div>
+              <div class="kpi__row2">
+                <div class="kpi__sub" style="margin-top: 4px">
+                  {{ kpis.repeatRate.sub }} · lifetime
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Revenue Trend Chart -->
+          <div style="margin-bottom: 14px">
+            <div class="dcard">
+              <div class="dcard__hd">
+                <h3>Revenue &amp; Volume Trend</h3>
+                <span class="sub">12 months · this year vs last year</span>
+                <div class="spacer"></div>
+                <div
+                  :class="[
+                    'micro-tabs',
+                    !hasTrendData ? 'micro-tabs--disabled' : '',
+                  ]"
                 >
-                  <span
-                    class="due__dot"
-                    :style="{ background: it.color || '#9a978c' }"
-                  ></span>
-                  {{ it.statusName || it.status }}
-                </span>
-                <span v-else class="due__type">{{ it.garmentType }}</span>
-                <span class="due__when">
-                  {{
-                    g.key === 'timersExpiring'
-                      ? timerDueLabel(it.date)
-                      : dueDateLabel(it.date)
-                  }}
-                </span>
+                  <button
+                    :class="trendMode === 'revenue' ? 'on' : ''"
+                    @click="trendMode = 'revenue'"
+                  >
+                    Revenue
+                  </button>
+                  <button
+                    :class="trendMode === 'orders' ? 'on' : ''"
+                    @click="trendMode = 'orders'"
+                  >
+                    Orders
+                  </button>
+                  <button
+                    :class="trendMode === 'garments' ? 'on' : ''"
+                    @click="trendMode = 'garments'"
+                  >
+                    Garments
+                  </button>
+                  <button
+                    :class="trendMode === 'combined' ? 'on' : ''"
+                    @click="trendMode = 'combined'"
+                  >
+                    Combined
+                  </button>
+                </div>
               </div>
-              <div v-if="duePageCount(g) > 1" class="feed__pager due__pager">
+
+              <card-empty
+                v-if="!hasTrendData"
+                icon="mdi-chart-line"
+                title="No revenue recorded yet"
+                body="Your monthly revenue, orders, and garments trend will plot here once orders are recorded."
+                :min-height="220"
+              />
+              <div v-else class="trend" ref="trendWrap">
+                <div class="trend__legend">
+                  <template v-if="trendMode === 'combined'">
+                    <span v-for="s in trendCombined" :key="'lg' + s.key">
+                      <span
+                        class="swatch"
+                        :style="{ background: s.color }"
+                      ></span>
+                      {{ s.label }}
+                    </span>
+                    <span style="flex: 1"></span>
+                    <span
+                      style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem"
+                    >
+                      Dashed = last yr · revenue scaled separately
+                    </span>
+                  </template>
+                  <template v-else>
+                    <span>
+                      <span
+                        class="swatch"
+                        :style="{ background: trendSeries.color }"
+                      ></span>
+                      This year
+                    </span>
+                    <span>
+                      <span class="swatch" style="background: #cdcdc6"></span>
+                      Last year
+                    </span>
+                    <span style="flex: 1"></span>
+                    <span
+                      style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem"
+                    >
+                      Hover to inspect
+                    </span>
+                  </template>
+                </div>
+
+                <svg
+                  class="trend__svg"
+                  :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
+                  preserveAspectRatio="none"
+                  ref="trendSvg"
+                  @mousemove="onTrendMove"
+                  @mouseleave="trendHover = null"
+                >
+                  <defs>
+                    <linearGradient id="dash-ag" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0%"
+                        :stop-color="trendSeries.color"
+                        stop-opacity="0.30"
+                      />
+                      <stop
+                        offset="100%"
+                        :stop-color="trendSeries.color"
+                        stop-opacity="0.02"
+                      />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Y grid -->
+                  <g v-for="(t, i) in yTicks" :key="`yt${i}`">
+                    <line
+                      :x1="padL"
+                      :x2="SVG_W - padR"
+                      :y1="tY(t)"
+                      :y2="tY(t)"
+                      stroke="rgba(0,0,0,.06)"
+                      stroke-dasharray="3 4"
+                    />
+                    <text
+                      v-if="trendMode !== 'combined'"
+                      :x="padL - 8"
+                      :y="tY(t) + 4"
+                      font-size="10.5"
+                      fill="rgba(0,0,0,.42)"
+                      text-anchor="end"
+                      font-family="Roboto,sans-serif"
+                    >
+                      {{ trendSeries.short(t) }}
+                    </text>
+                  </g>
+
+                  <!-- X labels -->
+                  <text
+                    v-for="(m, i) in trend.months"
+                    :key="`xl${i}`"
+                    :x="padL + i * stepX"
+                    :y="SVG_H - 8"
+                    font-size="10.5"
+                    fill="rgba(0,0,0,.48)"
+                    text-anchor="middle"
+                    font-family="Roboto,sans-serif"
+                  >
+                    {{ m }}
+                  </text>
+
+                  <!-- ===== Single-series view (Revenue / Orders / Garments) ===== -->
+                  <g v-if="trendMode !== 'combined'">
+                    <!-- Last year dashed -->
+                    <path
+                      :d="pathPrev"
+                      fill="none"
+                      :stroke="trendSeries.deepColor"
+                      stroke-opacity="0.45"
+                      stroke-width="1.4"
+                      stroke-dasharray="4 5"
+                    />
+                    <!-- This year fill + line -->
+                    <path :d="areaNow" fill="url(#dash-ag)" />
+                    <path
+                      :d="pathNow"
+                      fill="none"
+                      :stroke="trendSeries.color"
+                      stroke-width="2.2"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    />
+
+                    <!-- Hover crosshair -->
+                    <g v-if="trendHover && ptsNow.length">
+                      <line
+                        :x1="ptsNow[trendHover.idx][0]"
+                        :x2="ptsNow[trendHover.idx][0]"
+                        :y1="padT"
+                        :y2="padT + innerH"
+                        stroke="rgba(0,0,0,.18)"
+                        stroke-width="1"
+                      />
+                      <circle
+                        :cx="ptsPrev[trendHover.idx][0]"
+                        :cy="ptsPrev[trendHover.idx][1]"
+                        r="3.5"
+                        fill="#fff"
+                        :stroke="trendSeries.deepColor"
+                        stroke-width="1.5"
+                      />
+                      <circle
+                        :cx="ptsNow[trendHover.idx][0]"
+                        :cy="ptsNow[trendHover.idx][1]"
+                        r="4.5"
+                        fill="#fff"
+                        :stroke="trendSeries.color"
+                        stroke-width="2"
+                      />
+                    </g>
+
+                    <!-- End dot when no hover -->
+                    <circle
+                      v-if="!trendHover && ptsNow.length"
+                      :cx="ptsNow[ptsNow.length - 1][0]"
+                      :cy="ptsNow[ptsNow.length - 1][1]"
+                      r="3.5"
+                      :fill="trendSeries.color"
+                      stroke="#fff"
+                      stroke-width="2"
+                    />
+                  </g>
+
+                  <!-- ===== Combined view (all three, each scaled to its own range) ===== -->
+                  <g v-else>
+                    <!-- Last year per series — dashed, same color, lightened. -->
+                    <template v-for="s in trendCombined">
+                      <path
+                        v-if="s.prevPath"
+                        :key="'cp' + s.key"
+                        :d="s.prevPath"
+                        fill="none"
+                        :stroke="s.color"
+                        stroke-opacity="0.45"
+                        stroke-width="1.4"
+                        stroke-dasharray="4 5"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                      />
+                    </template>
+                    <!-- This year per series — solid, full color. -->
+                    <path
+                      v-for="s in trendCombined"
+                      :key="'cl' + s.key"
+                      :d="s.path"
+                      fill="none"
+                      :stroke="s.color"
+                      stroke-width="2"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    />
+                    <g v-if="trendHover && trendCombined.length">
+                      <line
+                        :x1="trendCombined[0].pts[trendHover.idx][0]"
+                        :x2="trendCombined[0].pts[trendHover.idx][0]"
+                        :y1="padT"
+                        :y2="padT + innerH"
+                        stroke="rgba(0,0,0,.18)"
+                        stroke-width="1"
+                      />
+                      <circle
+                        v-for="s in trendCombined"
+                        :key="'cd' + s.key"
+                        :cx="s.pts[trendHover.idx][0]"
+                        :cy="s.pts[trendHover.idx][1]"
+                        r="4"
+                        fill="#fff"
+                        :stroke="s.color"
+                        stroke-width="2"
+                      />
+                    </g>
+                  </g>
+                </svg>
+
+                <!-- Hover tooltip (single series) -->
+                <div
+                  v-if="trendHover && trendMode !== 'combined'"
+                  class="trend__tip"
+                  :style="{
+                    left: tipLeft + 'px',
+                    top: tipTop + 'px',
+                    transform: tipTransform,
+                  }"
+                >
+                  <div style="font-weight: 500; margin-bottom: 4px">
+                    {{ trend.months[trendHover.idx] }}
+                  </div>
+                  <div class="row">
+                    <span
+                      class="dot"
+                      :style="{ background: trendSeries.color }"
+                    ></span>
+                    <span class="lbl">This yr</span>
+                    <span class="val">
+                      {{ trendSeries.fmt(trendSeries.now[trendHover.idx]) }}
+                    </span>
+                  </div>
+                  <div class="row">
+                    <span
+                      class="dot"
+                      :style="{
+                        background: trendSeries.deepColor,
+                        opacity: 0.6,
+                      }"
+                    ></span>
+                    <span class="lbl">Last yr</span>
+                    <span class="val">
+                      {{ trendSeries.fmt(trendSeries.prev[trendHover.idx]) }}
+                    </span>
+                  </div>
+                  <div
+                    class="row"
+                    style="
+                      margin-top: 4px;
+                      padding-top: 4px;
+                      border-top: 1px solid rgba(255, 255, 255, 0.15);
+                    "
+                  >
+                    <span class="dot" style="background: transparent"></span>
+                    <span class="lbl">YoY</span>
+                    <span
+                      class="val"
+                      :style="{ color: tipYoY >= 0 ? '#7adcb3' : '#f08a8d' }"
+                    >
+                      {{ tipYoY >= 0 ? '+' : '' }}{{ tipYoY }}%
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Hover tooltip (combined) -->
+                <div
+                  v-if="trendHover && trendMode === 'combined'"
+                  class="trend__tip trend__tip--combined"
+                  :style="{
+                    left: tipLeft + 'px',
+                    top: tipTop + 'px',
+                    transform: tipTransform,
+                  }"
+                >
+                  <!-- Header row: month + column labels -->
+                  <div class="trend__tip__hd">
+                    <span class="trend__tip__title">
+                      {{ trend.months[trendHover.idx] }} {{ trendYear }}
+                    </span>
+                    <span class="trend__tip__col-h">This yr</span>
+                    <span class="trend__tip__col-h">Last yr</span>
+                    <span class="trend__tip__col-h">Δ</span>
+                  </div>
+                  <!-- One row per series -->
+                  <div
+                    v-for="s in trendCombined"
+                    :key="'tt' + s.key"
+                    class="trend__tip__row"
+                  >
+                    <span
+                      class="trend__tip__bullet"
+                      :style="{ background: s.color }"
+                    ></span>
+                    <span class="trend__tip__label">{{ s.label }}</span>
+                    <span class="trend__tip__num">
+                      {{ s.fmt(s.now[trendHover.idx]) }}
+                    </span>
+                    <span class="trend__tip__num trend__tip__num--prev">
+                      {{ s.fmt(s.prev[trendHover.idx]) }}
+                    </span>
+                    <span
+                      :class="[
+                        'trend__tip__delta',
+                        deltaClassFor(s, trendHover.idx),
+                      ]"
+                    >
+                      <template v-if="!s.prev[trendHover.idx]">—</template>
+                      <template v-else>
+                        {{ seriesYoY(s, trendHover.idx) >= 0 ? '+' : ''
+                        }}{{ seriesYoY(s, trendHover.idx) }}%
+                      </template>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.dash-section performance -->
+
+        <div class="dash-section" :style="sectionStyle('sales')">
+          <!-- ================================================================
+           SALES
+      ================================================================ -->
+          <div class="section-hd">
+            <span class="section-hd__label">Sales</span>
+            <span class="section-hd__sub">Reps &amp; top customers</span>
+          </div>
+
+          <div class="grid-12" style="margin-bottom: 14px">
+            <!-- Sales by Rep -->
+            <div class="col-6">
+              <div class="dcard" ref="repCard">
+                <div class="dcard__hd">
+                  <h3>Sales by Rep</h3>
+                  <span class="sub">
+                    last {{ rangeDays }}d · by
+                    {{ repMetric === 'garments' ? 'garments' : 'revenue' }}
+                  </span>
+                  <div class="spacer"></div>
+                  <div class="micro-tabs">
+                    <button
+                      :class="repMetric === 'garments' ? 'on' : ''"
+                      @click="repMetric = 'garments'"
+                    >
+                      Garments
+                    </button>
+                    <button
+                      :class="repMetric === 'revenue' ? 'on' : ''"
+                      @click="repMetric = 'revenue'"
+                    >
+                      Revenue
+                    </button>
+                  </div>
+                </div>
+                <div class="dcard__body--pad">
+                  <div v-if="repsSorted.length" class="hbars" ref="repList">
+                    <div
+                      v-for="(rep, i) in repsSorted"
+                      :key="rep.id"
+                      class="hbar"
+                    >
+                      <span :class="`hbar__rank ${rankCls(i)}`">
+                        {{ i + 1 }}
+                      </span>
+                      <div class="hbar__main">
+                        <div class="hbar__top" style="gap: 6px">
+                          <span
+                            class="rep-avatar"
+                            :style="{
+                              background: `linear-gradient(135deg, ${rep.avatarTint}, ${rep.avatarTint}bb)`,
+                            }"
+                          >
+                            {{ initials(rep.name) }}
+                          </span>
+                          <span
+                            class="name"
+                            style="font-weight: 400; font-size: 14px"
+                          >
+                            {{ rep.name }}
+                          </span>
+                          <span class="meta">
+                            {{ rep.orders }} orders · AOV
+                            {{ fmtMoney(rep.aov, true) }}
+                          </span>
+                        </div>
+                        <div class="hbar__track">
+                          <div
+                            class="hbar__fill hbar__fill--rep"
+                            :style="{ width: repBarW(rep) + '%' }"
+                          ></div>
+                        </div>
+                      </div>
+                      <span class="hbar__num">
+                        <template v-if="repMetric === 'garments'">
+                          {{ rep.garments }}
+                          <span
+                            style="
+                              font-weight: 400;
+                              color: var(--mtm-fg-5);
+                              font-size: 0.78rem;
+                            "
+                          >
+                            garments
+                          </span>
+                        </template>
+                        <template v-else>
+                          {{ fmtMoney(rep.revenue, true) }}
+                        </template>
+                      </span>
+                    </div>
+                  </div>
+                  <card-empty
+                    v-else
+                    icon="mdi-account-multiple-outline"
+                    title="No rep activity yet"
+                    body="Reps appear here once they're added to your store and assigned to orders."
+                    action-label="Manage staff"
+                    action-to="/admin-settings#users"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Customers -->
+            <div class="col-6">
+              <div class="dcard" ref="topCustCard">
+                <div class="dcard__hd">
+                  <h3>Top Customers</h3>
+                  <span class="sub">
+                    {{ rangeLabel }} · by
+                    {{ customerMetric === 'volume' ? 'garments' : 'revenue' }}
+                  </span>
+                  <div class="spacer"></div>
+                  <div class="micro-tabs">
+                    <button
+                      :class="customerMetric === 'volume' ? 'on' : ''"
+                      @click="customerMetric = 'volume'"
+                    >
+                      Garments
+                    </button>
+                    <button
+                      :class="customerMetric === 'spend' ? 'on' : ''"
+                      @click="customerMetric = 'spend'"
+                    >
+                      Revenue
+                    </button>
+                  </div>
+                </div>
+                <div v-if="topCustomersSorted.length">
+                  <div
+                    v-for="c in topCustomersSorted"
+                    :key="c.id"
+                    class="tc-row"
+                    @click="$router.push(`/customers/${c.id}?tab=orders`)"
+                  >
+                    <span class="cust-avatar">
+                      <img
+                        v-if="c.profilePicUrl"
+                        :src="updateAvatarURL(c.profilePicUrl)"
+                        class="cust-avatar__img"
+                        alt=""
+                      />
+                      <v-icon v-else size="34" color="#d6d4cc">
+                        mdi-account-circle
+                      </v-icon>
+                    </span>
+                    <div style="min-width: 0">
+                      <div class="tc-row__name">
+                        <span
+                          style="
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
+                            font-weight: 400;
+                            font-size: 13px;
+                          "
+                        >
+                          {{ c.name }}
+                        </span>
+                        <span v-for="t in c.tags" :key="t" class="tag-chip">
+                          {{ t }}
+                        </span>
+                      </div>
+                      <div class="tc-row__meta">
+                        {{ c.orders }} orders · {{ c.garments }} garments{{
+                          c.rep ? ` · ${c.rep}` : ''
+                        }}
+                      </div>
+                    </div>
+                    <div class="tc-row__spend">
+                      <template v-if="customerMetric === 'volume'">
+                        {{ c.garments }}
+                        <span
+                          style="
+                            font-weight: 400;
+                            color: var(--mtm-fg-5);
+                            font-size: 0.78rem;
+                          "
+                        >
+                          garments
+                        </span>
+                      </template>
+                      <template v-else>{{ fmtMoney(c.spend) }}</template>
+                      <span class="cap" v-if="c.lastOrder">
+                        Last {{ shortDate(c.lastOrder) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <card-empty
+                  v-else
+                  icon="mdi-account-plus"
+                  title="No customers yet"
+                  body="Top customers, their order volume and revenue, will list here once you've added customers and recorded orders."
+                  action-label="Add customer"
+                  action-to="/customers"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Volume by Rep -->
+          <div style="margin-bottom: 14px">
+            <div class="dcard">
+              <div class="dcard__hd">
+                <h3>Volume by Rep</h3>
+                <span class="sub">garments · last 6 months</span>
+                <div class="spacer"></div>
+              </div>
+              <card-empty
+                v-if="
+                  !volumeByRep ||
+                  !volumeByRep.users ||
+                  !volumeByRep.users.length
+                "
+                icon="mdi-chart-areaspline"
+                title="No volume to chart yet"
+                body="Each rep gets their own stacked layer here once they start logging orders with garments."
+                :min-height="220"
+              />
+              <volume-by-rep-chart
+                v-else
+                :months="volumeByRep.months"
+                :users="volumeByRep.users"
+              />
+            </div>
+          </div>
+        </div>
+        <!-- /.dash-section sales -->
+
+        <div class="dash-section" :style="sectionStyle('production')">
+          <!-- ================================================================
+           PRODUCTION
+      ================================================================ -->
+          <div class="section-hd">
+            <span class="section-hd__label">Production</span>
+            <span class="section-hd__sub">
+              Garments, alterations &amp; fabric
+            </span>
+          </div>
+
+          <!-- Row: Top Garments + Top Alterations -->
+          <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
+            <!-- Top Selling Garments -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Top Selling Garments</h3>
+                  <span class="sub">last 90 days · by units</span>
+                  <div class="spacer"></div>
+                </div>
+                <table class="gtable" v-if="topGarments.length">
+                  <thead>
+                    <tr>
+                      <th>Garment</th>
+                      <th class="num">Units</th>
+                      <th class="num">Revenue</th>
+                      <th class="num">Avg Price</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="g in topGarments" :key="g.type">
+                      <td>
+                        <div class="type">{{ g.type }}</div>
+                        <div class="mfr" v-if="g.mfr">{{ g.mfr }}</div>
+                      </td>
+                      <td class="num">
+                        {{ g.units }}
+                        <span class="units-mini">
+                          <i :style="{ width: garmentBarW(g.units) + '%' }"></i>
+                        </span>
+                      </td>
+                      <td class="num">{{ fmtMoney(g.revenue, true) }}</td>
+                      <td class="num">{{ fmtMoney(g.avgPrice) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <card-empty
+                  v-else
+                  icon="mdi-tshirt-crew-outline"
+                  title="No garments submitted yet"
+                  body="Your best-selling garment types, with units and revenue, will rank here once garments have been added to orders."
+                />
+              </div>
+            </div>
+
+            <!-- Top Alterations -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Top Alterations</h3>
+                  <span class="sub">
+                    {{ alterationsTotal }} requested · last 90 days
+                  </span>
+                  <div class="spacer"></div>
+                </div>
+                <div class="dcard__body--pad">
+                  <div v-if="topAlterations.length" class="hbars">
+                    <div
+                      v-for="(a, i) in topAlterations"
+                      :key="a.name"
+                      class="hbar"
+                    >
+                      <span class="hbar__rank">{{ i + 1 }}</span>
+                      <div class="hbar__main">
+                        <div class="hbar__top">
+                          <span class="name">{{ a.name }}</span>
+                          <span class="meta">
+                            {{ Math.round(a.pct * 100) }}%
+                          </span>
+                        </div>
+                        <div class="hbar__track">
+                          <div
+                            class="hbar__fill hbar__fill--alt"
+                            :style="{ width: altBarW(a.count) + '%' }"
+                          ></div>
+                        </div>
+                      </div>
+                      <span class="hbar__num">
+                        {{ a.count }}
+                        <span
+                          :class="`hbar__delta hbar__delta--${
+                            a.change > 0 ? 'up' : a.change < 0 ? 'down' : 'flat'
+                          }`"
+                        >
+                          {{ a.change > 0 ? '↑' : a.change < 0 ? '↓' : '·'
+                          }}{{ Math.abs(a.change) }}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  <card-empty
+                    v-else
+                    icon="mdi-content-cut"
+                    title="No alterations requested"
+                    body="Alterations logged from fittings and try-on appointments will be tallied here."
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row: Manufacturer Performance + Top Suppliers -->
+          <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
+            <!-- Manufacturer Performance -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Manufacturer Performance</h3>
+                  <span class="sub">last 90 days</span>
+                </div>
+                <div v-if="mfrPerformance.length">
+                  <div class="mfr-row hd">
+                    <span>Manufacturer</span>
+                    <span style="text-align: right">Units</span>
+                    <span>On-Time</span>
+                    <span>Issue Rate</span>
+                  </div>
+                  <div
+                    v-for="m in mfrPerformance"
+                    :key="m.name"
+                    class="mfr-row"
+                  >
+                    <div>
+                      <div class="nm">{{ m.name }}</div>
+                      <div
+                        style="
+                          font-size: 0.72rem;
+                          color: var(--mtm-fg-5);
+                          margin-top: 1px;
+                        "
+                      >
+                        {{ fmtMoney(m.revenue, true) }} rev
+                      </div>
+                    </div>
+                    <div class="val" style="text-align: right">
+                      {{ m.units }}
+                    </div>
+                    <div class="barwrap">
+                      <div :class="`bar ${onTimeCls(m.onTime)}`">
+                        <i :style="{ width: m.onTime * 100 + '%' }"></i>
+                      </div>
+                      <span
+                        class="val"
+                        style="min-width: 38px; text-align: right"
+                      >
+                        {{ Math.round(m.onTime * 100) }}%
+                      </span>
+                    </div>
+                    <div class="barwrap">
+                      <div :class="`bar ${issueCls(m.issueRate)}`">
+                        <i
+                          :style="{
+                            width: Math.min(m.issueRate * 1000, 100) + '%',
+                          }"
+                        ></i>
+                      </div>
+                      <span
+                        class="val"
+                        style="min-width: 38px; text-align: right"
+                      >
+                        {{ (m.issueRate * 100).toFixed(1) }}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <card-empty
+                  v-else
+                  icon="mdi-factory"
+                  title="No production data yet"
+                  body="On-time delivery, issue rate, and units shipped will appear here once garments ship from your manufacturers."
+                />
+              </div>
+            </div>
+
+            <!-- Top Suppliers -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Top Fabric Suppliers</h3>
+                  <span class="sub">
+                    {{ fabricsTotalUnits }} garments cut · last 90 days
+                  </span>
+                </div>
+                <div class="dcard__body--pad">
+                  <div v-if="topFabrics.length" class="hbars">
+                    <div
+                      v-for="(f, i) in topFabrics"
+                      :key="f.name"
+                      class="hbar"
+                    >
+                      <span class="hbar__rank">{{ i + 1 }}</span>
+                      <div class="hbar__main">
+                        <div class="hbar__top">
+                          <span class="name">{{ f.name }}</span>
+                          <span class="meta">
+                            {{ f.fabrics }} fabrics · {{ f.pos }} POs
+                          </span>
+                        </div>
+                        <div class="hbar__track">
+                          <div
+                            class="hbar__fill hbar__fill--fab"
+                            :style="{ width: fabBarW(f.units) + '%' }"
+                          ></div>
+                        </div>
+                      </div>
+                      <span class="hbar__num">
+                        {{ f.units }}
+                        <span
+                          style="
+                            color: var(--mtm-fg-5);
+                            font-size: 0.72rem;
+                            font-weight: 400;
+                          "
+                        >
+                          garments
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  <card-empty
+                    v-else
+                    icon="$fabricIcon"
+                    title="No fabric usage yet"
+                    body="Once fabric POs are submitted and garments enter production, your most-used fabric suppliers will rank here."
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Volume by Manufacturer (full width) -->
+          <div class="grid-12" style="margin-bottom: 14px">
+            <div class="col-12">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Volume by Manufacturer</h3>
+                  <span class="sub">garments produced · last 6 months</span>
+                  <div class="spacer"></div>
+                </div>
+                <card-empty
+                  v-if="
+                    !volumeByMfr ||
+                    !volumeByMfr.mfrs ||
+                    !volumeByMfr.mfrs.length
+                  "
+                  icon="mdi-chart-areaspline"
+                  title="No production volume yet"
+                  body="Submit a garment to a manufacturer and the monthly mix will start stacking up here."
+                  :min-height="220"
+                />
+                <volume-by-mfr-chart
+                  v-else
+                  :months="volumeByMfr.months"
+                  :mfrs="volumeByMfr.mfrs"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.dash-section production -->
+
+        <div class="dash-section" :style="sectionStyle('recent-activity')">
+          <!-- ================================================================
+           ACTIVITY LOG (above pipeline)
+      ================================================================ -->
+          <div class="section-hd">
+            <span class="section-hd__label">Recent Activity</span>
+            <span class="section-hd__sub">
+              Latest status changes &amp; submissions
+            </span>
+          </div>
+          <div style="margin-bottom: 14px">
+            <div class="dcard">
+              <div class="dcard__hd">
+                <h3>Activity Log</h3>
+                <span class="sub">
+                  across all users ·
+                  {{ activityFeed ? activityFeed.length : 0 }} events
+                </span>
+                <div class="spacer"></div>
+                <v-switch
+                  v-if="activityFeed && activityFeed.length"
+                  v-model="groupByOrder"
+                  dense
+                  hide-details
+                  inset
+                  class="feed-toggle"
+                  label="Group by order"
+                />
+              </div>
+              <card-empty
+                v-if="!activityFeed || !activityFeed.length"
+                icon="mdi-message-text-outline"
+                title="Quiet around here"
+                body="Order updates, status changes, PO submissions, fittings, and notes from your team will stream into this log."
+                :min-height="180"
+              />
+              <!-- Grouped by order · customer -->
+              <div v-else-if="groupByOrder" class="feed">
+                <div v-for="g in pagedGroups" :key="g.key" class="feed__group">
+                  <div class="feed__group-hd">
+                    <span class="feed__group-order">{{ g.order || '—' }}</span>
+                    <span class="feed__group-sep">·</span>
+                    <span class="feed__group-cust">
+                      {{ g.customer || 'Unknown' }}
+                      <span v-if="g.continued" class="feed__group-continued">
+                        (continued)
+                      </span>
+                    </span>
+                    <span class="feed__group-count">
+                      {{ g.items.length }}
+                      {{ g.items.length === 1 ? 'event' : 'events' }}
+                    </span>
+                  </div>
+                  <div v-for="f in g.items" :key="f.id" class="feed__row">
+                    <span class="feed__icon" :style="{ color: f.color }">
+                      <v-icon :size="14" :color="f.color">{{ f.icon }}</v-icon>
+                    </span>
+                    <div>
+                      {{ f.text }}
+                      <span class="feed__flags">
+                        <v-tooltip v-if="f.isRush" bottom>
+                          <template #activator="{ on }">
+                            <span v-on="on" class="feed__flag feed__flag--rush">
+                              <v-icon size="13" color="error">
+                                mdi-timer-outline
+                              </v-icon>
+                            </span>
+                          </template>
+                          <span>Rush Order</span>
+                        </v-tooltip>
+                        <v-tooltip v-if="f.isRemake" bottom>
+                          <template #activator="{ on }">
+                            <span
+                              v-on="on"
+                              class="feed__flag feed__flag--remake"
+                            >
+                              <v-icon size="14" color="warning">
+                                mdi-reload-alert
+                              </v-icon>
+                            </span>
+                          </template>
+                          <span>Remake</span>
+                        </v-tooltip>
+                        <v-tooltip v-if="f.shipToCustomer" bottom>
+                          <template #activator="{ on }">
+                            <span v-on="on" class="feed__flag feed__flag--ship">
+                              <v-icon size="13" color="#3772b5">
+                                mdi-package-variant-closed
+                              </v-icon>
+                            </span>
+                          </template>
+                          <span>Ship to Customer</span>
+                        </v-tooltip>
+                      </span>
+                    </div>
+                    <div class="feed__when">{{ f.when }}</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Flat list — customer / PO# shown inline per row -->
+              <div v-else class="feed">
+                <div
+                  v-for="f in pagedActivityFeed"
+                  :key="f.id"
+                  class="feed__row"
+                >
+                  <span class="feed__icon" :style="{ color: f.color }">
+                    <v-icon :size="14" :color="f.color">{{ f.icon }}</v-icon>
+                  </span>
+                  <div>
+                    <span class="feed__ctx">{{ feedRowLabel(f) }}</span>
+                    <span class="feed__ctx-sep">·</span>
+                    {{ f.text }}
+                    <span class="feed__flags">
+                      <v-tooltip v-if="f.isRush" bottom>
+                        <template #activator="{ on }">
+                          <span v-on="on" class="feed__flag feed__flag--rush">
+                            <v-icon size="13" color="error">
+                              mdi-timer-outline
+                            </v-icon>
+                          </span>
+                        </template>
+                        <span>Rush Order</span>
+                      </v-tooltip>
+                      <v-tooltip v-if="f.isRemake" bottom>
+                        <template #activator="{ on }">
+                          <span v-on="on" class="feed__flag feed__flag--remake">
+                            <v-icon size="14" color="warning">
+                              mdi-reload-alert
+                            </v-icon>
+                          </span>
+                        </template>
+                        <span>Remake</span>
+                      </v-tooltip>
+                      <v-tooltip v-if="f.shipToCustomer" bottom>
+                        <template #activator="{ on }">
+                          <span v-on="on" class="feed__flag feed__flag--ship">
+                            <v-icon size="13" color="#3772b5">
+                              mdi-package-variant-closed
+                            </v-icon>
+                          </span>
+                        </template>
+                        <span>Ship to Customer</span>
+                      </v-tooltip>
+                    </span>
+                  </div>
+                  <div class="feed__when">{{ f.when }}</div>
+                </div>
+              </div>
+              <div v-if="feedPageCount > 1" class="feed__pager">
                 <button
                   class="feed__pager-btn"
-                  :disabled="duePageOf(g.key) === 1"
-                  @click="setDuePage(g.key, duePageOf(g.key) - 1)"
+                  :disabled="feedPage === 1"
+                  @click="feedPage--"
                 >
                   <v-icon size="16">mdi-chevron-left</v-icon>
                 </button>
                 <span class="feed__pager-info">
-                  {{ duePageOf(g.key) }} / {{ duePageCount(g) }}
+                  {{ feedPage }} / {{ feedPageCount }}
                 </span>
                 <button
                   class="feed__pager-btn"
-                  :disabled="duePageOf(g.key) === duePageCount(g)"
-                  @click="setDuePage(g.key, duePageOf(g.key) + 1)"
+                  :disabled="feedPage === feedPageCount"
+                  @click="feedPage++"
                 >
                   <v-icon size="16">mdi-chevron-right</v-icon>
                 </button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- ================================================================
-           PERFORMANCE
-      ================================================================ -->
-      <div class="section-hd">
-        <span class="section-hd__label">Performance</span>
-        <span class="section-hd__sub">
-          Last {{ rangeDays }} days · vs previous period
-        </span>
-      </div>
-
-      <!-- KPI Strip -->
-      <div class="kpi-row" v-if="kpis">
-        <!-- Revenue -->
-        <div class="kpi">
-          <div class="kpi__label">Revenue</div>
-          <div class="kpi__value">
-            <sup>$</sup>
-            {{ compactK(kpis.revenue.value) }}
-          </div>
-          <div class="kpi__row2">
-            <div>
-              <kpi-delta :value="kpis.revenue.deltaPct" unit="%" />
-              <div class="kpi__sub">
-                <template v-if="kpis.revenue.deltaPct == null">
-                  No prior period
-                </template>
-                <template v-else>
-                  vs ${{ compactK(kpis.revenue.prev) }} prev
-                </template>
+          <!-- Due Soon (lazy). Lives inside the Recent Activity dash-section so
+           it shares the same drag slot as Activity Log — they're the same
+           "what to act on now" surface and should always travel together
+           when the user reorders the dashboard. -->
+          <div v-if="dueLoading || dueThisWeek" style="margin-bottom: 14px">
+            <div class="dcard">
+              <div class="dcard__hd">
+                <h3>Due Soon</h3>
+                <span class="sub" v-if="!dueLoading">
+                  {{ dueRangeLabel }} · {{ dueTotal }} item{{
+                    dueTotal !== 1 ? 's' : ''
+                  }}
+                </span>
+                <div class="spacer"></div>
               </div>
-            </div>
-            <sparkline-svg :data="last8(trend.revThis)" color="#458a77" />
-          </div>
-        </div>
-
-        <!-- Orders -->
-        <div class="kpi">
-          <div class="kpi__label">Orders</div>
-          <div class="kpi__value">{{ kpis.orders.value }}</div>
-          <div class="kpi__row2">
-            <div>
-              <kpi-delta :value="kpis.orders.deltaPct" unit="%" />
-              <div class="kpi__sub">
-                <template v-if="kpis.orders.deltaPct == null">
-                  No prior period
-                </template>
-                <template v-else>vs {{ kpis.orders.prev }} prev</template>
-              </div>
-            </div>
-            <sparkline-svg :data="last8(trend.ordThis)" color="#517898" />
-          </div>
-        </div>
-
-        <!-- AOV -->
-        <div class="kpi">
-          <div class="kpi__label">Avg Order Value</div>
-          <div class="kpi__value">
-            <sup>$</sup>
-            {{ (kpis.aov.value || 0).toLocaleString() }}
-          </div>
-          <div class="kpi__row2">
-            <div>
-              <kpi-delta :value="kpis.aov.deltaPct" unit="%" />
-              <div class="kpi__sub">
-                <template v-if="kpis.aov.deltaPct == null">
-                  No prior period
-                </template>
-                <template v-else>
-                  vs ${{ (kpis.aov.prev || 0).toLocaleString() }} prev
-                </template>
-              </div>
-            </div>
-            <sparkline-svg :data="last8(trend.revThis)" color="#706d62" />
-          </div>
-        </div>
-
-        <!-- Remake Rate (current period) -->
-        <div class="kpi" v-if="kpis.remakeRate">
-          <div class="kpi__label">Remake Rate</div>
-          <div class="kpi__value">
-            {{ (kpis.remakeRate.value || 0).toFixed(1) }}
-            <sup>%</sup>
-          </div>
-          <div class="kpi__row2">
-            <div>
-              <kpi-delta
-                :value="kpis.remakeRate.deltaPts"
-                unit="pts"
-                lower-is-better
-              />
-              <div class="kpi__sub">
-                <template v-if="kpis.remakeRate.deltaPts == null">
-                  No prior period
-                </template>
-                <template v-else>
-                  {{ kpis.remakeRate.count }} of
-                  {{ kpis.remakeRate.total }} garments
-                </template>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Repeat Order Rate (lifetime) -->
-        <div class="kpi" v-if="kpis.repeatRate">
-          <div class="kpi__label">Repeat Order Rate</div>
-          <div class="kpi__value">
-            {{ (kpis.repeatRate.value || 0).toFixed(1) }}
-            <sup>%</sup>
-          </div>
-          <div class="kpi__row2">
-            <div class="kpi__sub" style="margin-top: 4px">
-              {{ kpis.repeatRate.sub }} · lifetime
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Revenue Trend Chart -->
-      <div style="margin-bottom: 14px">
-        <div class="dcard">
-          <div class="dcard__hd">
-            <h3>Revenue &amp; Volume Trend</h3>
-            <span class="sub">12 months · this year vs last year</span>
-            <div class="spacer"></div>
-            <div
-              :class="[
-                'micro-tabs',
-                !hasTrendData ? 'micro-tabs--disabled' : '',
-              ]"
-            >
-              <button
-                :class="trendMode === 'revenue' ? 'on' : ''"
-                @click="trendMode = 'revenue'"
-              >
-                Revenue
-              </button>
-              <button
-                :class="trendMode === 'orders' ? 'on' : ''"
-                @click="trendMode = 'orders'"
-              >
-                Orders
-              </button>
-              <button
-                :class="trendMode === 'garments' ? 'on' : ''"
-                @click="trendMode = 'garments'"
-              >
-                Garments
-              </button>
-              <button
-                :class="trendMode === 'combined' ? 'on' : ''"
-                @click="trendMode = 'combined'"
-              >
-                Combined
-              </button>
-            </div>
-          </div>
-
-          <card-empty
-            v-if="!hasTrendData"
-            icon="mdi-chart-line"
-            title="No revenue recorded yet"
-            body="Your monthly revenue, orders, and garments trend will plot here once orders are recorded."
-            :min-height="220"
-          />
-          <div v-else class="trend" ref="trendWrap">
-            <div class="trend__legend">
-              <template v-if="trendMode === 'combined'">
-                <span v-for="s in trendCombined" :key="'lg' + s.key">
-                  <span class="swatch" :style="{ background: s.color }"></span>
-                  {{ s.label }}
-                </span>
-                <span style="flex: 1"></span>
-                <span style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem">
-                  Dashed = last yr · revenue scaled separately
-                </span>
-              </template>
-              <template v-else>
-                <span>
-                  <span
-                    class="swatch"
-                    :style="{ background: trendSeries.color }"
-                  ></span>
-                  This year
-                </span>
-                <span>
-                  <span class="swatch" style="background: #cdcdc6"></span>
-                  Last year
-                </span>
-                <span style="flex: 1"></span>
-                <span style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem">
-                  Hover to inspect
-                </span>
-              </template>
-            </div>
-
-            <svg
-              class="trend__svg"
-              :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
-              preserveAspectRatio="none"
-              ref="trendSvg"
-              @mousemove="onTrendMove"
-              @mouseleave="trendHover = null"
-            >
-              <defs>
-                <linearGradient id="dash-ag" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0%"
-                    :stop-color="trendSeries.color"
-                    stop-opacity="0.30"
-                  />
-                  <stop
-                    offset="100%"
-                    :stop-color="trendSeries.color"
-                    stop-opacity="0.02"
-                  />
-                </linearGradient>
-              </defs>
-
-              <!-- Y grid -->
-              <g v-for="(t, i) in yTicks" :key="`yt${i}`">
-                <line
-                  :x1="padL"
-                  :x2="SVG_W - padR"
-                  :y1="tY(t)"
-                  :y2="tY(t)"
-                  stroke="rgba(0,0,0,.06)"
-                  stroke-dasharray="3 4"
+              <div v-if="dueLoading" class="due__loading">
+                <v-progress-circular
+                  indeterminate
+                  size="22"
+                  width="2"
+                  color="grey lighten-1"
                 />
-                <text
-                  v-if="trendMode !== 'combined'"
-                  :x="padL - 8"
-                  :y="tY(t) + 4"
-                  font-size="10.5"
-                  fill="rgba(0,0,0,.42)"
-                  text-anchor="end"
-                  font-family="Roboto,sans-serif"
-                >
-                  {{ trendSeries.short(t) }}
-                </text>
-              </g>
-
-              <!-- X labels -->
-              <text
-                v-for="(m, i) in trend.months"
-                :key="`xl${i}`"
-                :x="padL + i * stepX"
-                :y="SVG_H - 8"
-                font-size="10.5"
-                fill="rgba(0,0,0,.48)"
-                text-anchor="middle"
-                font-family="Roboto,sans-serif"
-              >
-                {{ m }}
-              </text>
-
-              <!-- ===== Single-series view (Revenue / Orders / Garments) ===== -->
-              <g v-if="trendMode !== 'combined'">
-                <!-- Last year dashed -->
-                <path
-                  :d="pathPrev"
-                  fill="none"
-                  :stroke="trendSeries.deepColor"
-                  stroke-opacity="0.45"
-                  stroke-width="1.4"
-                  stroke-dasharray="4 5"
-                />
-                <!-- This year fill + line -->
-                <path :d="areaNow" fill="url(#dash-ag)" />
-                <path
-                  :d="pathNow"
-                  fill="none"
-                  :stroke="trendSeries.color"
-                  stroke-width="2.2"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                />
-
-                <!-- Hover crosshair -->
-                <g v-if="trendHover && ptsNow.length">
-                  <line
-                    :x1="ptsNow[trendHover.idx][0]"
-                    :x2="ptsNow[trendHover.idx][0]"
-                    :y1="padT"
-                    :y2="padT + innerH"
-                    stroke="rgba(0,0,0,.18)"
-                    stroke-width="1"
-                  />
-                  <circle
-                    :cx="ptsPrev[trendHover.idx][0]"
-                    :cy="ptsPrev[trendHover.idx][1]"
-                    r="3.5"
-                    fill="#fff"
-                    :stroke="trendSeries.deepColor"
-                    stroke-width="1.5"
-                  />
-                  <circle
-                    :cx="ptsNow[trendHover.idx][0]"
-                    :cy="ptsNow[trendHover.idx][1]"
-                    r="4.5"
-                    fill="#fff"
-                    :stroke="trendSeries.color"
-                    stroke-width="2"
-                  />
-                </g>
-
-                <!-- End dot when no hover -->
-                <circle
-                  v-if="!trendHover && ptsNow.length"
-                  :cx="ptsNow[ptsNow.length - 1][0]"
-                  :cy="ptsNow[ptsNow.length - 1][1]"
-                  r="3.5"
-                  :fill="trendSeries.color"
-                  stroke="#fff"
-                  stroke-width="2"
-                />
-              </g>
-
-              <!-- ===== Combined view (all three, each scaled to its own range) ===== -->
-              <g v-else>
-                <!-- Last year per series — dashed, same color, lightened. -->
-                <template v-for="s in trendCombined">
-                  <path
-                    v-if="s.prevPath"
-                    :key="'cp' + s.key"
-                    :d="s.prevPath"
-                    fill="none"
-                    :stroke="s.color"
-                    stroke-opacity="0.45"
-                    stroke-width="1.4"
-                    stroke-dasharray="4 5"
-                    stroke-linejoin="round"
-                    stroke-linecap="round"
-                  />
-                </template>
-                <!-- This year per series — solid, full color. -->
-                <path
-                  v-for="s in trendCombined"
-                  :key="'cl' + s.key"
-                  :d="s.path"
-                  fill="none"
-                  :stroke="s.color"
-                  stroke-width="2"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                />
-                <g v-if="trendHover && trendCombined.length">
-                  <line
-                    :x1="trendCombined[0].pts[trendHover.idx][0]"
-                    :x2="trendCombined[0].pts[trendHover.idx][0]"
-                    :y1="padT"
-                    :y2="padT + innerH"
-                    stroke="rgba(0,0,0,.18)"
-                    stroke-width="1"
-                  />
-                  <circle
-                    v-for="s in trendCombined"
-                    :key="'cd' + s.key"
-                    :cx="s.pts[trendHover.idx][0]"
-                    :cy="s.pts[trendHover.idx][1]"
-                    r="4"
-                    fill="#fff"
-                    :stroke="s.color"
-                    stroke-width="2"
-                  />
-                </g>
-              </g>
-            </svg>
-
-            <!-- Hover tooltip (single series) -->
-            <div
-              v-if="trendHover && trendMode !== 'combined'"
-              class="trend__tip"
-              :style="{
-                left: tipLeft + 'px',
-                top: tipTop + 'px',
-                transform: tipTransform,
-              }"
-            >
-              <div style="font-weight: 500; margin-bottom: 4px">
-                {{ trend.months[trendHover.idx] }}
-              </div>
-              <div class="row">
-                <span
-                  class="dot"
-                  :style="{ background: trendSeries.color }"
-                ></span>
-                <span class="lbl">This yr</span>
-                <span class="val">
-                  {{ trendSeries.fmt(trendSeries.now[trendHover.idx]) }}
-                </span>
-              </div>
-              <div class="row">
-                <span
-                  class="dot"
-                  :style="{ background: trendSeries.deepColor, opacity: 0.6 }"
-                ></span>
-                <span class="lbl">Last yr</span>
-                <span class="val">
-                  {{ trendSeries.fmt(trendSeries.prev[trendHover.idx]) }}
-                </span>
-              </div>
-              <div
-                class="row"
-                style="
-                  margin-top: 4px;
-                  padding-top: 4px;
-                  border-top: 1px solid rgba(255, 255, 255, 0.15);
-                "
-              >
-                <span class="dot" style="background: transparent"></span>
-                <span class="lbl">YoY</span>
-                <span
-                  class="val"
-                  :style="{ color: tipYoY >= 0 ? '#7adcb3' : '#f08a8d' }"
-                >
-                  {{ tipYoY >= 0 ? '+' : '' }}{{ tipYoY }}%
-                </span>
-              </div>
-            </div>
-
-            <!-- Hover tooltip (combined) -->
-            <div
-              v-if="trendHover && trendMode === 'combined'"
-              class="trend__tip trend__tip--combined"
-              :style="{
-                left: tipLeft + 'px',
-                top: tipTop + 'px',
-                transform: tipTransform,
-              }"
-            >
-              <!-- Header row: month + column labels -->
-              <div class="trend__tip__hd">
-                <span class="trend__tip__title">
-                  {{ trend.months[trendHover.idx] }} {{ trendYear }}
-                </span>
-                <span class="trend__tip__col-h">This yr</span>
-                <span class="trend__tip__col-h">Last yr</span>
-                <span class="trend__tip__col-h">Δ</span>
-              </div>
-              <!-- One row per series -->
-              <div
-                v-for="s in trendCombined"
-                :key="'tt' + s.key"
-                class="trend__tip__row"
-              >
-                <span
-                  class="trend__tip__bullet"
-                  :style="{ background: s.color }"
-                ></span>
-                <span class="trend__tip__label">{{ s.label }}</span>
-                <span class="trend__tip__num">
-                  {{ s.fmt(s.now[trendHover.idx]) }}
-                </span>
-                <span class="trend__tip__num trend__tip__num--prev">
-                  {{ s.fmt(s.prev[trendHover.idx]) }}
-                </span>
-                <span
-                  :class="[
-                    'trend__tip__delta',
-                    deltaClassFor(s, trendHover.idx),
-                  ]"
-                >
-                  <template v-if="!s.prev[trendHover.idx]">—</template>
-                  <template v-else>
-                    {{ seriesYoY(s, trendHover.idx) >= 0 ? '+' : ''
-                    }}{{ seriesYoY(s, trendHover.idx) }}%
-                  </template>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           SALES
-      ================================================================ -->
-      <div class="section-hd">
-        <span class="section-hd__label">Sales</span>
-        <span class="section-hd__sub">Reps &amp; top customers</span>
-      </div>
-
-      <div class="grid-12" style="margin-bottom: 14px">
-        <!-- Sales by Rep -->
-        <div class="col-6">
-          <div class="dcard" ref="repCard">
-            <div class="dcard__hd">
-              <h3>Sales by Rep</h3>
-              <span class="sub">
-                last {{ rangeDays }}d · by
-                {{ repMetric === 'garments' ? 'garments' : 'revenue' }}
-              </span>
-              <div class="spacer"></div>
-              <div class="micro-tabs">
-                <button
-                  :class="repMetric === 'garments' ? 'on' : ''"
-                  @click="repMetric = 'garments'"
-                >
-                  Garments
-                </button>
-                <button
-                  :class="repMetric === 'revenue' ? 'on' : ''"
-                  @click="repMetric = 'revenue'"
-                >
-                  Revenue
-                </button>
-              </div>
-            </div>
-            <div class="dcard__body--pad">
-              <div v-if="repsSorted.length" class="hbars" ref="repList">
-                <div v-for="(rep, i) in repsSorted" :key="rep.id" class="hbar">
-                  <span :class="`hbar__rank ${rankCls(i)}`">{{ i + 1 }}</span>
-                  <div class="hbar__main">
-                    <div class="hbar__top" style="gap: 6px">
-                      <span
-                        class="rep-avatar"
-                        :style="{
-                          background: `linear-gradient(135deg, ${rep.avatarTint}, ${rep.avatarTint}bb)`,
-                        }"
-                      >
-                        {{ initials(rep.name) }}
-                      </span>
-                      <span
-                        class="name"
-                        style="font-weight: 400; font-size: 14px"
-                      >
-                        {{ rep.name }}
-                      </span>
-                      <span class="meta">
-                        {{ rep.orders }} orders · AOV
-                        {{ fmtMoney(rep.aov, true) }}
-                      </span>
-                    </div>
-                    <div class="hbar__track">
-                      <div
-                        class="hbar__fill hbar__fill--rep"
-                        :style="{ width: repBarW(rep) + '%' }"
-                      ></div>
-                    </div>
-                  </div>
-                  <span class="hbar__num">
-                    <template v-if="repMetric === 'garments'">
-                      {{ rep.garments }}
-                      <span
-                        style="
-                          font-weight: 400;
-                          color: var(--mtm-fg-5);
-                          font-size: 0.78rem;
-                        "
-                      >
-                        garments
-                      </span>
-                    </template>
-                    <template v-else>
-                      {{ fmtMoney(rep.revenue, true) }}
-                    </template>
-                  </span>
-                </div>
               </div>
               <card-empty
-                v-else
-                icon="mdi-account-multiple-outline"
-                title="No rep activity yet"
-                body="Reps appear here once they're added to your store and assigned to orders."
-                action-label="Manage staff"
-                action-to="/admin-settings#users"
+                v-else-if="dueTotal === 0"
+                icon="mdi-calendar-check"
+                title="Nothing due in the next 5 days"
+                body="Customer & retailer need-by dates, est-shipping, alterations, and upcoming status-timer expirations will surface here as they're scheduled."
+                :min-height="160"
               />
-            </div>
-          </div>
-        </div>
-
-        <!-- Top Customers -->
-        <div class="col-6">
-          <div class="dcard" ref="topCustCard">
-            <div class="dcard__hd">
-              <h3>Top Customers</h3>
-              <span class="sub">
-                {{ rangeLabel }} · by
-                {{ customerMetric === 'volume' ? 'garments' : 'revenue' }}
-              </span>
-              <div class="spacer"></div>
-              <div class="micro-tabs">
-                <button
-                  :class="customerMetric === 'volume' ? 'on' : ''"
-                  @click="customerMetric = 'volume'"
-                >
-                  Garments
-                </button>
-                <button
-                  :class="customerMetric === 'spend' ? 'on' : ''"
-                  @click="customerMetric = 'spend'"
-                >
-                  Revenue
-                </button>
-              </div>
-            </div>
-            <div v-if="topCustomersSorted.length">
-              <div
-                v-for="c in topCustomersSorted"
-                :key="c.id"
-                class="tc-row"
-                @click="$router.push(`/customers/${c.id}?tab=orders`)"
-              >
-                <span class="cust-avatar">
-                  <img
-                    v-if="c.profilePicUrl"
-                    :src="updateAvatarURL(c.profilePicUrl)"
-                    class="cust-avatar__img"
-                    alt=""
-                  />
-                  <v-icon v-else size="34" color="#d6d4cc">
-                    mdi-account-circle
-                  </v-icon>
-                </span>
-                <div style="min-width: 0">
-                  <div class="tc-row__name">
-                    <span
-                      style="
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        white-space: nowrap;
-                        font-weight: 400;
-                        font-size: 13px;
-                      "
-                    >
-                      {{ c.name }}
+              <div v-else class="due">
+                <div v-for="g in dueGroups" :key="g.key" class="due__group">
+                  <div class="due__group-hd">
+                    <span class="due__chip" :style="{ background: g.color }">
+                      <v-icon size="12" color="white" class="mr-1">
+                        {{ g.icon }}
+                      </v-icon>
+                      {{ g.label }}
                     </span>
-                    <span v-for="t in c.tags" :key="t" class="tag-chip">
-                      {{ t }}
-                    </span>
+                    <span class="due__count">{{ g.items.length }}</span>
                   </div>
-                  <div class="tc-row__meta">
-                    {{ c.orders }} orders · {{ c.garments }} garments{{
-                      c.rep ? ` · ${c.rep}` : ''
-                    }}
-                  </div>
-                </div>
-                <div class="tc-row__spend">
-                  <template v-if="customerMetric === 'volume'">
-                    {{ c.garments }}
-                    <span
-                      style="
-                        font-weight: 400;
-                        color: var(--mtm-fg-5);
-                        font-size: 0.78rem;
-                      "
-                    >
-                      garments
-                    </span>
-                  </template>
-                  <template v-else>{{ fmtMoney(c.spend) }}</template>
-                  <span class="cap" v-if="c.lastOrder">
-                    Last {{ shortDate(c.lastOrder) }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <card-empty
-              v-else
-              icon="mdi-account-plus"
-              title="No customers yet"
-              body="Top customers, their order volume and revenue, will list here once you've added customers and recorded orders."
-              action-label="Add customer"
-              action-to="/customers"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Volume by Rep -->
-      <div style="margin-bottom: 14px">
-        <div class="dcard">
-          <div class="dcard__hd">
-            <h3>Volume by Rep</h3>
-            <span class="sub">garments · last 6 months</span>
-            <div class="spacer"></div>
-          </div>
-          <card-empty
-            v-if="
-              !volumeByRep || !volumeByRep.users || !volumeByRep.users.length
-            "
-            icon="mdi-chart-areaspline"
-            title="No volume to chart yet"
-            body="Each rep gets their own stacked layer here once they start logging orders with garments."
-            :min-height="220"
-          />
-          <volume-by-rep-chart
-            v-else
-            :months="volumeByRep.months"
-            :users="volumeByRep.users"
-          />
-        </div>
-      </div>
-
-      <!-- ================================================================
-           PRODUCTION
-      ================================================================ -->
-      <div class="section-hd">
-        <span class="section-hd__label">Production</span>
-        <span class="section-hd__sub">Garments, alterations &amp; fabric</span>
-      </div>
-
-      <!-- Row: Top Garments + Top Alterations -->
-      <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
-        <!-- Top Selling Garments -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Top Selling Garments</h3>
-              <span class="sub">last 90 days · by units</span>
-              <div class="spacer"></div>
-            </div>
-            <table class="gtable" v-if="topGarments.length">
-              <thead>
-                <tr>
-                  <th>Garment</th>
-                  <th class="num">Units</th>
-                  <th class="num">Revenue</th>
-                  <th class="num">Avg Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="g in topGarments" :key="g.type">
-                  <td>
-                    <div class="type">{{ g.type }}</div>
-                    <div class="mfr" v-if="g.mfr">{{ g.mfr }}</div>
-                  </td>
-                  <td class="num">
-                    {{ g.units }}
-                    <span class="units-mini">
-                      <i :style="{ width: garmentBarW(g.units) + '%' }"></i>
-                    </span>
-                  </td>
-                  <td class="num">{{ fmtMoney(g.revenue, true) }}</td>
-                  <td class="num">{{ fmtMoney(g.avgPrice) }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <card-empty
-              v-else
-              icon="mdi-tshirt-crew-outline"
-              title="No garments submitted yet"
-              body="Your best-selling garment types, with units and revenue, will rank here once garments have been added to orders."
-            />
-          </div>
-        </div>
-
-        <!-- Top Alterations -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Top Alterations</h3>
-              <span class="sub">
-                {{ alterationsTotal }} requested · last 90 days
-              </span>
-              <div class="spacer"></div>
-            </div>
-            <div class="dcard__body--pad">
-              <div v-if="topAlterations.length" class="hbars">
-                <div
-                  v-for="(a, i) in topAlterations"
-                  :key="a.name"
-                  class="hbar"
-                >
-                  <span class="hbar__rank">{{ i + 1 }}</span>
-                  <div class="hbar__main">
-                    <div class="hbar__top">
-                      <span class="name">{{ a.name }}</span>
-                      <span class="meta">{{ Math.round(a.pct * 100) }}%</span>
-                    </div>
-                    <div class="hbar__track">
-                      <div
-                        class="hbar__fill hbar__fill--alt"
-                        :style="{ width: altBarW(a.count) + '%' }"
-                      ></div>
-                    </div>
-                  </div>
-                  <span class="hbar__num">
-                    {{ a.count }}
-                    <span
-                      :class="`hbar__delta hbar__delta--${
-                        a.change > 0 ? 'up' : a.change < 0 ? 'down' : 'flat'
-                      }`"
-                    >
-                      {{ a.change > 0 ? '↑' : a.change < 0 ? '↓' : '·'
-                      }}{{ Math.abs(a.change) }}
-                    </span>
-                  </span>
-                </div>
-              </div>
-              <card-empty
-                v-else
-                icon="mdi-content-cut"
-                title="No alterations requested"
-                body="Alterations logged from fittings and try-on appointments will be tallied here."
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row: Manufacturer Performance + Top Suppliers -->
-      <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
-        <!-- Manufacturer Performance -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Manufacturer Performance</h3>
-              <span class="sub">last 90 days</span>
-            </div>
-            <div v-if="mfrPerformance.length">
-              <div class="mfr-row hd">
-                <span>Manufacturer</span>
-                <span style="text-align: right">Units</span>
-                <span>On-Time</span>
-                <span>Issue Rate</span>
-              </div>
-              <div v-for="m in mfrPerformance" :key="m.name" class="mfr-row">
-                <div>
-                  <div class="nm">{{ m.name }}</div>
                   <div
-                    style="
-                      font-size: 0.72rem;
-                      color: var(--mtm-fg-5);
-                      margin-top: 1px;
-                    "
+                    v-for="it in duePagedItems(g)"
+                    :key="g.key + '-' + it.id"
+                    class="due__row"
                   >
-                    {{ fmtMoney(m.revenue, true) }} rev
-                  </div>
-                </div>
-                <div class="val" style="text-align: right">{{ m.units }}</div>
-                <div class="barwrap">
-                  <div :class="`bar ${onTimeCls(m.onTime)}`">
-                    <i :style="{ width: m.onTime * 100 + '%' }"></i>
-                  </div>
-                  <span class="val" style="min-width: 38px; text-align: right">
-                    {{ Math.round(m.onTime * 100) }}%
-                  </span>
-                </div>
-                <div class="barwrap">
-                  <div :class="`bar ${issueCls(m.issueRate)}`">
-                    <i
-                      :style="{
-                        width: Math.min(m.issueRate * 1000, 100) + '%',
-                      }"
-                    ></i>
-                  </div>
-                  <span class="val" style="min-width: 38px; text-align: right">
-                    {{ (m.issueRate * 100).toFixed(1) }}%
-                  </span>
-                </div>
-              </div>
-            </div>
-            <card-empty
-              v-else
-              icon="mdi-factory"
-              title="No production data yet"
-              body="On-time delivery, issue rate, and units shipped will appear here once garments ship from your manufacturers."
-            />
-          </div>
-        </div>
-
-        <!-- Top Suppliers -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Top Fabric Suppliers</h3>
-              <span class="sub">
-                {{ fabricsTotalUnits }} garments cut · last 90 days
-              </span>
-            </div>
-            <div class="dcard__body--pad">
-              <div v-if="topFabrics.length" class="hbars">
-                <div v-for="(f, i) in topFabrics" :key="f.name" class="hbar">
-                  <span class="hbar__rank">{{ i + 1 }}</span>
-                  <div class="hbar__main">
-                    <div class="hbar__top">
-                      <span class="name">{{ f.name }}</span>
-                      <span class="meta">
-                        {{ f.fabrics }} fabrics · {{ f.pos }} POs
-                      </span>
-                    </div>
-                    <div class="hbar__track">
-                      <div
-                        class="hbar__fill hbar__fill--fab"
-                        :style="{ width: fabBarW(f.units) + '%' }"
-                      ></div>
-                    </div>
-                  </div>
-                  <span class="hbar__num">
-                    {{ f.units }}
-                    <span
-                      style="
-                        color: var(--mtm-fg-5);
-                        font-size: 0.72rem;
-                        font-weight: 400;
-                      "
-                    >
-                      garments
+                    <span class="due__num">
+                      {{ it.garmentNumber || '#' + it.id }}
                     </span>
-                  </span>
+                    <span class="due__cust">{{ it.customer }}</span>
+                    <span
+                      v-if="g.key === 'timersExpiring'"
+                      class="due__type due__status"
+                    >
+                      <span
+                        class="due__dot"
+                        :style="{ background: it.color || '#9a978c' }"
+                      ></span>
+                      {{ it.statusName || it.status }}
+                    </span>
+                    <span v-else class="due__type">{{ it.garmentType }}</span>
+                    <span class="due__when">
+                      {{
+                        g.key === 'timersExpiring'
+                          ? timerDueLabel(it.date)
+                          : dueDateLabel(it.date)
+                      }}
+                    </span>
+                  </div>
+                  <div
+                    v-if="duePageCount(g) > 1"
+                    class="feed__pager due__pager"
+                  >
+                    <button
+                      class="feed__pager-btn"
+                      :disabled="duePageOf(g.key) === 1"
+                      @click="setDuePage(g.key, duePageOf(g.key) - 1)"
+                    >
+                      <v-icon size="16">mdi-chevron-left</v-icon>
+                    </button>
+                    <span class="feed__pager-info">
+                      {{ duePageOf(g.key) }} / {{ duePageCount(g) }}
+                    </span>
+                    <button
+                      class="feed__pager-btn"
+                      :disabled="duePageOf(g.key) === duePageCount(g)"
+                      @click="setDuePage(g.key, duePageOf(g.key) + 1)"
+                    >
+                      <v-icon size="16">mdi-chevron-right</v-icon>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <card-empty
-                v-else
-                icon="$fabricIcon"
-                title="No fabric usage yet"
-                body="Once fabric POs are submitted and garments enter production, your most-used fabric suppliers will rank here."
-              />
             </div>
           </div>
         </div>
-      </div>
+        <!-- /.dash-section recent-activity -->
 
-      <!-- Volume by Manufacturer (full width) -->
-      <div class="grid-12" style="margin-bottom: 14px">
-        <div class="col-12">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Volume by Manufacturer</h3>
-              <span class="sub">garments produced · last 6 months</span>
-              <div class="spacer"></div>
-            </div>
-            <card-empty
-              v-if="
-                !volumeByMfr || !volumeByMfr.mfrs || !volumeByMfr.mfrs.length
-              "
-              icon="mdi-chart-areaspline"
-              title="No production volume yet"
-              body="Submit a garment to a manufacturer and the monthly mix will start stacking up here."
-              :min-height="220"
-            />
-            <volume-by-mfr-chart
-              v-else
-              :months="volumeByMfr.months"
-              :mfrs="volumeByMfr.mfrs"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
+        <div class="dash-section" :style="sectionStyle('pipeline')">
+          <!-- ================================================================
            PIPELINE
       ================================================================ -->
-      <div class="section-hd">
-        <span class="section-hd__label">Pipeline</span>
-        <span class="section-hd__sub">Status snapshot</span>
-      </div>
+          <div class="section-hd">
+            <span class="section-hd__label">Pipeline</span>
+            <span class="section-hd__sub">Status snapshot</span>
+          </div>
 
-      <!-- Row: Production Pipeline + Order Activity heatmap -->
-      <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
-        <!-- Production Pipeline -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Production Pipeline</h3>
-              <span class="sub">
-                {{
-                  pipeline.length
-                    ? `${pipelineTotalUnits} garments · ${fmtMoney(
-                        pipelineTotalValue,
-                        true
-                      )} committed`
-                    : '0 garments · $0 committed'
-                }}
-              </span>
-            </div>
-            <card-empty
-              v-if="!pipeline.length"
-              icon="mdi-package-variant-closed"
-              title="Nothing in production"
-              body="Counts by status will populate as garments move through your production statuses."
-              :min-height="200"
-            />
-            <div v-else class="pipe-scroll">
-              <div v-for="p in pipeline" :key="p.key" class="pipe-row">
-                <div class="swatch" :style="{ background: p.color }"></div>
-                <div class="label">{{ p.label }}</div>
-                <div class="track">
-                  <i
-                    :style="{
-                      width: pipeBarW(p.units) + '%',
-                      background: p.color,
-                      opacity: 0.92,
-                    }"
-                  ></i>
-                </div>
-                <div class="units">
-                  {{ p.units }}
-                  <span style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem">
-                    items
+          <!-- Row: Production Pipeline + Order Activity heatmap -->
+          <div class="grid-12 grid-12--stretch" style="margin-bottom: 14px">
+            <!-- Production Pipeline -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Production Pipeline</h3>
+                  <span class="sub">
+                    {{
+                      pipeline.length
+                        ? `${pipelineTotalUnits} garments · ${fmtMoney(
+                            pipelineTotalValue,
+                            true
+                          )} committed`
+                        : '0 garments · $0 committed'
+                    }}
                   </span>
                 </div>
-                <div class="value">{{ fmtMoney(p.value, true) }}</div>
+                <card-empty
+                  v-if="!pipeline.length"
+                  icon="mdi-package-variant-closed"
+                  title="Nothing in production"
+                  body="Counts by status will populate as garments move through your production statuses."
+                  :min-height="200"
+                />
+                <div v-else class="pipe-scroll">
+                  <div v-for="p in pipeline" :key="p.key" class="pipe-row">
+                    <div class="swatch" :style="{ background: p.color }"></div>
+                    <div class="label">{{ p.label }}</div>
+                    <div class="track">
+                      <i
+                        :style="{
+                          width: pipeBarW(p.units) + '%',
+                          background: p.color,
+                          opacity: 0.92,
+                        }"
+                      ></i>
+                    </div>
+                    <div class="units">
+                      {{ p.units }}
+                      <span
+                        style="color: rgba(0, 0, 0, 0.48); font-size: 0.74rem"
+                      >
+                        items
+                      </span>
+                    </div>
+                    <div class="value">{{ fmtMoney(p.value, true) }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Activity Heatmap -->
+            <div class="col-6">
+              <div class="dcard">
+                <div class="dcard__hd">
+                  <h3>Order Activity</h3>
+                  <span class="sub">orders · last 4 weeks</span>
+                </div>
+                <card-empty
+                  v-if="!hasHeatmapData"
+                  icon="mdi-calendar-blank-outline"
+                  title="No order activity yet"
+                  body="A heatmap of when your customers place orders, by day and hour, will fill in here over four weeks of activity."
+                  :min-height="200"
+                />
+                <activity-heatmap v-else :activity="activityHeatmap" />
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Order Activity Heatmap -->
-        <div class="col-6">
-          <div class="dcard">
-            <div class="dcard__hd">
-              <h3>Order Activity</h3>
-              <span class="sub">orders · last 4 weeks</span>
-            </div>
-            <card-empty
-              v-if="!hasHeatmapData"
-              icon="mdi-calendar-blank-outline"
-              title="No order activity yet"
-              body="A heatmap of when your customers place orders, by day and hour, will fill in here over four weeks of activity."
-              :min-height="200"
+          <!-- Status Timer Cards — Option 1 (Diverging variance bar) -->
+          <div v-if="statusTimers" style="margin-bottom: 40px">
+            <status-timer-card
+              :data="statusTimers"
+              :subtitle="`last ${rangeDays} days · variance from set timers`"
             />
-            <activity-heatmap v-else :activity="activityHeatmap" />
           </div>
         </div>
+        <!-- /.dash-section pipeline -->
       </div>
-
-      <!-- Status Timer Cards — Option 1 (Diverging variance bar) -->
-      <div v-if="statusTimers" style="margin-bottom: 40px">
-        <status-timer-card
-          :data="statusTimers"
-          :subtitle="`last ${rangeDays} days · variance from set timers`"
-        />
-      </div>
+      <!-- /.dash-sections -->
     </v-container>
     <!-- /page--dash -->
   </div>
@@ -1429,6 +1584,7 @@
   import CardEmpty from './dashboard/CardEmpty.vue';
   import ZeroHero from './dashboard/ZeroHero.vue';
   import KpiDelta from './dashboard/KpiDelta.vue';
+  import draggable from 'vuedraggable';
 
   // ---- Main component -------------------------------------------------------
   export default {
@@ -1443,6 +1599,7 @@
       CardEmpty,
       ZeroHero,
       KpiDelta,
+      draggable,
     },
 
     data() {
@@ -1502,6 +1659,13 @@
           { key: 'ytd', label: 'YTD' },
           { key: '12m', label: '12m' },
         ],
+
+        // Section reorder UX. Each entry { id, label } drives both the
+        // dropdown row and the CSS `order` of its matching .dash-section
+        // wrapper, so drag = visual reorder. Persisted per user under
+        // mtm.dashboard.sectionOrder:<sub> in localStorage.
+        isReorderMenuOpen: false,
+        sectionOrder: [],
       };
     },
 
@@ -2064,7 +2228,16 @@
     },
 
     mounted() {
+      // 1. Synchronous restore from the localStorage cache so the very
+      //    first paint of .dash-sections already reflects the user's
+      //    last-known order — no visible reshuffle after mount.
+      this._restoreSectionOrderFromCache();
       if (this.storeId) this.loadDashboard();
+      // 2. Async fetch from backend (authoritative). Overrides the cache
+      //    if it differs — e.g. the user reordered on another device.
+      //    Fire-and-forget: dashboard renders immediately with the
+      //    cached order while this resolves in the background.
+      this._fetchSectionOrderFromBackend();
       // Keep the trend SVG's viewBox width matched to its real pixel width so the
       // viewBox is 1:1 — prevents the axis text and hover circles from squishing.
       this.$nextTick(this.measureTrend);
@@ -2091,6 +2264,145 @@
 
     methods: {
       ...mapActions(['setLoading']),
+
+      // -------- Section reorder ------------------------------------------------
+      // Persistence is two-tiered:
+      //   1. Backend  — source of truth, syncs across browsers/devices via
+      //      /stores/user/dashboard-section-order. Authoritative.
+      //   2. localStorage  — optimistic cache so the very first paint after
+      //      a reload uses the user's last-known order instantly, without
+      //      waiting for the API round-trip.
+      //
+      // Flow:
+      //   mounted() → restore from cache → render → fetch from backend →
+      //   if different, update Vue state AND cache. Drag end writes to
+      //   cache immediately + fires a fire-and-forget PUT to the backend.
+
+      // Source-of-truth default order. Editing here changes the order for any
+      // user who hasn't dragged sections yet, and is the fallback for any
+      // section that doesn't appear in a saved order (e.g. brand-new sections
+      // added after a user already saved a custom order).
+      defaultSectionOrder() {
+        // Note: Due Soon is intentionally NOT here — it lives inside the
+        // Recent Activity section's DOM and rides along with it whenever
+        // the user reorders. Adding it back here would duplicate the card.
+        return [
+          { id: 'recent-orders', label: 'Recent Orders' },
+          { id: 'performance', label: 'Performance' },
+          { id: 'sales', label: 'Sales' },
+          { id: 'production', label: 'Production' },
+          { id: 'recent-activity', label: 'Recent Activity' },
+          { id: 'pipeline', label: 'Pipeline' },
+        ];
+      },
+      // User-keyed cache so two people sharing a browser don't see each
+      // other's leftover order in the milliseconds before the backend
+      // fetch overrides. Returns null when sub isn't available yet — the
+      // restore/persist methods treat that as "skip cache, fall back to
+      // defaults / no-op".
+      _sectionStorageKey() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        return sub ? `mtm.dashboard.sectionOrder:${sub}` : null;
+      },
+      sectionStyle(id) {
+        const idx = this.sectionOrder.findIndex((s) => s.id === id);
+        // Fallback to a large number so any unknown section drops to the
+        // bottom rather than overlapping known ones at order 0.
+        return { order: idx >= 0 ? idx : 999 };
+      },
+      onSectionDragEnd() {
+        // 1. Write to local cache so a reload-before-network paints with
+        //    the new order. 2. Push to backend so the order follows the
+        //    user to other browsers/devices.
+        this._persistSectionOrderToCache();
+        this._pushSectionOrderToBackend();
+      },
+      // Pure merge helper shared by cache- and backend-driven restores.
+      // Honours saved order for known ids; appends any default that
+      // wasn't in the saved list so future sections still appear without
+      // forcing a reset.
+      _mergeSectionOrder(savedIds, defaults) {
+        const byId = new Map(defaults.map((s) => [s.id, s]));
+        const known = savedIds
+          .filter((id) => byId.has(id))
+          .map((id) => byId.get(id));
+        const remaining = defaults.filter((s) => !savedIds.includes(s.id));
+        return [...known, ...remaining];
+      },
+      _persistSectionOrderToCache() {
+        const key = this._sectionStorageKey();
+        if (!key) return;
+        try {
+          localStorage.setItem(
+            key,
+            JSON.stringify(this.sectionOrder.map((s) => s.id))
+          );
+        } catch (_) {}
+      },
+      _restoreSectionOrderFromCache() {
+        const defaults = this.defaultSectionOrder();
+        const key = this._sectionStorageKey();
+        if (!key) {
+          this.sectionOrder = defaults;
+          return;
+        }
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) {
+            this.sectionOrder = defaults;
+            return;
+          }
+          const savedIds = JSON.parse(raw);
+          this.sectionOrder = this._mergeSectionOrder(savedIds, defaults);
+        } catch (_) {
+          this.sectionOrder = defaults;
+        }
+      },
+      async _fetchSectionOrderFromBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        try {
+          const resp = await this.$http.get(
+            `/stores/user/dashboard-section-order/${sub}`
+          );
+          const csv = (resp && resp.data && resp.data.order) || '';
+          // Empty string means "user has never customised" — keep
+          // whatever we restored from cache (which will be defaults
+          // for a never-seen user). Don't overwrite with empty.
+          if (!csv) return;
+          const savedIds = csv.split(',').filter(Boolean);
+          if (!savedIds.length) return;
+          this.sectionOrder = this._mergeSectionOrder(
+            savedIds,
+            this.defaultSectionOrder()
+          );
+          // Update cache so the next first-paint matches the latest
+          // backend value even before the API responds.
+          this._persistSectionOrderToCache();
+        } catch (_) {
+          // Backend down / 4xx / 5xx — silently keep the cached order
+          // so the dashboard stays usable. Drag-saves keep going to
+          // the cache; the next successful drag pushes to backend.
+        }
+      },
+      async _pushSectionOrderToBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        const order = this.sectionOrder.map((s) => s.id).join(',');
+        try {
+          await this.$http.put(`/stores/user/update-dashboard-section-order`, {
+            userId: sub,
+            order,
+          });
+        } catch (_) {
+          // Swallow — local cache holds the value; the next successful
+          // drag will retry the round-trip. We deliberately don't
+          // queue/retry here because dashboard order is low-stakes:
+          // worst case a single offline drag is "lost" and the user
+          // re-drags when they're back online.
+        }
+      },
+
       // -------- API ------------------------------------------------------------
       async loadDashboard() {
         this.loading = true;
@@ -2496,12 +2808,33 @@
 
 <style lang="scss">
   /* ============================================================
+   Section-reorder v-menu content wrapper.
+
+   Vuetify renders v-menu content in a portal at document.body, so
+   this rule has to live OUTSIDE the .dash-root scope below — the
+   menu's DOM is never a descendant of dash-root. Mirrors the
+   existing .saved-filter-menu-content utility (used by the
+   Garments column picker) so the overflow behaviour during a
+   vuedraggable drag matches: the floating clone briefly inflates
+   content height, and `overflow: hidden` keeps the menu from
+   showing a temporary scrollbar.
+   ============================================================ */
+  .dash-section-reorder-menu {
+    max-height: fit-content;
+    overflow: hidden !important;
+    background-color: white;
+  }
+
+  /* ============================================================
    MTM Dashboard CSS tokens — scoped under .dash-root to
    avoid conflicts with Vuetify global styles
    ============================================================ */
 
   .dash-root {
-    background: #fafaf9; /* full-width page background */
+    /* Full-width page background: white at the very top, fading down to the
+       page colour over the first ~260px, then solid #fafaf9 below. */
+    background: linear-gradient(to bottom, #ffffff 0, #fafaf9 260px);
+    background-color: #fafaf9;
     min-height: 100%;
     --mtm-primary: #706d62;
     --mtm-accent-2: #465d6a;
@@ -2611,6 +2944,106 @@
   .seg__btn--on:hover {
     background: var(--mtm-fg-1);
     opacity: 0.9;
+  }
+
+  /* ---------- Reorder gear (dash-hd) ---------- */
+  // Visually matches the segmented date-range control on its right: same
+  // height, border, radius. The gear is a cog icon only — no text label —
+  // because the dropdown that opens makes its purpose obvious.
+  .dash-hd__gear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--mtm-border-3);
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .dash-hd__gear:hover {
+    background: rgba(0, 0, 0, 0.025);
+  }
+  // No focus/active outline by design: the gear sits right next to the
+  // segmented date-range control, which also doesn't draw a focus ring,
+  // and the v-menu's own open state is the visible affordance.
+  .dash-hd__gear:focus,
+  .dash-hd__gear:focus-visible,
+  .dash-hd__gear:active {
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* ---------- Reorder dropdown ---------- */
+  // Mirrors the Garments column-picker's scoped SCSS exactly — same row
+  // height (30px), same handle/cursor treatment, same chosen/ghost
+  // outline & shadow. The rules below are scoped to .dash-section-reorder
+  // because this stylesheet block isn't `scoped`, so we need an explicit
+  // parent selector to avoid leaking into other components.
+  .dash-section-reorder {
+    min-width: 240px;
+
+    // Vuetify default dense list-item height is 40px; the Garments picker
+    // overrides it to 30px and we want the same compact feel here.
+    .v-list.v-list--dense .v-list-item {
+      min-height: 30px;
+      height: 30px;
+    }
+    .filter-item {
+      min-height: 30px;
+      height: 30px;
+    }
+    .handle {
+      &:after {
+        opacity: 0 !important;
+        position: relative;
+      }
+    }
+    .v-list-item__content {
+      > span.v-ripple__container {
+        display: none;
+      }
+    }
+    i.mdi-drag-vertical {
+      transition: color 0s;
+    }
+    .handle.move:hover,
+    .handle.move.v-icon:hover,
+    .v-icon.handle.move:hover {
+      cursor: ns-resize !important;
+    }
+
+    // Vuedraggable adds .sortable-chosen to the row that's being dragged
+    // and .sortable-ghost to its placeholder. Dashboard intentionally uses
+    // a heavier 2px primary outline (vs. Garments' 1px) so the selected
+    // section reads as a more deliberate "I'm moving this" affordance —
+    // the dropdown only has a handful of rows, so the extra emphasis
+    // isn't visually noisy here.
+    .sortable-chosen {
+      opacity: 1 !important;
+      background-color: #fff !important;
+      border-radius: 4px;
+      z-index: 999;
+      outline: 2px solid var(--v-primary-base);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .sortable-ghost {
+      outline: 2px solid var(--v-primary-base);
+    }
+  }
+
+  /* ---------- Reorderable sections (flex stack) ---------- */
+  // .dash-sections is a flex column container so each child's CSS `order`
+  // controls visual position without touching DOM order. .dash-section is
+  // just a wrapper carrying the order — its contents render exactly as
+  // they did before (we don't restyle the inner cards).
+  .dash-sections {
+    display: flex;
+    flex-direction: column;
+  }
+  .dash-section {
+    /* No structural styling — the wrapper is purely an ordering target. */
   }
 
   /* ---------- Recent Orders ---------- */
