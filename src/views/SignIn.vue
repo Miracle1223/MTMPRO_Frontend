@@ -19,6 +19,27 @@
           <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
             Sign in
           </v-card-subtitle> -->
+          <div v-if="wasSessionExpired" class="px-4 mb-3">
+            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+              <v-icon
+                color="warning darken-2"
+                class="mr-3"
+                style="margin-top: 3px"
+                size="19"
+              >
+                mdi-timer-outline
+              </v-icon>
+              <div>
+                <div class="font-weight-bold warning--text text--darken-2">
+                  Your session has expired
+                </div>
+                <div class="warning--text text--darken-2">
+                  For your security you've been signed out. Please sign in again
+                  to continue where you left off.
+                </div>
+              </div>
+            </v-card-text>
+          </div>
           <div v-if="wasBooted" class="px-4 mb-3">
             <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
               <!--  -->
@@ -235,6 +256,17 @@
       wasBooted(): boolean {
         return this.$route.query.reason === 'device_limit';
       },
+      wasSessionExpired(): boolean {
+        return this.$route.query.reason === 'session_expired';
+      },
+      returnTo(): string {
+        const q = this.$route.query.returnTo;
+        if (!q || typeof q !== 'string') return '/';
+        // Only allow same-origin paths to prevent open redirects.
+        if (!q.startsWith('/') || q.startsWith('//')) return '/';
+        if (q.startsWith('/signin')) return '/';
+        return q;
+      },
     },
     methods: {
       ...mapActions({
@@ -269,7 +301,11 @@
 
         this.loading = true;
         try {
-          await this.$auth.loginWithCredentials(this.email, this.password);
+          await this.$auth.loginWithCredentials(
+            this.email,
+            this.password,
+            this.returnTo
+          );
         } catch (error) {
           console.log(error);
 
