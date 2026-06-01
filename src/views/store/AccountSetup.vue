@@ -751,6 +751,7 @@
         isSendingCode: false,
         showFreeEmailBanner: false,
         isGoogleLoading: false,
+        isGoogleSignup: false,
         apiError: '',
 
         business: {
@@ -912,12 +913,32 @@
               this.isGoogleLoading = false;
               return;
             }
-            this.isGoogleLoading = false;
-
-            this.form.firstName = authResult.idTokenPayload.given_name || '';
-            this.form.lastName = authResult.idTokenPayload.family_name || '';
-            this.form.email = email;
-            this.panel = 1;
+            // Establish a verified registration + token on the backend (Google
+            // already proved email ownership, so this stands in for OTP).
+            try {
+              const { data: googleData } = await this.$http.post(
+                '/stores/user/self-register/google',
+                { accessToken: authResult.accessToken }
+              );
+              this.verificationToken = googleData.token;
+              this.isGoogleSignup = true;
+              this.form.firstName =
+                googleData.firstName ||
+                authResult.idTokenPayload.given_name ||
+                '';
+              this.form.lastName =
+                googleData.lastName ||
+                authResult.idTokenPayload.family_name ||
+                '';
+              this.form.email = email;
+              this.panel = 1;
+            } catch (e) {
+              this.apiError =
+                e.response?.data?.message ||
+                'Unable to start Google sign-up. Please try again.';
+            } finally {
+              this.isGoogleLoading = false;
+            }
           }
         );
       },
@@ -1281,7 +1302,11 @@
       },
 
       async completeRegistration() {
-        if (!this.allCardFieldsComplete) return;
+        if (!this.allCardFieldsComplete) {
+          this.completionError =
+            'Please enter your complete card details to continue.';
+          return;
+        }
 
         this.isCompletingRegistration = true;
         this.completionError = '';
@@ -1309,20 +1334,45 @@
           );
 
           if (data.success) {
-            this.$router.push({
-              path: '/signin',
-              query: { registered: 'true' },
-            });
-          } else {
-            this.completionError =
-              data.message || 'Registration failed. Please try again.';
+            // Sign the brand-new user in and drop them straight into their
+            // account. Keep the loading state on through the redirect.
+            await this.signInAfterRegistration();
+            return;
           }
+
+          this.completionError =
+            data.message || 'Registration failed. Please try again.';
+          this.isCompletingRegistration = false;
         } catch (err) {
           this.completionError =
             err.response?.data?.message ||
             'Something went wrong. Please try again.';
-        } finally {
           this.isCompletingRegistration = false;
+        }
+      },
+
+      // After a successful registration, authenticate the new user and route
+      // them into their account. Email users log in with the password they just
+      // set; Google users use the SSO session from the signup popup. Either way,
+      // if auto-login fails we fall back to the sign-in page so they're never
+      // stranded on a finished registration.
+      async signInAfterRegistration() {
+        try {
+          if (this.isGoogleSignup) {
+            await this.$auth.loginSilently('/');
+          } else {
+            await this.$auth.loginWithCredentials(
+              this.form.email,
+              this.form.password
+            );
+          }
+          // loginWithCredentials / loginSilently navigate into the app via the
+          // plugin's onRedirectCallback, so nothing else to do here.
+        } catch (e) {
+          this.$router.push({
+            path: '/signin',
+            query: { registered: 'true' },
+          });
         }
       },
 
@@ -1616,9 +1666,13 @@
     &:hover {
       outline: solid 3px rgba(0, 0, 0, 0.08);
     }
-    &:focus-within {
-      border-color: #1976d2;
-      border-width: 2px;
+    // Focus state: match the rest of the app's outlined fields
+    // (see style.scss .v-text-field--outlined.v-input--is-focused).
+    // :has() catches Stripe's own .StripeElement--focus on the inner element,
+    // which the cross-origin iframe doesn't reliably surface to :focus-within.
+    &:focus-within,
+    &:has(.StripeElement--focus) {
+      outline: solid 3px rgba(0, 0, 0, 0.08);
     }
     &.stripe-field-error {
       border-color: #f44336;

@@ -439,6 +439,29 @@
                 </v-card-text>
               </v-card>
             </v-col>
+            <v-col v-if="editing" cols="6">
+              <v-card width="600">
+                <v-card-title>Business Address</v-card-title>
+                <v-card-text>
+                  <template v-if="hasAddressInfo">
+                    <div v-if="form.address">{{ form.address }}</div>
+                    <div v-if="form.address2">{{ form.address2 }}</div>
+                    <div v-if="cityStateZip">{{ cityStateZip }}</div>
+                    <div v-if="form.country">{{ form.country }}</div>
+                    <div v-if="form.website" class="mt-3">
+                      <a
+                        :href="websiteHref"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {{ form.website }}
+                      </a>
+                    </div>
+                  </template>
+                  <div v-else class="grey--text">No address on file</div>
+                </v-card-text>
+              </v-card>
+            </v-col>
           </v-row>
         </v-card-text>
       </v-container>
@@ -524,8 +547,12 @@
     manufacturerId: null,
     isDisabled: false,
     address: '',
+    address2: '',
+    city: '',
     state: '',
     zip: '',
+    country: '',
+    website: '',
     isFreeTier: true,
     isConcierge: false,
     subscriptionId: '',
@@ -622,6 +649,28 @@
       },
       shouldHideFreemiumAndPlan() {
         return this.form.isConcierge || this.wasOriginallyOnConcierge;
+      },
+      hasAddressInfo() {
+        return !!(
+          this.form.address ||
+          this.form.address2 ||
+          this.form.city ||
+          this.form.state ||
+          this.form.zip ||
+          this.form.country ||
+          this.form.website
+        );
+      },
+      cityStateZip() {
+        return [this.form.city, this.form.state, this.form.zip]
+          .filter(Boolean)
+          .join(', ');
+      },
+      websiteHref() {
+        if (!this.form.website) return '';
+        return /^https?:\/\//i.test(this.form.website)
+          ? this.form.website
+          : `https://${this.form.website}`;
       },
     },
     watch: {
