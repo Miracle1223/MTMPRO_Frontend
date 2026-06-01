@@ -224,6 +224,7 @@ new Vue({
       if (this.isRedirectingToSignin) return;
       this.isRedirectingToSignin = true;
       this.$auth._clearPersistedTokens();
+      this.$auth._tokenChannel.postMessage({ type: 'LOGOUT' });
       this.$auth.sessionExpired = true;
       this.$auth.clearData(null);
       goToSigninExpired();

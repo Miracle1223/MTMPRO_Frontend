@@ -202,6 +202,7 @@ export const useAuth0 = ({
         if (!this.isAuthenticated) return;
         try {
           const newToken = await this.getTokenSilently();
+          console.log('newToken', newToken);
           this.accessToken = newToken;
           this.accessTokenClaims = jwtDecode(newToken);
           this._tokenChannel.postMessage({
@@ -385,6 +386,7 @@ export const useAuth0 = ({
       /** Logs the user out and removes their session on the authorization server */
       logout(o) {
         this._clearPersistedTokens();
+        this._tokenChannel.postMessage({ type: 'LOGOUT' });
         return this.auth0Client.logout(o);
       },
     },
@@ -406,6 +408,10 @@ export const useAuth0 = ({
         if (event.data.type === 'TOKEN_UPDATE') {
           this.accessToken = event.data.token;
           this.accessTokenClaims = jwtDecode(this.accessToken);
+        } else if (event.data.type === 'LOGOUT') {
+          this._clearPersistedTokens();
+          this.clearData(null);
+          window.location.replace('/signin?reason=logged_out');
         }
       };
 
