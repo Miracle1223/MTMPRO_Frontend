@@ -1023,7 +1023,6 @@
         this.$root.openSnackbar({ message, color });
       },
       async onTagRemoved(item) {
-        console.log('here', item);
         const vm = this;
         try {
           const resp = await this.$http.delete(
