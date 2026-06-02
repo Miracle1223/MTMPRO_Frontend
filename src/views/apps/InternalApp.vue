@@ -906,6 +906,7 @@
     <BillingPrompt ref="BillingPrompt" />
     <subscription-modal ref="SubscriptionModal" />
     <ChangelogDrawer v-model="showChangelogDrawer" />
+    <WelcomeModal ref="welcomeModal" />
   </div>
 </template>
 
@@ -930,6 +931,7 @@
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
   import ChangelogDrawer from '@/components/ChangelogDrawer.vue';
+  import WelcomeModal from '@/components/global/WelcomeModal.vue';
   import {
     hasNoSubscription,
     hasPaidSeatsMismatch,
@@ -965,6 +967,7 @@
       PinnedOrders,
       InternationlUserSettings,
       ChangelogDrawer,
+      WelcomeModal,
     },
     data: () => ({
       subscriptionLoading: true,
@@ -1201,6 +1204,8 @@
       };
       this.loadUsetifulScript();
       this.detectAdblocker();
+      // Show the one-time welcome modal if this load follows a fresh sign-up.
+      this.$nextTick(() => this.$refs.welcomeModal?.maybeShowFromFlag());
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.newCustomer);
