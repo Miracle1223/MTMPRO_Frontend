@@ -19,6 +19,27 @@
           <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
             Sign in
           </v-card-subtitle> -->
+          <div v-if="wasSessionExpired" class="px-4 mb-3">
+            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+              <v-icon
+                color="warning darken-2"
+                class="mr-3"
+                style="margin-top: 3px"
+                size="19"
+              >
+                mdi-timer-outline
+              </v-icon>
+              <div>
+                <div class="font-weight-bold warning--text text--darken-2">
+                  Your session has expired
+                </div>
+                <div class="warning--text text--darken-2">
+                  For your security you've been signed out. Please sign in again
+                  to continue where you left off.
+                </div>
+              </div>
+            </v-card-text>
+          </div>
           <div v-if="wasBooted" class="px-4 mb-3">
             <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
               <!--  -->
@@ -94,6 +115,32 @@
                 </div>
               </div>
             </div>
+
+            <div>
+              <v-btn
+                block
+                depressed
+                large
+                :loading="googleLoading"
+                :disabled="loading"
+                @click="signInWithGoogle"
+              >
+                <img
+                  src="@/assets/imgs/google-icon.png"
+                  width="18"
+                  class="google-logo"
+                  alt="Google Logo"
+                />
+                Sign in with Google
+              </v-btn>
+            </div>
+
+            <div class="d-flex align-center mt-4 mb-2">
+              <v-divider></v-divider>
+              <div class="mx-2 grey--text">or</div>
+              <v-divider></v-divider>
+            </div>
+
             <!-- data fields -->
             <div>
               <v-form autoComplete="nope" ref="form">
@@ -185,6 +232,7 @@
         showPassword: false,
         valid_password: false,
         loading: false,
+        googleLoading: false,
         autofilled: false,
         emailChanged: false,
         passwordChanged: false,
@@ -235,6 +283,17 @@
       wasBooted(): boolean {
         return this.$route.query.reason === 'device_limit';
       },
+      wasSessionExpired(): boolean {
+        return this.$route.query.reason === 'session_expired';
+      },
+      returnTo(): string {
+        const q = this.$route.query.returnTo;
+        if (!q || typeof q !== 'string') return '/';
+        // Only allow same-origin paths to prevent open redirects.
+        if (!q.startsWith('/') || q.startsWith('//')) return '/';
+        if (q.startsWith('/signin')) return '/';
+        return q;
+      },
     },
     methods: {
       ...mapActions({
@@ -259,6 +318,15 @@
         this.snackbarColor = null;
         this.timeout = 4000;
       },
+      signInWithGoogle() {
+        this.googleLoading = true;
+        this.$auth.auth0Client.authorize({
+          connection: 'google-oauth2',
+          responseType: 'token id_token',
+          scope:
+            'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
+        });
+      },
       async handleSignIn() {
         // 1. Validates ALL rules (required AND email format)
         if (!this.$refs.form.validate()) {
@@ -269,7 +337,11 @@
 
         this.loading = true;
         try {
-          await this.$auth.loginWithCredentials(this.email, this.password);
+          await this.$auth.loginWithCredentials(
+            this.email,
+            this.password,
+            this.returnTo
+          );
         } catch (error) {
           console.log(error);
 
@@ -340,5 +412,10 @@
     height: 100%;
     object-fit: cover;
     object-position: center center;
+  }
+
+  .google-logo {
+    margin-right: 8px;
+    image-rendering: -webkit-optimize-contrast;
   }
 </style>

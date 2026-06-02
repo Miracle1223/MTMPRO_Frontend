@@ -299,6 +299,40 @@
                       </div>
                     </div>
                   </v-card-text>
+                  <!-- Freemium requirements checker: shown on Free plan card when not current plan -->
+                  <div
+                    v-if="
+                      isFreemiumPlan(plan) &&
+                      currentPlan !== plan.id &&
+                      freemiumDowngradeBlockers.length > 0
+                    "
+                    class="px-6 pb-3"
+                  >
+                    <div class="notice-error px-3 py-3 d-flex flex-column">
+                      <div
+                        class="caption font-weight-bold text-uppercase error--text mb-2"
+                      >
+                        {{
+                          isCurrentPlanFreemium || !currentPlan
+                            ? 'To subscribe to Free, reduce:'
+                            : 'To downgrade to Free, reduce:'
+                        }}
+                      </div>
+                      <div
+                        v-for="req in freemiumRequirements.filter((r) => !r.ok)"
+                        :key="req.label"
+                        class="d-flex justify-space-between align-center py-1"
+                      >
+                        <span class="caption error--text font-weight-medium">
+                          {{ req.label }}
+                        </span>
+                        <span class="caption error--text">
+                          {{ req.current }} → max {{ req.max }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
                   <v-card-actions class="pa-6 pt-0 mt-auto">
                     <v-btn
                       v-if="currentPlan !== plan.id"
@@ -306,7 +340,11 @@
                       block
                       elevation="0"
                       class="subscription-btn"
-                      :disabled="hasValidationErrors"
+                      :disabled="
+                        hasValidationErrors ||
+                        (isFreemiumPlan(plan) &&
+                          freemiumDowngradeBlockers.length > 0)
+                      "
                       @click="selectPlan(plan)"
                     >
                       Select Plan
@@ -622,28 +660,79 @@
       },
 
       filteredSubscriptionPlans() {
-        // Filter out Free plan if user selects 3+ users or 2+ locations
-        // OR if they have more than 2 manufacturers or 50 customers
-        return this.subscriptionPlans.filter((plan) => {
-          if (this.isFreemiumPlan(plan)) {
-            // Check slider selections
-            if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
-              return false;
-            }
+        // return this.subscriptionPlans.filter((plan) => {
+        //   if (this.isFreemiumPlan(plan)) {
+        //     if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
+        //       return false;
+        //     }
+        //     if (this.usageSummary) {
+        //       const activeManufacturers = this.usageSummary.activeManufacturers || 0;
+        //       const activeCustomers = this.usageSummary.activeCustomers || 0;
+        //       if (activeManufacturers > 2 || activeCustomers > 50) {
+        //         return false;
+        //       }
+        //     }
+        //   }
+        //   return true;
+        // });
+        return this.subscriptionPlans;
+      },
 
-            // Check usage summary limits
-            if (this.usageSummary) {
-              const activeManufacturers =
-                this.usageSummary.activeManufacturers || 0;
-              const activeCustomers = this.usageSummary.activeCustomers || 0;
-              // Hide free tier if exceeds limits
-              if (activeManufacturers > 2 || activeCustomers > 50) {
-                return false;
-              }
-            }
-          }
-          return true;
-        });
+      // Returns a list of things the user must reduce before they can downgrade to Free.
+      // Empty array means they are eligible to downgrade.
+      freemiumDowngradeBlockers() {
+        const blockers = [];
+        const activeUsers = this.usageSummary?.activeUsers || 0;
+        const activeManufacturers = this.usageSummary?.activeManufacturers || 0;
+        const activeCustomers = this.usageSummary?.activeCustomers || 0;
+
+        if (this.selectedUsers >= 3) blockers.push('users');
+        if (this.selectedLocations > 1) blockers.push('locations');
+        if (activeUsers > 2) blockers.push('activeUsers');
+        if (activeManufacturers > 2) blockers.push('manufacturers');
+        if (activeCustomers > 50) blockers.push('customers');
+
+        return blockers;
+      },
+
+      // Structured rows for the Free plan requirements UI (only failing ones are shown)
+      freemiumRequirements() {
+        const activeUsers = this.usageSummary?.activeUsers || 0;
+        const activeManufacturers = this.usageSummary?.activeManufacturers || 0;
+        const activeCustomers = this.usageSummary?.activeCustomers || 0;
+
+        return [
+          {
+            label: 'Users',
+            max: 2,
+            current: this.selectedUsers,
+            ok: this.selectedUsers <= 2,
+          },
+          {
+            label: 'Locations',
+            max: 1,
+            current: this.selectedLocations,
+            ok: this.selectedLocations <= 1,
+          },
+          {
+            label: 'Active Users',
+            max: 2,
+            current: activeUsers,
+            ok: activeUsers <= 2,
+          },
+          {
+            label: 'Manufacturers',
+            max: 2,
+            current: activeManufacturers,
+            ok: activeManufacturers <= 2,
+          },
+          {
+            label: 'Customers',
+            max: 50,
+            current: activeCustomers,
+            ok: activeCustomers <= 50,
+          },
+        ];
       },
 
       shouldShowConciergeOnly() {

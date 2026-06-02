@@ -2,7 +2,25 @@ import confetti from 'canvas-confetti';
 
 let confettiCanvas: HTMLCanvasElement | null = null;
 
-export function launchConfetti() {
+const DEFAULT_COLORS = [
+  '#f94144',
+  '#f3722c',
+  '#f9c74f',
+  '#90be6d',
+  '#43aa8b',
+  '#577590',
+  '#277da1',
+  '#9b5de5',
+  '#ff006e',
+  '#8338ec',
+];
+
+interface ConfettiOptions {
+  colors?: string[];
+  particleCount?: number;
+}
+
+export function launchConfetti(options: ConfettiOptions = {}) {
   // Create the canvas only once
   if (!confettiCanvas) {
     confettiCanvas = document.createElement('canvas');
@@ -24,25 +42,14 @@ export function launchConfetti() {
   });
 
   myConfetti({
-    particleCount: 175,
+    particleCount: options.particleCount ?? 175,
     spread: 360,
     origin: { x: 0.5, y: 0.5 },
     startVelocity: 30,
     ticks: 200,
     gravity: 0.7,
     scalar: 1,
-    colors: [
-      '#f94144',
-      '#f3722c',
-      '#f9c74f',
-      '#90be6d',
-      '#43aa8b',
-      '#577590',
-      '#277da1',
-      '#9b5de5',
-      '#ff006e',
-      '#8338ec',
-    ],
+    colors: options.colors ?? DEFAULT_COLORS,
   });
 
   // Optional: clean up canvas after 5 seconds

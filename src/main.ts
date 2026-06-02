@@ -51,6 +51,16 @@ Vue.use(Auth0Plugin, {
     // if authed & not going to support site, determine whether user
     // should be routed to global dash or store customers
     else if ($auth.isAuthenticated) {
+      // Explicit returnTo (from session-expired redirect) — honor it.
+      if (
+        targetUrl &&
+        targetUrl !== '/' &&
+        targetUrl.startsWith('/') &&
+        !targetUrl.startsWith('//') &&
+        !targetUrl.startsWith('/signin')
+      ) {
+        return router.push(targetUrl);
+      }
       if ($auth.isGlobalAdmin) {
         if (targetUrl === '/') {
           return router.push({ name: 'manage-stores' });
@@ -77,6 +87,19 @@ Vue.use(Auth0Plugin, {
 Vue.use(VueApexCharts);
 Vue.component('apexchart', VueApexCharts);
 Vue.config.productionTip = false;
+function goToSigninExpired() {
+  const current = router.currentRoute.fullPath;
+  if (current.startsWith('/signin')) return;
+  const safeReturn =
+    current && current.startsWith('/') && !current.startsWith('//')
+      ? current
+      : '/';
+  router.push({
+    path: '/signin',
+    query: { reason: 'session_expired', returnTo: safeReturn },
+  });
+}
+
 new Vue({
   router,
   store,
@@ -85,10 +108,17 @@ new Vue({
   data() {
     return {
       failureCount: 0,
+      isRedirectingToSignin: false,
     };
   },
   created() {
     document.title = 'MTMPRO';
+
+    router.afterEach((to) => {
+      if (!to.path.startsWith('/signin')) {
+        this.isRedirectingToSignin = false;
+      }
+    });
 
     this.$http.interceptors.request.use((config) => {
       config.headers['Authorization'] = 'Bearer ' + this.$auth.accessToken;
@@ -138,9 +168,7 @@ new Vue({
             return new Promise(() => {});
           }
           if (this.failureCount >= 3) {
-            this.$auth._clearPersistedTokens();
-            this.$auth.clearData(null);
-            router.push('/signin');
+            this.expireSession();
             return new Promise(() => {});
           }
           let refreshedToken: string;
@@ -149,13 +177,12 @@ new Vue({
           } catch (_refreshError) {
             // Cannot obtain a valid token — session has expired.
             // Clear all auth state and send the user back to sign-in.
-            this.$auth._clearPersistedTokens();
-            this.$auth.clearData(null);
-            router.push('/signin');
+            this.expireSession();
             return new Promise(() => {});
           }
           this.$auth.accessToken = refreshedToken;
           this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+          this.$auth._scheduleRefresh();
           this.$auth._tokenChannel.postMessage({
             type: 'TOKEN_UPDATE',
             token: this.$auth.accessToken,
@@ -193,6 +220,15 @@ new Vue({
     // });
   },
   methods: {
+    expireSession() {
+      if (this.isRedirectingToSignin) return;
+      this.isRedirectingToSignin = true;
+      this.$auth._clearPersistedTokens();
+      this.$auth._tokenChannel.postMessage({ type: 'LOGOUT' });
+      this.$auth.sessionExpired = true;
+      this.$auth.clearData(null);
+      goToSigninExpired();
+    },
     openSnackbar(obj) {
       this.$children[0].$children[0].$children[0].openSnackbar(obj);
     },

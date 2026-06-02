@@ -353,6 +353,7 @@
         creating: false,
         resetPassword: false,
         resetData: null,
+        onboardingToken: '',
         updating: false,
         showPasswordChecker: false,
         passwordTouched: false, // track first blur to gate error messages
@@ -404,6 +405,8 @@
       },
     },
     mounted() {
+      // Capture token immediately before Auth0's onRedirectCallback strips it from the URL
+      this.onboardingToken = (this.$route.query.token as string) || '';
       this.getOnboardingData();
     },
     methods: {
@@ -481,7 +484,7 @@
         const vm = this;
         try {
           const resp = await vm.$http.get(
-            `stores/user/get-onboarding-data?token=${vm.$route.query.token}`
+            `stores/user/get-onboarding-data?token=${vm.onboardingToken}`
           );
           if (resp.data.resetPassword) {
             vm.resetData = resp.data;
@@ -513,7 +516,10 @@
             vm.creating = true;
             let picture = '';
             if (vm.imgToUpload) {
-              const image = await vm.handleUserImageUpload(vm.imgToUpload);
+              const image = await vm.handleUserImageUpload({
+                image: vm.imgToUpload,
+                token: vm.onboardingToken,
+              });
               if (image) {
                 picture = image.imgUrl;
               } else {
@@ -526,7 +532,7 @@
               }
             }
             await vm.$http.post(
-              `stores/user/create?token=${vm.$route.query.token}`,
+              `stores/user/create?token=${vm.onboardingToken}`,
               {
                 firstName: vm.firstName,
                 lastName: vm.lastName,
@@ -538,10 +544,29 @@
               }
             );
             vm.openSnackbar({
-              message: 'Account created successfully. Redirecting to login...',
+              message: 'Account created successfully. Signing you in...',
               color: 'info',
             });
-            vm.logout();
+            // Sign the new user in directly instead of bouncing them to the
+            // login screen. The account was just created in Auth0 with this
+            // same email/password, so a credential login succeeds immediately;
+            // the auth module's onRedirectCallback then routes them to the
+            // correct dashboard by role.
+            try {
+              // Flag a one-shot welcome modal to show once the app shell loads
+              // after the post-login redirect (see InternalApp.vue).
+              sessionStorage.setItem('mtmpro_welcome', vm.firstName || '');
+              await vm.$auth.loginWithCredentials(vm.email, vm.password);
+            } catch (loginError) {
+              // The account exists but auto sign-in failed (and the invite is
+              // already consumed, so we can't retry creation). Send them to the
+              // sign-in screen to log in manually rather than show a create error.
+              vm.openSnackbar({
+                message: 'Account created. Please sign in to continue.',
+                color: 'info',
+              });
+              vm.$router.push('/signin');
+            }
           }
         } catch (error) {
           vm.openSnackbar({
@@ -626,7 +651,7 @@
         try {
           vm.updating = true;
           await vm.$http.post(
-            `stores/user/reset-password?token=${vm.$route.query.token}`,
+            `stores/user/reset-password?token=${vm.onboardingToken}`,
             { id: vm.resetData.userId, password: vm.password }
           );
           vm.openSnackbar({
