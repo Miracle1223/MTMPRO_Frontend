@@ -139,6 +139,27 @@
                 </v-list-item>
               </v-list>
 
+              <!-- Outstanding balance banner   -->
+              <div class="outstanding-banner" v-if="hasOutstandingBalance">
+                <div class="outstanding-banner__info">
+                  <div class="outstanding-banner__title">
+                    Outstanding balance: ${{ formatAmount(outstandingBalance) }}
+                  </div>
+                  <div v-if="pastDueSince" class="outstanding-banner__subtitle">
+                    Past due since {{ formatInvoiceDate(pastDueSince) }}.
+                  </div>
+                </div>
+                <v-btn
+                  class="outstanding-banner__btn"
+                  dark
+                  :disabled="paymentMethodsLoading"
+                  @click="openPayDialog"
+                >
+                  <v-icon left size="16">mdi-credit-card-outline</v-icon>
+                  Pay Now
+                </v-btn>
+              </div>
+
               <v-card flat width="400" class="price-card">
                 <v-card-text>
                   <v-card-title class="pa-0">
@@ -531,7 +552,17 @@
                   ${{ formatInvoiceAmount(invoice.amount) }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  Status: {{ formatInvoiceStatus(invoice.status) }}
+                  <v-chip
+                    v-if="isInvoiceOverdue(invoice.status)"
+                    x-small
+                    color="error"
+                    text-color="white"
+                  >
+                    Overdue
+                  </v-chip>
+                  <template v-else>
+                    Status: {{ formatInvoiceStatus(invoice.status) }}
+                  </template>
                 </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
@@ -551,6 +582,94 @@
       @subscriptionChanged="handleSubscriptionChanged"
       @paymentMethodAdded="handlePaymentMethodsSync"
     />
+
+    <!-- Pay Outstanding Balance Dialog -->
+    <v-dialog v-model="payDialog" max-width="460" persistent>
+      <v-card>
+        <v-card-title class="pb-0">Pay Outstanding Balance</v-card-title>
+        <v-card-text>
+          <div class="mb-4">
+            Amount due:
+            <strong>${{ formatAmount(outstandingBalance) }}</strong>
+          </div>
+
+          <!-- Choose an existing payment method -->
+          <template v-if="!showAddCardInPayDialog">
+            <div
+              v-if="validPaymentMethods.length"
+              class="grey--text text--darken-1 mb-1"
+            >
+              Choose a payment method to charge:
+            </div>
+            <div v-else class="text-body-2 grey--text text--darken-1 mb-1">
+              No saved payment methods. Add one to continue.
+            </div>
+
+            <v-radio-group
+              v-model="selectedPayMethodId"
+              hide-details
+              class="mt-1"
+              :disabled="payProcessing"
+            >
+              <v-radio
+                v-for="pm in validPaymentMethods"
+                :key="pm.id"
+                :value="pm.id"
+              >
+                <template v-slot:label>
+                  <span class="d-flex align-center">
+                    {{ getCardBrandName(pm.card?.brand) }} ••••
+                    {{ pm.card?.last4 }}
+                    <v-chip
+                      v-if="pm.is_primary"
+                      x-small
+                      color="success"
+                      text-color="white"
+                      class="ml-2"
+                    >
+                      Primary
+                    </v-chip>
+                  </span>
+                </template>
+              </v-radio>
+            </v-radio-group>
+
+            <v-btn
+              depressed
+              class="mt-4"
+              :disabled="payProcessing"
+              @click="showAddCardInPayDialog = true"
+            >
+              <v-icon left size="16">mdi-plus</v-icon>
+              Add another payment method
+            </v-btn>
+          </template>
+
+          <!-- Add a new card inline -->
+          <add-payment-method
+            v-else
+            class="mt-2"
+            @cancel="showAddCardInPayDialog = false"
+            @paymentMethodAdded="handlePayDialogCardAdded"
+          />
+        </v-card-text>
+
+        <v-card-actions v-if="!showAddCardInPayDialog" class="px-6 pb-4 pt-4">
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            :loading="payProcessing"
+            :disabled="!selectedPayMethodId || payProcessing"
+            @click="payOutstandingBalance"
+          >
+            Pay ${{ formatAmount(outstandingBalance) }}
+          </v-btn>
+          <v-btn text :disabled="payProcessing" @click="payDialog = false">
+            Cancel
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <!-- Delete Payment Method Dialog -->
     <dialog-delete-item
@@ -593,7 +712,11 @@
         processingPaymentMethodId: null,
         openMenuId: null,
         currentAction: null,
-        billingHistoryFilter: 'current_month',
+        billingHistoryFilter: 'last_6_months',
+        payDialog: false,
+        selectedPayMethodId: null,
+        payProcessing: false,
+        showAddCardInPayDialog: false,
         currentSubscription: null,
         subscriptionLoading: false,
         billingHistoryLoading: false,
@@ -633,6 +756,18 @@
 
       adminDiscount() {
         return this.store?.adminDiscount || 0;
+      },
+
+      outstandingBalance() {
+        return this.currentSubscription?.subscription?.outstandingBalance || 0;
+      },
+
+      hasOutstandingBalance() {
+        return this.outstandingBalance > 0;
+      },
+
+      pastDueSince() {
+        return this.currentSubscription?.subscription?.pastDueSince || null;
       },
 
       validPaymentMethods() {
@@ -915,6 +1050,90 @@
         this.fetchCurrentSubscription();
         this.fetchBillingHistory();
       },
+      openPayDialog() {
+        this.showAddCardInPayDialog = false;
+        // Pre-select the primary card, falling back to the first available.
+        const primary = this.validPaymentMethods.find((pm) => pm.is_primary);
+        this.selectedPayMethodId =
+          (primary && primary.id) ||
+          (this.validPaymentMethods[0] && this.validPaymentMethods[0].id) ||
+          null;
+        // No saved cards — jump straight to the add-card step.
+        if (!this.validPaymentMethods.length) {
+          this.showAddCardInPayDialog = true;
+        }
+        this.payDialog = true;
+      },
+      async payOutstandingBalance() {
+        const vm = this;
+        if (!vm.selectedPayMethodId) return;
+        vm.payProcessing = true;
+
+        try {
+          const resp = await vm.$http.post(
+            `/stripe/pay-outstanding/${vm.storeId}`,
+            { paymentMethodId: vm.selectedPayMethodId }
+          );
+
+          if (resp.data && resp.data.success) {
+            // Response carries refreshed subscription data; sync Vuex so
+            // InternalApp's warning bar reacts immediately.
+            if (resp.data.data) {
+              vm.currentSubscription = resp.data.data;
+              vm.$store.commit('setCurrentSubscription', resp.data.data);
+            } else {
+              await vm.fetchCurrentSubscription();
+            }
+            vm.$root.openSnackbar({
+              message: 'Payment successful',
+              color: 'success',
+            });
+            vm.payDialog = false;
+            vm.fetchBillingHistory();
+            vm.fetchPaymentMethods();
+          } else {
+            vm.$root.openSnackbar({
+              message: (resp.data && resp.data.message) || 'Payment failed',
+              color: 'error',
+              timeout: 6000,
+            });
+            // Reflect any partial change (e.g. some invoices paid).
+            if (resp.data && resp.data.data) {
+              vm.currentSubscription = resp.data.data;
+              vm.$store.commit('setCurrentSubscription', resp.data.data);
+            } else {
+              await vm.fetchCurrentSubscription();
+            }
+          }
+        } catch (error) {
+          globalErrorShow(vm, error);
+        } finally {
+          vm.payProcessing = false;
+        }
+      },
+      async handlePayDialogCardAdded() {
+        // Adding a card already triggers the backend to pay open invoices when
+        // the subscription is past_due. Refresh, then close if the balance
+        // cleared — otherwise pre-select the new (now primary) card for retry.
+        this.$root.openSnackbar({
+          message: 'Payment method added',
+          color: 'success',
+        });
+        this.showAddCardInPayDialog = false;
+        await this.fetchPaymentMethods();
+        await this.pollSubscriptionUntilActive();
+        this.fetchBillingHistory();
+
+        if (!this.hasOutstandingBalance) {
+          this.payDialog = false;
+        } else {
+          const primary = this.validPaymentMethods.find((pm) => pm.is_primary);
+          this.selectedPayMethodId =
+            (primary && primary.id) ||
+            (this.validPaymentMethods[0] && this.validPaymentMethods[0].id) ||
+            this.selectedPayMethodId;
+        }
+      },
       // Polls the subscription endpoint after a payment method action,
       // waiting for Stripe's retry to resolve past_due/incomplete status.
       async pollSubscriptionUntilActive(maxAttempts = 2, delay = 2000) {
@@ -1174,6 +1393,9 @@
         const year = date.getFullYear();
         return `${month}/${day}/${year}`;
       },
+      isInvoiceOverdue(status) {
+        return String(status || '').toLowerCase() === 'open';
+      },
       formatInvoiceStatus(status) {
         if (!status) return '';
         return status.charAt(0).toUpperCase() + status.slice(1);
@@ -1359,6 +1581,48 @@
     border: 1px solid rgb(224 224 224);
     border-radius: $border-radius-root !important;
     margin-top: 12px;
+  }
+
+  .outstanding-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 400px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background-color: #fdf2f2;
+    border-left: 4px solid #8a1c1c;
+    border-radius: $border-radius-root;
+  }
+
+  .outstanding-banner__title {
+    font-weight: 700;
+    color: #8a1c1c;
+    line-height: 1.3;
+  }
+
+  .outstanding-banner__subtitle {
+    font-size: 13px;
+    color: #8a1c1c;
+    opacity: 0.85;
+  }
+
+  .outstanding-banner__btn.v-btn {
+    background-color: #8a1c1c !important;
+    color: #fff !important;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    .outstanding-banner {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .outstanding-banner__btn.v-btn {
+      width: 100%;
+    }
   }
 
   /* Responsive adjustments */

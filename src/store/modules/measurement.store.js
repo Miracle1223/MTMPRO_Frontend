@@ -34,7 +34,7 @@ const actions = {
       commit('snackbar/showMessage', obj, { root: true });
     }
   },
-  async handleUserImageUpload({ commit }, imagetobeuploaded) {
+  async handleUserImageUpload({ commit }, { image: imagetobeuploaded, token }) {
     // Add initial file validation and logging
     console.log('Original file details:', {
       type: imagetobeuploaded.type,
@@ -67,10 +67,6 @@ const actions = {
       commit('snackbar/showMessage', obj, { root: true });
       return false;
     }
-
-    const queryString = window.location.search;
-    const searchParams = new URLSearchParams(queryString);
-    const token = searchParams.get('token');
 
     // Create FormData properly
     const formData = new FormData();
