@@ -93,7 +93,7 @@
                     </div>
                     <div v-else class="d-flex justify-center">
                       <tags-input
-                        v-if="selectedTags.length"
+                        v-show="selectedTags.length"
                         class="pt-0 tag-input-inactive"
                         element-id="tags"
                         v-model="selectedTags"
@@ -1023,6 +1023,7 @@
         this.$root.openSnackbar({ message, color });
       },
       async onTagRemoved(item) {
+        console.log('here', item);
         const vm = this;
         try {
           const resp = await this.$http.delete(
