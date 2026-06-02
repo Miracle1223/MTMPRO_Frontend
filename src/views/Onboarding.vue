@@ -513,7 +513,10 @@
             vm.creating = true;
             let picture = '';
             if (vm.imgToUpload) {
-              const image = await vm.handleUserImageUpload(vm.imgToUpload);
+              const image = await vm.handleUserImageUpload({
+                image: vm.imgToUpload,
+                token: vm.$route.query.token,
+              });
               if (image) {
                 picture = image.imgUrl;
               } else {
