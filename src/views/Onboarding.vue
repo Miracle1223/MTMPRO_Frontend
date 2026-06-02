@@ -353,6 +353,7 @@
         creating: false,
         resetPassword: false,
         resetData: null,
+        onboardingToken: '',
         updating: false,
         showPasswordChecker: false,
         passwordTouched: false, // track first blur to gate error messages
@@ -404,6 +405,8 @@
       },
     },
     mounted() {
+      // Capture token immediately before Auth0's onRedirectCallback strips it from the URL
+      this.onboardingToken = (this.$route.query.token as string) || '';
       this.getOnboardingData();
     },
     methods: {
@@ -481,7 +484,7 @@
         const vm = this;
         try {
           const resp = await vm.$http.get(
-            `stores/user/get-onboarding-data?token=${vm.$route.query.token}`
+            `stores/user/get-onboarding-data?token=${vm.onboardingToken}`
           );
           if (resp.data.resetPassword) {
             vm.resetData = resp.data;
@@ -515,7 +518,7 @@
             if (vm.imgToUpload) {
               const image = await vm.handleUserImageUpload({
                 image: vm.imgToUpload,
-                token: vm.$route.query.token,
+                token: vm.onboardingToken,
               });
               if (image) {
                 picture = image.imgUrl;
@@ -529,7 +532,7 @@
               }
             }
             await vm.$http.post(
-              `stores/user/create?token=${vm.$route.query.token}`,
+              `stores/user/create?token=${vm.onboardingToken}`,
               {
                 firstName: vm.firstName,
                 lastName: vm.lastName,
@@ -648,7 +651,7 @@
         try {
           vm.updating = true;
           await vm.$http.post(
-            `stores/user/reset-password?token=${vm.$route.query.token}`,
+            `stores/user/reset-password?token=${vm.onboardingToken}`,
             { id: vm.resetData.userId, password: vm.password }
           );
           vm.openSnackbar({
