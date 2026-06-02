@@ -538,10 +538,29 @@
               }
             );
             vm.openSnackbar({
-              message: 'Account created successfully. Redirecting to login...',
+              message: 'Account created successfully. Signing you in...',
               color: 'info',
             });
-            vm.logout();
+            // Sign the new user in directly instead of bouncing them to the
+            // login screen. The account was just created in Auth0 with this
+            // same email/password, so a credential login succeeds immediately;
+            // the auth module's onRedirectCallback then routes them to the
+            // correct dashboard by role.
+            try {
+              // Flag a one-shot welcome modal to show once the app shell loads
+              // after the post-login redirect (see InternalApp.vue).
+              sessionStorage.setItem('mtmpro_welcome', vm.firstName || '');
+              await vm.$auth.loginWithCredentials(vm.email, vm.password);
+            } catch (loginError) {
+              // The account exists but auto sign-in failed (and the invite is
+              // already consumed, so we can't retry creation). Send them to the
+              // sign-in screen to log in manually rather than show a create error.
+              vm.openSnackbar({
+                message: 'Account created. Please sign in to continue.',
+                color: 'info',
+              });
+              vm.$router.push('/signin');
+            }
           }
         } catch (error) {
           vm.openSnackbar({

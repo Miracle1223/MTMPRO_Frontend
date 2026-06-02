@@ -190,7 +190,10 @@
     >
       <v-card>
         <div class="px-4 pt-6 text-center">
-          <img src="/sewing-machine.png" style="height: 165px; width: auto" />
+          <img
+            src="@/assets/imgs/sewing-machine.png"
+            style="height: 165px; width: auto"
+          />
         </div>
         <v-card-title class="pb-0 pt-8 justify-center">
           {{ manufacturerName }}
@@ -214,7 +217,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import AdminSettingsDash from '@/components/store/admin-settings/AdminSettingsDash.vue';
   import LinkedMeasurements from '@/components/store/admin-settings/linked-measurements/LinkedMeasurements';
