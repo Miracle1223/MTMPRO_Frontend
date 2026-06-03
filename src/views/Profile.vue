@@ -233,6 +233,53 @@
           </v-row>
         </v-form>
       </v-card-text>
+
+      <!-- Email Preferences (toggle: Owners/Admins · test button: + Global Admins) -->
+      <template v-if="showEmailPrefs">
+        <v-divider></v-divider>
+        <v-card-title class="pt-8">Email Preferences</v-card-title>
+        <v-card-text class="pt-3">
+          <v-switch
+            v-if="canTogglePref"
+            color="primary darken-1"
+            class="ma-0 pa-0"
+            inset
+            hide-details
+            :loading="loadingWeeklyPref"
+            v-model="weeklySummaryEmail"
+            @change="saveWeeklySummaryEmail"
+          >
+            <template v-slot:label>
+              <div class="d-flex flex-column">
+                <div>Weekly Summary Email</div>
+                <div class="caption grey--text text--darken-1">
+                  Get a Monday-morning digest of your store's performance —
+                  month-to-date, year-to-date, week-over-week metrics and recent
+                  orders.
+                </div>
+              </div>
+            </template>
+          </v-switch>
+
+          <div v-else class="caption grey--text text--darken-1 mb-1">
+            The weekly summary email is delivered to store Owners and Admins.
+            Send yourself a sample to preview it.
+          </div>
+
+          <div v-if="$auth.isGlobalAdmin" class="mt-4">
+            <v-btn
+              outlined
+              small
+              color="orange darken-2"
+              :loading="loadingTestEmail"
+              @click="sendTestEmail"
+            >
+              <v-icon left small>mdi-email-fast-outline</v-icon>
+              Send me a test email
+            </v-btn>
+          </div>
+        </v-card-text>
+      </template>
     </v-card>
     <image-cropper-modal
       ref="imageCropperModal"
@@ -281,16 +328,37 @@
         uploadedImg: null,
         // imgToUpload: null,
         saved: false,
+        weeklySummaryEmail: true,
+        loadingWeeklyPref: false,
+        loadingTestEmail: false,
       };
     },
     mounted() {
       this.setDefault();
+      this.loadWeeklyPref();
     },
     computed: {
       confirmPwd() {
         return () =>
           this.formUpdPwd.password === this.formUpdPwd.rePassword ||
           'Passwords do not match';
+      },
+      // The opt-in toggle only makes sense for retail Owners & Admins (they're
+      // the ones who actually receive the weekly email).
+      canTogglePref() {
+        return this.$auth.isStoreOwner || this.$auth.isStoreAdmin;
+      },
+      // The Email Preferences section (incl. the "send me a test" button) is
+      // also shown to Global Admins so they can preview the email.
+      showEmailPrefs() {
+        return this.canTogglePref || this.$auth.isGlobalAdmin;
+      },
+    },
+    watch: {
+      // Auth claims can resolve a tick after mount; load the saved preference
+      // as soon as we know the user is an Owner/Admin.
+      showEmailPrefs(val, old) {
+        if (val && !old) this.loadWeeklyPref();
       },
     },
     methods: {
@@ -320,6 +388,62 @@
           this.valid_password = true;
         } else {
           this.valid_password = false;
+        }
+      },
+      async loadWeeklyPref() {
+        // Only Owners/Admins have a meaningful opt-in setting to load.
+        if (!this.canTogglePref) return;
+        const vm = this;
+        try {
+          const { sub } = vm.$auth.user;
+          const resp = await vm.$http.get(
+            `/stores/weekly-summary-email/${sub}`
+          );
+          vm.weeklySummaryEmail = resp.data !== false;
+        } catch (error) {
+          // Non-fatal — leave the default on so the toggle still renders.
+        }
+      },
+      async sendTestEmail() {
+        const vm = this;
+        vm.loadingTestEmail = true;
+        try {
+          const email = vm.$auth.user.email;
+          const firstName =
+            vm.$auth.user['https://api.mtmpro.com/firstName'] || '';
+          const resp = await vm.$http.post(
+            '/dashboard/admin/weekly-summary/send-sample',
+            { email, firstName }
+          );
+          const ok = resp.data && resp.data.success;
+          vm.$root.openSnackbar({
+            message:
+              (resp.data && resp.data.message) ||
+              (ok ? 'Test email sent' : 'Could not send test email'),
+            color: ok ? 'success' : 'error',
+          });
+        } catch (error) {
+          globalErrorShow(vm, error);
+        } finally {
+          vm.loadingTestEmail = false;
+        }
+      },
+      async saveWeeklySummaryEmail() {
+        const vm = this;
+        vm.loadingWeeklyPref = true;
+        try {
+          const { sub } = vm.$auth.user;
+          await vm.$http.post(`/stores/weekly-summary-email/${sub}`, {
+            value: vm.weeklySummaryEmail,
+          });
+          vm.$root.openSnackbar({
+            message: 'Preference saved',
+            color: 'success',
+          });
+        } catch (error) {
+          globalErrorShow(vm, error);
+        } finally {
+          vm.loadingWeeklyPref = false;
         }
       },
       setDefault() {
