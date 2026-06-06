@@ -162,8 +162,16 @@
         const manufacturer = garment.form.manufacturer;
         if (manufacturer.portal && manufacturer.connectedDate) {
           const connDate = new Date(manufacturer.connectedDate);
-          const createdDate = garment.created;
-          if (createdDate.getTime() <= connDate.getTime()) {
+          // garment.created may arrive as a Date OR an ISO string (it's
+          // serialized over HTTP), so coerce before comparing.
+          const createdDate = garment.created
+            ? new Date(garment.created)
+            : null;
+          if (
+            createdDate &&
+            !isNaN(createdDate.getTime()) &&
+            createdDate.getTime() <= connDate.getTime()
+          ) {
             return false;
           }
         }
@@ -173,16 +181,19 @@
         return false;
       },
       isShippedGarment(garment) {
-        const { garmentWorkflowStatusHistory } = garment;
-        return garmentWorkflowStatusHistory.some(
+        const history = garment.garmentWorkflowStatusHistory || [];
+        return history.some(
           (el) =>
-            el.statusWorkflow.toUpperCase() === 'Shipped from Mfr'.toUpperCase()
+            (el.statusWorkflow || '').toUpperCase() ===
+            'Shipped from Mfr'.toUpperCase()
         );
       },
       isCancelledGarment(garment) {
-        const { garmentWorkflowStatusHistory } = garment;
-        return garmentWorkflowStatusHistory.some(
-          (el) => el.statusWorkflow.toUpperCase() === 'Cancelled'.toUpperCase()
+        const history = garment.garmentWorkflowStatusHistory || [];
+        return history.some(
+          (el) =>
+            (el.statusWorkflow || '').toUpperCase() ===
+            'Cancelled'.toUpperCase()
         );
       },
       handleMenuOpen(v) {
@@ -193,10 +204,11 @@
       },
       getGarmentStatus() {
         if (this.item.statusId) {
-          const status = this.storeStatuses.find(
+          const status = (this.storeStatuses || []).find(
             (status) =>
               status.id === this.item.statusId ||
-              status.name.toLowerCase() == this.item.status.toLowerCase()
+              (status.name || '').toLowerCase() ==
+                (this.item.status || '').toLowerCase()
           );
 
           // If status not found in store, create a fallback object from item data
