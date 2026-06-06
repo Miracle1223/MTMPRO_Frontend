@@ -131,7 +131,6 @@
            RECENT ORDERS STRIP
       ================================================================ -->
         <div
-          v-if="isSetupComplete"
           class="dash-section ro-strip"
           :style="sectionStyle('recent-orders')"
         >
