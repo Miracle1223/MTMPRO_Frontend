@@ -50,7 +50,7 @@
               @click="$emit('go', s.key)"
             >
               <v-icon size="13" class="mr-1">{{ s.icon }}</v-icon>
-              Add more
+              <span class="zero-step__more-text">Add more</span>
             </button>
           </div>
         </div>
@@ -316,6 +316,9 @@
   }
   .dash-root .zero-step__more:hover {
     color: var(--mtm-link, #2f6f9f);
+  }
+  /* Underline the label only on hover — never the leading icon. */
+  .dash-root .zero-step__more:hover .zero-step__more-text {
     text-decoration: underline;
   }
 
