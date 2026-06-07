@@ -92,20 +92,29 @@
             Store
           </v-card-subtitle>
           <v-list class="py-0 main-menu-list padded" dense dark>
-            <v-list-item
-              v-for="link in filteredStoreLinks"
-              :key="'store-' + link.title"
-              :to="link.path"
-              link
-              class="px-2"
-            >
-              <v-list-item-icon>
-                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>{{ link.title }}</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
+            <template v-for="link in filteredStoreLinks">
+              <v-card-subtitle
+                v-if="link.header"
+                :key="'store-header-' + link.title"
+                class="px-3 pb-2 caps grey--text text--lighten-1"
+              >
+                {{ link.header }}
+              </v-card-subtitle>
+              <v-list-item
+                :key="'store-' + link.title"
+                :to="link.path"
+                :exact="link.exact"
+                link
+                class="px-2"
+              >
+                <v-list-item-icon>
+                  <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
+                </v-list-item-icon>
+                <v-list-item-content>
+                  <v-list-item-title>{{ link.title }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </template>
           </v-list>
         </template>
 
@@ -518,6 +527,47 @@
         </v-menu>
 
         <!-- Pin Icon -->
+        <!-- Recents Icon (to the left of Favorites) -->
+        <v-menu
+          v-model="showRecentsMenu"
+          bottom
+          offset-y
+          persistent
+          nudge-bottom="12"
+          :close-on-content-click="false"
+          transition="slide-y-transition"
+          content-class="pin-menu-content"
+        >
+          <template v-slot:activator="{ on: onMenu, attrs }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on: onTooltip }">
+                <v-btn
+                  v-if="
+                    $auth.isStoreUser ||
+                    $auth.isStoreAdmin ||
+                    $auth.isStoreOwner ||
+                    $auth.isGlobalAdmin
+                  "
+                  icon
+                  small
+                  v-on="{ ...onMenu, ...onTooltip }"
+                  class="toolbar-btn mr-3"
+                >
+                  <v-icon
+                    size="20"
+                    style="margin-top: 0.1em"
+                    color="grey darken-4"
+                  >
+                    mdi-history
+                  </v-icon>
+                </v-btn>
+              </template>
+              <span>Recents</span>
+            </v-tooltip>
+          </template>
+          <RecentOrders @close="showRecentsMenu = false" />
+        </v-menu>
+
         <v-menu
           v-model="showPinMenu"
           bottom
@@ -917,6 +967,7 @@
   import DialogAddOrder from '@/components/store/DialogAddOrder.vue';
   import Notifications from '@/components/Notifications.vue';
   import PinnedOrders from '@/components/store/PinnedOrders.vue';
+  import RecentOrders from '@/components/store/RecentOrders.vue';
   import VSnackbars from 'v-snackbars';
   import ServiceWorkerMixin from '@/serviceWorkerMixin.js';
   import Vue from 'vue';
@@ -965,6 +1016,7 @@
       SubscriptionModal,
       Notifications,
       PinnedOrders,
+      RecentOrders,
       InternationlUserSettings,
       ChangelogDrawer,
       WelcomeModal,
@@ -1059,12 +1111,22 @@
           title: 'Orders',
           path: '/orders',
           icon: 'mdi-folder-open', //mdi-file-document-multiple-outline
+          header: 'Orders',
+          // Exact match so the Orders item doesn't also highlight on the
+          // /orders/drafts sub-route.
+          exact: true,
+        },
+        {
+          title: 'Drafts',
+          path: '/orders/drafts',
+          icon: 'mdi-circle-edit-outline',
         },
 
         {
           title: 'Garments',
           path: '/garments',
           icon: 'mdi-format-list-bulleted-square',
+          header: 'Workflow',
         },
         {
           title: 'Calendar',
@@ -1122,6 +1184,7 @@
       messages: [],
       objects: [],
       showPinMenu: false,
+      showRecentsMenu: false,
       expectedData: null,
       maxDays: 30,
       minDays: 3,
@@ -1151,6 +1214,20 @@
         this.countsLoaded = true;
         await this.getStoreNotifications();
         await this.getPinnedOrders(this.$auth.user.sub);
+        // Load recents from localStorage so they're available immediately;
+        // we re-check permissions against the backend lazily when the menu opens.
+        this.loadRecentOrders({
+          userId: this.$auth.user.sub,
+          storeId: this.storeId,
+        });
+        this.loadRecentCustomers({
+          userId: this.$auth.user.sub,
+          storeId: this.storeId,
+        });
+        this.loadRecentSettings({
+          userId: this.$auth.user.sub,
+          storeId: this.storeId,
+        });
         await this.fetchExpectedGarments();
       }
       this.initializePusher(this.$auth.user.sub);
@@ -1227,6 +1304,11 @@
         'getPinnedOrders',
         'pinOrder',
         'updateOrder',
+        'getRecentOrders',
+        'loadRecentOrders',
+        'getRecentCustomers',
+        'loadRecentCustomers',
+        'loadRecentSettings',
         'getLatestAppVersion',
         'setPinNavDrawer',
         'setDefaultCamera',
@@ -1615,6 +1697,8 @@
         hasUnreadNotifications: 'hasUnreadNotifications',
         numberOfUnreadNotifications: 'numberOfUnreadNotifications',
         pinnedOrders: 'pinnedOrders',
+        recentOrders: 'recentOrders',
+        recentCustomers: 'recentCustomers',
         pinNavDrawer: 'pinNavDrawer',
         hideGlobalUi: 'isGlobal',
         garmentsCount: 'garmentsCount',
@@ -1761,6 +1845,18 @@
           this.countsLoaded = true;
           this.getStoreNotifications();
           this.getPinnedOrders(this.$auth.user.sub);
+          this.loadRecentOrders({
+            userId: this.$auth.user.sub,
+            storeId: v,
+          });
+          this.loadRecentCustomers({
+            userId: this.$auth.user.sub,
+            storeId: v,
+          });
+          this.loadRecentSettings({
+            userId: this.$auth.user.sub,
+            storeId: v,
+          });
           this.fetchExpectedGarments();
         }
       },
@@ -1774,6 +1870,29 @@
       async notificationMenu(v) {
         if (v) {
           this.showNewNotificationAlert = false;
+        }
+      },
+      async showRecentsMenu(v) {
+        // On open, re-fetch from the backend so any orders/customers the user
+        // no longer has permission to view drop off the list (Associates can
+        // lose assigned-customer access; hasFullAccess can be revoked).
+        if (v && this.$auth.user && this.storeId) {
+          // Settings recents are gated by the route guard, not per-record
+          // permissions, so a plain localStorage load is enough.
+          this.loadRecentSettings({
+            userId: this.$auth.user.sub,
+            storeId: this.storeId,
+          });
+          await Promise.all([
+            this.getRecentOrders({
+              userId: this.$auth.user.sub,
+              storeId: this.storeId,
+            }),
+            this.getRecentCustomers({
+              userId: this.$auth.user.sub,
+              storeId: this.storeId,
+            }),
+          ]);
         }
       },
       showChangelogDrawer(v) {
