@@ -4,10 +4,10 @@
       <img :src="artSrc" alt="" />
     </div>
     <div class="zero-hero__main">
-      <div class="zero-hero__eyebrow">
+      <v-card-subtitle class="caps pa-0 mb-n1">
         Welcome
         <template v-if="userFirstName">, {{ userFirstName }}</template>
-      </div>
+      </v-card-subtitle>
       <h2 class="zero-hero__title">
         Let's set up {{ storeName || 'your store' }}.
       </h2>
