@@ -109,11 +109,12 @@
            GET STARTED HERO (shown until setup is complete)
       ================================================================ -->
       <zero-hero
-        v-if="!isSetupComplete"
+        v-if="!isSetupComplete && !heroDismissed"
         :store-name="storeName"
         :user-first-name="userFirstName"
         :setup-status="setupStatus"
         @go="onZeroHeroAction"
+        @dismiss="onZeroHeroDismiss"
       />
 
       <!-- ================================================================
@@ -1665,6 +1666,12 @@
         // mtm.dashboard.sectionOrder:<sub> in localStorage.
         isReorderMenuOpen: false,
         sectionOrder: [],
+
+        // Whether the user manually dismissed the onboarding hero. Persisted
+        // per user under mtm.dashboard.heroDismissed:<sub> in localStorage and
+        // mirrored to the backend (UserSetting.bDashboardHeroDismissed) so the
+        // dismissal follows the user across devices.
+        heroDismissed: false,
       };
     },
 
@@ -1676,12 +1683,22 @@
             hasManufacturers: false,
             hasCustomers: false,
             hasOrders: false,
+            hasMeasurementLinks: false,
+            hasStyleTemplates: false,
           }
         );
       },
       isSetupComplete() {
         const s = this.setupStatus;
-        return !!(s.hasManufacturers && s.hasCustomers && s.hasOrders);
+        // All five onboarding milestones: the three primary steps plus the two
+        // advanced shortcuts (≥1 linked measurement and ≥1 style template).
+        return !!(
+          s.hasManufacturers &&
+          s.hasCustomers &&
+          s.hasOrders &&
+          s.hasMeasurementLinks &&
+          s.hasStyleTemplates
+        );
       },
       // First name from Auth0 ID token. Prefer standard OIDC claims (`given_name`,
       // first word of `name`); fall back to the API's namespaced `…/firstName`
@@ -2231,12 +2248,14 @@
       //    first paint of .dash-sections already reflects the user's
       //    last-known order — no visible reshuffle after mount.
       this._restoreSectionOrderFromCache();
+      this._restoreHeroDismissedFromCache();
       if (this.storeId) this.loadDashboard();
       // 2. Async fetch from backend (authoritative). Overrides the cache
       //    if it differs — e.g. the user reordered on another device.
       //    Fire-and-forget: dashboard renders immediately with the
       //    cached order while this resolves in the background.
       this._fetchSectionOrderFromBackend();
+      this._fetchHeroDismissedFromBackend();
       // Keep the trend SVG's viewBox width matched to its real pixel width so the
       // viewBox is 1:1 — prevents the axis text and hover circles from squishing.
       this.$nextTick(this.measureTrend);
@@ -2400,6 +2419,60 @@
           // worst case a single offline drag is "lost" and the user
           // re-drags when they're back online.
         }
+      },
+
+      // -------- Onboarding hero dismissal (mirrors section-order plumbing) ----
+      _heroDismissedStorageKey() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        return sub ? `mtm.dashboard.heroDismissed:${sub}` : null;
+      },
+      _restoreHeroDismissedFromCache() {
+        const key = this._heroDismissedStorageKey();
+        if (!key) return;
+        try {
+          this.heroDismissed = localStorage.getItem(key) === 'true';
+        } catch (_) {
+          // Keep the default (false) if localStorage is unavailable.
+        }
+      },
+      _persistHeroDismissedToCache() {
+        const key = this._heroDismissedStorageKey();
+        if (!key) return;
+        try {
+          localStorage.setItem(key, this.heroDismissed ? 'true' : 'false');
+        } catch (_) {}
+      },
+      async _fetchHeroDismissedFromBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        try {
+          const resp = await this.$http.get(
+            `/stores/user/dashboard-hero-dismissed/${sub}`
+          );
+          this.heroDismissed = !!(resp && resp.data && resp.data.dismissed);
+          // Keep the cache in step with the authoritative backend value.
+          this._persistHeroDismissedToCache();
+        } catch (_) {
+          // Backend down / 4xx / 5xx — silently keep the cached value so the
+          // dashboard stays usable.
+        }
+      },
+      async _pushHeroDismissedToBackend() {
+        const sub = this.$auth && this.$auth.user && this.$auth.user.sub;
+        if (!sub) return;
+        try {
+          await this.$http.put(`/stores/user/update-dashboard-hero-dismissed`, {
+            userId: sub,
+            dismissed: this.heroDismissed,
+          });
+        } catch (_) {
+          // Swallow — local cache holds the value; low-stakes preference.
+        }
+      },
+      onZeroHeroDismiss() {
+        this.heroDismissed = true;
+        this._persistHeroDismissedToCache();
+        this._pushHeroDismissedToBackend();
       },
 
       // -------- API ------------------------------------------------------------

@@ -71,6 +71,20 @@
           </v-btn>
         </div>
       </div>
+
+      <!-- Manual dismiss: a safety valve so stores that don't intend to set up
+           the optional advanced features aren't stuck with the hero forever.
+           Persisted per user by the parent (Home.vue). -->
+      <div class="zero-hero__dismiss-row">
+        <button
+          type="button"
+          class="zero-hero__dismiss"
+          @click="$emit('dismiss')"
+        >
+          <v-icon size="14" class="mr-1">mdi-close</v-icon>
+          Hide this checklist
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -81,9 +95,9 @@
   // least one order created. Each step gets a checkmark once complete; the
   // first incomplete step gets the primary CTA styling.
 
-  // Resolve the dress-form sketch URL once at module load. Webpack hashes the
+  // Resolve the hero art URL once at module load. Webpack hashes the
   // asset filename, so the result is a stable string the bundler caches.
-  const ART_SRC = require('@/assets/sketch-dress-form.svg');
+  const ART_SRC = require('@/assets/imgs/brainy.png');
 
   export default {
     name: 'ZeroHero',
@@ -308,6 +322,29 @@
   }
   .dash-root .zero-step--advanced {
     opacity: 0.92;
+  }
+
+  /* ---- Manual dismiss link ---- */
+  .dash-root .zero-hero__dismiss-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .dash-root .zero-hero__dismiss {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    letter-spacing: var(--mtm-ls-tight);
+    color: var(--mtm-fg-5);
+    transition: color 0.15s ease;
+  }
+  .dash-root .zero-hero__dismiss:hover {
+    color: var(--mtm-fg-2);
+    text-decoration: underline;
   }
   .dash-root .zero-step__num--adv {
     background: transparent;
