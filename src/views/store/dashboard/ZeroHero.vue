@@ -40,7 +40,19 @@
             <v-icon left size="16">{{ s.icon }}</v-icon>
             {{ s.cta }}
           </v-btn>
-          <span v-else class="zero-step__done-label">Done</span>
+          <!-- Completed: keep the "Done" status but still let users jump back
+               in to add more (same destination as the original CTA). -->
+          <div v-else class="zero-step__done">
+            <span class="zero-step__done-label">Done</span>
+            <button
+              type="button"
+              class="zero-step__more"
+              @click="$emit('go', s.key)"
+            >
+              <v-icon size="13" class="mr-1">{{ s.icon }}</v-icon>
+              Add more
+            </button>
+          </div>
         </div>
       </div>
 
@@ -278,12 +290,33 @@
     margin-top: 2px;
     line-height: 1.45;
   }
+  .dash-root .zero-step__done {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
   .dash-root .zero-step__done-label {
     font-size: 0.76rem;
     color: #3f7a5a;
     font-weight: 600;
     letter-spacing: var(--mtm-ls-caps);
     text-transform: uppercase;
+  }
+  .dash-root .zero-step__more {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-size: 0.76rem;
+    color: var(--mtm-fg-5);
+    transition: color 0.15s ease;
+  }
+  .dash-root .zero-step__more:hover {
+    color: var(--mtm-link, #2f6f9f);
+    text-decoration: underline;
   }
 
   /* ---- Advanced (optional) setup section ---- */
