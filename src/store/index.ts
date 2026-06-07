@@ -33,6 +33,7 @@ export default new Vuex.Store({
     pinnedOrders: [],
     savedFilters: [],
     columnSetting: [],
+    draftsColumnSetting: [],
     appVersion: localStorage.getItem('appVersion') || '',
     isReloadRequired: localStorage.getItem('isReloadRequired') === 'true',
     pinNavDrawer: false,
@@ -156,6 +157,9 @@ export default new Vuex.Store({
     },
     setColumnSetting(state, columnSetting) {
       state.columnSetting = columnSetting;
+    },
+    setDraftsColumnSetting(state, draftsColumnSetting) {
+      state.draftsColumnSetting = draftsColumnSetting;
     },
     setAutoUpdatePO(state, isAutoUpdateFabricPO) {
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
@@ -452,6 +456,40 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async getDraftsColumnSetting(context, userId) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/orders/drafts-column-setting/${userId}`);
+        const data = (resp.data && resp.data.content) || '';
+        if (data) {
+          const draftsColumnSetting = data.split(',').map((el) => +el);
+          commit('setDraftsColumnSetting', draftsColumnSetting);
+        }
+        return resp;
+      } catch (error) {
+        return error;
+      }
+    },
+    async saveDraftsColumnSetting(context, { userId, colIds }) {
+      const { commit } = context;
+      try {
+        await http.put(`/orders/drafts-column-setting/${userId}`, {
+          colIds,
+        });
+        const obj = {
+          message: 'Column setting updated',
+          color: 'info',
+        };
+        commit('snackbar/showMessage', obj, { root: true });
+      } catch (error) {
+        const obj = {
+          message: 'Column Setting not found',
+          color: 'error',
+        };
+        commit('snackbar/showMessage', obj, { root: true });
+        return error;
+      }
+    },
     async getLatestAppVersion(context) {
       const { commit } = context;
       try {
@@ -554,6 +592,7 @@ export default new Vuex.Store({
     pinnedOrders: (state) => state.pinnedOrders,
     savedFilters: (state) => state.savedFilters,
     columnSetting: (state) => state.columnSetting,
+    draftsColumnSetting: (state) => state.draftsColumnSetting,
     isReloadRequired: (state) => state.isReloadRequired,
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,

@@ -92,20 +92,29 @@
             Store
           </v-card-subtitle>
           <v-list class="py-0 main-menu-list padded" dense dark>
-            <v-list-item
-              v-for="link in filteredStoreLinks"
-              :key="'store-' + link.title"
-              :to="link.path"
-              link
-              class="px-2"
-            >
-              <v-list-item-icon>
-                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>{{ link.title }}</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
+            <template v-for="link in filteredStoreLinks">
+              <v-card-subtitle
+                v-if="link.header"
+                :key="'store-header-' + link.title"
+                class="px-3 pb-2 caps grey--text text--lighten-1"
+              >
+                {{ link.header }}
+              </v-card-subtitle>
+              <v-list-item
+                :key="'store-' + link.title"
+                :to="link.path"
+                :exact="link.exact"
+                link
+                class="px-2"
+              >
+                <v-list-item-icon>
+                  <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
+                </v-list-item-icon>
+                <v-list-item-content>
+                  <v-list-item-title>{{ link.title }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </template>
           </v-list>
         </template>
 
@@ -1059,12 +1068,22 @@
           title: 'Orders',
           path: '/orders',
           icon: 'mdi-folder-open', //mdi-file-document-multiple-outline
+          header: 'Orders',
+          // Exact match so the Orders item doesn't also highlight on the
+          // /orders/drafts sub-route.
+          exact: true,
+        },
+        {
+          title: 'Drafts',
+          path: '/orders/drafts',
+          icon: 'mdi-circle-edit-outline',
         },
 
         {
           title: 'Garments',
           path: '/garments',
           icon: 'mdi-format-list-bulleted-square',
+          header: 'Workflow',
         },
         {
           title: 'Calendar',
