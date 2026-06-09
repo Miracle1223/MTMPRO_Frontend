@@ -109,6 +109,14 @@ const invalidStatus = {
   color: '#333333',
 };
 
+// A garment is in the "Draft" bucket when its statusWorkflow is either the
+// newly-created default ('NEW') or the explicit 'Draft' value — the dashboard
+// pipeline maps both to the "Draft" label.
+const isDraftGarment = (g) =>
+  ['draft', 'new'].includes(
+    String((g && g.statusWorkflow) || '').toLowerCase()
+  );
+
 const importantStatuses = [
   'New',
   'Review',
@@ -232,4 +240,5 @@ export {
   importantStatuses,
   convertSpecialStatus,
   convertOrderStatus,
+  isDraftGarment,
 };
