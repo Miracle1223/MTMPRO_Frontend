@@ -4,10 +4,10 @@
       <img :src="artSrc" alt="" />
     </div>
     <div class="zero-hero__main">
-      <div class="zero-hero__eyebrow">
+      <v-card-subtitle class="caps pa-0 mb-n1">
         Welcome
         <template v-if="userFirstName">, {{ userFirstName }}</template>
-      </div>
+      </v-card-subtitle>
       <h2 class="zero-hero__title">
         Let's set up {{ storeName || 'your store' }}.
       </h2>
@@ -40,7 +40,19 @@
             <v-icon left size="16">{{ s.icon }}</v-icon>
             {{ s.cta }}
           </v-btn>
-          <span v-else class="zero-step__done-label">Done</span>
+          <!-- Completed: keep the "Done" status but still let users jump back
+               in to add more (same destination as the original CTA). -->
+          <div v-else class="zero-step__done">
+            <span class="zero-step__done-label">Done</span>
+            <button
+              type="button"
+              class="zero-step__more"
+              @click="$emit('go', s.key)"
+            >
+              <v-icon size="13" class="mr-1">{{ s.icon }}</v-icon>
+              <span class="zero-step__more-text">Add more</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -71,6 +83,20 @@
           </v-btn>
         </div>
       </div>
+
+      <!-- Manual dismiss: a safety valve so stores that don't intend to set up
+           the optional advanced features aren't stuck with the hero forever.
+           Persisted per user by the parent (Home.vue). -->
+      <div class="zero-hero__dismiss-row">
+        <button
+          type="button"
+          class="zero-hero__dismiss"
+          @click="$emit('dismiss')"
+        >
+          <v-icon size="14" class="mr-1">mdi-close</v-icon>
+          Hide this checklist
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -81,9 +107,9 @@
   // least one order created. Each step gets a checkmark once complete; the
   // first incomplete step gets the primary CTA styling.
 
-  // Resolve the dress-form sketch URL once at module load. Webpack hashes the
+  // Resolve the hero art URL once at module load. Webpack hashes the
   // asset filename, so the result is a stable string the bundler caches.
-  const ART_SRC = require('@/assets/sketch-dress-form.svg');
+  const ART_SRC = require('@/assets/imgs/brainy.png');
 
   export default {
     name: 'ZeroHero',
@@ -264,12 +290,36 @@
     margin-top: 2px;
     line-height: 1.45;
   }
+  .dash-root .zero-step__done {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
   .dash-root .zero-step__done-label {
     font-size: 0.76rem;
     color: #3f7a5a;
     font-weight: 600;
     letter-spacing: var(--mtm-ls-caps);
     text-transform: uppercase;
+  }
+  .dash-root .zero-step__more {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-size: 0.76rem;
+    color: var(--mtm-fg-5);
+    transition: color 0.15s ease;
+  }
+  .dash-root .zero-step__more:hover {
+    color: var(--mtm-link, #2f6f9f);
+  }
+  /* Underline the label only on hover — never the leading icon. */
+  .dash-root .zero-step__more:hover .zero-step__more-text {
+    text-decoration: underline;
   }
 
   /* ---- Advanced (optional) setup section ---- */
@@ -308,6 +358,29 @@
   }
   .dash-root .zero-step--advanced {
     opacity: 0.92;
+  }
+
+  /* ---- Manual dismiss link ---- */
+  .dash-root .zero-hero__dismiss-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .dash-root .zero-hero__dismiss {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    letter-spacing: var(--mtm-ls-tight);
+    color: var(--mtm-fg-5);
+    transition: color 0.15s ease;
+  }
+  .dash-root .zero-hero__dismiss:hover {
+    color: var(--mtm-fg-2);
+    text-decoration: underline;
   }
   .dash-root .zero-step__num--adv {
     background: transparent;
