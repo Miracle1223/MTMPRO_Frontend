@@ -1381,47 +1381,65 @@
       }, 300);
 
       try {
-        // Priority 1: Critical data needed before rendering (BLOCKING)
-        await this.fetchStore();
-        await this.fetchStoreStatuses(this.storeId);
+        // Priority 1: Only what fetchAllOrders() truly needs before its first
+        // call, fetched in PARALLEL:
+        //  - fetchStore() provides storeDateFormat (sent to the endpoint) and
+        //    store context.
+        //  - getColumnSetting() must resolve before the first fetch so column
+        //    order/visibility is settled — eliminating the 1-2s visual column
+        //    reorder that occurred when it loaded after data.
+        // Everything else (status/filter metadata) is NOT required to render
+        // rows, so it must not gate the data fetch.
+        const criticalResults = await Promise.allSettled([
+          this.fetchStore(),
+          this.getColumnSetting(this.$auth.user.sub),
+        ]);
+        criticalResults.forEach((result, index) => {
+          if (result.status === 'rejected') {
+            const names = ['store', 'column settings'];
+            console.error(`Failed to load ${names[index]}:`, result.reason);
+          }
+        });
 
-        // Priority 2: Filter data + column settings (PARALLEL)
-        // getColumnSetting is included here so column order/visibility is
-        // resolved before the first fetchAllOrders() call — eliminating the
-        // 1-2s visual column reorder that occurred when it loaded after data.
-        const filterResults = await Promise.allSettled([
-          this.fetchStatuses(),
+        // Critical data resolved — unblock watchers and trigger the initial
+        // data fetch once, explicitly, before any filter metadata loads.
+        this.initingOptions = false;
+        this.fetchAllOrders();
+
+        // Priority 2: Filter-dropdown metadata (PARALLEL, NON-BLOCKING).
+        // None of this is needed to render the first page of garments, so it
+        // loads alongside the data fetch instead of in front of it.
+        // fetchStoreStatuses → fetchStatuses populates this.statuses, which the
+        // status-count chips depend on; once it arrives we re-apply the most
+        // recent statusCount captured by fetchAllOrders() so the chip counts
+        // fill in without a second request.
+        Promise.allSettled([
+          this.fetchStoreStatuses(this.storeId).then(() => {
+            this.fetchStatuses();
+            if (this._lastStatusCount) {
+              this.getCountsPerStatus(this._lastStatusCount);
+            }
+          }),
           this.getGarmentTypes(),
           this.getManufacturers(),
           this.fetchSelectedFabricSources(),
           this.fetchStoreTags(),
           this.getStoreLocations(),
-          this.getColumnSetting(this.$auth.user.sub),
-        ]);
-
-        // Log any failures but don't block the page
-        filterResults.forEach((result, index) => {
-          if (result.status === 'rejected') {
-            const filterNames = [
-              'statuses',
-              'garment types',
-              'manufacturers',
-              'fabric sources',
-              'tags',
-              'locations',
-              'column settings',
-            ];
-            console.error(
-              `Failed to load ${filterNames[index]}:`,
-              result.reason
-            );
-          }
+        ]).then((results) => {
+          const names = [
+            'statuses',
+            'garment types',
+            'manufacturers',
+            'fabric sources',
+            'tags',
+            'locations',
+          ];
+          results.forEach((result, index) => {
+            if (result.status === 'rejected') {
+              console.error(`Failed to load ${names[index]}:`, result.reason);
+            }
+          });
         });
-
-        // Column settings are now loaded — unblock watchers and trigger the
-        // initial data fetch once, explicitly.
-        this.initingOptions = false;
-        this.fetchAllOrders();
 
         // Priority 3: User-specific data (PARALLEL, NON-BLOCKING)
         this.$nextTick(() => {
@@ -2691,6 +2709,10 @@
           // discarding any in-flight scroll append and sending page 1 again.
           this._suppressOptions = true;
           this.total = total;
+          // Retain the latest counts so they can be re-applied once the
+          // status list finishes loading (statuses now load in parallel with
+          // this fetch rather than before it).
+          this._lastStatusCount = statusCount;
           this.getCountsPerStatus(statusCount);
 
           this.isLoading = false;

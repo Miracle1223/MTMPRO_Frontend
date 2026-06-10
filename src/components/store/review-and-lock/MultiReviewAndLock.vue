@@ -217,7 +217,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        {{ garment.retNeedByDate }}
+                        <date-span :date="garment.retNeedByDate" />
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -1080,9 +1080,7 @@
           this.setBackBookendDesign();
           await this.setFabricAndButton();
         }
-        await this.fitFabricImage(
-          this.UpdateFabricURL(this.fabricAndButton.img[0].selectedItem)
-        );
+        await this.fitFabricImage();
         await this.fitFabricImage2(
           this.UpdateFabricURL(this.garment.fabric_image2)
         );
