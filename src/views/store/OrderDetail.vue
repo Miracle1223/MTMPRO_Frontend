@@ -1543,7 +1543,13 @@
         }
       },
       closeTab() {
+        // window.close() only succeeds for tabs the script itself opened via
+        // window.open(). For a tab the user opened manually (e.g. pasted the
+        // order URL) the browser ignores it silently — no error, nothing happens.
+        // Attempt it anyway, then fall back to navigating out of the order so the
+        // tab-conflict the dialog warns about is actually resolved.
         window.close();
+        this.$router.push({ name: 'orders' }).catch(() => {});
       },
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
