@@ -3494,7 +3494,9 @@
         let payload = [];
         //check for composite
         let garmentTypeId = null;
-        if (this.MMformData.compositeGarmentType && itemEl.garmentType) {
+        if (formEl.isTopField) {
+          garmentTypeId = null;
+        } else if (this.MMformData.compositeGarmentType && itemEl.garmentType) {
           garmentTypeId = itemEl.garmentType.id;
         } else if (itemEl.garmentType) {
           garmentTypeId = itemEl.garmentType.id;
@@ -3693,7 +3695,7 @@
         }
         let payload = [];
         for (const itemEl of item) {
-          const garmentTypeId = itemEl.garmentType
+          const itemGarmentTypeId = itemEl.garmentType
             ? itemEl.garmentType.id
             : null;
           const manufactureId = itemEl.manufacturer
@@ -3701,6 +3703,7 @@
             : null;
           const customerId = this.ongoingCustomer.id;
           for (const formEl of itemEl.form) {
+            const garmentTypeId = formEl.isTopField ? null : itemGarmentTypeId;
             const typeOF = typeof formEl.selected;
             let obj = {
               isReadonlyField: formEl.isReadonlyField,
