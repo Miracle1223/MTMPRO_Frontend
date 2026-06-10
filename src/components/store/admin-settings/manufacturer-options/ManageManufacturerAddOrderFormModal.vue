@@ -87,15 +87,10 @@
           @click="createForm"
           :loading="creating"
           class="mr-2"
-          :disabled="
-            !manufacturerId ||
-            (!isVerified && !garmentTypeId.length) ||
-            !isMfrLimited
-          "
+          :disabled="!manufacturerId || (!isVerified && !garmentTypeId.length)"
         >
           Add Garments
         </v-btn>
-        <!-- !isMfrLimited -->
         <v-btn
           text
           @click="
@@ -111,7 +106,7 @@
 </template>
 
 <script lang="ts">
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import Axios from 'axios';
   import { formInputRules } from '@/utils/utils.js';
@@ -149,7 +144,7 @@ import { globalErrorShow } from '@/utils/utils';
       };
     },
     computed: {
-      ...mapGetters(['storeId', 'isMfrLimited']),
+      ...mapGetters(['storeId']),
       sortedArray() {
         function compare(a, b) {
           if (a.name < b.name) return -1;
