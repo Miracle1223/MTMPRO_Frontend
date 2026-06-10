@@ -1495,6 +1495,7 @@
         getPinnedOrders: 'getPinnedOrders',
         pinOrder: 'pinOrder',
         fetchStoreStatuses: 'fetchStoreStatuses',
+        addRecentOrder: 'addRecentOrder',
       }),
       getPronoun,
       handleGarmentPriceUpdate({ id, cents }) {
@@ -1542,7 +1543,13 @@
         }
       },
       closeTab() {
+        // window.close() only succeeds for tabs the script itself opened via
+        // window.open(). For a tab the user opened manually (e.g. pasted the
+        // order URL) the browser ignores it silently — no error, nothing happens.
+        // Attempt it anyway, then fall back to navigating out of the order so the
+        // tab-conflict the dialog warns about is actually resolved.
         window.close();
+        this.$router.push({ name: 'orders' }).catch(() => {});
       },
       garmentKey(e) {
         if (e.key == 'g' && (e.ctrlKey || e.metaKey)) {
@@ -2069,7 +2076,35 @@
         // Load garment cards after (delayed, with separate loader)
         if (shouldContinue) {
           await this.fetchGarmentCards();
+          // Record the visit in the user's Recents list. Permissions were
+          // already enforced server-side by /orders/alias/.. above, so an
+          // Associate without access to this customer can never reach here
+          // and won't see this order appear in their recents.
+          this.recordRecentVisit();
         }
+      },
+      recordRecentVisit() {
+        if (!this.order || !this.order.id || !this.storeId) return;
+        if (!this.$auth || !this.$auth.user || !this.$auth.user.sub) return;
+        this.addRecentOrder({
+          userId: this.$auth.user.sub,
+          storeId: this.storeId,
+          order: {
+            id: this.order.id,
+            aliasId: this.order.aliasId,
+            createdDate: this.order.createdDate,
+            customer: this.customer
+              ? {
+                  id: this.customer.id,
+                  firstName: this.customer.firstName,
+                  lastName: this.customer.lastName,
+                }
+              : null,
+            garmentsCount: Array.isArray(this.garmentCards)
+              ? this.garmentCards.length
+              : 0,
+          },
+        });
       },
       async setAvailableMM() {
         const vm = this;

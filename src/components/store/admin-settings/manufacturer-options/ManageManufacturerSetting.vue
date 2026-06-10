@@ -73,11 +73,33 @@
         type: Object,
         default: () => {},
       },
+      // The active inner tab, driven by the URL (?manuTab=...) so the location
+      // is deep-linkable. Falls back to 'general' when absent.
+      activeTab: {
+        type: String,
+        default: 'general',
+      },
     },
     data() {
       return {
-        tab2: 'general',
+        tab2: this.activeTab || 'general',
       };
+    },
+    watch: {
+      // Reflect tab changes (user clicks) up to the parent so it can update
+      // the URL query param.
+      tab2(v) {
+        if (v && v !== this.activeTab) {
+          this.$emit('tab-change', v);
+        }
+      },
+      // Honour external URL changes (back/forward navigation, deep links that
+      // resolve after this component mounts).
+      activeTab(v) {
+        if (v && v !== this.tab2) {
+          this.tab2 = v;
+        }
+      },
     },
   };
 </script>

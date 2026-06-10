@@ -31,8 +31,12 @@ export default new Vuex.Store({
     parentGarInfo: null,
     notifications: [],
     pinnedOrders: [],
+    recentOrders: [],
+    recentCustomers: [],
+    recentSettings: [],
     savedFilters: [],
     columnSetting: [],
+    draftsColumnSetting: [],
     appVersion: localStorage.getItem('appVersion') || '',
     isReloadRequired: localStorage.getItem('isReloadRequired') === 'true',
     pinNavDrawer: false,
@@ -151,11 +155,27 @@ export default new Vuex.Store({
     setPinnedOrders(state, pinnedOrders) {
       state.pinnedOrders = pinnedOrders;
     },
+    setRecentOrders(state, recentOrders) {
+      state.recentOrders = Array.isArray(recentOrders) ? recentOrders : [];
+    },
+    setRecentCustomers(state, recentCustomers) {
+      state.recentCustomers = Array.isArray(recentCustomers)
+        ? recentCustomers
+        : [];
+    },
+    setRecentSettings(state, recentSettings) {
+      state.recentSettings = Array.isArray(recentSettings)
+        ? recentSettings
+        : [];
+    },
     setSavedFilters(state, savedFilters) {
       state.savedFilters = savedFilters;
     },
     setColumnSetting(state, columnSetting) {
       state.columnSetting = columnSetting;
+    },
+    setDraftsColumnSetting(state, draftsColumnSetting) {
+      state.draftsColumnSetting = draftsColumnSetting;
     },
     setAutoUpdatePO(state, isAutoUpdateFabricPO) {
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
@@ -329,6 +349,247 @@ export default new Vuex.Store({
         return error;
       }
     },
+    /**
+     * Recents
+     * --------
+     * We persist a per-user list of recently visited orders in localStorage.
+     * Key shape: `recentOrders:<storeId>:<userSub>` — scoped by store so the
+     * list resets when the user switches stores, matching how the favorites
+     * (pinnedOrders) menu behaves.
+     *
+     * The most recent visit floats to the top; duplicates collapse to the
+     * top entry. Capped at RECENT_ORDERS_LIMIT to keep the menu tidy.
+     */
+    loadRecentOrders(context, { userId, storeId }) {
+      const { commit } = context;
+      if (!userId || !storeId) {
+        commit('setRecentOrders', []);
+        return [];
+      }
+      try {
+        const raw = localStorage.getItem(`recentOrders:${storeId}:${userId}`);
+        const recents = raw ? JSON.parse(raw) : [];
+        commit('setRecentOrders', Array.isArray(recents) ? recents : []);
+        return recents;
+      } catch (e) {
+        commit('setRecentOrders', []);
+        return [];
+      }
+    },
+    addRecentOrder(context, { userId, storeId, order }) {
+      const { commit, state } = context;
+      if (!userId || !storeId || !order || !order.id) return;
+      const RECENT_ORDERS_LIMIT = 7;
+      const entry = {
+        // Mirrors the shape PinnedOrders.vue expects (`pinnedOrder.order.*`)
+        // so the recents component can reuse the same row template.
+        id: order.id,
+        visitedAt: new Date().toISOString(),
+        order: {
+          id: order.id,
+          aliasId: order.aliasId,
+          createdDate: order.createdDate,
+          customer: order.customer
+            ? {
+                id: order.customer.id,
+                firstName: order.customer.firstName,
+                lastName: order.customer.lastName,
+              }
+            : null,
+          garments: { length: order.garmentsCount || 0 },
+        },
+      };
+      const filtered = (state.recentOrders || []).filter(
+        (r) => r && r.order && r.order.id !== order.id
+      );
+      const next = [entry, ...filtered].slice(0, RECENT_ORDERS_LIMIT);
+      commit('setRecentOrders', next);
+      try {
+        localStorage.setItem(
+          `recentOrders:${storeId}:${userId}`,
+          JSON.stringify(next)
+        );
+      } catch (e) {
+        // Quota exceeded or storage disabled — non-fatal; the in-memory list
+        // still updates so the menu reflects this visit in the current session.
+      }
+    },
+    async getRecentOrders(context, { userId, storeId }) {
+      const { commit, dispatch } = context;
+      const recents = await dispatch('loadRecentOrders', { userId, storeId });
+      if (!recents.length || !storeId) {
+        return recents;
+      }
+      try {
+        // Re-check permissions on every open so an Associate who lost access
+        // to a customer (via assignment changes or hasFullAccess toggle)
+        // doesn't see those orders sitting in their recents list.
+        const orderIds = recents
+          .map((r) => r.order && r.order.id)
+          .filter(Boolean);
+        const resp = await http.post(`/orders/recents/filter/${storeId}`, {
+          orderIds,
+        });
+        const allowed = new Set(resp.data?.viewableOrderIds || []);
+        const filtered = recents.filter(
+          (r) => r.order && allowed.has(r.order.id)
+        );
+        commit('setRecentOrders', filtered);
+        // Persist the trimmed list back so we don't keep re-asking about
+        // ids the user can no longer see.
+        try {
+          localStorage.setItem(
+            `recentOrders:${storeId}:${userId}`,
+            JSON.stringify(filtered)
+          );
+        } catch (e) {
+          /* non-fatal */
+        }
+        return filtered;
+      } catch (error) {
+        // If the permission-check call fails, fall back to the localStorage
+        // list — clicking through still hits the backend's order endpoint,
+        // which independently enforces access.
+        return recents;
+      }
+    },
+    /**
+     * Recent customer profiles — same shape as recentOrders, but capped at
+     * 7 entries (per design). Stored under `recentCustomers:<storeId>:<sub>`.
+     */
+    loadRecentCustomers(context, { userId, storeId }) {
+      const { commit } = context;
+      if (!userId || !storeId) {
+        commit('setRecentCustomers', []);
+        return [];
+      }
+      try {
+        const raw = localStorage.getItem(
+          `recentCustomers:${storeId}:${userId}`
+        );
+        const recents = raw ? JSON.parse(raw) : [];
+        commit('setRecentCustomers', Array.isArray(recents) ? recents : []);
+        return recents;
+      } catch (e) {
+        commit('setRecentCustomers', []);
+        return [];
+      }
+    },
+    addRecentCustomer(context, { userId, storeId, customer }) {
+      const { commit, state } = context;
+      if (!userId || !storeId || !customer || !customer.id) return;
+      const RECENT_CUSTOMERS_LIMIT = 7;
+      const entry = {
+        id: customer.id,
+        visitedAt: new Date().toISOString(),
+        customer: {
+          id: customer.id,
+          firstName: customer.firstName,
+          lastName: customer.lastName,
+        },
+      };
+      const filtered = (state.recentCustomers || []).filter(
+        (r) => r && r.customer && r.customer.id !== customer.id
+      );
+      const next = [entry, ...filtered].slice(0, RECENT_CUSTOMERS_LIMIT);
+      commit('setRecentCustomers', next);
+      try {
+        localStorage.setItem(
+          `recentCustomers:${storeId}:${userId}`,
+          JSON.stringify(next)
+        );
+      } catch (e) {
+        /* non-fatal */
+      }
+    },
+    async getRecentCustomers(context, { userId, storeId }) {
+      const { commit, dispatch } = context;
+      const recents = await dispatch('loadRecentCustomers', {
+        userId,
+        storeId,
+      });
+      if (!recents.length || !storeId) {
+        return recents;
+      }
+      try {
+        const customerIds = recents
+          .map((r) => r.customer && r.customer.id)
+          .filter(Boolean);
+        const resp = await http.post(`/customers/recents/filter/${storeId}`, {
+          customerIds,
+        });
+        const allowed = new Set(resp.data?.viewableCustomerIds || []);
+        const filtered = recents.filter(
+          (r) => r.customer && allowed.has(r.customer.id)
+        );
+        commit('setRecentCustomers', filtered);
+        try {
+          localStorage.setItem(
+            `recentCustomers:${storeId}:${userId}`,
+            JSON.stringify(filtered)
+          );
+        } catch (e) {
+          /* non-fatal */
+        }
+        return filtered;
+      } catch (error) {
+        return recents;
+      }
+    },
+    /**
+     * Recent settings locations — a per-user list of deep links into Admin
+     * Settings (e.g. a specific manufacturer's "Order Sending" tab). Unlike
+     * orders/customers these carry their own route + display label, so the
+     * recents menu can render and navigate them without re-fetching. No
+     * backend permission filter: the /settings route is already gated by the
+     * store-admin guard. Stored under `recentSettings:<storeId>:<userSub>`.
+     */
+    loadRecentSettings(context, { userId, storeId }) {
+      const { commit } = context;
+      if (!userId || !storeId) {
+        commit('setRecentSettings', []);
+        return [];
+      }
+      try {
+        const raw = localStorage.getItem(`recentSettings:${storeId}:${userId}`);
+        const recents = raw ? JSON.parse(raw) : [];
+        commit('setRecentSettings', Array.isArray(recents) ? recents : []);
+        return recents;
+      } catch (e) {
+        commit('setRecentSettings', []);
+        return [];
+      }
+    },
+    addRecentSetting(context, { userId, storeId, setting }) {
+      const { commit, state } = context;
+      if (!userId || !storeId || !setting || !setting.key) return;
+      const RECENT_SETTINGS_LIMIT = 3;
+      const entry = {
+        id: setting.key,
+        visitedAt: new Date().toISOString(),
+        setting: {
+          key: setting.key,
+          label: setting.label,
+          route: setting.route,
+          icon: setting.icon,
+        },
+      };
+      // Dedup by key so revisiting the same location floats it to the top
+      // rather than stacking duplicates.
+      const filtered = (state.recentSettings || []).filter(
+        (r) => r && r.setting && r.setting.key !== setting.key
+      );
+      const next = [entry, ...filtered].slice(0, RECENT_SETTINGS_LIMIT);
+      commit('setRecentSettings', next);
+      try {
+        localStorage.setItem(
+          `recentSettings:${storeId}:${userId}`,
+          JSON.stringify(next)
+        );
+      } catch (e) {
+        /* non-fatal */
+      }
+    },
     async updateOrder(context, pinnedOrderIds) {
       const { commit } = context;
       try {
@@ -452,6 +713,40 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async getDraftsColumnSetting(context, userId) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/orders/drafts-column-setting/${userId}`);
+        const data = (resp.data && resp.data.content) || '';
+        if (data) {
+          const draftsColumnSetting = data.split(',').map((el) => +el);
+          commit('setDraftsColumnSetting', draftsColumnSetting);
+        }
+        return resp;
+      } catch (error) {
+        return error;
+      }
+    },
+    async saveDraftsColumnSetting(context, { userId, colIds }) {
+      const { commit } = context;
+      try {
+        await http.put(`/orders/drafts-column-setting/${userId}`, {
+          colIds,
+        });
+        const obj = {
+          message: 'Column setting updated',
+          color: 'info',
+        };
+        commit('snackbar/showMessage', obj, { root: true });
+      } catch (error) {
+        const obj = {
+          message: 'Column Setting not found',
+          color: 'error',
+        };
+        commit('snackbar/showMessage', obj, { root: true });
+        return error;
+      }
+    },
     async getLatestAppVersion(context) {
       const { commit } = context;
       try {
@@ -552,8 +847,12 @@ export default new Vuex.Store({
       state.notifications.filter((el) => !el.isRead).length,
 
     pinnedOrders: (state) => state.pinnedOrders,
+    recentOrders: (state) => state.recentOrders,
+    recentCustomers: (state) => state.recentCustomers,
+    recentSettings: (state) => state.recentSettings,
     savedFilters: (state) => state.savedFilters,
     columnSetting: (state) => state.columnSetting,
+    draftsColumnSetting: (state) => state.draftsColumnSetting,
     isReloadRequired: (state) => state.isReloadRequired,
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
