@@ -319,7 +319,7 @@
 </template>
 
 <script lang="ts">
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue';
   import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
 
@@ -384,6 +384,9 @@ import { globalErrorShow } from '@/utils/utils';
         this.$refs.createModal.open();
         this.setOpenModalInSettings(false);
       }
+      // Deep link / reload: if the URL points at a specific manufacturer,
+      // rehydrate it and hand control to the detail view (emits manage-manu).
+      await this.restoreManuFromRoute();
     },
     methods: {
       ...mapActions(['setOpenModalInSettings']),
@@ -492,6 +495,18 @@ import { globalErrorShow } from '@/utils/utils';
           globalErrorShow(this, error);
         }
         return [];
+      },
+      // Rehydrate the manufacturer named in the URL (?manuId=) on a fresh load
+      // or recents click, so the detail view opens without a manual click.
+      async restoreManuFromRoute() {
+        const manuId = this.$route.query.manuId;
+        if (!manuId || !this.manufacturers) return;
+        const match = this.manufacturers.find(
+          (m) => String(m.id) === String(manuId)
+        );
+        if (match) {
+          await this.manageManu(match);
+        }
       },
       async manageManu(item, created = false) {
         let {
