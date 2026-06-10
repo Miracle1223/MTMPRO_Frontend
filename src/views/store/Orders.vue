@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <v-container>
     <v-sheet>
       <v-card-title class="pt-2 headline">Orders</v-card-title>
@@ -32,13 +32,12 @@
       </v-card-text>
       <v-card-text>
         <v-data-table
-          :fields="'Date'"
           :headers="headers"
           :items="items"
-          :items-per-page="14"
-          :search="search"
-          sort-by="created"
-          :sort-desc="true"
+          :server-items-length="totalItems"
+          :loading="tableLoading"
+          :options.sync="tableOptions"
+          :footer-props="{ itemsPerPageOptions: [10, 25, 50, 100] }"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
@@ -51,20 +50,7 @@
             <date-span :date="item.created" />
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
-            <!-- <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="24" class="mr-2" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.createdBy"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-              </template>
-             
-            </v-tooltip> -->
             {{ item.createdByFirstName }}
-            <!-- {{ item.createdByLastName }} -->
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
@@ -129,10 +115,18 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import DialogAddOrder from '@/components/store/DialogAddOrder';
   import { mapGetters, mapActions } from 'vuex';
   import { filters } from '@/utils/filters';
+
+  const SORT_FIELD_MAP = {
+    created: 'createdDate',
+    orderNo: 'aliasId',
+    user: 'customerName',
+    garments: 'garmentCount',
+  };
+
   export default {
     name: 'Orders',
     components: {
@@ -140,7 +134,7 @@ import { globalErrorShow } from '@/utils/utils';
     },
     filters,
     created() {
-      this.fetchAllOrders();
+      this.fetchOrders();
     },
     data() {
       return {
@@ -148,9 +142,9 @@ import { globalErrorShow } from '@/utils/utils';
           { text: 'Order Date', value: 'created', width: '120px' },
           { text: 'Customer', value: 'user' },
           { text: 'Order #', value: 'orderNo' },
-          { text: 'Rep', value: 'createdBy' },
+          { text: 'Rep', value: 'createdBy', sortable: false },
           { text: 'Garments', value: 'garments' },
-          { text: 'Notes', value: 'notes' },
+          { text: 'Notes', value: 'notes', sortable: false },
           {
             text: '',
             value: 'action',
@@ -161,68 +155,95 @@ import { globalErrorShow } from '@/utils/utils';
         ],
         orders: [],
         search: '',
+        searchTimer: null,
+        tableLoading: false,
+        totalItems: 0,
+        tableOptions: {
+          page: 1,
+          itemsPerPage: 25,
+          sortBy: ['created'],
+          sortDesc: [true],
+        },
       };
     },
     computed: {
       ...mapGetters(['storeId', 'ongoingCustomer']),
       items() {
-        let items = [];
-        if (this.orders.length) {
-          this.orders.forEach((item) => {
-            let obj = {};
-            (obj.id = item.id),
-              (obj.created = item.createdDate),
-              (obj.reference = item.reference ? item.reference : 'N/A'),
-              (obj.garments = item.garments ? item.garments.length : 0);
-            obj.user = filters.name(item.customer);
-            obj.customer = item.customer;
-            obj.createdBy = item.storeUserPicture;
-            obj.aliasId = item.aliasId;
-            // obj.createdByName =
-            //   item.storeUserFirstName + " " + item.storeUserLastName;
-            obj.createdByFirstName = item.storeUserFirstName;
-            obj.createdByLastName = item.storeUserLastName;
-            obj.notes = item.note;
-            obj.orderNo = `${this.storeId}${item.aliasId}`;
-            items.push(obj);
-          });
-          items.sort((a, b) => {
-            return (
-              new Date(b.created).getTime() - new Date(a.created).getTime()
-            );
-          });
-          return items;
-        } else {
-          return items;
-        }
+        return this.orders.map((item) => ({
+          id: item.id,
+          created: item.createdDate,
+          reference: item.reference || 'N/A',
+          garments:
+            item.garmentCount !== undefined
+              ? item.garmentCount
+              : item.garments
+              ? item.garments.length
+              : 0,
+          user: filters.name(item.customer),
+          customer: item.customer,
+          createdBy: item.storeUserPicture,
+          aliasId: item.aliasId,
+          createdByFirstName: item.storeUserFirstName,
+          createdByLastName: item.storeUserLastName,
+          notes: item.note,
+          orderNo: `${this.storeId}${item.aliasId}`,
+        }));
+      },
+    },
+    watch: {
+      search(val) {
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => {
+          this.tableOptions = { ...this.tableOptions, page: 1 };
+          this.fetchOrders();
+        }, 350);
+      },
+      tableOptions: {
+        deep: true,
+        handler() {
+          this.fetchOrders();
+        },
       },
     },
     methods: {
       ...mapActions({
         setLoading: 'setLoading',
-        fetchCustomerWithNoLoading: 'customer/fetchCustomerWithNoLoading', // will setOngoingCustomer
+        fetchCustomerWithNoLoading: 'customer/fetchCustomerWithNoLoading',
       }),
       orderNumber(item) {
-        const storeId = this.storeId;
-        const aliasId = item.aliasId;
-        return storeId + aliasId;
+        return this.storeId + item.aliasId;
       },
-      async fetchAllOrders() {
+      async fetchOrders() {
         const vm = this;
-        vm.setLoading(true);
+        const { page, itemsPerPage, sortBy, sortDesc } = vm.tableOptions;
+        const sortField = SORT_FIELD_MAP[sortBy[0]] || 'createdDate';
+        const sortOrder = sortDesc[0] === false ? 'ASC' : 'DESC';
+
+        vm.tableLoading = true;
         try {
           const resp = await vm.$http.get(
-            '/orders/store/' + parseInt(vm.storeId)
+            `/orders/store/${parseInt(vm.storeId)}/paginated`,
+            {
+              params: {
+                page,
+                limit: itemsPerPage,
+                ...(vm.search && vm.search.trim()
+                  ? { search: vm.search.trim() }
+                  : {}),
+                sortBy: sortField,
+                sortOrder,
+              },
+            }
           );
-          vm.orders = resp.data;
+          vm.orders = resp.data.data;
+          vm.totalItems = resp.data.total;
         } catch (error) {
           globalErrorShow(vm, error);
         } finally {
-          vm.setLoading(false);
+          vm.tableLoading = false;
         }
       },
       async navToOrderDetail(order, customer) {
-        // localStorage.setItem("orderId", order.id);
         if (
           this.ongoingCustomer &&
           Object.keys(this.ongoingCustomer).length &&
@@ -235,7 +256,6 @@ import { globalErrorShow } from '@/utils/utils';
         }
       },
       async navToOrderDetailNewTab(order, customer) {
-        // localStorage.setItem("orderId", order.id);
         const ntLink = this.$router.resolve(
           `/orders/${this.storeId}/${order.aliasId}`
         );
