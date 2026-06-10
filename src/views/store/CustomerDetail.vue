@@ -693,7 +693,24 @@
         fetchCustomer: 'customer/fetchCustomerWithNoLoading', // will setOngoingCustomer
         fetchGarmentType: 'customer/fetchGarmentType',
         setOpenMeasurement: 'setOpenMeasurement',
+        addRecentCustomer: 'addRecentCustomer',
       }),
+      recordRecentCustomerVisit() {
+        // Permissions are already enforced server-side by /customers/api/...
+        // above, so a restricted Associate who can't access this customer
+        // never reaches this point and the visit isn't recorded.
+        if (!this.customer || !this.customer.id || !this.storeId) return;
+        if (!this.$auth || !this.$auth.user || !this.$auth.user.sub) return;
+        this.addRecentCustomer({
+          userId: this.$auth.user.sub,
+          storeId: this.storeId,
+          customer: {
+            id: this.customer.id,
+            firstName: this.customer.firstName,
+            lastName: this.customer.lastName,
+          },
+        });
+      },
       ...mapMutations({
         updateCustomerToStore: 'customer/SET_CUSTOMER',
       }),
@@ -734,6 +751,8 @@
         if (resp.status >= 200 && resp.status < 400) {
           vm.setCMLT();
           vm.loadingCOLT = false;
+          // Record this customer profile visit for the Recents menu.
+          vm.recordRecentCustomerVisit();
           if (resp.status >= 200 && resp.status < 400) {
             return;
           } else {

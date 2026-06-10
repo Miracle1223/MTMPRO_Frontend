@@ -1895,16 +1895,16 @@
               }
             }
             for (let i = 1; i < measurementData.length; i++) {
+              const data = measurementData[i];
               const topFieldsPart = {
                 emFor: 'master-set',
                 form: [],
                 garmentId: this.garmentId,
                 garmentType: null,
-                manufacturer: null,
+                manufacturer: data.manufacturer || null,
                 name: 'body profile',
                 showName: '',
               };
-              const data = measurementData[i];
               const topFields = data.form.filter((el) => el.isTopField);
 
               if (topFields.length === 1) {

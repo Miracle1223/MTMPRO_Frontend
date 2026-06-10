@@ -139,7 +139,7 @@
   import ManageBilling from '@/components/store/account-settings/ManageBilling';
   import GeneralSettings from '@/components/store/admin-settings/general/GeneralSettings.vue';
   import ImportCustomers from '@/components/store/admin-settings/import-customers/ImportCustomers.vue';
-  import { mapGetters } from 'vuex';
+  import { mapActions, mapGetters } from 'vuex';
   import {
     hasNoSubscription,
     hasPaidSeatsMismatch,
@@ -266,10 +266,44 @@
         },
       },
     },
+    watch: {
+      // Record every account-tab visit (initial load + changes) in the global
+      // Recents menu, e.g. "Billing" (shown with the account/store-cog icon).
+      selectedItem: {
+        immediate: true,
+        handler(tab) {
+          this.recordAccountRecent(tab);
+        },
+      },
+    },
     methods: {
+      ...mapActions(['addRecentSetting']),
       // Method to update the selected item and trigger the route change via the computed setter
       updateSelectedItem(tabValue) {
         this.selectedItem = tabValue;
+      },
+      // Add an "Account > <tab>" entry to the Recents "Settings" list. Gated to
+      // the same roles that can see the account page (owner / global admin).
+      recordAccountRecent(tab) {
+        if (
+          !this.$auth ||
+          !(this.$auth.isGlobalAdmin || this.$auth.isStoreOwner)
+        ) {
+          return;
+        }
+        const value = tab || 'general';
+        const item = this.menuItems.find((m) => m.value === value);
+        const title = (item && item.title) || value;
+        this.addRecentSetting({
+          userId: this.$auth && this.$auth.user && this.$auth.user.sub,
+          storeId: this.storeId,
+          setting: {
+            key: 'account',
+            label: title,
+            route: { path: '/account', query: { tab: value } },
+            icon: 'mdi-store-cog',
+          },
+        });
       },
 
       async fetchCurrentSubscription() {
