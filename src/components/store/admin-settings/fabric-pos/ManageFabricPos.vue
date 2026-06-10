@@ -11,7 +11,7 @@
         />
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
-        <v-tabs ref="tabs">
+        <v-tabs ref="tabs" v-model="posTab">
           <v-tab href="#shipping_info">
             <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon>
             Shipping Addresses
@@ -485,7 +485,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import { formInputRules, times, am_pm, timezones } from '@/utils/utils';
   import EditShippingModal from '@/components/store/admin-settings/fabric-pos/EditShippingModal';
@@ -501,6 +501,14 @@ import { globalErrorShow } from '@/utils/utils';
       AddSpecialShippingAddressModal,
       DialogDeleteItem,
       UpgradeBanner,
+    },
+    props: {
+      // The active inner tab, driven by the URL (?posTab=...) so the location
+      // is deep-linkable. Falls back to 'shipping_info' when absent.
+      activeTab: {
+        type: String,
+        default: 'shipping_info',
+      },
     },
     mounted() {
       this.init();
@@ -553,6 +561,7 @@ import { globalErrorShow } from '@/utils/utils';
           { enabled: false, day: 'Saturday', time: null, am: 'AM' },
         ],
         isLoading: false,
+        posTab: this.activeTab || 'shipping_info',
       };
     },
     computed: {
@@ -609,6 +618,19 @@ import { globalErrorShow } from '@/utils/utils';
       },
     },
     watch: {
+      // Reflect inner-tab changes (user clicks) up to the parent so it can
+      // update the URL query param.
+      posTab(v) {
+        if (v && v !== this.activeTab) {
+          this.$emit('tab-change', v);
+        }
+      },
+      // Honour external URL changes (back/forward navigation, deep links).
+      activeTab(v) {
+        if (v && v !== this.posTab) {
+          this.posTab = v;
+        }
+      },
       isAddressMissingValue(newVal) {
         if (newVal !== this.previousIsAddressMissing) {
           this.previousIsAddressMissing = newVal;

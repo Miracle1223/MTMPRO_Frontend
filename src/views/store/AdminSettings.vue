@@ -98,9 +98,11 @@
           <div v-if="selectedItem === 'manufacturers'" class="mb-10">
             <ManageManufacturerSetting
               ref="storeManufacturers"
-              @back="curManu = null"
+              @back="closeManuDetail"
+              @tab-change="onManuTabChange"
               v-if="curManu"
               :manu="curManu"
+              :active-tab="$route.query.manuTab || 'general'"
             ></ManageManufacturerSetting>
             <ManageStoreManufacturers
               ref="storeManufacturers"
@@ -158,6 +160,8 @@
           <div v-show="selectedItem === 'fabricPos'" class="mb-10">
             <manage-fabric-pos
               ref="fabricPos"
+              :active-tab="$route.query.posTab || 'shipping_info'"
+              @tab-change="onFabricPosTabChange"
               @missing-fabric-pos-info="handleMissingFabricPosInfo"
             ></manage-fabric-pos>
           </div>
@@ -238,6 +242,24 @@
   import ManageFitProfiles from '@/components/store/admin-settings/fit-profiles/ManageFitProfiles';
   import MasterMeasurementForm from '@/components/store/admin-settings/master-form/MasterMeasurementForm';
   import { launchConfetti } from '@/utils/confetti';
+
+  // Maps the internal manufacturer sub-tab keys (used in the URL ?manuTab=)
+  // to human-readable labels for the recents breadcrumb.
+  const MANU_TAB_LABELS = {
+    general: 'General',
+    orderForms: 'Order Forms',
+    measurements: 'Measurement Options',
+    fabrics: 'Fabric Options',
+    emailManagement: 'Order Sending',
+  };
+
+  // Inner-tab keys for the Purchase Orders (fabricPos) section → labels, used
+  // for its URL (?posTab=) and the recents breadcrumb.
+  const FABRIC_POS_TAB_LABELS = {
+    shipping_info: 'Shipping Info',
+    supplier_emails: 'Email Recipients',
+    auto_sending: 'Auto Sending',
+  };
 
   export default {
     name: 'AdminSettings',
@@ -480,23 +502,49 @@
             this.$refs.linkedMeasurements.fetchLinkedMeasurements();
           }
 
-          // Update query param if it changed
-          if (tab !== this.$route.query.tab) {
-            // If defaulting to settingsHome, we might not want to clutter URL,
-            // but typically we sync them.
-            if (tab === 'settingsHome' && !this.$route.query.tab) {
-              // optional: don't push query if it's the default
-            } else {
-              this.$router.replace({
-                query: { ...this.$route.query, tab },
-              });
+          // Sync the URL query for the active tab and its deep-link params.
+          if (!(tab === 'settingsHome' && !this.$route.query.tab)) {
+            const query = { ...this.$route.query, tab };
+            // Drop section-specific deep-link params when they don't apply to
+            // the current tab so they don't linger on unrelated tabs.
+            if (tab !== 'manufacturers') {
+              delete query.manuId;
+              delete query.manuTab;
+            }
+            if (tab !== 'fabricPos') {
+              delete query.posTab;
+            } else if (!query.posTab) {
+              // Seed the default inner tab so the location is fully addressable.
+              query.posTab = 'shipping_info';
+            }
+            const changed =
+              query.tab !== this.$route.query.tab ||
+              query.manuId !== this.$route.query.manuId ||
+              query.manuTab !== this.$route.query.manuTab ||
+              query.posTab !== this.$route.query.posTab;
+            if (changed) {
+              this.$router.replace({ query });
             }
           }
+          this.recordTabRecent();
         });
+      },
+      // Keep curManu in sync with the URL so browser back/forward works: when
+      // manuId is cleared we return to the list, and when it changes to a
+      // different manufacturer we drop the current detail so the list remounts
+      // and re-restores from the new id.
+      '$route.query.manuId'(newId) {
+        if (this.selectedItem !== 'manufacturers') return;
+        const curId = this.curManu && String(this.curManu.id);
+        if (!newId) {
+          if (this.curManu) this.curManu = null;
+        } else if (curId !== String(newId)) {
+          this.curManu = null;
+        }
       },
     },
     methods: {
-      ...mapActions(['setCurTab']),
+      ...mapActions(['setCurTab', 'addRecentSetting']),
       selectItem(path) {
         this.selectedItem = path;
       },
@@ -506,6 +554,113 @@
           this.manufacturerName = manu.name;
           this.dialog = true;
         }
+        // Reflect the selected manufacturer in the URL so the location is
+        // deep-linkable/bookmarkable. Default the inner tab to whatever the
+        // URL already carries (deep link / reload) or 'general'.
+        const manuTab = this.$route.query.manuTab || 'general';
+        if (
+          this.$route.query.manuId !== String(manu.id) ||
+          this.$route.query.manuTab !== manuTab
+        ) {
+          this.$router.replace({
+            query: {
+              ...this.$route.query,
+              tab: 'manufacturers',
+              manuId: String(manu.id),
+              manuTab,
+            },
+          });
+        }
+        this.recordManuRecent(manuTab);
+      },
+      onManuTabChange(manuTab) {
+        if (this.$route.query.manuTab !== manuTab) {
+          this.$router.replace({
+            query: { ...this.$route.query, manuTab },
+          });
+        }
+        this.recordManuRecent(manuTab);
+      },
+      closeManuDetail() {
+        this.curManu = null;
+        const query = { ...this.$route.query };
+        delete query.manuId;
+        delete query.manuTab;
+        this.$router.replace({ query });
+      },
+      // Record the current manufacturer + tab as a recents entry so it shows
+      // in the global Recents menu as "Name > Tab".
+      recordManuRecent(manuTabArg) {
+        if (!this.curManu) return;
+        // Use the explicitly-passed tab when available: $router.replace is
+        // async, so reading $route.query.manuTab right after one would return
+        // the stale value.
+        const manuTab = manuTabArg || this.$route.query.manuTab || 'general';
+        const tabLabel = MANU_TAB_LABELS[manuTab] || MANU_TAB_LABELS.general;
+        this.addRecentSetting({
+          userId: this.$auth && this.$auth.user && this.$auth.user.sub,
+          storeId: this.storeId,
+          setting: {
+            key: `manu-${this.curManu.id}`,
+            label: `${this.curManu.name} > ${tabLabel}`,
+            route: {
+              path: '/settings',
+              query: {
+                tab: 'manufacturers',
+                manuId: String(this.curManu.id),
+                manuTab,
+              },
+            },
+          },
+        });
+      },
+      onFabricPosTabChange(posTab) {
+        // The fabricPos component is kept mounted via v-show, so ignore stray
+        // tab-change emits when it isn't the active tab.
+        if (this.selectedItem !== 'fabricPos') return;
+        if (this.$route.query.posTab !== posTab) {
+          this.$router.replace({
+            query: { ...this.$route.query, posTab },
+          });
+        }
+        this.recordTabRecent(posTab);
+      },
+      // Record a visit to a top-level settings tab in the Recents menu, e.g.
+      // "Purchase Orders > Email Recipients". Manufacturer detail visits are
+      // recorded separately (more specific) via recordManuRecent.
+      recordTabRecent(posTabArg) {
+        const tab = this.selectedItem;
+        if (!tab || tab === 'settingsHome') return;
+        // Skip the generic manufacturers entry when a specific manufacturer is
+        // (or is about to be) open — recordManuRecent covers that case.
+        if (
+          tab === 'manufacturers' &&
+          (this.curManu || this.$route.query.manuId)
+        ) {
+          return;
+        }
+        const item = this.menuItems.find((m) => m.path === tab);
+        const title = (item && item.title) || tab;
+        let label = title;
+        const query = { tab };
+        if (tab === 'fabricPos') {
+          const posTab =
+            posTabArg || this.$route.query.posTab || 'shipping_info';
+          const posLabel =
+            FABRIC_POS_TAB_LABELS[posTab] ||
+            FABRIC_POS_TAB_LABELS.shipping_info;
+          label = `${label} > ${posLabel}`;
+          query.posTab = posTab;
+        }
+        this.addRecentSetting({
+          userId: this.$auth && this.$auth.user && this.$auth.user.sub,
+          storeId: this.storeId,
+          setting: {
+            key: `tab-${tab}`,
+            label,
+            route: { path: '/settings', query },
+          },
+        });
       },
       showSupplierSetting(supplier) {
         this.curSupplier = supplier;
