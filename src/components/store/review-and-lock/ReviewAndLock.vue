@@ -213,7 +213,7 @@
                         Retailer Need-By
                       </v-list-item-content>
                       <v-list-item-content class="field-value">
-                        {{ garment.retNeedByDate }}
+                        <date-span :date="garment.retNeedByDate" />
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
