@@ -701,7 +701,7 @@
                     >
                       <template v-slot:activator="{ on }">
                         <v-text-field
-                          v-model="retNeedBy"
+                          v-model="retNeedByDisplay"
                           label="Retailer Need-By"
                           prepend-inner-icon="mdi-calendar-alert"
                           readonly
@@ -761,7 +761,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="expectedBy"
+                        v-model="expectedByDisplay"
                         label="Customer Need-By"
                         prepend-inner-icon="mdi-calendar-account"
                         readonly
@@ -828,7 +828,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="orderConfirmDate"
+                        v-model="orderConfirmDateDisplay"
                         label="Order Conf. Date"
                         readonly
                         v-on="on"
@@ -857,7 +857,7 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        v-model="estShippingDate"
+                        v-model="estShippingDateDisplay"
                         :disabled="isPortalLockedGarment"
                         label="Est. Shipping Date"
                         prepend-inner-icon="mdi-airplane-clock"
@@ -2142,6 +2142,50 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
       }),
+      // Internationalized display of the date-picker fields. The underlying
+      // data props (retNeedBy/expectedBy/estShippingDate/orderConfirmDate) stay
+      // in the stored MM/DD/YYYY format so `new Date()` parsing + the backend
+      // keep working; only what the user sees is reformatted per store dateFormat.
+      retNeedByDisplay: {
+        get() {
+          return this.retNeedBy
+            ? filters.filteredDate(this.retNeedBy, true)
+            : this.retNeedBy;
+        },
+        set(val) {
+          if (!val) this.retNeedBy = null;
+        },
+      },
+      expectedByDisplay: {
+        get() {
+          return this.expectedBy
+            ? filters.filteredDate(this.expectedBy, true)
+            : this.expectedBy;
+        },
+        set(val) {
+          if (!val) this.expectedBy = null;
+        },
+      },
+      estShippingDateDisplay: {
+        get() {
+          return this.estShippingDate
+            ? filters.filteredDate(this.estShippingDate, true)
+            : this.estShippingDate;
+        },
+        set(val) {
+          if (!val) this.estShippingDate = null;
+        },
+      },
+      orderConfirmDateDisplay: {
+        get() {
+          return this.orderConfirmDate
+            ? filters.filteredDate(this.orderConfirmDate, true)
+            : this.orderConfirmDate;
+        },
+        set(val) {
+          if (!val) this.orderConfirmDate = null;
+        },
+      },
       isOlderThan30Days() {
         return moment().diff(moment(this.order?.createdDate), 'days') > 30;
       },
