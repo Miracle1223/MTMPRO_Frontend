@@ -3340,10 +3340,7 @@
               !allowed.includes(el.name) &&
               el.inputType !== 'IMAGE'
           );
-          if (
-            this.tryonSizeFields.length &&
-            this.garment.garmentStatus !== 'locked'
-          ) {
+          if (this.tryonSizeFields.length) {
             const tryonSizeField = this.tryonSizeFields[0];
             UMT.unshift({
               adminSnapshot: true,
@@ -3729,7 +3726,7 @@
               const tryonSizeField = this.tryonSizeFields.find(
                 (el) => el.garmentTypeId == ele.id
               );
-              if (tryonSizeField && this.garment.garmentStatus !== 'locked') {
+              if (tryonSizeField) {
                 UMT.unshift({
                   adminSnapshot: true,
                   createdBy: 'managedForm',
