@@ -22,7 +22,7 @@
           pattern="[0-9]*"
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos || isApplying"
+          :readonly="isIos"
           :suffix="measurementUnit == 1 ? 'kg' : 'lbs'"
         />
         <!-- <div v-if="previousData" class="mt-2">
