@@ -417,7 +417,9 @@
         );
       }
 
+      this._isSettingDefault = true;
       this.setDefault();
+      this._isSettingDefault = false;
       if (this.galleryView) {
         this.selectOptions = getSelectOptionItems(this.item.options);
       }
@@ -443,6 +445,7 @@
     },
     watch: {
       settings() {
+        if (this._isSettingDefault) return;
         this.update();
       },
     },
@@ -545,10 +548,14 @@
           const selectedOptionExists =
             this.item.selected != null &&
             this.item.selected !== undefined &&
+            this.item.selected !== '' &&
+            this.item.selected !== -1 &&
             (this.item.options.some(
               (option) => option.id == this.item.selected
             ) ||
-              this.item.options.length > this.item.selected);
+              (typeof this.item.selected === 'number' &&
+                this.item.selected >= 0 &&
+                this.item.options.length > this.item.selected));
           if (!selectedOptionExists) {
             this.settings = '';
           } else {

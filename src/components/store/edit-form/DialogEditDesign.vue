@@ -974,7 +974,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
   import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
@@ -2062,7 +2062,8 @@ import { globalErrorShow } from '@/utils/utils';
         if (field.required) {
           if (
             (!field.selected && field.selected !== 0) ||
-            (field.selected && field.selected.length === 0)
+            (field.selected && field.selected.length === 0) ||
+            field.selected === -1
           ) {
             return false;
           }
