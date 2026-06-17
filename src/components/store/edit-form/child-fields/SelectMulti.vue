@@ -280,10 +280,13 @@
       };
     },
     mounted() {
+      this._isSettingDefault = true;
       this.setDefault();
+      this._isSettingDefault = false;
     },
     watch: {
       settings() {
+        if (this._isSettingDefault) return;
         this.update();
       },
     },

@@ -976,8 +976,6 @@
   import Prompt from '@/components/Prompt.vue';
   import DownloadPopup from '@/components/DownloadPopup.vue';
   import LogRocket from 'logrocket';
-  import { detectAnyAdblocker } from 'vue-adblock-detector';
-  import ADDetector from 'a-detector-d';
   import checkApp from '@/utils/checkApp';
   import Pusher from 'pusher-js/with-encryption';
   import InternationlUserSettings from '@/components/InternationlUserSettings.vue';
@@ -1280,7 +1278,6 @@
         role: this.getRole(),
       };
       this.loadUsetifulScript();
-      this.detectAdblocker();
       // Show the one-time welcome modal if this load follows a fresh sign-up.
       this.$nextTick(() => this.$refs.welcomeModal?.maybeShowFromFlag());
     },
@@ -1606,20 +1603,6 @@
           r.dataset.token = '535cbc1a447441083bad089ad1da5581';
           a.appendChild(r);
         })(window, document, 'https://www.usetiful.com/dist/usetiful.js');
-      },
-      async detectAdblocker() {
-        const isDetected = await detectAnyAdblocker();
-        const isAdBlockerOn = await ADDetector();
-
-        if (isDetected || isAdBlockerOn) {
-          const obj = {
-            message:
-              'To take full advantage of all the features and functionality of MTMPRO, please make sure your ad blocker is disabled for this site.',
-            color: 'error',
-            timeout: 8000,
-          };
-          this.openSnackbar(obj);
-        }
       },
       async fetchExpectedGarments() {
         const vm = this;

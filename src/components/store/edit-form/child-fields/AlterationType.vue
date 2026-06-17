@@ -50,7 +50,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 120px"
-                  :readonly="isIos || isApplying"
+                  :readonly="isIos"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
