@@ -3735,6 +3735,10 @@
         );
         if (!group) return;
 
+        const rawValue = data.item.selected || '';
+        const baseValue =
+          rawValue.indexOf('#') >= 0 ? rawValue.split('#')[0] : rawValue;
+
         const valueMap = {};
         for (const lf of group.fields || []) {
           if (!lf?.field?.id) continue;
@@ -3748,7 +3752,11 @@
         this.garment.forEach((ele) => {
           ele.form.forEach((el) => {
             if (el.id in valueMap && el !== data.item) {
-              el.selected = valueMap[el.id];
+              if (el.inputType === 'NUMERIC_ALLOWANCE') {
+                el.selected = valueMap[el.id];
+              } else {
+                el.selected = baseValue;
+              }
             }
           });
         });
