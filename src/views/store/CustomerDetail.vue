@@ -1189,7 +1189,6 @@
       },
       async '$route.params.id'() {
         await this.init();
-        this.setOpenMeasurement(true);
       },
       //autoselect active tag
       tagsActive(newValue) {

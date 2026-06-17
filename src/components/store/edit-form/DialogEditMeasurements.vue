@@ -41,9 +41,26 @@
         <div
           class="autosave mr-4"
           v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
-          v-show="linearLoading == 0"
         >
-          All changes are saved
+          <span
+            v-if="saveQueueHasErrors"
+            class="error--text"
+            style="cursor: pointer"
+            @click="$emit('retry-failed-saves')"
+          >
+            <v-icon small color="error" class="mr-1">mdi-alert-circle</v-icon>
+            {{ saveQueueFailedCount }} failed — Retry
+          </span>
+          <span v-else-if="linearLoading > 0">
+            <v-progress-circular
+              indeterminate
+              size="14"
+              width="2"
+              class="mr-1"
+            />
+            Saving...
+          </span>
+          <span v-else>All changes are saved</span>
         </div>
         <!-- Options Menu -->
         <v-menu
@@ -1146,7 +1163,7 @@
             <v-fade-transition hide-on-leave>
               <v-card
                 id="child-card-wrapper"
-                :disabled="isApplying"
+                :disabled="false"
                 style="height: 100%"
                 :key="selectedChildElement.name"
                 flat
@@ -1499,6 +1516,14 @@
         default: false,
       },
       linearLoading: {
+        type: Number,
+        default: 0,
+      },
+      saveQueueHasErrors: {
+        type: Boolean,
+        default: false,
+      },
+      saveQueueFailedCount: {
         type: Number,
         default: 0,
       },
@@ -2680,7 +2705,6 @@
         this.isLoadedManuInfo = false;
         this.isCompleting = false;
         this.timer = 0;
-        this.setIsApplying(false);
         this.switchingSection = false;
         if (!this.templateMode) {
           this.checkMeasurementSections();
@@ -3711,6 +3735,10 @@
         );
         if (!group) return;
 
+        const rawValue = data.item.selected || '';
+        const baseValue =
+          rawValue.indexOf('#') >= 0 ? rawValue.split('#')[0] : rawValue;
+
         const valueMap = {};
         for (const lf of group.fields || []) {
           if (!lf?.field?.id) continue;
@@ -3724,7 +3752,11 @@
         this.garment.forEach((ele) => {
           ele.form.forEach((el) => {
             if (el.id in valueMap && el !== data.item) {
-              el.selected = valueMap[el.id];
+              if (el.inputType === 'NUMERIC_ALLOWANCE') {
+                el.selected = valueMap[el.id];
+              } else {
+                el.selected = baseValue;
+              }
             }
           });
         });

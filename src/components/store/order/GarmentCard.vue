@@ -4792,10 +4792,14 @@
           const mastermeasurement = resp.data;
           if (!mastermeasurement || !this.childFields.length) return;
 
+          const activeField =
+            this.$refs.addMeasurementsModal?.selectedChildElement;
+
           this.childFields.forEach((gr) => {
             const manufacturer = gr.manufacturer;
             if (!manufacturer) return;
             gr.form.forEach((el) => {
+              if (activeField && el === activeField) return;
               const mm = mastermeasurement.find(
                 (elem) =>
                   elem.gtfs.fieldId === el.id &&

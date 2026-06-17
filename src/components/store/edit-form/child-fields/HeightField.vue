@@ -23,7 +23,7 @@
           pattern="[0-9]*"
           @focus="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos || isApplying"
+          :readonly="isIos"
           :suffix="suffix"
         />
         <template v-else>
@@ -48,7 +48,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos || isApplying"
+              :readonly="isIos"
               suffix="&#39;"
               style="max-width: 36px"
             />
@@ -71,7 +71,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos || isApplying"
+              :readonly="isIos"
               suffix='"'
               style="max-width: 54px"
             />

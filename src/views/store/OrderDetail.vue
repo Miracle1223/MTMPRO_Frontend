@@ -1062,6 +1062,9 @@
         @done="editMasterMeasurements"
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
+        :saveQueueHasErrors="saveQueueHasErrors"
+        :saveQueueFailedCount="saveQueueFailedCount"
+        @retry-failed-saves="retrySaveQueue"
         :templates="measurementTemplates"
         :activeProfileIds="activeProfileIds"
         @replace-fields="openEMModal(curSel, 'master-set', true)"
@@ -1134,6 +1137,7 @@
   import draggable from 'vuedraggable';
   import _ from 'lodash';
   import moment from 'moment';
+  import MeasurementSaveQueue from '@/utils/measurementSaveQueue';
   import OrderCard from '@/components/store/order/GarmentCard.vue';
   // Lazy load - only loads when component is first rendered
   const AddGarmentModal = () =>
@@ -1242,6 +1246,8 @@
         loadingReviewOrderModal: false,
         hardreload: true,
         linearLoading: 0,
+        saveQueueHasErrors: false,
+        saveQueueFailedCount: 0,
         loadCards: false,
         isInitialLoad: true,
         isFocused: false,
@@ -1328,11 +1334,23 @@
         this.fetchGarmentCards();
       };
       this.$root.$on('cm-applied', this._cmAppliedHandler);
+      this._saveQueue = new MeasurementSaveQueue(this.$http);
+      this._saveQueueUnsub = this._saveQueue.onStateChange((state) => {
+        this.linearLoading = state.pending + state.inflight;
+        this.saveQueueHasErrors = state.failed > 0;
+        this.saveQueueFailedCount = state.failed;
+      });
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
       if (this._cmAppliedHandler) {
         this.$root.$off('cm-applied', this._cmAppliedHandler);
+      }
+      if (this._saveQueueUnsub) {
+        this._saveQueueUnsub();
+      }
+      if (this._saveQueue) {
+        this._saveQueue.destroy();
       }
       if (this.tabLockWatchCancel) {
         this.tabLockWatchCancel();
@@ -2472,7 +2490,6 @@
           const vm = this;
           const formEl = item.val;
           const itemEl = item.res;
-          vm.linearLoading++;
           let payload = [];
           const garmentTypeId = itemEl.garmentType
             ? itemEl.garmentType.id
@@ -2647,25 +2664,31 @@
                 isWriteInContentField: payload[0].isWriteInContentField,
               };
             }
-            try {
-              const resp = await vm.$http.post(
-                'measurement/master/solo',
-                param
-              );
-            } catch (error) {
-              console.error('error', error);
-              globalErrorShow(vm, error);
+            if (vm._saveQueue) {
+              vm._saveQueue.enqueue(param);
+            } else {
+              try {
+                await vm.$http.post('measurement/master/solo', param);
+              } catch (error) {
+                console.error('error', error);
+                globalErrorShow(vm, error);
+              }
             }
-          }
-          if (vm.linearLoading > 0) {
-            vm.linearLoading--;
           }
         } catch (ex) {
           console.error(ex);
         }
       },
+      retrySaveQueue() {
+        if (this._saveQueue) {
+          this._saveQueue.retryFailed();
+        }
+      },
       async editMasterMeasurements(item, bSave = false) {
         const vm = this;
+        if (vm._saveQueue) {
+          await vm._saveQueue.flush();
+        }
         if (!bSave) {
           vm.loadingEMModal = true;
         }
