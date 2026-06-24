@@ -253,8 +253,18 @@
                   prefix="https://"
                   class="mt-3"
                   :error="businessErrors.website"
-                  @input="businessErrors.website = false"
+                  :loading="isValidatingWebsite"
+                  @input="onWebsiteInput"
+                  @blur="validateWebsiteField"
                 ></v-text-field>
+                <v-expand-transition>
+                  <v-card-text
+                    v-if="websiteError"
+                    class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
+                  >
+                    {{ websiteError }}
+                  </v-card-text>
+                </v-expand-transition>
 
                 <v-card-subtitle class="caps mt-4 px-0 pb-3">
                   Business Address
@@ -774,6 +784,8 @@
           country: false,
         },
         businessError: '',
+        websiteError: '',
+        isValidatingWebsite: false,
         isSavingBusiness: false,
         placesResults: [],
         showPlacesDropdown: false,
@@ -797,6 +809,15 @@
     },
     watch: {
       panel(newVal) {
+        if (
+          newVal === 1 &&
+          !this.business.website &&
+          this.form.email.includes('@')
+        ) {
+          // Prefill website with the step-1 domain and validate it.
+          this.business.website = this.form.email.split('@')[1] || '';
+          this.validateWebsiteField();
+        }
         if (newVal === 2 && !this.stripe) {
           this.$nextTick(() => {
             setTimeout(() => this.initializeStripeElements(), 300);
@@ -1228,6 +1249,39 @@
         }, 200);
       },
 
+      onWebsiteInput() {
+        this.businessErrors.website = false;
+        this.websiteError = '';
+      },
+
+      // Validate website on blur (same AI check as the step-1 domain).
+      async validateWebsiteField() {
+        const url = this.business.website.trim();
+        if (!url) {
+          this.websiteError = '';
+          return;
+        }
+        this.isValidatingWebsite = true;
+        this.websiteError = '';
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/validate-website',
+            { url }
+          );
+          if (!data.valid) {
+            this.businessErrors.website = true;
+            this.websiteError =
+              data.reason || 'Please enter a valid retail business website.';
+          }
+        } catch (e) {
+          this.websiteError =
+            e.response?.data?.message ||
+            'Could not verify this website. Please try again.';
+        } finally {
+          this.isValidatingWebsite = false;
+        }
+      },
+
       async initializeStripeElements() {
         try {
           this.stripe = await stripePromise;
@@ -1371,6 +1425,7 @@
 
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
+        this.websiteError = '';
         this.businessErrors = {
           name: false,
           website: false,
@@ -1384,6 +1439,10 @@
         let isValid = true;
         if (!this.business.name.trim()) {
           this.businessErrors.name = true;
+          isValid = false;
+        }
+        if (!this.business.website.trim()) {
+          this.businessErrors.website = true;
           isValid = false;
         }
         if (!this.business.street1.trim()) {
@@ -1417,7 +1476,7 @@
               { url: this.business.website.trim() }
             );
             if (!data.valid) {
-              this.businessError = data.reason;
+              this.websiteError = data.reason;
               this.businessErrors.website = true;
               this.isSavingBusiness = false;
               return;
