@@ -1125,10 +1125,9 @@
               } else if (status.businessAddress) {
                 this.business.street1 = status.businessAddress;
               }
-              this.panel = this.form.password ? 2 : 0;
-            } else {
-              this.panel = 1;
             }
+            // Always advance to step 2, never skip to payment.
+            this.panel = 1;
             this.isSendingCode = false;
             return;
           }
