@@ -110,7 +110,7 @@
                     label="Email"
                     outlined
                     hide-details
-                    :error="domainError || errors.email"
+                    :error="domainError || errors.email || emailFormatError"
                     class="mb-1 mt-3"
                     @input="clearEmailErrors"
                     @blur="validateEmailDomain"
@@ -123,6 +123,15 @@
                     >
                       Thanks for your interest! We currently only accept
                       registrations from company email domains.
+                    </v-card-text>
+                  </v-expand-transition>
+
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="emailFormatError"
+                      class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
+                    >
+                      Please enter a valid email address.
                     </v-card-text>
                   </v-expand-transition>
 
@@ -154,7 +163,7 @@
                         :type="showPassword ? 'text' : 'password'"
                         :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                         :error="errors.password"
-                        :class="{ 'mt-3': !domainError }"
+                        :class="{ 'mt-3': !domainError && !emailFormatError }"
                         @click:append="toggleShowPassword"
                         @input="handlePasswordInput"
                         @focus="showPasswordChecker = true"
@@ -196,6 +205,20 @@
                       class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
                     >
                       {{ apiError }}
+                    </v-card-text>
+                  </v-expand-transition>
+
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="accountExists"
+                      class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
+                    >
+                      Another account with this domain name already exists.
+                      Please
+                      <router-link to="/signin" class="underline">
+                        sign in
+                      </router-link>
+                      or contact support for more information.
                     </v-card-text>
                   </v-expand-transition>
 
@@ -629,6 +652,7 @@
   import PasswordChecker from '@/components/utility/PasswordChecker.vue';
 
   const SPECIALS_REGEX = /[!@#$%^&*]/;
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const ADMIN_AREA_LABEL_INCLUSIVE = 'State / Province / Region';
   const POSTAL_LABEL_INCLUSIVE = 'Postal Code';
@@ -737,6 +761,7 @@
           password: '',
         },
         domainError: false,
+        emailFormatError: false,
         errors: {
           firstName: false,
           lastName: false,
@@ -763,6 +788,7 @@
         isGoogleLoading: false,
         isGoogleSignup: false,
         apiError: '',
+        accountExists: false,
 
         business: {
           name: '',
@@ -891,6 +917,7 @@
       signInWithGoogle() {
         this.showFreeEmailBanner = false;
         this.apiError = '';
+        this.accountExists = false;
         this.isGoogleLoading = true;
 
         this.$auth.auth0Client.popup.authorize(
@@ -954,9 +981,13 @@
               this.form.email = email;
               this.panel = 1;
             } catch (e) {
-              this.apiError =
-                e.response?.data?.message ||
-                'Unable to start Google sign-up. Please try again.';
+              if (this.isAccountExistsError(e)) {
+                this.accountExists = true;
+              } else {
+                this.apiError =
+                  e.response?.data?.message ||
+                  'Unable to start Google sign-up. Please try again.';
+              }
             } finally {
               this.isGoogleLoading = false;
             }
@@ -967,14 +998,32 @@
       clearEmailErrors() {
         this.domainError = false;
         this.errors.email = false;
+        this.accountExists = false;
+        this.emailFormatError = false;
+      },
+      // 409 / ACCOUNT_EXISTS -> show the "already exists, sign in" notice.
+      isAccountExistsError(e) {
+        return (
+          e.response?.status === 409 ||
+          e.response?.data?.code === 'ACCOUNT_EXISTS'
+        );
       },
       validateEmailDomain() {
-        if (!this.form.email) {
+        const email = this.form.email.trim();
+        this.form.email = email;
+        if (!email) {
           return true;
         }
 
-        if (!isBusinessEmail(this.form.email)) {
+        if (!EMAIL_REGEX.test(email)) {
+          this.emailFormatError = true;
+          this.domainError = false;
+          return false;
+        }
+
+        if (!isBusinessEmail(email)) {
           this.domainError = true;
+          this.emailFormatError = false;
           return false;
         }
 
@@ -1015,6 +1064,8 @@
         };
         this.domainError = false;
         this.apiError = '';
+        this.accountExists = false;
+        this.emailFormatError = false;
 
         if (!this.form.firstName.trim()) {
           this.errors.firstName = true;
@@ -1100,9 +1151,13 @@
           this.showOtpModal = true;
           this.startResendTimer();
         } catch (err) {
-          this.apiError =
-            err.response?.data?.message ||
-            'Failed to send verification code. Please try again.';
+          if (this.isAccountExistsError(err)) {
+            this.accountExists = true;
+          } else {
+            this.apiError =
+              err.response?.data?.message ||
+              'Failed to send verification code. Please try again.';
+          }
         } finally {
           this.isSendingCode = false;
         }
