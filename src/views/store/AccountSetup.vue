@@ -1191,10 +1191,7 @@
       },
 
       selectPlace(place) {
-        if (place.name) {
-          this.business.name = place.name;
-          this.businessErrors.name = false;
-        }
+        // Address picker only: fill address fields, never name/website.
         if (place.street1) {
           this.business.street1 = place.street1;
           this.businessErrors.street1 = false;
@@ -1220,10 +1217,6 @@
             this.business.country = matched.code;
             this.businessErrors.country = false;
           }
-        }
-        if (place.website) {
-          this.business.website = place.website;
-          this.businessErrors.website = false;
         }
         this.placesResults = [];
         this.showPlacesDropdown = false;
