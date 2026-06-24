@@ -21,9 +21,57 @@ const checkCondition = (curField, obj) => {
       return true;
     }
     return options.some((opt) => {
-      const curOption = curField.options.find((o) => o.value === opt.value);
+      const fieldOptions = Array.isArray(curField.options)
+        ? curField.options
+        : Array.isArray(curField.field?.options)
+        ? curField.field.options
+        : null;
+      if (!fieldOptions) {
+        console.warn(
+          '[logicUtils] MULTI_SELECT: curField has no options array',
+          {
+            fieldName: curField.name,
+            fieldId: curField.id || curField.fieldId,
+            inputType: curField.inputType,
+            selectedOpt: opt,
+            isLocked: curField.locked,
+          }
+        );
+        if (curField.locked) return true;
+        return false;
+      }
+      const trimmedOptValue = opt.value?.trim();
+      const curOption =
+        fieldOptions.find((o) => o.value?.trim() === trimmedOptValue) ||
+        (opt.mfCode &&
+          fieldOptions.find((o) => o.mfCode && o.mfCode === opt.mfCode));
+      if (!curOption) {
+        console.warn(
+          '[logicUtils] MULTI_SELECT: selected option not found in field options',
+          {
+            fieldName: curField.name,
+            fieldId: curField.id || curField.fieldId,
+            selectedOptValue: opt.value,
+            selectedOptMfCode: opt.mfCode,
+            availableOptions: fieldOptions.map((o) => ({
+              id: o.id,
+              value: o.value,
+              mfCode: o.mfCode,
+            })),
+            fieldOptions: obj.fieldOptions,
+            isLocked: curField.locked,
+          }
+        );
+        // For locked garments, the option may have been removed from the field
+        // definition after locking. We can't evaluate the condition, so default
+        // to visible to avoid a blank style section.
+        if (curField.locked) return true;
+      }
       return obj.fieldOptions.some(
-        (fieldOpt) => fieldOpt == opt.value || fieldOpt == curOption.id
+        (fieldOpt) =>
+          fieldOpt == trimmedOptValue ||
+          fieldOpt == opt.value ||
+          fieldOpt == curOption?.id
       );
     });
   } else {
@@ -34,12 +82,53 @@ const checkCondition = (curField, obj) => {
     if (!option) {
       return false;
     }
-    let curOption = [];
-    if (curField.options) {
-      curOption = curField.options.find((o) => o.value == option.value);
+    let curOption;
+    const singleFieldOptions = Array.isArray(curField.options)
+      ? curField.options
+      : Array.isArray(curField.field?.options)
+      ? curField.field.options
+      : null;
+    if (!singleFieldOptions) {
+      console.warn(
+        '[logicUtils] SINGLE_SELECT: curField has no options array',
+        {
+          fieldName: curField.name,
+          fieldId: curField.id || curField.fieldId,
+          inputType: curField.inputType,
+          selectedValue: option?.value ?? option,
+          isLocked: curField.locked,
+        }
+      );
+      if (curField.locked) return true;
+    } else {
+      curOption = singleFieldOptions.find(
+        (o) => o.value?.trim() == option.value?.trim()
+      );
+      if (!curOption) {
+        console.warn(
+          '[logicUtils] SINGLE_SELECT: selected option not found in field options',
+          {
+            fieldName: curField.name,
+            fieldId: curField.id || curField.fieldId,
+            selectedValue: option?.value ?? option,
+            availableOptions: singleFieldOptions.map((o) => ({
+              id: o.id,
+              value: o.value,
+              mfCode: o.mfCode,
+            })),
+            fieldOptions: obj.fieldOptions,
+            isLocked: curField.locked,
+          }
+        );
+        if (curField.locked) return true;
+      }
     }
+    const trimmedOptionValue = option.value?.trim() ?? option;
     return obj.fieldOptions.some(
-      (fieldOpt) => fieldOpt == option.value || fieldOpt == curOption?.id
+      (fieldOpt) =>
+        fieldOpt == trimmedOptionValue ||
+        fieldOpt == option.value ||
+        fieldOpt == curOption?.id
     );
   }
 };
