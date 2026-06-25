@@ -9,6 +9,12 @@
       @keydown="onKeyDown"
       :extensions="extensions"
     />
+    <div
+      class="text-area-counter"
+      :class="{ 'text-area-counter--over': plainTextLength > 500 }"
+    >
+      {{ plainTextLength }}/500 characters
+    </div>
   </div>
 </template>
 
@@ -51,13 +57,18 @@
     },
     watch: {
       textarea(val) {
-        if (val.length <= 700) {
+        if (this.plainTextLength <= 500) {
           this.update();
         }
         const editor = this.$refs.tiptap.editor;
         if (!editor.focused) {
           editor.setContent(val, false);
         }
+      },
+    },
+    computed: {
+      plainTextLength() {
+        return this.textarea.replace(/<[^>]*>/g, '').trim().length;
       },
     },
     methods: {
@@ -74,11 +85,11 @@
         }
       },
       onKeyDown(evt) {
-        if (this.textarea && this.textarea.length >= 700) {
+        if (this.plainTextLength >= 500) {
           if (evt.keyCode >= 48 && evt.keyCode <= 90) {
             evt.preventDefault();
             const obj = {
-              message: 'Text Limit cannot exceed 700 characters',
+              message: 'Text Limit cannot exceed 500 characters',
               color: 'error',
             };
             this.$root.openSnackbar(obj);
@@ -95,6 +106,16 @@
   .tiptap-vuetify-editor::v-deep {
     .ProseMirror {
       font-size: 0.97rem;
+    }
+  }
+  .text-area-counter {
+    text-align: right;
+    font-size: 0.75rem;
+    color: rgba(0, 0, 0, 0.6);
+    margin-top: 4px;
+    &--over {
+      color: #f44336;
+      font-weight: 500;
     }
   }
 </style>
