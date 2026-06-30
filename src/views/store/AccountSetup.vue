@@ -569,15 +569,19 @@
             <strong>{{ form.email }}</strong>
             . Please enter it below to confirm your account.
           </p>
-          <div class="d-flex justify-center mb-7">
-            <v-btn :href="gmailSniperLink" target="_blank" large>
+          <div v-if="mailProviderButton" class="d-flex justify-center mb-7">
+            <v-btn :href="mailProviderButton.href" target="_blank" large>
               <img
+                v-if="mailProviderButton.icon === 'gmail'"
                 src="@/assets/imgs/gmail-icon.png"
                 width="22"
                 class="gmail-logo"
                 alt="Gmail Logo"
               />
-              Open Gmail
+              <v-icon v-else left color="blue darken-2">
+                mdi-microsoft-outlook
+              </v-icon>
+              {{ mailProviderButton.label }}
               <v-icon right size="16" color="grey lighten-1">
                 mdi-open-in-new
               </v-icon>
@@ -778,6 +782,7 @@
         contains_special: false,
 
         showOtpModal: false,
+        mailProvider: null,
         otpCode: '',
         isVerifying: false,
         otpError: '',
@@ -854,6 +859,7 @@
         if (isOpen) {
           this.otpError = '';
           this.otpCode = '';
+          this.detectMailProvider();
           setTimeout(() => {
             if (this.$refs.otp) {
               this.$refs.otp.focus();
@@ -881,10 +887,37 @@
           this.contains_eight_characters
         );
       },
-      gmailSniperLink(): string {
-        if (!this.form.email) return 'https://mail.google.com';
-        const safeEmail = encodeURIComponent(this.form.email);
-        return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
+      mailProviderButton(): {
+        label: string;
+        href: string;
+        icon: string;
+      } | null {
+        if (!this.form.email || !this.form.email.includes('@')) return null;
+
+        if (this.mailProvider === 'google') {
+          // authuser routes to the matching signed-in account (by email), then
+          // the #search fragment pre-filters to recent mail from mtmpro.com.
+          const authuser = encodeURIComponent(this.form.email);
+          const search =
+            '#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d';
+          return {
+            label: 'Open Gmail',
+            href: `https://mail.google.com/mail/?authuser=${authuser}${search}`,
+            icon: 'gmail',
+          };
+        }
+
+        if (this.mailProvider === 'microsoft') {
+          // Outlook on the web has no reliable search deep-link, so just open
+          // the inbox.
+          return {
+            label: 'Open Outlook',
+            href: 'https://outlook.office.com/mail/',
+            icon: 'outlook',
+          };
+        }
+
+        return null;
       },
       countryOptions() {
         return COUNTRIES;
@@ -1159,6 +1192,20 @@
           }
         } finally {
           this.isSendingCode = false;
+        }
+      },
+
+      async detectMailProvider() {
+        this.mailProvider = null;
+        if (!this.form.email || !this.form.email.includes('@')) return;
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/detect-mail-provider',
+            { email: this.form.email }
+          );
+          this.mailProvider = data.provider || 'other';
+        } catch {
+          this.mailProvider = 'other';
         }
       },
 
