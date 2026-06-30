@@ -1139,8 +1139,6 @@
 
           if (status.emailVerified) {
             this.verificationToken = status.token;
-            this.form.firstName = status.firstName || this.form.firstName;
-            this.form.lastName = status.lastName || this.form.lastName;
 
             if (status.businessName) {
               this.business.name = status.businessName;
@@ -1476,6 +1474,8 @@
             '/stores/user/self-register/complete',
             {
               token: this.verificationToken,
+              firstName: this.form.firstName.trim(),
+              lastName: this.form.lastName.trim(),
               password: this.form.password,
               paymentMethodId: paymentMethod.id,
             }
