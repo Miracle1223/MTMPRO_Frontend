@@ -19,47 +19,77 @@
           <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
             Sign in
           </v-card-subtitle> -->
-          <div v-if="wasSessionExpired" class="px-4 mb-3">
-            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
-              <v-icon
-                color="warning darken-2"
-                class="mr-3"
-                style="margin-top: 3px"
-                size="19"
-              >
-                mdi-timer-outline
-              </v-icon>
-              <div>
-                <div class="font-weight-bold warning--text text--darken-2">
-                  Your session has expired
+          <v-slide-y-transition appear>
+            <div v-if="wasSessionExpired" class="px-4 mb-3">
+              <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+                <v-icon
+                  color="warning darken-2"
+                  class="mr-3"
+                  style="margin-top: 3px"
+                  size="19"
+                >
+                  mdi-timer-outline
+                </v-icon>
+                <div>
+                  <div class="font-weight-bold warning--text text--darken-2">
+                    Your session has expired
+                  </div>
+                  <div class="warning--text text--darken-2">
+                    For your security you've been signed out. Please sign in
+                    again to continue where you left off.
+                  </div>
                 </div>
-                <div class="warning--text text--darken-2">
-                  For your security you've been signed out. Please sign in again
-                  to continue where you left off.
+              </v-card-text>
+            </div>
+          </v-slide-y-transition>
+          <v-slide-y-transition appear>
+            <div v-if="wasGoogleNoAccount" class="px-4 mb-3">
+              <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+                <v-icon
+                  color="warning darken-2"
+                  class="mr-3"
+                  style="margin-top: 3px"
+                  size="19"
+                >
+                  mdi-account-alert-outline
+                </v-icon>
+                <div>
+                  <div class="font-weight-bold warning--text text--darken-2">
+                    No linked MTMPRO account
+                  </div>
+                  <div class="warning--text text--darken-2">
+                    We couldn't find an MTMPRO account linked to this Google
+                    login. Sign in with your email and password, or
+                    <a href="/create-account" class="underline">
+                      create an account
+                    </a>
+                    .
+                  </div>
                 </div>
-              </div>
-            </v-card-text>
-          </div>
-          <div v-if="wasBooted" class="px-4 mb-3">
-            <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
-              <!--  -->
-              <v-icon
-                color="warning darken-2"
-                class="mr-3"
-                style="margin-top: 3px"
-                size="19"
-              >
-                mdi-laptop-account
-              </v-icon>
-              <div>
-                <div class="font-weight-bold warning--text text--darken-2">
-                  You're signed in on another device
-                </div>
-                <div class="warning--text text--darken-2">
-                  For security, your account can only be signed in on one device
-                  at a time.
-                  <!-- prettier-ignore -->
-                  <!-- <span>
+              </v-card-text>
+            </div>
+          </v-slide-y-transition>
+          <v-slide-y-transition appear>
+            <div v-if="wasBooted" class="px-4 mb-3">
+              <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+                <!--  -->
+                <v-icon
+                  color="warning darken-2"
+                  class="mr-3"
+                  style="margin-top: 3px"
+                  size="19"
+                >
+                  mdi-laptop-account
+                </v-icon>
+                <div>
+                  <div class="font-weight-bold warning--text text--darken-2">
+                    You're signed in on another device
+                  </div>
+                  <div class="warning--text text--darken-2">
+                    For security, your account can only be signed in on one
+                    device at a time.
+                    <!-- prettier-ignore -->
+                    <!-- <span>
                     <a
                       href="https://www.mtmpro.com/legal/terms-of-service#4"
                       class="underline"
@@ -73,10 +103,11 @@
                       mdi-open-in-new
                     </v-icon>
                   </span> -->
+                  </div>
                 </div>
-              </div>
-            </v-card-text>
-          </div>
+              </v-card-text>
+            </div>
+          </v-slide-y-transition>
           <v-card-text>
             <div class="d-flex justify-center mb-6">
               <div class="d-flex align-center">
@@ -285,6 +316,9 @@
       },
       wasSessionExpired(): boolean {
         return this.$route.query.reason === 'session_expired';
+      },
+      wasGoogleNoAccount(): boolean {
+        return this.$route.query.reason === 'google_no_account';
       },
       returnTo(): string {
         const q = this.$route.query.returnTo;
