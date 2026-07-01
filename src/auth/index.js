@@ -34,6 +34,7 @@ export const useAuth0 = ({
         isAuthenticated: false,
         isDisabled: false,
         sessionExpired: false,
+        notLinked: false,
         user: {},
         accessToken: null,
         accessTokenClaims: null,
@@ -46,6 +47,7 @@ export const useAuth0 = ({
       ...mapActions(['setStoreId', 'setPortalId']),
 
       async setData(authResult) {
+        this.notLinked = false;
         try {
           const resp = await fetch(
             `${process.env.VUE_APP_BASE_API_URL}/stores/check`,
@@ -57,6 +59,18 @@ export const useAuth0 = ({
             }
           );
           if (resp.ok) {
+            // No role claim = identity not linked to an MTMPRO account.
+            // Don't start a session; flag it so the caller shows the notice.
+            const roles =
+              jwtDecode(authResult.accessToken)?.[
+                `${process.env.VUE_APP_AUDIENCE}/roles`
+              ] || [];
+            if (roles.length === 0) {
+              this._clearPersistedTokens();
+              this.clearData(null);
+              this.notLinked = true; // after clearData so it survives
+              return;
+            }
             const intlResponse = await this.fetchInternationalSettings(
               authResult.idTokenPayload.sub,
               authResult.accessToken
@@ -451,6 +465,15 @@ export const useAuth0 = ({
             return;
           }
           await this.setData(authResult);
+          if (this.notLinked) {
+            // Clear the Auth0 SSO session so this roleless login isn't
+            // silently restored on reload, then show the notice.
+            this.logout({
+              returnTo:
+                window.location.origin + '/signin?reason=google_no_account',
+            });
+            return;
+          }
           if (this.isAuthenticated) {
             this._tokenChannel.postMessage({
               type: 'TOKEN_UPDATE',
