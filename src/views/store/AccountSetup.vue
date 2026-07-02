@@ -110,7 +110,7 @@
                     label="Email"
                     outlined
                     hide-details
-                    :error="domainError || errors.email"
+                    :error="domainError || errors.email || emailFormatError"
                     class="mb-1 mt-3"
                     @input="clearEmailErrors"
                     @blur="validateEmailDomain"
@@ -123,6 +123,15 @@
                     >
                       Thanks for your interest! We currently only accept
                       registrations from company email domains.
+                    </v-card-text>
+                  </v-expand-transition>
+
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="emailFormatError"
+                      class="notice-error error--text text--darken-1 explainer mt-4 mb-8 py-3 px-4"
+                    >
+                      Please enter a valid email address.
                     </v-card-text>
                   </v-expand-transition>
 
@@ -154,7 +163,7 @@
                         :type="showPassword ? 'text' : 'password'"
                         :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                         :error="errors.password"
-                        :class="{ 'mt-3': !domainError }"
+                        :class="{ 'mt-3': !domainError && !emailFormatError }"
                         @click:append="toggleShowPassword"
                         @input="handlePasswordInput"
                         @focus="showPasswordChecker = true"
@@ -196,6 +205,20 @@
                       class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
                     >
                       {{ apiError }}
+                    </v-card-text>
+                  </v-expand-transition>
+
+                  <v-expand-transition>
+                    <v-card-text
+                      v-if="accountExists"
+                      class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
+                    >
+                      Another account with this domain name already exists.
+                      Please
+                      <router-link to="/signin" class="underline">
+                        sign in
+                      </router-link>
+                      or contact support for more information.
                     </v-card-text>
                   </v-expand-transition>
 
@@ -253,8 +276,18 @@
                   prefix="https://"
                   class="mt-3"
                   :error="businessErrors.website"
-                  @input="businessErrors.website = false"
+                  :loading="isValidatingWebsite"
+                  @input="onWebsiteInput"
+                  @blur="validateWebsiteField"
                 ></v-text-field>
+                <v-expand-transition>
+                  <v-card-text
+                    v-if="websiteError"
+                    class="notice-error error--text text--darken-1 explainer mt-2 py-3 px-4"
+                  >
+                    {{ websiteError }}
+                  </v-card-text>
+                </v-expand-transition>
 
                 <v-card-subtitle class="caps mt-4 px-0 pb-3">
                   Business Address
@@ -536,15 +569,19 @@
             <strong>{{ form.email }}</strong>
             . Please enter it below to confirm your account.
           </p>
-          <div class="d-flex justify-center mb-7">
-            <v-btn :href="gmailSniperLink" target="_blank" large>
+          <div v-if="mailProviderButton" class="d-flex justify-center mb-7">
+            <v-btn :href="mailProviderButton.href" target="_blank" large>
               <img
+                v-if="mailProviderButton.icon === 'gmail'"
                 src="@/assets/imgs/gmail-icon.png"
                 width="22"
                 class="gmail-logo"
                 alt="Gmail Logo"
               />
-              Open Gmail
+              <v-icon v-else left color="blue darken-2">
+                mdi-microsoft-outlook
+              </v-icon>
+              {{ mailProviderButton.label }}
               <v-icon right size="16" color="grey lighten-1">
                 mdi-open-in-new
               </v-icon>
@@ -619,6 +656,7 @@
   import PasswordChecker from '@/components/utility/PasswordChecker.vue';
 
   const SPECIALS_REGEX = /[!@#$%^&*]/;
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const ADMIN_AREA_LABEL_INCLUSIVE = 'State / Province / Region';
   const POSTAL_LABEL_INCLUSIVE = 'Postal Code';
@@ -727,6 +765,7 @@
           password: '',
         },
         domainError: false,
+        emailFormatError: false,
         errors: {
           firstName: false,
           lastName: false,
@@ -743,6 +782,7 @@
         contains_special: false,
 
         showOtpModal: false,
+        mailProvider: null,
         otpCode: '',
         isVerifying: false,
         otpError: '',
@@ -753,6 +793,7 @@
         isGoogleLoading: false,
         isGoogleSignup: false,
         apiError: '',
+        accountExists: false,
 
         business: {
           name: '',
@@ -774,6 +815,8 @@
           country: false,
         },
         businessError: '',
+        websiteError: '',
+        isValidatingWebsite: false,
         isSavingBusiness: false,
         placesResults: [],
         showPlacesDropdown: false,
@@ -797,6 +840,15 @@
     },
     watch: {
       panel(newVal) {
+        if (
+          newVal === 1 &&
+          !this.business.website &&
+          this.form.email.includes('@')
+        ) {
+          // Prefill website with the step-1 domain and validate it.
+          this.business.website = this.form.email.split('@')[1] || '';
+          this.validateWebsiteField();
+        }
         if (newVal === 2 && !this.stripe) {
           this.$nextTick(() => {
             setTimeout(() => this.initializeStripeElements(), 300);
@@ -807,6 +859,7 @@
         if (isOpen) {
           this.otpError = '';
           this.otpCode = '';
+          this.detectMailProvider();
           setTimeout(() => {
             if (this.$refs.otp) {
               this.$refs.otp.focus();
@@ -834,10 +887,37 @@
           this.contains_eight_characters
         );
       },
-      gmailSniperLink(): string {
-        if (!this.form.email) return 'https://mail.google.com';
-        const safeEmail = encodeURIComponent(this.form.email);
-        return `https://mail.google.com/mail/u/${safeEmail}/#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d`;
+      mailProviderButton(): {
+        label: string;
+        href: string;
+        icon: string;
+      } | null {
+        if (!this.form.email || !this.form.email.includes('@')) return null;
+
+        if (this.mailProvider === 'google') {
+          // authuser routes to the matching signed-in account (by email), then
+          // the #search fragment pre-filters to recent mail from mtmpro.com.
+          const authuser = encodeURIComponent(this.form.email);
+          const search =
+            '#search/from%3A%40mtmpro.com+in%3Aanywhere+newer_than%3A1d';
+          return {
+            label: 'Open Gmail',
+            href: `https://mail.google.com/mail/?authuser=${authuser}${search}`,
+            icon: 'gmail',
+          };
+        }
+
+        if (this.mailProvider === 'microsoft') {
+          // Outlook on the web has no reliable search deep-link, so just open
+          // the inbox.
+          return {
+            label: 'Open Outlook',
+            href: 'https://outlook.office.com/mail/',
+            icon: 'outlook',
+          };
+        }
+
+        return null;
       },
       countryOptions() {
         return COUNTRIES;
@@ -870,6 +950,7 @@
       signInWithGoogle() {
         this.showFreeEmailBanner = false;
         this.apiError = '';
+        this.accountExists = false;
         this.isGoogleLoading = true;
 
         this.$auth.auth0Client.popup.authorize(
@@ -933,9 +1014,13 @@
               this.form.email = email;
               this.panel = 1;
             } catch (e) {
-              this.apiError =
-                e.response?.data?.message ||
-                'Unable to start Google sign-up. Please try again.';
+              if (this.isAccountExistsError(e)) {
+                this.accountExists = true;
+              } else {
+                this.apiError =
+                  e.response?.data?.message ||
+                  'Unable to start Google sign-up. Please try again.';
+              }
             } finally {
               this.isGoogleLoading = false;
             }
@@ -946,14 +1031,32 @@
       clearEmailErrors() {
         this.domainError = false;
         this.errors.email = false;
+        this.accountExists = false;
+        this.emailFormatError = false;
+      },
+      // 409 / ACCOUNT_EXISTS -> show the "already exists, sign in" notice.
+      isAccountExistsError(e) {
+        return (
+          e.response?.status === 409 ||
+          e.response?.data?.code === 'ACCOUNT_EXISTS'
+        );
       },
       validateEmailDomain() {
-        if (!this.form.email) {
+        const email = this.form.email.trim();
+        this.form.email = email;
+        if (!email) {
           return true;
         }
 
-        if (!isBusinessEmail(this.form.email)) {
+        if (!EMAIL_REGEX.test(email)) {
+          this.emailFormatError = true;
+          this.domainError = false;
+          return false;
+        }
+
+        if (!isBusinessEmail(email)) {
           this.domainError = true;
+          this.emailFormatError = false;
           return false;
         }
 
@@ -994,6 +1097,8 @@
         };
         this.domainError = false;
         this.apiError = '';
+        this.accountExists = false;
+        this.emailFormatError = false;
 
         if (!this.form.firstName.trim()) {
           this.errors.firstName = true;
@@ -1034,8 +1139,6 @@
 
           if (status.emailVerified) {
             this.verificationToken = status.token;
-            this.form.firstName = status.firstName || this.form.firstName;
-            this.form.lastName = status.lastName || this.form.lastName;
 
             if (status.businessName) {
               this.business.name = status.businessName;
@@ -1053,10 +1156,9 @@
               } else if (status.businessAddress) {
                 this.business.street1 = status.businessAddress;
               }
-              this.panel = this.form.password ? 2 : 0;
-            } else {
-              this.panel = 1;
             }
+            // Always advance to step 2, never skip to payment.
+            this.panel = 1;
             this.isSendingCode = false;
             return;
           }
@@ -1079,11 +1181,29 @@
           this.showOtpModal = true;
           this.startResendTimer();
         } catch (err) {
-          this.apiError =
-            err.response?.data?.message ||
-            'Failed to send verification code. Please try again.';
+          if (this.isAccountExistsError(err)) {
+            this.accountExists = true;
+          } else {
+            this.apiError =
+              err.response?.data?.message ||
+              'Failed to send verification code. Please try again.';
+          }
         } finally {
           this.isSendingCode = false;
+        }
+      },
+
+      async detectMailProvider() {
+        this.mailProvider = null;
+        if (!this.form.email || !this.form.email.includes('@')) return;
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/detect-mail-provider',
+            { email: this.form.email }
+          );
+          this.mailProvider = data.provider || 'other';
+        } catch {
+          this.mailProvider = 'other';
         }
       },
 
@@ -1191,10 +1311,7 @@
       },
 
       selectPlace(place) {
-        if (place.name) {
-          this.business.name = place.name;
-          this.businessErrors.name = false;
-        }
+        // Address picker only: fill address fields, never name/website.
         if (place.street1) {
           this.business.street1 = place.street1;
           this.businessErrors.street1 = false;
@@ -1221,10 +1338,6 @@
             this.businessErrors.country = false;
           }
         }
-        if (place.website) {
-          this.business.website = place.website;
-          this.businessErrors.website = false;
-        }
         this.placesResults = [];
         this.showPlacesDropdown = false;
       },
@@ -1233,6 +1346,39 @@
         setTimeout(() => {
           this.showPlacesDropdown = false;
         }, 200);
+      },
+
+      onWebsiteInput() {
+        this.businessErrors.website = false;
+        this.websiteError = '';
+      },
+
+      // Validate website on blur (same AI check as the step-1 domain).
+      async validateWebsiteField() {
+        const url = this.business.website.trim();
+        if (!url) {
+          this.websiteError = '';
+          return;
+        }
+        this.isValidatingWebsite = true;
+        this.websiteError = '';
+        try {
+          const { data } = await this.$http.post(
+            '/stores/user/self-register/validate-website',
+            { url }
+          );
+          if (!data.valid) {
+            this.businessErrors.website = true;
+            this.websiteError =
+              data.reason || 'Please enter a valid retail business website.';
+          }
+        } catch (e) {
+          this.websiteError =
+            e.response?.data?.message ||
+            'Could not verify this website. Please try again.';
+        } finally {
+          this.isValidatingWebsite = false;
+        }
       },
 
       async initializeStripeElements() {
@@ -1328,6 +1474,8 @@
             '/stores/user/self-register/complete',
             {
               token: this.verificationToken,
+              firstName: this.form.firstName.trim(),
+              lastName: this.form.lastName.trim(),
               password: this.form.password,
               paymentMethodId: paymentMethod.id,
             }
@@ -1378,6 +1526,7 @@
 
       async validateAndSaveBusinessDetails() {
         this.businessError = '';
+        this.websiteError = '';
         this.businessErrors = {
           name: false,
           website: false,
@@ -1391,6 +1540,10 @@
         let isValid = true;
         if (!this.business.name.trim()) {
           this.businessErrors.name = true;
+          isValid = false;
+        }
+        if (!this.business.website.trim()) {
+          this.businessErrors.website = true;
           isValid = false;
         }
         if (!this.business.street1.trim()) {
@@ -1424,7 +1577,7 @@
               { url: this.business.website.trim() }
             );
             if (!data.valid) {
-              this.businessError = data.reason;
+              this.websiteError = data.reason;
               this.businessErrors.website = true;
               this.isSavingBusiness = false;
               return;

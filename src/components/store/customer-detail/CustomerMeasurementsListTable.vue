@@ -1048,8 +1048,7 @@
                   message: 'Measurements updated',
                   color: 'info',
                 };
-                //fetch customer data again
-                await vm.fetchCustomer({ customerId: vm.ongoingCustomer.id });
+                vm.$emit('updateOngoingCustomer');
               }
               // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
               vm.$root.openSnackbar(obj);

@@ -13,7 +13,7 @@
             <v-card-subtitle class="caps pa-0">Try-on</v-card-subtitle>
             <v-text-field
               class="mt-9"
-              :readonly="!bTemplate || isIos || isApplying"
+              :readonly="!bTemplate || isIos"
               :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
@@ -115,7 +115,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="width: 84px; margin-left: 2px"
-                  :readonly="bTemplate || isIos || isApplying"
+                  :readonly="bTemplate || isIos"
                   :disabled="
                     bTemplate || selectedAdjustmentToggle == -1 || isNoChange
                   "

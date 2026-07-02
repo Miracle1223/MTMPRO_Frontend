@@ -7,7 +7,6 @@
         @keydown.tab.prevent
         spellcheck="false"
         v-model="singleLine"
-        :readonly="isApplying"
         solo
         flat
         hide-details

@@ -1285,6 +1285,10 @@ export class CarExcelGenerator {
             GarmentType: this.getStyleValueWithID(328196, 'Jacket', false),
             ShoulderSlopeRight: this.getMeasurementValueWithID(328287, null),
             ShoulderSlopeLeft: this.getMeasurementValueWithID(328064, null),
+            FinishedChest: this.getMeasurementValueWithID(368836, 'Jacket'),
+            JacketSeat: this.getMeasurementValueWithID(368837, 'Jacket'),
+            Bicep: this.getMeasurementValueWithID(368838, 'Jacket'),
+            PointToPoint: this.getMeasurementValueWithID(368876, 'Jacket'),
             JacketStyleNote: this.stripHtml(
               this.getStyleValueWithID(328199, 'Jacket', false)
             ),
@@ -1398,6 +1402,7 @@ export class CarExcelGenerator {
               true
             ),
             LowerPockets: this.getStyleValueWithID(328089, 'Vest', false),
+            VestLapel: this.getStyleValueWithID(374314, 'Vest', true),
             VestStyleNotes: this.stripHtml(
               this.getStyleValueWithID(328096, 'Vest', false)
             ),
@@ -1484,6 +1489,10 @@ export class CarExcelGenerator {
       GarmentType: data.JacketInformation?.GarmentType || '',
       ShoulderSlopeRight: data.JacketInformation?.ShoulderSlopeRight || '',
       ShoulderSlopeLeft: data.JacketInformation?.ShoulderSlopeLeft || '',
+      FinishedChest: data.JacketInformation?.FinishedChest || '',
+      JacketSeat: data.JacketInformation?.JacketSeat || '',
+      Bicep: data.JacketInformation?.Bicep || '',
+      'Point to Point': data.JacketInformation?.PointToPoint || '',
       JacketStyleNote: data.JacketInformation?.JacketStyleNote || '',
       JacketMeasurementNotes:
         data.JacketInformation?.JacketMeasurementNotes || '',
@@ -1547,6 +1556,7 @@ export class CarExcelGenerator {
       OpeningType: data.Vest?.OpeningType || '',
       UpperPocketsWriteInContent: data.Vest?.UpperPocketsWriteInContent || '',
       UpperPockets: data.Vest?.UpperPockets || '',
+      VestLapel: data.Vest?.VestLapel || '',
     };
 
     console.log('[ExcelCar] Built replacements map with sample values:', {
@@ -1556,13 +1566,15 @@ export class CarExcelGenerator {
       Chest: replacements.Chest,
     });
 
-    // Replace placeholders in all cells
+    // Set basted fitting (H7 has static text in template; override dynamically)
+    sheet.getCell('H7').value = this.garment.isTryonFitting ? 'Required' : 'No';
+
+    // Replace placeholders in all cells ([\w ]+ supports "Point to Point"-style keys)
     sheet.eachRow((row) => {
       row.eachCell((cell) => {
         if (typeof cell.value === 'string') {
           let text = cell.value;
-          // Replace all {{placeholder}} with values
-          text = text.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+          text = text.replace(/\{\{([\w ]+)\}\}/g, (match, key) => {
             return replacements[key] !== undefined ? replacements[key] : match;
           });
           cell.value = text;
@@ -1601,24 +1613,18 @@ export class CarExcelGenerator {
       });
     });
 
-    // Remove sections for non-existent garment types, unmerging only those ranges
+    // Remove sections for non-existent garment types (bottom-to-top to keep row numbers stable)
     if (!data.Vest) {
-      console.log('[ExcelCar] Unmerging + removing Vest section (rows 65-82)');
-      // this.unmergeMergedCellsInRanges(sheet, [{ startRow: 65, endRow: 82 }]);
-      this.clearCellsInRange(sheet, 65, 82);
-      sheet.spliceRows(65, 18); // Remove Vest section (rows 65-82)
+      this.clearCellsInRange(sheet, 65, 83);
+      sheet.spliceRows(65, 19); // Vest section: rows 65-83
     }
     if (!data.TrousersInformation) {
-      console.log(
-        '[ExcelCar] Unmerging + removing Trousers section (rows 40-63)'
-      );
-      this.clearCellsInRange(sheet, 40, 63);
-      sheet.spliceRows(40, 24); // Remove Trousers section (rows 40-63)
+      this.clearCellsInRange(sheet, 40, 64);
+      sheet.spliceRows(40, 25); // Trousers section: rows 40-64
     }
     if (!data.JacketInformation) {
-      console.log('[ExcelCar] Unmerging + removing Jacket section (rows 9-38)');
-      this.clearCellsInRange(sheet, 9, 38);
-      sheet.spliceRows(9, 30); // Remove Jacket section (rows 9-38)
+      this.clearCellsInRange(sheet, 9, 39);
+      sheet.spliceRows(9, 31); // Jacket section: rows 9-39
     }
 
     console.log('[ExcelCar] Finished modifying Excel content');

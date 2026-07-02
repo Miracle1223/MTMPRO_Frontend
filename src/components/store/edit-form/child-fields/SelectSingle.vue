@@ -303,6 +303,7 @@
   import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
   import mixin from '@/utils/mixin';
   import { mapActions, mapGetters } from 'vuex';
+  import { getApplyQueue } from '@/utils/connectedMeasurementsMixin';
   import { getSelectOptionItems, isNullish } from '@/utils/utils';
   import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
   import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
@@ -416,7 +417,9 @@
         );
       }
 
+      this._isSettingDefault = true;
       this.setDefault();
+      this._isSettingDefault = false;
       if (this.galleryView) {
         this.selectOptions = getSelectOptionItems(this.item.options);
       }
@@ -442,6 +445,7 @@
     },
     watch: {
       settings() {
+        if (this._isSettingDefault) return;
         this.update();
       },
     },
@@ -544,10 +548,14 @@
           const selectedOptionExists =
             this.item.selected != null &&
             this.item.selected !== undefined &&
+            this.item.selected !== '' &&
+            this.item.selected !== -1 &&
             (this.item.options.some(
               (option) => option.id == this.item.selected
             ) ||
-              this.item.options.length > this.item.selected);
+              (typeof this.item.selected === 'number' &&
+                this.item.selected >= 0 &&
+                this.item.options.length > this.item.selected));
           if (!selectedOptionExists) {
             this.settings = '';
           } else {
@@ -813,56 +821,55 @@
         }
         vm.applying = false;
       },
-      async applyToEmpty(bAutoLink = false) {
+      applyToEmpty(bAutoLink = false) {
         const vm = this;
         if (vm.applying) {
           return;
         }
         vm.applying = true;
-        vm.setIsApplying(true);
 
-        try {
-          let linkedField = null;
-          let linked = vm.linked.find((data) => {
-            linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-            return linkedField;
-          });
-          if (!linked || !linkedField) {
-            vm.applying = false;
-            vm.setIsApplying(false);
-            return;
-          }
-          const payload = {
-            linkedId: linked.id,
-            linkedFieldId: linkedField.id,
-            garmentId: vm.garmentId,
-            storeId: vm.storeId,
-            customerId: vm.ongoingCustomer.id,
-            bAutoLink,
-          };
-          const { data } = await vm.$http.post(
-            '/linked-measurement/apply-to-empty-v2',
-            {
-              payload,
+        return getApplyQueue().enqueue(async () => {
+          try {
+            let linkedField = null;
+            let linked = vm.linked.find((data) => {
+              linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+              return linkedField;
+            });
+            if (!linked || !linkedField) {
+              vm.applying = false;
+              return;
             }
-          );
-          vm.$emit('linked-applied', { list: data, item: vm.item });
-          if (vm.fields.some((item) => !item.value)) {
-            const obj = {
-              message: 'Connected measurement applied',
-              color: 'success',
+            const payload = {
+              linkedId: linked.id,
+              linkedFieldId: linkedField.id,
+              garmentId: vm.garmentId,
+              storeId: vm.storeId,
+              customerId: vm.ongoingCustomer.id,
+              bAutoLink,
             };
-            vm.$root.openSnackbar(obj);
+            const { data } = await vm.$http.post(
+              '/linked-measurement/apply-to-empty-v2',
+              {
+                payload,
+              }
+            );
+            vm.$emit('linked-applied', { list: data, item: vm.item });
+            if (vm.fields.some((item) => !item.value)) {
+              const obj = {
+                message: 'Connected measurement applied',
+                color: 'success',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+            vm.applied = true;
+            vm.checkLinkedFields();
+            vm.$root.$emit('cm-applied', { customerId: vm.ongoingCustomer.id });
+            vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+          } catch (error) {
+            globalErrorShow(vm, error);
           }
-          vm.applied = true;
-          vm.checkLinkedFields();
-          vm.$root.$emit('cm-applied', { customerId: vm.ongoingCustomer.id });
-          vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
-        } catch (error) {
-          globalErrorShow(vm, error);
-        }
-        vm.applying = false;
-        vm.setIsApplying(false);
+          vm.applying = false;
+        });
       },
       getIdFromItem(item) {
         if (

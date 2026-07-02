@@ -45,7 +45,7 @@ export default new Vuex.Store({
     isOpenMeasurement: false,
     isOpenMasterMeasurement: false,
     isOpenModalInSettings: false,
-    isApplying: false,
+    isApplying: false, // deprecated — no longer used to disable form UI
     isGlobal: false,
     garmentsCount: 0,
     swUpdateAvailable: false,
@@ -215,6 +215,7 @@ export default new Vuex.Store({
       state.isOpenModalInSettings = isOpenModalInSettings;
     },
     setIsApplying(state, isApplying) {
+      // deprecated
       state.isApplying = isApplying;
     },
     setMMForEnabledOptionForStore(
@@ -305,6 +306,7 @@ export default new Vuex.Store({
       context.commit('setOpenMasterMeasurement', isOpenMasterMeasurement);
     },
     setIsApplying(context, isApplying) {
+      // deprecated
       context.commit('setIsApplying', isApplying);
     },
     setMMForEnabledOptionForStore(
@@ -875,7 +877,7 @@ export default new Vuex.Store({
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,
     defaultCameraForMobile: (state) => state.defaultCameraForMobile,
-    isApplying: (state) => state.isApplying,
+    isApplying: (state) => state.isApplying, // deprecated
     isGlobal: (state) => state.isGlobal,
     storeStatuses: (state) => state.storeStatuses,
   },

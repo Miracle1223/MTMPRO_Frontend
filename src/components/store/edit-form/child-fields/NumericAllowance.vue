@@ -25,7 +25,7 @@
               @focus="curInput = $refs.textField1"
               @blur="checkLinkedMeasurement($event)"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos || isApplying"
+              :readonly="isIos"
               @keydown.backspace.prevent="handleBackspaceKeyboard(1)"
             />
           </v-col>
@@ -49,7 +49,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly || isIos || isApplying"
+              :readonly="isReadonly || isIos"
               :class="
                 isIos && curInput === $refs.textField2
                   ? 'v-input--is-focused'
@@ -253,7 +253,14 @@
     },
 
     beforeDestroy() {
-      // same unmount semantics (auto-apply empties if enabled / changed)
+      if (
+        this.bAutoLink &&
+        this.initialVal !== this.curValue &&
+        !this.applied &&
+        this.curValue
+      ) {
+        this.applyToEmpty(true);
+      }
       this.cmBeforeDestroy();
     },
 
@@ -406,15 +413,8 @@
           return;
         }
 
-        // if the next focus target is inside the connected-measurement wrapper
-        // (e.g., the Manage button), don't commit/refetch here — let the click proceed
-        if (e && e.relatedTarget) {
-          const cmWrap = this.$el.querySelector(
-            '.connected-measurement-wrapper'
-          );
-          if (cmWrap && cmWrap.contains(e.relatedTarget)) {
-            return;
-          }
+        if (e && e.relatedTarget && this.$el.contains(e.relatedTarget)) {
+          return;
         }
 
         if (

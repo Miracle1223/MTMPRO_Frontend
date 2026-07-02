@@ -23,7 +23,7 @@
           pattern="[0-9]*"
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos || isApplying"
+          :readonly="isIos"
         />
         <out-of-boundary-chip :visible="checkBoundary" />
         <div
