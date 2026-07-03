@@ -216,6 +216,14 @@
     created() {
       this.refresh();
     },
+    mounted() {
+      // Email/Slack deeplink: /support-tickets?ticket=<id> opens that ticket.
+      const tid = this.$route.query.ticket;
+      if (tid) {
+        this.openId = Number(tid);
+        this.showDetail = true;
+      }
+    },
     beforeDestroy() {
       if (this.refreshTimer) clearTimeout(this.refreshTimer);
     },
