@@ -140,4 +140,15 @@ export const globalRoutes = [
       resetPortalIdGuard,
     ]),
   },
+  {
+    path: '/support-tickets',
+    name: 'manage-support-tickets',
+    component: () => import('@/views/global/SupportTickets.vue'),
+    beforeEnter: multiguard([
+      authGuard,
+      globalAdminGuard,
+      resetStoreIdGuard,
+      resetPortalIdGuard,
+    ]),
+  },
 ];

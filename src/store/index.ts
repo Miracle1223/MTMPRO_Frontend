@@ -7,6 +7,7 @@ import { http } from '@/plugins/http';
 import { commitErrorSnackbar } from '@/utils/utils';
 import internationalUserSettings from './modules/internationalUserSettings.store';
 import changelog from './modules/changelog.store';
+import supportTickets from './modules/supportTickets.store';
 import { set } from 'vue/types/umd';
 
 Vue.use(Vuex);
@@ -887,5 +888,6 @@ export default new Vuex.Store({
     measurement,
     internationalUserSettings,
     changelog,
+    supportTickets,
   },
 });
