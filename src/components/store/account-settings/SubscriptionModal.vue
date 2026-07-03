@@ -40,15 +40,15 @@
                     <v-icon>mdi-minus</v-icon>
                   </v-btn>
                   <div class="slider-value">
-                    {{ selectedUsers > 20 ? '20' : selectedUsers }}
-                    <span v-if="selectedUsers > 20">+</span>
+                    {{ selectedUsers }}
+                    <span v-if="selectedUsers === 11">+</span>
                   </div>
                   <v-btn
                     icon
                     small
-                    :disabled="selectedUsers >= 21 || isCurrentPlanConcierge"
+                    :disabled="selectedUsers >= 11 || isCurrentPlanConcierge"
                     @click="
-                      selectedUsers = Math.min(21, selectedUsers + 1);
+                      selectedUsers = Math.min(11, selectedUsers + 1);
                       handleSliderChange();
                     "
                   >
@@ -59,7 +59,7 @@
                   v-if="!isCurrentPlanConcierge"
                   v-model="selectedUsers"
                   :min="1"
-                  :max="21"
+                  :max="11"
                   :step="1"
                   color="primary"
                   track-color="grey lighten-2"
@@ -333,21 +333,6 @@
                     </div>
                   </div>
 
-                  <!-- Business plan disabled notice when users > 10 -->
-                  <div
-                    v-if="isBusinessPlan(plan) && isBusinessPlanDisabled"
-                    class="px-6 pb-3"
-                  >
-                    <div class="notice-error px-3 py-2 d-flex align-center">
-                      <v-icon color="error" size="14" class="mr-2">
-                        mdi-alert-circle
-                      </v-icon>
-                      <span class="caption error--text">
-                        Business supports up to 10 users.
-                      </span>
-                    </div>
-                  </div>
-
                   <v-card-actions class="pa-6 pt-0 mt-auto">
                     <v-btn
                       v-if="currentPlan !== plan.id"
@@ -358,8 +343,7 @@
                       :disabled="
                         hasValidationErrors ||
                         (isFreemiumPlan(plan) &&
-                          freemiumDowngradeBlockers.length > 0) ||
-                        (isBusinessPlan(plan) && isBusinessPlanDisabled)
+                          freemiumDowngradeBlockers.length > 0)
                       "
                       @click="selectPlan(plan)"
                     >
@@ -386,10 +370,7 @@
                         block
                         elevation="0"
                         class="subscription-btn"
-                        :disabled="
-                          hasValidationErrors ||
-                          (isBusinessPlan(plan) && isBusinessPlanDisabled)
-                        "
+                        :disabled="hasValidationErrors"
                         @click="openConfirmationModal(plan)"
                       >
                         Update Plan
@@ -755,12 +736,7 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedUsers > 20 || this.isCurrentPlanConcierge;
-      },
-
-      // Business plan is only available up to 10 users
-      isBusinessPlanDisabled() {
-        return this.selectedUsers > 10;
+        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
       },
 
       hasSliderChanges() {

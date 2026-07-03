@@ -189,7 +189,7 @@
 </template>
 
 <script>
-  import { globalErrorShow } from '@/utils/utils';
+import { globalErrorShow } from '@/utils/utils';
   import UserModal from '@/components/store/admin-settings/users/DialogManageUser';
   import InviteUser from '@/components/store/admin-settings/users/DialogInviteUser';
   import { mapGetters, mapActions } from 'vuex';
@@ -413,21 +413,11 @@
       handleBuyMoreSeats() {
         const vm = this;
 
-        // Free/Freemium and Concierge tiers cannot self-serve seats — contact admin
-        if (!vm.canSelfServeSeats) {
+        // Check if already at max seats (10)
+        if (vm.permittedUsers >= 10) {
           const obj = {
             message:
-              'To add more users to your account, please contact us at support@mtmpro.com.',
-            color: 'info',
-          };
-          vm.$root.openSnackbar(obj);
-          return;
-        }
-
-        // Check if already at the tier seat limit
-        if (vm.isAtSeatLimit) {
-          const obj = {
-            message: `You have reached the maximum seat limit (${vm.seatLimit}) for your plan. Please contact us at support@mtmpro.com to upgrade.`,
+              'You have reached the maximum seat limit (10). Please contact us for a Concierge plan for more than 10 users.',
             color: 'warning',
           };
           vm.$root.openSnackbar(obj);
@@ -471,6 +461,7 @@
 
         vm.editingSeats = true;
         vm.newSeatsCount = 1;
+        vm.maxAllowedSeats = 10 - vm.permittedUsers; // Calculate remaining seats
       },
       async saveSeats() {
         const vm = this;
@@ -484,15 +475,13 @@
           return;
         }
 
-        // Check if total seats would exceed the tier limit
+        // Check if total seats would exceed maximum
         const totalSeats = vm.permittedUsers + vm.newSeatsCount;
-        if (vm.seatLimit !== null && totalSeats > vm.seatLimit) {
-          const remaining = vm.seatLimit - vm.permittedUsers;
+        if (totalSeats > 10) {
           const obj = {
-            message:
-              remaining > 0
-                ? `You can only add ${remaining} more seat(s). Your plan's maximum is ${vm.seatLimit} seats. Please contact us at support@mtmpro.com to upgrade.`
-                : `You have reached the maximum seat limit (${vm.seatLimit}) for your plan. Please contact us at support@mtmpro.com to upgrade.`,
+            message: `You can only add ${
+              10 - vm.permittedUsers
+            } more seat(s). Maximum is 10 seats. For more than 10 users, please contact us for a Concierge plan.`,
             color: 'error',
           };
           vm.$root.openSnackbar(obj);
@@ -571,54 +560,6 @@
         return (
           this.permittedUsers > this.users.length + this.invitations.length
         );
-      },
-
-      // Derives the plan type string from the current subscription.
-      // Returns 'business', 'premier', 'freemium', 'concierge', or null (no subscription).
-      currentPlanType() {
-        const sub = this.currentSubscription?.subscription;
-        if (!sub) return null;
-
-        if (sub.planType) {
-          return sub.planType.toLowerCase();
-        }
-
-        // Fallback: infer from planName
-        const name = (sub.planName || '').toLowerCase();
-        if (name.includes('concierge')) return 'concierge';
-        if (name.includes('premier')) return 'premier';
-        if (name.includes('business')) return 'business';
-        if (name.includes('freemium') || name.includes('free'))
-          return 'freemium';
-
-        return null;
-      },
-
-      // Maximum seats allowed for self-serve purchase.
-      // null means no self-serve cap applies (e.g. concierge — but they can't self-serve anyway).
-      seatLimit() {
-        switch (this.currentPlanType) {
-          case 'business':
-            return 10;
-          case 'premier':
-            return 20;
-          default:
-            return null;
-        }
-      },
-
-      // True when the user can buy additional seats themselves (Business or Premier only).
-      canSelfServeSeats() {
-        return (
-          this.currentPlanType === 'business' ||
-          this.currentPlanType === 'premier'
-        );
-      },
-
-      // True when the store has already hit the tier seat ceiling.
-      isAtSeatLimit() {
-        if (this.seatLimit === null) return false;
-        return this.permittedUsers >= this.seatLimit;
       },
     },
   };
