@@ -921,6 +921,7 @@
           business: 'Business',
           premier: 'Premier',
           concierge: 'Concierge',
+          scale: 'Scale',
         };
 
         if (sub.scheduledPlanType) {

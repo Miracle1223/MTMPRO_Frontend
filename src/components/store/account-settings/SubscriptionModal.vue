@@ -41,14 +41,14 @@
                   </v-btn>
                   <div class="slider-value">
                     {{ selectedUsers }}
-                    <span v-if="selectedUsers === 11">+</span>
+                    <span v-if="selectedUsers === 15">+</span>
                   </div>
                   <v-btn
                     icon
                     small
-                    :disabled="selectedUsers >= 11 || isCurrentPlanConcierge"
+                    :disabled="selectedUsers >= 15 || isCurrentPlanConcierge"
                     @click="
-                      selectedUsers = Math.min(11, selectedUsers + 1);
+                      selectedUsers = Math.min(15, selectedUsers + 1);
                       handleSliderChange();
                     "
                   >
@@ -59,7 +59,7 @@
                   v-if="!isCurrentPlanConcierge"
                   v-model="selectedUsers"
                   :min="1"
-                  :max="11"
+                  :max="15"
                   :step="1"
                   color="primary"
                   track-color="grey lighten-2"
@@ -83,15 +83,18 @@
                   >
                     <v-icon>mdi-minus</v-icon>
                   </v-btn>
-                  <div class="slider-value">{{ selectedLocations }}</div>
+                  <div class="slider-value">
+                    {{ selectedLocations }}
+                    <span v-if="selectedLocations === 15">+</span>
+                  </div>
                   <v-btn
                     icon
                     small
                     :disabled="
-                      selectedLocations >= 11 || isCurrentPlanConcierge
+                      selectedLocations >= 15 || isCurrentPlanConcierge
                     "
                     @click="
-                      selectedLocations = Math.min(11, selectedLocations + 1);
+                      selectedLocations = Math.min(15, selectedLocations + 1);
                       handleSliderChange();
                     "
                   >
@@ -102,7 +105,7 @@
                   v-if="!isCurrentPlanConcierge"
                   v-model="selectedLocations"
                   :min="1"
-                  :max="11"
+                  :max="15"
                   :step="1"
                   color="primary"
                   track-color="grey lighten-2"
@@ -380,7 +383,14 @@
                 </v-card>
               </v-col>
             </template>
-            <v-col cols="12" sm="6" md="3" class="d-flex">
+
+            <v-col
+              cols="12"
+              sm="6"
+              md="3"
+              class="d-flex"
+              v-if="isCurrentPlanConcierge"
+            >
               <v-card
                 outlined
                 class="subscription-plan-card concierge-card flex-grow-1 d-flex flex-column"
@@ -608,6 +618,25 @@
               'Item-Based Order Form Logic (Coming Soon)',
             ],
           },
+          scale: {
+            name: 'Scale',
+            features: [
+              'Unlimited Manufacturers',
+              'Customizable Order Forms',
+              'Email Order Submission',
+              'Contact Data Import',
+              'Connected Measurements',
+              'Custom Try-on Size Garments',
+              'Measurement Boundaries',
+              'Alterations Tickets and Tracking',
+              'Operations Calendar',
+              'Master Measurement Forms',
+              'Review Process',
+              'Custom Statuses',
+              'Replicate Customer Garments',
+              'Item-Based Order Form Logic (Coming Soon)',
+            ],
+          },
         },
         // Distinct config for Concierge
         conciergeTier: {
@@ -660,22 +689,17 @@
       },
 
       filteredSubscriptionPlans() {
-        // return this.subscriptionPlans.filter((plan) => {
-        //   if (this.isFreemiumPlan(plan)) {
-        //     if (this.selectedUsers >= 3 || this.selectedLocations > 1) {
-        //       return false;
-        //     }
-        //     if (this.usageSummary) {
-        //       const activeManufacturers = this.usageSummary.activeManufacturers || 0;
-        //       const activeCustomers = this.usageSummary.activeCustomers || 0;
-        //       if (activeManufacturers > 2 || activeCustomers > 50) {
-        //         return false;
-        //       }
-        //     }
-        //   }
-        //   return true;
-        // });
-        return this.subscriptionPlans;
+        return this.subscriptionPlans.filter((plan) => {
+          const planName = (plan.name || '').toLowerCase();
+          const planType = (plan.metadata?.planType || '').toLowerCase();
+          const isScale = planName.includes('scale') || planType === 'scale';
+
+          if (this.selectedUsers >= 15) {
+            return isScale;
+          }
+
+          return !isScale;
+        });
       },
 
       // Returns a list of things the user must reduce before they can downgrade to Free.
@@ -736,7 +760,7 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
+        return this.isCurrentPlanConcierge;
       },
 
       hasSliderChanges() {
@@ -1101,8 +1125,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1111,8 +1145,18 @@
               previewPayload.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              includedLocations === 0
+                ? this.selectedLocations >= 1
+                : this.selectedLocations > 1;
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
@@ -1366,7 +1410,8 @@
           return (
             planType === 'freemium' ||
             planType === 'premier' ||
-            planType === 'concierge'
+            planType === 'concierge' ||
+            planType === 'scale'
           );
         }
 
@@ -1377,7 +1422,8 @@
         return (
           name.includes('freemium') ||
           name.includes('premier') ||
-          name.includes('concierge')
+          name.includes('concierge') ||
+          name.includes('scale')
         );
       },
 
@@ -1501,7 +1547,17 @@
             total += parseInt(seatPrice) * additionalSeats;
           }
 
-          if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
+          const includedLocations =
+            plan.metadata.no_of_paid_location !== undefined
+              ? parseInt(plan.metadata.no_of_paid_location)
+              : 1;
+
+          const shouldChargeLocations =
+            includedLocations === 0
+              ? this.selectedLocations >= 1
+              : this.selectedLocations > 1;
+
+          if (shouldChargeLocations && plan.metadata.locationPricing) {
             const locationPricing = plan.metadata.locationPricing;
 
             if (locationPricing) {
@@ -1576,8 +1632,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1586,8 +1652,18 @@
               subscriptionData.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              includedLocations === 0
+                ? this.selectedLocations >= 1
+                : this.selectedLocations > 1;
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
