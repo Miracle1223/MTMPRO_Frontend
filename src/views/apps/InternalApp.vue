@@ -56,7 +56,7 @@
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
           <v-card-subtitle
-            class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
+            class="px-3 pt-0 pb-2 caps grey--text text--darken-1 mt-n4"
           >
             Global
           </v-card-subtitle>
@@ -87,7 +87,7 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
-            class="px-3 pb-2 caps grey--text text--lighten-1"
+            class="px-3 pb-2 caps grey--text text--darken-1"
           >
             Store
           </v-card-subtitle>
@@ -96,7 +96,7 @@
               <v-card-subtitle
                 v-if="link.header"
                 :key="'store-header-' + link.title"
-                class="px-3 pb-2 caps grey--text text--lighten-1"
+                class="px-3 pb-2 caps grey--text text--darken-1"
               >
                 {{ link.header }}
               </v-card-subtitle>
@@ -128,7 +128,7 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && portalId && !hideGlobalUi"
-            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            class="px-4 pb-2 pt-8 caps grey--text text--darken-1"
           >
             Manufacturer
           </v-card-subtitle>
@@ -160,6 +160,16 @@
                 </v-list-item-title></v-list-item-content
               >
             </v-list-item> -->
+            <v-card-subtitle
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-3 pb-2 caps grey--text text--darken-1"
+            >
+              Support
+            </v-card-subtitle>
             <v-list-item
               v-if="$auth.isAuthenticated"
               class="px-2"
@@ -176,6 +186,21 @@
               >
                 {{ changelogUnreadCount > 99 ? '99+' : changelogUnreadCount }}
               </div>
+            </v-list-item>
+            <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-2"
+              :to="'/support'"
+              link
+            >
+              <v-list-item-icon>
+                <v-icon size="17" color="grey">mdi-lifebuoy</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Support</v-list-item-title>
             </v-list-item>
             <v-list-item
               v-if="
@@ -208,6 +233,19 @@
               <v-list-item-title>Archive</v-list-item-title>
             </v-list-item>
 
+            <v-card-subtitle
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId) ||
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
+              "
+              class="px-3 pb-2 caps grey--text text--darken-1"
+            >
+              Settings
+            </v-card-subtitle>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -1093,6 +1131,11 @@
           path: '/business-domains',
           icon: 'mdi-web',
         },
+        {
+          title: 'Support Tickets',
+          path: '/support-tickets',
+          icon: 'mdi-lifebuoy',
+        },
       ],
       storeLinks: [
         {
@@ -1347,6 +1390,20 @@
         publicChannel.bind('new_version_deployed', () => {
           this.getLatestAppVersion();
         });
+
+        // Support ticket realtime: push each event into the store so the
+        // ticket views and detail dialog can react (live board + chat).
+        const ticketChannel = this.pusher.subscribe('support-tickets');
+        ['ticket_created', 'ticket_updated', 'ticket_message'].forEach(
+          (evt) => {
+            ticketChannel.bind(evt, (data) => {
+              this.$store.commit('supportTickets/PUSH_EVENT', {
+                event: evt,
+                data,
+              });
+            });
+          }
+        );
 
         if (this.isReviewProcess && this.isUseReviewProcess) {
           const privateChannelName = `private-${userId.replace(/\|/g, '-')}`;
