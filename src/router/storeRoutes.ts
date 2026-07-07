@@ -8,6 +8,7 @@
 // import Forms from "../views/store/Forms.vue";
 // import AdminSettings from "../views/store/AdminSettings.vue";
 import { storeAdminGuard } from '../auth/storeAdminGuard.js';
+import { storeOwnerAdminGuard } from '../auth/storeOwnerAdminGuard.js';
 import { dashboardAccessGuard } from '../auth/dashboardAccessGuard.js';
 import { authGuard } from '../auth/authGuard';
 import { nullStoreGuard } from '../auth/nullStoreGuard';
@@ -111,6 +112,12 @@ export const storeRoutes = [
     component: () => import('@/views/store/HelpTutorialSales.vue'),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
     props: true,
+  },
+  {
+    path: '/support',
+    name: 'support-tickets',
+    component: () => import('../views/store/SupportTickets.vue'),
+    beforeEnter: multiguard([authGuard, storeOwnerAdminGuard, nullStoreGuard]),
   },
   {
     path: '/:path?',

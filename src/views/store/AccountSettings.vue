@@ -78,18 +78,6 @@
                   <v-list-item-title class="d-flex align-center">
                     <div>{{ item.title }}</div>
 
-                    <v-chip
-                      v-if="
-                        item.title == 'Billing' && !showNoSubscriptionWarning
-                      "
-                      label
-                      color="blue darken-2"
-                      x-small
-                      dark
-                      class="ml-auto"
-                    >
-                      New
-                    </v-chip>
                     <v-icon
                       v-if="
                         item.title == 'Billing' && showNoSubscriptionWarning
