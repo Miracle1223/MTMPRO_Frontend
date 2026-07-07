@@ -1177,8 +1177,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1187,15 +1197,25 @@
               previewPayload.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                previewPayload.addons.multi_location_enabled = true;
+                previewPayload.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 previewPayload.addons.multi_location_id = locationPricing.id;
                 previewPayload.addons.no_of_paid_locations =
                   this.selectedLocations;
@@ -1443,7 +1463,8 @@
           return (
             planType === 'freemium' ||
             planType === 'premier' ||
-            planType === 'concierge'
+            planType === 'concierge' ||
+            planType === 'scale'
           );
         }
 
@@ -1454,7 +1475,8 @@
         return (
           name.includes('freemium') ||
           name.includes('premier') ||
-          name.includes('concierge')
+          name.includes('concierge') ||
+          name.includes('scale')
         );
       },
 
@@ -1578,7 +1600,17 @@
             total += parseInt(seatPrice) * additionalSeats;
           }
 
-          if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
+          const includedLocations =
+            plan.metadata.no_of_paid_location !== undefined
+              ? parseInt(plan.metadata.no_of_paid_location)
+              : 1;
+
+          const shouldChargeLocations =
+            includedLocations === 0
+              ? this.selectedLocations >= 1
+              : this.selectedLocations > 1;
+
+          if (shouldChargeLocations && plan.metadata.locationPricing) {
             const locationPricing = plan.metadata.locationPricing;
 
             if (locationPricing) {
@@ -1653,8 +1685,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1663,15 +1705,25 @@
               subscriptionData.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                subscriptionData.addons.multi_location_enabled = true;
+                subscriptionData.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 subscriptionData.addons.multi_location_id = locationPricing.id;
                 subscriptionData.addons.no_of_paid_locations =
                   this.selectedLocations;
