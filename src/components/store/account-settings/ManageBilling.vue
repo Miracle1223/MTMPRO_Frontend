@@ -581,6 +581,7 @@
       ref="subscriptionModal"
       @subscriptionChanged="handleSubscriptionChanged"
       @paymentMethodAdded="handlePaymentMethodsSync"
+      @close="handleSubscriptionModalClosed"
     />
 
     <!-- Pay Outstanding Balance Dialog -->
@@ -729,6 +730,12 @@
       this.fetchPaymentMethods();
       this.fetchCurrentSubscription();
       this.fetchBillingHistory();
+
+      // Deep link: /account?tab=billing&manageplan=true opens the plan modal directly.
+      // The flag stays in the URL while the modal is open and is removed on close.
+      if (this.$route.query.manageplan === 'true') {
+        this.$nextTick(() => this.openSubscriptionModal());
+      }
     },
     computed: {
       ...mapGetters(['storeId', 'store', 'isMultiStoreEnabled']),
@@ -1045,6 +1052,27 @@
       openSubscriptionModal() {
         this.showAddPaymentMethod = false;
         this.$refs.subscriptionModal.open();
+        // Reflect the open modal in the URL so it can be copied / deep-linked back.
+        if (this.$route.query.manageplan !== 'true') {
+          this.$router
+            .replace({
+              query: {
+                ...this.$route.query,
+                tab: 'billing',
+                manageplan: 'true',
+              },
+            })
+            .catch(() => {});
+        }
+      },
+
+      handleSubscriptionModalClosed() {
+        // Drop the flag from the URL when the modal closes.
+        if (this.$route.query.manageplan) {
+          const query = { ...this.$route.query };
+          delete query.manageplan;
+          this.$router.replace({ query }).catch(() => {});
+        }
       },
       handleSubscriptionChanged(subscriptionData) {
         this.fetchCurrentSubscription();
