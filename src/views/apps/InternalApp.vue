@@ -2010,7 +2010,7 @@
     }
 
     * {
-      transition: all 0.3s ease !important;
+      transition: all 0.2s ease !important;
     }
 
     // give slide right animation on open by reducing right icon margin
@@ -2018,6 +2018,30 @@
       &:not(.v-navigation-drawer--is-mouseover) {
         .v-list-item__icon {
           margin-right: 8px !important;
+        }
+
+        // When collapsed, hide the section headers and item labels: fade out
+        // and slide left. On hover the drawer gains --is-mouseover, this rule
+        // drops, and the shared `* { transition }` above fades them back in
+        // sliding right.
+        .v-card__subtitle {
+          opacity: 0;
+          transform: translateX(-6px);
+        }
+
+        // Vuetify hides the list-item label in mini mode by clipping it to a
+        // 1px absolutely-positioned box, so it pops instead of animating. Keep
+        // it in normal flow (clipped by the drawer width) so it can fade out
+        // and slide left like the headers, then fade back in on hover. Skip the
+        // badges so their absolute positioning isn't disturbed.
+        .v-list-item > :not(:first-child):not(.menu-badge) {
+          position: static !important;
+          width: auto;
+          height: auto;
+          overflow: hidden;
+          clip: auto;
+          opacity: 0;
+          transform: translateX(-6px);
         }
       }
     }
