@@ -41,8 +41,12 @@ Vue.use(Auth0Plugin, {
   audience: process.env.VUE_APP_AUDIENCE,
   onRedirectCallback: (authResult: any, $auth: any) => {
     const appState = authResult.appState;
+    // Fall back to the full current location (path + query + hash), not just the
+    // pathname, so deep links like /account?tab=billing&manageplan=true survive
+    // the auth session-restore navigation.
     const targetUrl =
-      (appState && appState.targetUrl) || window.location.pathname;
+      (appState && appState.targetUrl) ||
+      window.location.pathname + window.location.search + window.location.hash;
     // if trying to nav to support site route, nav to route
 
     if (targetUrl.includes('support-site')) {
