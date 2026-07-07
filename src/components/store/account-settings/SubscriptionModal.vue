@@ -1151,9 +1151,8 @@
                 : 1;
 
             const shouldSendLocations =
-              includedLocations === 0
-                ? this.selectedLocations >= 1
-                : this.selectedLocations > 1;
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
 
             if (
               shouldSendLocations &&
@@ -1163,7 +1162,8 @@
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                previewPayload.addons.multi_location_enabled = true;
+                previewPayload.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 previewPayload.addons.multi_location_id = locationPricing.id;
                 previewPayload.addons.no_of_paid_locations =
                   this.selectedLocations;
@@ -1658,9 +1658,8 @@
                 : 1;
 
             const shouldSendLocations =
-              includedLocations === 0
-                ? this.selectedLocations >= 1
-                : this.selectedLocations > 1;
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
 
             if (
               shouldSendLocations &&
@@ -1670,7 +1669,8 @@
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                subscriptionData.addons.multi_location_enabled = true;
+                subscriptionData.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 subscriptionData.addons.multi_location_id = locationPricing.id;
                 subscriptionData.addons.no_of_paid_locations =
                   this.selectedLocations;
