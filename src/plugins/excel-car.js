@@ -145,6 +145,19 @@ export class CarExcelGenerator {
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
   }
 
+  calcNotesRowHeight(texts, charsPerLine = 50) {
+    const pointsPerLine = 15;
+    const minHeight = 45;
+    const maxLines = texts.reduce((max, text) => {
+      if (!text) return max;
+      const lines = text.split('\n').reduce((sum, line) => {
+        return sum + Math.max(1, Math.ceil((line.length || 1) / charsPerLine));
+      }, 0);
+      return Math.max(max, lines);
+    }, 3);
+    return Math.max(minHeight, maxLines * pointsPerLine);
+  }
+
   // Utility to strip HTML tags and get plain text with proper formatting
   stripHtml(html) {
     if (!html || typeof html !== 'string') return '';
@@ -1611,6 +1624,48 @@ export class CarExcelGenerator {
           }
         }
       });
+    });
+
+    // Auto-expand notes rows so long text is never clipped (must happen before spliceRows)
+    const notesRows = [
+      ...(data.JacketInformation
+        ? [
+            {
+              rowIndex: 38,
+              texts: [
+                replacements.JacketStyleNote,
+                replacements.JacketMeasurementNotes,
+              ],
+            },
+          ]
+        : []),
+      ...(data.TrousersInformation
+        ? [
+            {
+              rowIndex: 60,
+              texts: [
+                replacements.PantStyleNotes,
+                replacements.PantMeasurementNotes,
+              ],
+            },
+          ]
+        : []),
+      ...(data.Vest
+        ? [
+            {
+              rowIndex: 80,
+              texts: [
+                replacements.VestStyleNotes,
+                replacements.VestMeasurementNotes,
+              ],
+            },
+          ]
+        : []),
+    ];
+    notesRows.forEach(({ rowIndex, texts }) => {
+      const row = sheet.getRow(rowIndex);
+      row.height = this.calcNotesRowHeight(texts);
+      row.commit();
     });
 
     // Remove sections for non-existent garment types (bottom-to-top to keep row numbers stable)
