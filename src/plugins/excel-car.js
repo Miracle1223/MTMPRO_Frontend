@@ -145,17 +145,80 @@ export class CarExcelGenerator {
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
   }
 
-  calcNotesRowHeight(texts, charsPerLine = 50) {
-    const pointsPerLine = 15;
+  // Excel column-width-units -> pixels (MDW=7 for the template's Calibri 11 default font)
+  getColumnPixelWidth(columnCount, colWidthChars = 13.28515625, mdw = 7) {
+    const singleColPx = Math.trunc(
+      ((256 * colWidthChars + Math.trunc(128 / mdw)) / 256) * mdw
+    );
+    return singleColPx * columnCount;
+  }
+
+  // Measures actual wrapped-line count for text inside a cell of a given pixel
+  // width, using canvas text metrics instead of a guessed chars-per-line value.
+  // Notes value cells use 16pt Calibri in the template (16pt ~= 21.3px), not
+  // the sheet's 11pt default — confirmed via the template's cellXfs/fonts.xml.
+  measureWrappedLines(text, pixelWidth, font = '21.3px Calibri') {
+    if (!text) return 1;
+    if (!this._measureCtx) {
+      this._measureCtx = document.createElement('canvas').getContext('2d');
+    }
+    this._measureCtx.font = font;
+    const usableWidth = Math.max(20, pixelWidth - 10); // ~cell padding
+    let totalLines = 0;
+    text.split('\n').forEach((paragraph) => {
+      if (!paragraph) {
+        totalLines += 1;
+        return;
+      }
+      const words = paragraph.split(' ');
+      let line = '';
+      let linesForParagraph = 1;
+      words.forEach((word) => {
+        const candidate = line ? `${line} ${word}` : word;
+        if (
+          this._measureCtx.measureText(candidate).width > usableWidth &&
+          line
+        ) {
+          linesForParagraph += 1;
+          line = word;
+        } else {
+          line = candidate;
+        }
+      });
+      totalLines += linesForParagraph;
+    });
+    return Math.max(1, totalLines);
+  }
+
+  // textFields: array of { text, pixelWidth } — one entry per column group
+  // sharing the row (e.g. Style Notes and Measurement Notes side by side).
+  calcNotesTotalHeight(textFields) {
+    const pointsPerLine = 22; // scaled from Excel's 15pt/11pt default ratio to the cells' actual 16pt font
     const minHeight = 45;
-    const maxLines = texts.reduce((max, text) => {
+    const maxLines = textFields.reduce((max, { text, pixelWidth }) => {
       if (!text) return max;
-      const lines = text.split('\n').reduce((sum, line) => {
-        return sum + Math.max(1, Math.ceil((line.length || 1) / charsPerLine));
-      }, 0);
-      return Math.max(max, lines);
+      return Math.max(max, this.measureWrappedLines(text, pixelWidth));
     }, 3);
     return Math.max(minHeight, maxLines * pointsPerLine);
+  }
+
+  // Grows only the last row of a merged notes block (e.g. rows 60-63) so
+  // preceding rows keep their fixed height and any unrelated fields sharing
+  // those rows in other columns (e.g. Watch Pocket/Suspender) stay aligned.
+  expandLastRowOfNotesBlock(sheet, firstRow, lastRow, textFields) {
+    const defaultHeight = sheet.properties?.defaultRowHeight || 15;
+    let precedingHeight = 0;
+    for (let r = firstRow; r < lastRow; r++) {
+      precedingHeight += sheet.getRow(r).height || defaultHeight;
+    }
+    const lastRowObj = sheet.getRow(lastRow);
+    const originalLastRowHeight = lastRowObj.height || defaultHeight;
+    const totalDesired = this.calcNotesTotalHeight(textFields);
+    lastRowObj.height = Math.max(
+      originalLastRowHeight,
+      totalDesired - precedingHeight
+    );
+    lastRowObj.commit();
   }
 
   // Utility to strip HTML tags and get plain text with proper formatting
@@ -1185,6 +1248,19 @@ export class CarExcelGenerator {
   createGarmentDataObject() {
     const flags = this.mapGarmentFlags();
     console.log('[ExcelCar] Garment flags:', flags);
+
+    const tryonSizeRaw = this.lockedData?.filter(
+      (f) => f.id == 328276 || f.fieldId == 328276
+    );
+    console.log(
+      '[ExcelCar] Try-On Size raw field lookup (id/fieldId 328276):',
+      tryonSizeRaw
+    );
+    console.log(
+      '[ExcelCar] Try-On Size resolved value:',
+      this.getMeasurementValueWithID(328276, 'Jacket')
+    );
+
     return {
       OrderInformation: {
         AccountName: this.store?.name || '',
@@ -1209,7 +1285,7 @@ export class CarExcelGenerator {
         : null,
       JacketInformation: flags.HasJacket
         ? {
-            TryonSize: this.getStyleValueWithID(328276, 'Jacket'),
+            TryonSize: this.getMeasurementValueWithID(328276, 'Jacket'),
             Tuxedo: this.getStyleValueWithID(328215, 'Jacket') || 'No',
             LapelWriteInContent: this.getStyleValueWithID(
               328168,
@@ -1626,47 +1702,44 @@ export class CarExcelGenerator {
       });
     });
 
-    // Auto-expand notes rows so long text is never clipped (must happen before spliceRows)
-    const notesRows = [
-      ...(data.JacketInformation
-        ? [
-            {
-              rowIndex: 38,
-              texts: [
-                replacements.JacketStyleNote,
-                replacements.JacketMeasurementNotes,
-              ],
-            },
-          ]
-        : []),
-      ...(data.TrousersInformation
-        ? [
-            {
-              rowIndex: 60,
-              texts: [
-                replacements.PantStyleNotes,
-                replacements.PantMeasurementNotes,
-              ],
-            },
-          ]
-        : []),
-      ...(data.Vest
-        ? [
-            {
-              rowIndex: 80,
-              texts: [
-                replacements.VestStyleNotes,
-                replacements.VestMeasurementNotes,
-              ],
-            },
-          ]
-        : []),
-    ];
-    notesRows.forEach(({ rowIndex, texts }) => {
-      const row = sheet.getRow(rowIndex);
-      row.height = this.calcNotesRowHeight(texts);
-      row.commit();
-    });
+    // Pant Notes (J60:O63/P60:U63) and Vest Notes (J80:U83/B80:I83) are merged
+    // across 4 rows. Rows 60-62 also host the Watch Pocket/Suspender fields in
+    // other columns, so only the LAST row of each block is grown for overflow
+    // text — that keeps everything above it (and those unrelated fields) fixed.
+    const styleNotesWidth = this.getColumnPixelWidth(8); // B:I
+    const measurementNotesWidth = this.getColumnPixelWidth(12); // J:U
+    const pantNotesWidth = this.getColumnPixelWidth(6); // J:O or P:U
+
+    if (data.JacketInformation) {
+      const jacketNotesRow = sheet.getRow(38);
+      const desired = this.calcNotesTotalHeight([
+        { text: replacements.JacketStyleNote, pixelWidth: styleNotesWidth },
+        {
+          text: replacements.JacketMeasurementNotes,
+          pixelWidth: measurementNotesWidth,
+        },
+      ]);
+      jacketNotesRow.height = Math.max(jacketNotesRow.height || 93, desired);
+      jacketNotesRow.commit();
+    }
+    if (data.TrousersInformation) {
+      this.expandLastRowOfNotesBlock(sheet, 60, 63, [
+        { text: replacements.PantStyleNotes, pixelWidth: pantNotesWidth },
+        {
+          text: replacements.PantMeasurementNotes,
+          pixelWidth: pantNotesWidth,
+        },
+      ]);
+    }
+    if (data.Vest) {
+      this.expandLastRowOfNotesBlock(sheet, 80, 83, [
+        { text: replacements.VestStyleNotes, pixelWidth: styleNotesWidth },
+        {
+          text: replacements.VestMeasurementNotes,
+          pixelWidth: measurementNotesWidth,
+        },
+      ]);
+    }
 
     // Remove sections for non-existent garment types (bottom-to-top to keep row numbers stable)
     if (!data.Vest) {
