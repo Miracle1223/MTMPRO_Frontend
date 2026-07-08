@@ -461,6 +461,13 @@ export const useAuth0 = ({
       ) {
         this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
+            // MTMPRO-3046: the linking Action denies with account_link_failed. Redirect this
+            // tab only (not this.logout, which broadcasts LOGOUT and evicts other tabs).
+            const desc = err.errorDescription || err.error_description;
+            if (desc === 'account_link_failed') {
+              window.location.replace('/signin?reason=account_link_failed');
+              return;
+            }
             this.clearData(err);
             return;
           }
@@ -485,6 +492,16 @@ export const useAuth0 = ({
       } else {
         this.auth0Client.checkSession({}, async (err, authResult) => {
           if (err) {
+            // MTMPRO-3046: a surviving SSO session can re-run the Action; if it denies,
+            // show the notice instead of a silent clear (matches the parseHash branch).
+            const desc = err.errorDescription || err.error_description;
+            if (
+              err.error === 'access_denied' &&
+              desc === 'account_link_failed'
+            ) {
+              window.location.replace('/signin?reason=account_link_failed');
+              return;
+            }
             const restored = this._restoreTokens();
             if (restored) {
               await this.setData(restored);

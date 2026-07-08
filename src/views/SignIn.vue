@@ -70,6 +70,30 @@
             </div>
           </v-slide-y-transition>
           <v-slide-y-transition appear>
+            <div v-if="wasLinkFailed" class="px-4 mb-3">
+              <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+                <v-icon
+                  color="warning darken-2"
+                  class="mr-3"
+                  style="margin-top: 3px"
+                  size="19"
+                >
+                  mdi-link-variant-off
+                </v-icon>
+                <div>
+                  <div class="font-weight-bold warning--text text--darken-2">
+                    Couldn't connect your Google account
+                  </div>
+                  <div class="warning--text text--darken-2">
+                    We couldn't link your Google sign-in to your existing
+                    account. Please sign in with your email and password and try
+                    again.
+                  </div>
+                </div>
+              </v-card-text>
+            </div>
+          </v-slide-y-transition>
+          <v-slide-y-transition appear>
             <div v-if="wasBooted" class="px-4 mb-3">
               <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
                 <!--  -->
@@ -319,6 +343,9 @@
       },
       wasGoogleNoAccount(): boolean {
         return this.$route.query.reason === 'google_no_account';
+      },
+      wasLinkFailed(): boolean {
+        return this.$route.query.reason === 'account_link_failed';
       },
       returnTo(): string {
         const q = this.$route.query.returnTo;
