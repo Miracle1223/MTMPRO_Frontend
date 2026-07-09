@@ -384,6 +384,62 @@
           </v-card-text>
         </v-card>
 
+        <!-- Premier Trial static banner for Free Tier / hides on phone -->
+        <v-card
+          v-if="
+            $auth.isAuthenticated &&
+            storeId &&
+            isFreeTier &&
+            isOnPremierTrial &&
+            $vuetify.breakpoint.smAndUp
+          "
+          flat
+          class="mr-2 premier-trial-static-notice"
+          style="height: 58px"
+        >
+          <v-card-text
+            class="px-4 d-flex flex-row align-center"
+            style="
+              width: max-content;
+              height: 100%;
+              padding-top: 0;
+              padding-bottom: 0;
+            "
+          >
+            <v-progress-circular
+              color="amber accent-4"
+              size="40"
+              width="5"
+              :value="(premiumTrialDaysRemaining / maxDays) * 100"
+              class="trial-timer"
+            >
+              <span
+                class="font-weight-bold white--text"
+                style="font-size: 0.75rem"
+              >
+                {{ premiumTrialDaysRemaining }}
+              </span>
+            </v-progress-circular>
+            <div class="ml-2" style="font-size: 0.725rem">
+              <div
+                style="
+                  text-wrap: nowrap;
+                  color: rgba(255, 255, 255, 0.9) !important;
+                  font-weight: 500;
+                "
+              >
+                days remaining in your Premier trial period
+              </div>
+              <help-link
+                path="premier-trial"
+                content="Get the most out of Premier"
+                theme="ad"
+                style="margin-top: -6px"
+              ></help-link>
+            </div>
+          </v-card-text>
+        </v-card>
+
         <!-- Freemium garment count / hides on phone -->
         <v-card
           v-if="
@@ -1687,6 +1743,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
         currentSubscription: 'currentSubscription',
+        isOnPremierTrial: 'isOnPremierTrial',
+        premiumTrialEndsAt: 'premiumTrialEndsAt',
+        premiumTrialDaysRemaining: 'premiumTrialDaysRemaining',
       }),
       changelogUnreadCount() {
         return this.$store.getters['changelog/unreadCount'];
@@ -1977,6 +2036,20 @@
     border-bottom-left-radius: $border-radius-root;
     background: #f7f7f7;
     border: 1px solid #e0e0e0;
+  }
+
+  .premier-trial-static-notice {
+    border-top-right-radius: 0 !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-right-radius: $border-radius-root !important;
+    border-bottom-left-radius: $border-radius-root !important;
+    background: radial-gradient(
+      circle at 20% 32%,
+      #1e4253 0%,
+      #132e3b 50%,
+      #0a1a22 100%
+    ) !important;
+    border: 1px solid #326279 !important;
   }
 
   .pin-container {
