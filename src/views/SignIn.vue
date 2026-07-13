@@ -94,6 +94,29 @@
             </div>
           </v-slide-y-transition>
           <v-slide-y-transition appear>
+            <div v-if="wasSigninUnavailable" class="px-4 mb-3">
+              <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
+                <v-icon
+                  color="warning darken-2"
+                  class="mr-3"
+                  style="margin-top: 3px"
+                  size="19"
+                >
+                  mdi-alert-circle-outline
+                </v-icon>
+                <div>
+                  <div class="font-weight-bold warning--text text--darken-2">
+                    We couldn't sign you in with Google
+                  </div>
+                  <div class="warning--text text--darken-2">
+                    If your account was deactivated, contact your administrator.
+                    Otherwise, sign in with your email and password.
+                  </div>
+                </div>
+              </v-card-text>
+            </div>
+          </v-slide-y-transition>
+          <v-slide-y-transition appear>
             <div v-if="wasBooted" class="px-4 mb-3">
               <v-card-text class="notice-warn d-flex align-start pb-5 px-5">
                 <!--  -->
@@ -346,6 +369,9 @@
       },
       wasLinkFailed(): boolean {
         return this.$route.query.reason === 'account_link_failed';
+      },
+      wasSigninUnavailable(): boolean {
+        return this.$route.query.reason === 'signin_unavailable';
       },
       returnTo(): string {
         const q = this.$route.query.returnTo;
