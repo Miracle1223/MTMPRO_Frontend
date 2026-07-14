@@ -56,7 +56,7 @@
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
           <v-card-subtitle
-            class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
+            class="px-3 pt-0 pb-2 caps grey--text text--darken-1 mt-n4"
           >
             Global
           </v-card-subtitle>
@@ -87,7 +87,7 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
-            class="px-3 pb-2 caps grey--text text--lighten-1"
+            class="px-3 pb-2 caps grey--text text--darken-1"
           >
             Store
           </v-card-subtitle>
@@ -96,7 +96,7 @@
               <v-card-subtitle
                 v-if="link.header"
                 :key="'store-header-' + link.title"
-                class="px-3 pb-2 caps grey--text text--lighten-1"
+                class="px-3 pb-2 caps grey--text text--darken-1"
               >
                 {{ link.header }}
               </v-card-subtitle>
@@ -128,7 +128,7 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && portalId && !hideGlobalUi"
-            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            class="px-4 pb-2 pt-8 caps grey--text text--darken-1"
           >
             Manufacturer
           </v-card-subtitle>
@@ -160,6 +160,16 @@
                 </v-list-item-title></v-list-item-content
               >
             </v-list-item> -->
+            <v-card-subtitle
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-3 pb-2 caps grey--text text--darken-1"
+            >
+              Support
+            </v-card-subtitle>
             <v-list-item
               v-if="$auth.isAuthenticated"
               class="px-2"
@@ -176,6 +186,21 @@
               >
                 {{ changelogUnreadCount > 99 ? '99+' : changelogUnreadCount }}
               </div>
+            </v-list-item>
+            <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-2"
+              :to="'/support'"
+              link
+            >
+              <v-list-item-icon>
+                <v-icon size="17" color="grey">mdi-lifebuoy</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Support</v-list-item-title>
             </v-list-item>
             <v-list-item
               v-if="
@@ -208,6 +233,19 @@
               <v-list-item-title>Archive</v-list-item-title>
             </v-list-item>
 
+            <v-card-subtitle
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId) ||
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
+              "
+              class="px-3 pb-2 caps grey--text text--darken-1"
+            >
+              Settings
+            </v-card-subtitle>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -378,6 +416,62 @@
               <help-link
                 path="premier-trial"
                 content="Get the most out of Premier"
+                style="margin-top: -6px"
+              ></help-link>
+            </div>
+          </v-card-text>
+        </v-card>
+
+        <!-- Premier Trial static banner for Free Tier / hides on phone -->
+        <v-card
+          v-if="
+            $auth.isAuthenticated &&
+            storeId &&
+            isFreeTier &&
+            isOnPremierTrial &&
+            $vuetify.breakpoint.smAndUp
+          "
+          flat
+          class="mr-2 premier-trial-static-notice"
+          style="height: 58px"
+        >
+          <v-card-text
+            class="px-4 d-flex flex-row align-center"
+            style="
+              width: max-content;
+              height: 100%;
+              padding-top: 0;
+              padding-bottom: 0;
+            "
+          >
+            <v-progress-circular
+              color="amber accent-4"
+              size="40"
+              width="5"
+              :value="(premiumTrialDaysRemaining / maxDays) * 100"
+              class="trial-timer"
+            >
+              <span
+                class="font-weight-bold white--text"
+                style="font-size: 0.75rem"
+              >
+                {{ premiumTrialDaysRemaining }}
+              </span>
+            </v-progress-circular>
+            <div class="ml-2" style="font-size: 0.725rem">
+              <div
+                style="
+                  text-wrap: nowrap;
+                  color: rgba(255, 255, 255, 0.9) !important;
+                  font-weight: 500;
+                "
+              >
+                days remaining in your Premier trial period
+              </div>
+              <help-link
+                path="premier-trial"
+                content="Get the most out of Premier"
+                theme="ad"
                 style="margin-top: -6px"
               ></help-link>
             </div>
@@ -1093,6 +1187,11 @@
           path: '/business-domains',
           icon: 'mdi-web',
         },
+        {
+          title: 'Support Tickets',
+          path: '/support-tickets',
+          icon: 'mdi-lifebuoy',
+        },
       ],
       storeLinks: [
         {
@@ -1347,6 +1446,20 @@
         publicChannel.bind('new_version_deployed', () => {
           this.getLatestAppVersion();
         });
+
+        // Support ticket realtime: push each event into the store so the
+        // ticket views and detail dialog can react (live board + chat).
+        const ticketChannel = this.pusher.subscribe('support-tickets');
+        ['ticket_created', 'ticket_updated', 'ticket_message'].forEach(
+          (evt) => {
+            ticketChannel.bind(evt, (data) => {
+              this.$store.commit('supportTickets/PUSH_EVENT', {
+                event: evt,
+                data,
+              });
+            });
+          }
+        );
 
         if (this.isReviewProcess && this.isUseReviewProcess) {
           const privateChannelName = `private-${userId.replace(/\|/g, '-')}`;
@@ -1687,6 +1800,9 @@
         garmentsCount: 'garmentsCount',
         isFreeTier: 'isFreeTier',
         currentSubscription: 'currentSubscription',
+        isOnPremierTrial: 'isOnPremierTrial',
+        premiumTrialEndsAt: 'premiumTrialEndsAt',
+        premiumTrialDaysRemaining: 'premiumTrialDaysRemaining',
       }),
       changelogUnreadCount() {
         return this.$store.getters['changelog/unreadCount'];
@@ -1953,7 +2069,7 @@
     }
 
     * {
-      transition: all 0.3s ease !important;
+      transition: all 0.2s ease !important;
     }
 
     // give slide right animation on open by reducing right icon margin
@@ -1961,6 +2077,30 @@
       &:not(.v-navigation-drawer--is-mouseover) {
         .v-list-item__icon {
           margin-right: 8px !important;
+        }
+
+        // When collapsed, hide the section headers and item labels: fade out
+        // and slide left. On hover the drawer gains --is-mouseover, this rule
+        // drops, and the shared `* { transition }` above fades them back in
+        // sliding right.
+        .v-card__subtitle {
+          opacity: 0;
+          transform: translateX(-6px);
+        }
+
+        // Vuetify hides the list-item label in mini mode by clipping it to a
+        // 1px absolutely-positioned box, so it pops instead of animating. Keep
+        // it in normal flow (clipped by the drawer width) so it can fade out
+        // and slide left like the headers, then fade back in on hover. Skip the
+        // badges so their absolute positioning isn't disturbed.
+        .v-list-item > :not(:first-child):not(.menu-badge) {
+          position: static !important;
+          width: auto;
+          height: auto;
+          overflow: hidden;
+          clip: auto;
+          opacity: 0;
+          transform: translateX(-6px);
         }
       }
     }
@@ -1977,6 +2117,20 @@
     border-bottom-left-radius: $border-radius-root;
     background: #f7f7f7;
     border: 1px solid #e0e0e0;
+  }
+
+  .premier-trial-static-notice {
+    border-top-right-radius: 0 !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-right-radius: $border-radius-root !important;
+    border-bottom-left-radius: $border-radius-root !important;
+    background: radial-gradient(
+      circle at 20% 32%,
+      #1e4253 0%,
+      #132e3b 50%,
+      #0a1a22 100%
+    ) !important;
+    border: 1px solid #326279 !important;
   }
 
   .pin-container {

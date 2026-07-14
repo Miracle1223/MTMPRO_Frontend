@@ -1,0 +1,237 @@
+<template>
+  <div class="chat-pane d-flex flex-column">
+    <div class="chat-hd px-4 py-3">
+      <v-icon small color="primary" class="mr-2">mdi-forum-outline</v-icon>
+      <span class="font-weight-medium">Conversation</span>
+      <span class="caption ml-2 grey--text">{{ counterpartLabel }}</span>
+    </div>
+
+    <div ref="thread" class="chat-thread flex-grow-1 px-4 py-3 custom-scroll">
+      <div
+        v-if="!messages.length"
+        class="chat-empty text-center grey--text py-8"
+      >
+        <v-icon size="32" color="grey lighten-1">
+          mdi-message-text-outline
+        </v-icon>
+        <div class="mt-2 caption">
+          No messages yet.
+          <br />
+          {{
+            role === 'admin'
+              ? 'Reach out to the retailer below.'
+              : 'Send a message to the support team.'
+          }}
+        </div>
+      </div>
+
+      <template v-for="(m, i) in messages">
+        <div
+          v-if="showDay(i)"
+          :key="'day-' + i"
+          class="chat-day text-center my-2"
+        >
+          <span class="caption grey--text">
+            <date-span :date="m.createdDate" />
+          </span>
+        </div>
+        <div :key="i" class="msg d-flex mb-3" :class="{ 'msg--me': isMine(m) }">
+          <v-avatar size="28" color="grey lighten-2" class="msg__avatar">
+            <v-img v-if="m.authorAvatar" :src="m.authorAvatar" />
+            <span v-else class="caption">{{ initials(m) }}</span>
+          </v-avatar>
+          <div class="msg__body">
+            <div class="msg__meta caption grey--text">
+              <span class="font-weight-medium">
+                {{ isMine(m) ? 'You' : m.authorName }}
+              </span>
+              <span class="ml-2">{{ fmtTime(m.createdDate) }}</span>
+            </div>
+            <div class="msg__bubble">{{ m.text }}</div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <div class="chat-composer px-3 py-2">
+      <v-textarea
+        v-model="draft"
+        :placeholder="
+          role === 'admin' ? 'Reply to the retailer…' : 'Message support…'
+        "
+        rows="1"
+        auto-grow
+        no-resize
+        dense
+        hide-details
+        outlined
+        class="chat-input"
+        @keydown.enter.exact.prevent="send"
+      >
+        <template v-slot:append-outer>
+          <v-btn
+            icon
+            color="primary"
+            :disabled="!draft.trim() || sending"
+            :loading="sending"
+            @click="send"
+          >
+            <v-icon>mdi-send</v-icon>
+          </v-btn>
+        </template>
+      </v-textarea>
+    </div>
+  </div>
+</template>
+
+<script lang="ts">
+  export default {
+    name: 'TicketChatPanel',
+    props: {
+      ticket: { type: Object, required: true },
+      // 'store' (retailer) or 'admin' (support)
+      role: { type: String, default: 'store' },
+      sending: { type: Boolean, default: false },
+    },
+    data() {
+      return {
+        draft: '',
+      };
+    },
+    computed: {
+      messages() {
+        return this.ticket.messages || [];
+      },
+      mySide() {
+        return this.role === 'admin' ? 'support' : 'store';
+      },
+      counterpartLabel() {
+        if (this.role === 'admin') {
+          const c = this.ticket.customer;
+          return c ? `with ${c.firstName} ${c.lastName}` : '';
+        }
+        return 'with Support';
+      },
+    },
+    watch: {
+      'messages.length'() {
+        this.scrollToBottom();
+      },
+    },
+    mounted() {
+      this.scrollToBottom();
+    },
+    methods: {
+      isMine(m) {
+        return m.fromSide === this.mySide;
+      },
+      initials(m) {
+        const name =
+          m.fromSide === 'support' ? 'Support' : m.authorName || 'Store';
+        return name
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join('');
+      },
+      fmtTime(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      },
+      fmtDay(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      },
+      showDay(i) {
+        if (i === 0) return true;
+        return (
+          this.fmtDay(this.messages[i].createdDate) !==
+          this.fmtDay(this.messages[i - 1].createdDate)
+        );
+      },
+      send() {
+        const text = this.draft.trim();
+        if (!text || this.sending) return;
+        this.$emit('send', text);
+        this.draft = '';
+      },
+      scrollToBottom() {
+        this.$nextTick(() => {
+          const el = this.$refs.thread;
+          if (el) el.scrollTop = el.scrollHeight;
+        });
+      },
+    },
+  };
+</script>
+
+<style scoped lang="scss">
+  .chat-pane {
+    height: 100%;
+    background: #fafafa;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .chat-hd {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+  }
+  .chat-thread {
+    overflow-y: auto;
+    min-height: 240px;
+  }
+  .msg {
+    align-items: flex-start;
+  }
+  .msg__avatar {
+    margin-right: 8px;
+  }
+  .msg__body {
+    max-width: 78%;
+  }
+  .msg__bubble {
+    margin-top: 2px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg--me {
+    flex-direction: row-reverse;
+  }
+  .msg--me .msg__avatar {
+    margin-right: 0;
+    margin-left: 8px;
+  }
+  .msg--me .msg__meta {
+    text-align: right;
+  }
+  .msg--me .msg__bubble {
+    background: var(--v-primary-base);
+    border-color: var(--v-primary-base);
+    color: #fff;
+  }
+  .chat-composer {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+  }
+  .chat-input {
+    font-size: 0.85rem;
+  }
+  // A global rule pins dense outlined fields to height:36px, which blocks
+  // auto-grow. Let the slot grow with content (the global min-height keeps the
+  // single-line size).
+  .chat-input::v-deep .v-input__slot {
+    height: auto !important;
+  }
+  // Keep the send button aligned to the bottom as the textarea auto-grows.
+  .chat-input::v-deep .v-input__append-outer {
+    align-self: flex-end;
+    margin: 0 0 2px 8px;
+  }
+</style>

@@ -461,6 +461,20 @@ export const useAuth0 = ({
       ) {
         this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
+            // The linking Action denies with account_link_failed. Redirect this
+            // tab only (not this.logout, which broadcasts LOGOUT and evicts other tabs).
+            const desc = err.errorDescription || err.error_description;
+            if (desc === 'account_link_failed') {
+              window.location.replace('/signin?reason=account_link_failed');
+              return;
+            }
+            // Auth0 hard-denied the login (e.g. a blocked user). Show a generic
+            // notice instead of a blank page; other errors keep the silent
+            // clearData fallback below.
+            if (err.error === 'access_denied') {
+              window.location.replace('/signin?reason=signin_unavailable');
+              return;
+            }
             this.clearData(err);
             return;
           }
@@ -485,6 +499,26 @@ export const useAuth0 = ({
       } else {
         this.auth0Client.checkSession({}, async (err, authResult) => {
           if (err) {
+            // A surviving SSO session can re-run the Action; if it denies,
+            // show the notice instead of a silent clear (matches the parseHash branch).
+            const desc = err.errorDescription || err.error_description;
+            if (
+              err.error === 'access_denied' &&
+              desc === 'account_link_failed'
+            ) {
+              window.location.replace('/signin?reason=account_link_failed');
+              return;
+            }
+            // Same generic notice on a hard-denied silent session. Skip the
+            // redirect when the notice is already showing so the reload doesn't
+            // loop, and fall through to the normal restore/clear path.
+            if (
+              err.error === 'access_denied' &&
+              window.location.search.indexOf('reason=signin_unavailable') === -1
+            ) {
+              window.location.replace('/signin?reason=signin_unavailable');
+              return;
+            }
             const restored = this._restoreTokens();
             if (restored) {
               await this.setData(restored);

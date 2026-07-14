@@ -7,6 +7,7 @@ import { http } from '@/plugins/http';
 import { commitErrorSnackbar } from '@/utils/utils';
 import internationalUserSettings from './modules/internationalUserSettings.store';
 import changelog from './modules/changelog.store';
+import supportTickets from './modules/supportTickets.store';
 import { set } from 'vue/types/umd';
 
 Vue.use(Vuex);
@@ -816,6 +817,10 @@ export default new Vuex.Store({
     isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
     isCustomStatusEnabled: (state) => state.store?.isCustomStatusEnabled,
     isFreeTier: (state) => state.store?.isFreeTier,
+    isOnPremierTrial: (state) => state.store?.isOnPremierTrial || false,
+    premiumTrialEndsAt: (state) => state.store?.premiumTrialEndsAt || null,
+    premiumTrialDaysRemaining: (state) =>
+      state.store?.premiumTrialDaysRemaining || 0,
     isReplicateCustomerGarment: (state) =>
       state.store?.isReplicateCustomerGarment,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
@@ -887,5 +892,6 @@ export default new Vuex.Store({
     measurement,
     internationalUserSettings,
     changelog,
+    supportTickets,
   },
 });

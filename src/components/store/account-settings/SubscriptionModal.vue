@@ -11,7 +11,10 @@
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
-      <v-card-title v-if="!$store.getters.store?.isPaywallActivated">
+      <v-card-title
+        v-if="!$store.getters.store?.isPaywallActivated"
+        :class="{ 'pb-0': $vuetify.breakpoint.mdAndUp }"
+      >
         Update Your Subscription Plan
       </v-card-title>
       <div v-else>
@@ -21,12 +24,12 @@
           business. You can update or cancel your subscription at any time.
         </v-card-text>
       </div>
-      <v-card-text class="px-6 flex-grow-1" style="overflow-y: auto">
-        <v-container>
-          <v-row v-if="!subscriptionPlansLoading" justify="center">
+      <v-card-text class="px-6 flex-grow-1 pt-0" style="overflow-y: auto">
+        <v-container class="pt-0">
+          <v-row v-if="!subscriptionPlansLoading" justify="center" class="pb-2">
             <v-col cols="12" sm="5" md="4">
               <div class="slider-container">
-                <v-card-title class="justify-center">Users</v-card-title>
+                <v-card-subtitle class="caps pt-0 pb-2">Users</v-card-subtitle>
                 <div class="slider-stepper">
                   <v-btn
                     icon
@@ -41,14 +44,14 @@
                   </v-btn>
                   <div class="slider-value">
                     {{ selectedUsers }}
-                    <span v-if="selectedUsers === 11">+</span>
+                    <span v-if="selectedUsers === 20">+</span>
                   </div>
                   <v-btn
                     icon
                     small
-                    :disabled="selectedUsers >= 11 || isCurrentPlanConcierge"
+                    :disabled="selectedUsers >= 20 || isCurrentPlanConcierge"
                     @click="
-                      selectedUsers = Math.min(11, selectedUsers + 1);
+                      selectedUsers = Math.min(20, selectedUsers + 1);
                       handleSliderChange();
                     "
                   >
@@ -59,7 +62,7 @@
                   v-if="!isCurrentPlanConcierge"
                   v-model="selectedUsers"
                   :min="1"
-                  :max="11"
+                  :max="20"
                   :step="1"
                   color="primary"
                   track-color="grey lighten-2"
@@ -70,7 +73,9 @@
             </v-col>
             <v-col cols="12" sm="5" md="4">
               <div class="slider-container">
-                <v-card-title class="justify-center">Locations</v-card-title>
+                <v-card-subtitle class="caps pt-0 pb-2">
+                  Locations
+                </v-card-subtitle>
                 <div class="slider-stepper">
                   <v-btn
                     icon
@@ -151,10 +156,16 @@
                 sm="6"
                 md="3"
                 class="d-flex"
+                :class="{
+                  'plan-dimmed': isScaleFocusMode && !isScalePlan(plan),
+                }"
               >
                 <v-card
                   outlined
                   class="subscription-plan-card flex-grow-1 d-flex flex-column"
+                  :class="{
+                    'plan-scale-focus': isScaleFocusMode && isScalePlan(plan),
+                  }"
                   style="position: relative"
                 >
                   <!-- Current Plan banner -->
@@ -164,23 +175,31 @@
                   >
                     Current Plan
                   </div>
-                  <!-- Popular banner (Business tier only, when not current plan) -->
+                  <!-- Popular banner (Premier tier only, when not current plan) -->
                   <div
-                    v-else-if="isBusinessPlan(plan)"
+                    v-else-if="isPremierPlan(plan)"
                     class="plan-badge plan-badge--popular"
                   >
+                    <v-icon size="14" color="white" class="mr-1">
+                      mdi-star
+                    </v-icon>
                     Popular
                   </div>
                   <v-card-text
-                    class="text-center pa-6 pt-12 flex-grow-1 d-flex flex-column"
+                    class="text-center pa-6 pt-10 flex-grow-1 d-flex flex-column"
                   >
-                    <v-card-title class="pa-0 justify-center">
+                    <v-card-title class="pa-0 justify-center plan-tier-title">
                       {{ getPlanDisplayName(plan) }}
                     </v-card-title>
                     <div v-if="plan.description" class="plan-description">
                       {{ plan.description }}
                     </div>
-                    <div class="plan-pricing mt-6 mb-6">
+                    <div
+                      class="plan-pricing"
+                      :class="{
+                        'price-hidden': isScaleFocusMode && !isScalePlan(plan),
+                      }"
+                    >
                       <div v-if="adminDiscount > 0 && !isFreemiumPlan(plan)">
                         <div
                           style="
@@ -236,7 +255,8 @@
                         <div
                           v-if="
                             plan.metadata.hasOwnProperty('fabric_addon') &&
-                            !isFreemiumPlan(plan)
+                            !isFreemiumPlan(plan) &&
+                            !isScalePlan(plan)
                           "
                         >
                           <div
@@ -245,7 +265,7 @@
                           >
                             Fabric Purchase Ordering included
                           </div>
-                          <div v-else class="feature-item">
+                          <div v-else class="switch-item">
                             <v-switch
                               v-model="planConfigs[plan.id].fabricAddonEnabled"
                               color="primary"
@@ -289,7 +309,10 @@
                           </v-tooltip>
                         </div>
                       </div>
-                      <v-divider class="my-4"></v-divider>
+                      <v-divider
+                        v-if="!isScalePlan(plan)"
+                        class="mt-3 mb-4"
+                      ></v-divider>
                       <div
                         v-for="(feature, index) in getPlanFeatures(plan)"
                         :key="`feat-${index}`"
@@ -309,9 +332,7 @@
                     class="px-6 pb-3"
                   >
                     <div class="notice-error px-3 py-3 d-flex flex-column">
-                      <div
-                        class="caption font-weight-bold text-uppercase error--text mb-2"
-                      >
+                      <div class="caption error--text mb-2">
                         {{
                           isCurrentPlanFreemium || !currentPlan
                             ? 'To subscribe to Free, reduce:'
@@ -331,6 +352,13 @@
                         </span>
                       </div>
                     </div>
+                  </div>
+
+                  <div v-if="isPremierPlan(plan)" class="text-center pb-4 px-6">
+                    <help-link
+                      path="premier-trial"
+                      content="Learn more about Premier"
+                    ></help-link>
                   </div>
 
                   <v-card-actions class="pa-6 pt-0 mt-auto">
@@ -380,7 +408,8 @@
                 </v-card>
               </v-col>
             </template>
-            <v-col cols="12" sm="6" md="3" class="d-flex">
+            <!-- Concierge tier hidden for now (pricing update) -->
+            <v-col v-if="false" cols="12" sm="6" md="3" class="d-flex">
               <v-card
                 outlined
                 class="subscription-plan-card concierge-card flex-grow-1 d-flex flex-column"
@@ -600,12 +629,25 @@
           premier: {
             name: 'Premier',
             features: [
-              'All Business Plan Features plus...',
+              'All Business Plan features plus...',
               'Master Measurement Forms',
               'Review Process',
               'Custom Statuses',
               'Replicate Customer Garments',
               'Item-Based Order Form Logic (Coming Soon)',
+            ],
+          },
+          scale: {
+            name: 'Scale',
+            features: [
+              'All Premier features plus...',
+              'Concierge onboarding and setup support',
+              'Extended team training',
+              'Priority phone and ticket support',
+              'Included consulting and optimization support',
+              'Quarterly platform audit included',
+              'Early access to select product updates',
+              'Custom development opportunities available by quote',
             ],
           },
         },
@@ -736,7 +778,15 @@
       },
 
       shouldShowConciergeOnly() {
-        return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
+        // Concierge tier hidden for now (pricing update): always show the main plan
+        // cards (Free / Business / Premier / Scale) across the full 1-20 user range.
+        // return this.selectedUsers >= 11 || this.isCurrentPlanConcierge;
+        return false;
+      },
+
+      // Once users reach 15, steer buyers to Scale: dim the other tiers.
+      isScaleFocusMode() {
+        return this.selectedUsers >= 15;
       },
 
       hasSliderChanges() {
@@ -823,6 +873,32 @@
           const planName = typeof plan === 'string' ? plan : plan?.name;
           if (planName) {
             return planName.toLowerCase().includes('business');
+          }
+          return false;
+        };
+      },
+
+      isScalePlan() {
+        return (plan) => {
+          if (plan && typeof plan === 'object' && plan.metadata?.planType) {
+            return plan.metadata.planType.toLowerCase() === 'scale';
+          }
+          const planName = typeof plan === 'string' ? plan : plan?.name;
+          if (planName) {
+            return planName.toLowerCase().includes('scale');
+          }
+          return false;
+        };
+      },
+
+      isPremierPlan() {
+        return (plan) => {
+          if (plan && typeof plan === 'object' && plan.metadata?.planType) {
+            return plan.metadata.planType.toLowerCase() === 'premier';
+          }
+          const planName = typeof plan === 'string' ? plan : plan?.name;
+          if (planName) {
+            return planName.toLowerCase().includes('premier');
           }
           return false;
         };
@@ -1101,8 +1177,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1111,15 +1197,25 @@
               previewPayload.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                previewPayload.addons.multi_location_enabled = true;
+                previewPayload.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 previewPayload.addons.multi_location_id = locationPricing.id;
                 previewPayload.addons.no_of_paid_locations =
                   this.selectedLocations;
@@ -1325,6 +1421,7 @@
         this.selectedLocations = 1;
         this.initialUsers = 1;
         this.initialLocations = 1;
+        this.$emit('close');
       },
 
       initializePlanConfigs() {
@@ -1366,7 +1463,8 @@
           return (
             planType === 'freemium' ||
             planType === 'premier' ||
-            planType === 'concierge'
+            planType === 'concierge' ||
+            planType === 'scale'
           );
         }
 
@@ -1377,7 +1475,8 @@
         return (
           name.includes('freemium') ||
           name.includes('premier') ||
-          name.includes('concierge')
+          name.includes('concierge') ||
+          name.includes('scale')
         );
       },
 
@@ -1501,7 +1600,17 @@
             total += parseInt(seatPrice) * additionalSeats;
           }
 
-          if (this.selectedLocations > 1 && plan.metadata.locationPricing) {
+          const includedLocations =
+            plan.metadata.no_of_paid_location !== undefined
+              ? parseInt(plan.metadata.no_of_paid_location)
+              : 1;
+
+          const shouldChargeLocations =
+            includedLocations === 0
+              ? this.selectedLocations >= 1
+              : this.selectedLocations > 1;
+
+          if (shouldChargeLocations && plan.metadata.locationPricing) {
             const locationPricing = plan.metadata.locationPricing;
 
             if (locationPricing) {
@@ -1576,8 +1685,18 @@
           const config = this.planConfigs[plan.id];
 
           if (config) {
+            const includedSeats =
+              plan.metadata.no_of_paid_seats !== undefined
+                ? parseInt(plan.metadata.no_of_paid_seats)
+                : 1;
+
+            const shouldSendSeats =
+              includedSeats === 0
+                ? this.selectedUsers >= 1
+                : this.selectedUsers > 1;
+
             if (
-              this.selectedUsers > 1 &&
+              shouldSendSeats &&
               plan.metadata.singleSeatPricing &&
               !this.isFreemiumPlan(plan)
             ) {
@@ -1586,15 +1705,25 @@
               subscriptionData.addons.no_of_paid_seats = this.selectedUsers;
             }
 
+            const includedLocations =
+              plan.metadata.no_of_paid_location !== undefined
+                ? parseInt(plan.metadata.no_of_paid_location)
+                : 1;
+
+            const shouldSendLocations =
+              this.selectedLocations > 1 ||
+              (this.selectedLocations === 1 && includedLocations === 0);
+
             if (
-              this.selectedLocations > 1 &&
+              shouldSendLocations &&
               plan.metadata.locationPricing &&
               plan.metadata.multi_location_enabled !== 'true'
             ) {
               const locationPricing = plan.metadata.locationPricing;
 
               if (locationPricing) {
-                subscriptionData.addons.multi_location_enabled = true;
+                subscriptionData.addons.multi_location_enabled =
+                  this.selectedLocations > 1;
                 subscriptionData.addons.multi_location_id = locationPricing.id;
                 subscriptionData.addons.no_of_paid_locations =
                   this.selectedLocations;
@@ -1661,7 +1790,7 @@
   };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .subscription-plan-card {
     height: 100%;
     position: relative;
@@ -1669,6 +1798,31 @@
     border-radius: 12px;
     border: 1px solid rgba(0, 0, 0, 0.12);
     background: #ffffff;
+    /* Reserve the Scale-focus outline geometry on every card so toggling the
+       highlight only fades the color in (no outline-width animation / jump). */
+    outline: 2px dotted transparent;
+    outline-offset: -1px;
+  }
+
+  /* At 15+ users the non-Scale tiers dim out so Scale is the focus */
+  .plan-dimmed {
+    opacity: 0.2;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Hide the price on the dimmed tiers while keeping its space so the card
+     layout does not shift */
+  .price-hidden {
+    visibility: hidden;
+  }
+
+  /* Scale card highlight when it is the focus (15+ users). Only the colors
+     change - the outline geometry is already reserved on .subscription-plan-card
+     so nothing shifts when this toggles on. */
+  .plan-scale-focus {
+    outline-color: #215369;
+    border-color: transparent;
   }
 
   .subscription-plan-card:hover {
@@ -1731,6 +1885,10 @@
     text-align: center;
   }
 
+  .slider-container ::v-deep .v-slider__track-background {
+    height: 1px;
+  }
+
   .slider-stepper {
     display: flex;
     align-items: center;
@@ -1739,12 +1897,33 @@
     margin-bottom: 8px;
   }
 
+  /* Round grey-outline steppers. Override the app-wide rounded-rect icon-button
+     radius back to a circle. */
+  .slider-stepper ::v-deep .v-btn.v-btn--icon {
+    border-radius: 50% !important;
+    background: transparent;
+    outline: 1px solid rgba(0, 0, 0, 0.12);
+    outline-offset: -1px;
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  /* When disabled, fade the whole button (ring + icon) uniformly rather than
+     only dimming the icon. */
+  .slider-stepper ::v-deep .v-btn.v-btn--icon.v-btn--disabled {
+    opacity: 0.4;
+  }
+
+  .slider-stepper ::v-deep .v-btn.v-btn--icon.v-btn--disabled .v-icon {
+    color: rgba(0, 0, 0, 0.42) !important;
+  }
+
   .slider-value {
-    font-size: 24px;
-    font-weight: 700;
-    color: #1976d2;
+    font-size: 22px;
+    font-weight: 500;
+    color: #215369;
     min-width: 48px;
     text-align: center;
+    font-family: 'Montserrat', sans-serif;
   }
 
   .slider-range-text {
@@ -1771,6 +1950,13 @@
     line-height: 1.2;
   }
 
+  .plan-tier-title {
+    text-transform: uppercase;
+    letter-spacing: 0.2rem;
+    font-weight: 500;
+    font-size: 1rem !important;
+  }
+
   .plan-description {
     font-size: 11px;
     color: #757575;
@@ -1784,7 +1970,7 @@
   }
 
   .plan-pricing {
-    margin: 20px 0;
+    padding: 0 0 46px;
   }
 
   .currency {
@@ -1797,10 +1983,10 @@
 
   .price-amount {
     font-size: 40px;
-    font-weight: 600;
+    font-weight: 300;
     color: #212121;
     line-height: 1;
-    letter-spacing: -0.02em;
+    font-family: 'Montserrat', sans-serif;
   }
 
   .period {
@@ -1825,33 +2011,37 @@
     text-align: center;
   }
 
-  .plan-features {
-    margin-top: 16px;
-    margin-bottom: 20px;
-  }
+  // .plan-features {
+  //   margin-top: 16px;
+  //   margin-bottom: 20px;
+  // }
 
-  .feature-item {
+  .switch-item {
     font-size: 11px;
     color: #424242;
     line-height: 1.4;
-    margin-bottom: 6px;
-    padding: 2px 0;
     display: flex;
     align-items: center;
+    margin-top: -4px;
+    margin-bottom: -4px;
   }
 
   .feature-item-simple {
     margin-bottom: 4px;
-    padding-left: 14px;
+    padding-left: 22px;
     position: relative;
+    font-size: 0.825rem;
   }
 
   .feature-item-simple::before {
-    content: '✓';
+    content: '\F012C';
+    font-family: 'Material Design Icons';
+    font-size: 17px;
+    margin-top: -2px;
+    line-height: 1.4;
     position: absolute;
     left: 0;
-    color: #4caf50;
-    font-weight: bold;
+    color: var(--v-success-base);
   }
 
   .feature-item-column {
@@ -1887,7 +2077,7 @@
     text-transform: none;
     letter-spacing: 0.3px;
     border-radius: 6px;
-    height: 38px;
+    height: 38px !important;
     font-size: 12px;
   }
 
@@ -1909,12 +2099,15 @@
     right: 0;
     text-align: center;
     font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-weight: 400;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    padding: 4px 0;
+    padding: 3px 0;
     border-radius: 3px 3px 0 0;
     z-index: 1;
+    .v-icon {
+      margin-top: -2px;
+    }
   }
 
   .plan-badge--current {
@@ -1923,7 +2116,18 @@
   }
 
   .plan-badge--popular {
-    background-color: #1976d2;
+    /* Matches the UpgradeBanner (premier-banner-background) gradient */
+    background: radial-gradient(
+      circle at 20% 32%,
+      #25586f,
+      #174559,
+      #1a3845,
+      #0e2935,
+      #0e1d24,
+      #0c1315,
+      #07090a,
+      #000000
+    );
     color: #ffffff;
   }
 
