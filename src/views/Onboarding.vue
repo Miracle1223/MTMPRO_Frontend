@@ -15,9 +15,10 @@
       >
         <v-card
           v-if="resetPassword"
-          width="300"
+          width="100%"
+          max-width="400"
           style="margin: 0 auto"
-          class="px-8 py-6"
+          class="px-6 py-6"
           elevation="6"
         >
           <v-card-subtitle class="caps text-center pb-0 grey--text">
@@ -30,22 +31,48 @@
             <v-form autocomplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
                 <v-col class="col-md-12 py-0">
-                  <!-- New Reset Password -->
-                  <v-text-field
-                    data-private
-                    tabindex="3"
-                    v-model="password"
-                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="show1 ? 'text' : 'password'"
-                    label="Create Password"
-                    @click:append="show1 = !show1"
-                    :rules="[rules.required, passwordComplexityRule]"
-                    hint="Password must be at least 8 characters and include 1 uppercase, 1 lowercase, 1 number, and 1 special (!@#$%^&*)"
-                    class="mt-0"
-                    validate-on-blur
-                    @input="checkNewPassword"
-                    @blur="passwordTouched = true"
-                  ></v-text-field>
+                  <!-- New password + live requirements checklist -->
+                  <v-menu
+                    v-model="showPasswordChecker"
+                    :nudge-right="315"
+                    transition="slide-x-transition"
+                    bottom
+                    right
+                    :close-on-content-click="false"
+                    :open-on-click="false"
+                    :close-on-click="false"
+                    :close-on-focus="false"
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="password"
+                        data-private
+                        tabindex="3"
+                        label="Create Password"
+                        :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                        :type="show1 ? 'text' : 'password'"
+                        @click:append="toggleShowPassword"
+                        :rules="[rules.required, passwordComplexityRule]"
+                        validate-on-blur
+                        @focus="showPasswordChecker = true"
+                        @blur="
+                          passwordTouched = true;
+                          handlePasswordBlur($event);
+                        "
+                        @input="checkNewPassword"
+                        class="mt-0"
+                        autocomplete="new-password"
+                      ></v-text-field>
+                    </template>
+
+                    <PasswordChecker
+                      :contains_lowercase="contains_lowercase"
+                      :contains_uppercase="contains_uppercase"
+                      :contains_number="contains_number"
+                      :contains_eight_characters="contains_eight_characters"
+                      :contains_special="contains_special"
+                    />
+                  </v-menu>
 
                   <v-text-field
                     tabindex="4"
@@ -652,7 +679,7 @@
           vm.updating = true;
           await vm.$http.post(
             `stores/user/reset-password?token=${vm.onboardingToken}`,
-            { id: vm.resetData.userId, password: vm.password }
+            { password: vm.password }
           );
           vm.openSnackbar({
             message: 'Reset password successfully',
@@ -662,7 +689,7 @@
         } catch (error) {
           vm.openSnackbar({
             message: `${
-              error.response?.statusText || 'Error resetting password'
+              error.response?.data?.message || 'Error resetting password'
             }`,
             color: 'error',
           });
