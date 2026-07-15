@@ -439,18 +439,22 @@ export const useAuth0 = ({
           'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
       });
 
-      // If this window was opened as a popup (e.g. Google SSO during registration),
-      // hand the result back to the opener and stop — don't run the normal auth flow.
-      // window.opener alone is not enough: it's set on any tab opened via target="_blank"
-      // or middle/ctrl-click, which would otherwise leave those tabs blank and close them
-      // on refresh. Require the URL hash to carry actual auth-callback params so this
-      // branch only catches a real Auth0 popup callback.
+      // A signup popup hands its result back to the opener. Gate on the popup's
+      // own path (/create-account, the only popup.authorize redirect): opener
+      // also stays set on tabs opened from a target="_blank" link, so opener
+      // plus an auth hash alone would swallow a normal full-page sign-in on '/'
+      // and hang forever on popup.callback().
       const isAuthCallbackHash =
         window.location.hash.includes('access_token=') ||
         window.location.hash.includes('id_token=') ||
         window.location.hash.includes('code=') ||
         window.location.hash.includes('error=');
-      if (window.opener && window.opener !== window && isAuthCallbackHash) {
+      if (
+        window.opener &&
+        window.opener !== window &&
+        isAuthCallbackHash &&
+        window.location.pathname === '/create-account'
+      ) {
         this.auth0Client.popup.callback();
         return;
       }
@@ -468,13 +472,14 @@ export const useAuth0 = ({
               window.location.replace('/signin?reason=account_link_failed');
               return;
             }
-            // Auth0 hard-denied the login (e.g. a blocked user). Show a generic
-            // notice instead of a blank page; other errors keep the silent
-            // clearData fallback below.
-            if (err.error === 'access_denied') {
+            // Hard deny: unauthorized = blocked user, access_denied = Action
+            // deny. Show the notice instead of a silent bounce to /signin.
+            if (err.error === 'access_denied' || err.error === 'unauthorized') {
               window.location.replace('/signin?reason=signin_unavailable');
               return;
             }
+            // Other error codes only appear in the URL hash; log so we can add them.
+            console.warn('Auth0 sign-in callback error:', err.error, desc);
             this.clearData(err);
             return;
           }
@@ -509,11 +514,10 @@ export const useAuth0 = ({
               window.location.replace('/signin?reason=account_link_failed');
               return;
             }
-            // Same generic notice on a hard-denied silent session. Skip the
-            // redirect when the notice is already showing so the reload doesn't
-            // loop, and fall through to the normal restore/clear path.
+            // Same notice on a hard-denied silent session. Skip the redirect
+            // when it is already showing so the reload does not loop.
             if (
-              err.error === 'access_denied' &&
+              (err.error === 'access_denied' || err.error === 'unauthorized') &&
               window.location.search.indexOf('reason=signin_unavailable') === -1
             ) {
               window.location.replace('/signin?reason=signin_unavailable');
