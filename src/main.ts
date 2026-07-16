@@ -43,10 +43,19 @@ Vue.use(Auth0Plugin, {
     const appState = authResult.appState;
     // Fall back to the full current location (path + query + hash), not just the
     // pathname, so deep links like /account?tab=billing&manageplan=true survive
-    // the auth session-restore navigation.
+    // the auth session-restore navigation. Skip an auth callback hash: it is not
+    // a destination, and pushing it back skips the role routing below.
+    const hash = window.location.hash;
+    const isAuthCallbackHash =
+      hash.includes('access_token=') ||
+      hash.includes('id_token=') ||
+      hash.includes('code=') ||
+      hash.includes('error=');
     const targetUrl =
       (appState && appState.targetUrl) ||
-      window.location.pathname + window.location.search + window.location.hash;
+      window.location.pathname +
+        window.location.search +
+        (isAuthCallbackHash ? '' : hash);
     // if trying to nav to support site route, nav to route
 
     if (targetUrl.includes('support-site')) {
@@ -55,7 +64,7 @@ Vue.use(Auth0Plugin, {
     // if authed & not going to support site, determine whether user
     // should be routed to global dash or store customers
     else if ($auth.isAuthenticated) {
-      // Explicit returnTo (from session-expired redirect) — honor it.
+      // Explicit returnTo (from session-expired redirect), so honor it.
       if (
         targetUrl &&
         targetUrl !== '/' &&
