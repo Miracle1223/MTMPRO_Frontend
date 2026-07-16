@@ -464,6 +464,12 @@ export const useAuth0 = ({
         window.location.hash.includes('error=')
       ) {
         this.auth0Client.parseHash(async (err, authResult) => {
+          // Hash is already read; drop it so no reload or Back press sees tokens.
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + window.location.search
+          );
           if (err) {
             // The linking Action denies with account_link_failed. Redirect this
             // tab only (not this.logout, which broadcasts LOGOUT and evicts other tabs).

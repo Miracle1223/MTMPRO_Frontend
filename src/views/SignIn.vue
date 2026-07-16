@@ -412,6 +412,9 @@
           responseType: 'token id_token',
           scope:
             'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
+          // Comes back as authResult.appState (never in the URL), so
+          // onRedirectCallback gets a real target instead of guessing one.
+          appState: { targetUrl: this.returnTo },
         });
       },
       async handleSignIn() {
