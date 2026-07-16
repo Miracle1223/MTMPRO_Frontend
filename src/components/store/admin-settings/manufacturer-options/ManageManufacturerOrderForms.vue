@@ -672,7 +672,7 @@
       :garmentType="garmentType"
       ref="mt"
       :showManuCode="showManuCode"
-      @closed="$router.push('/settings?tab=manufacturers')"
+      @closed="closeFormBuilder"
       @formUpdated="updateFormInTable"
     />
 
@@ -718,7 +718,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapActions, mapGetters } from 'vuex';
   import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal';
   import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal';
@@ -1001,10 +1001,23 @@ import { globalErrorShow } from '@/utils/utils';
         }
       },
       manageDefaultTemplate(gt, item) {
-        this.$router.push('/settings?tab=manufacturers&edit_form=true');
+        // Preserve the existing query (esp. manuId/manuTab) so the parent
+        // AdminSettings view keeps the manufacturer detail mounted. Replacing
+        // the whole location dropped manuId, which unmounted this component
+        // (and the form builder) and bounced the user back to the list.
+        this.$router
+          .push({ query: { ...this.$route.query, edit_form: 'true' } })
+          .catch(() => {});
         this.garmentType = item.garmentName;
         this.manufacturer = item.manufacturer;
         this.$refs.mt.open(gt, item);
+      },
+      closeFormBuilder() {
+        // Return to the manufacturer detail (keep manuId/manuTab), only
+        // clearing the edit_form flag.
+        const query = { ...this.$route.query };
+        delete query.edit_form;
+        this.$router.push({ query }).catch(() => {});
       },
       async checkDelete(param) {
         this.deleteForm = false;

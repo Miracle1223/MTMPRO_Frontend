@@ -1,25 +1,18 @@
 <template>
   <v-container style="width: 100%; height: 100vh" class="pa-0">
-    <v-row style="width: 100%; height: 100%" class="ma-0">
-      <!-- <v-col
+    <!-- Reset password: split-column layout, matching the sign-in page -->
+    <v-row v-if="resetPassword" style="width: 100%; height: 100%" class="ma-0">
+      <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
-        md="4"
-        class="onboarding-image"
-      ></v-col> -->
-      <v-col
-        cols="12"
-        md="12"
-        class="d-flex align-center onboarding-image"
-        :style="{ backgroundImage: `url(/public/bg_basted.webp)` }"
+        md="6"
+        lg="4"
+        class="onboarding-image pa-0"
       >
-        <v-card
-          v-if="resetPassword"
-          width="300"
-          style="margin: 0 auto"
-          class="px-8 py-6"
-          elevation="6"
-        >
+        <img class="onboarding-image-bg" src="/bg_basted.webp" alt="" />
+      </v-col>
+      <v-col cols="12" md="6" lg="4" class="d-flex align-center">
+        <v-card width="320" flat style="margin: 0 auto">
           <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ resetData.storeName }}
           </v-card-subtitle>
@@ -30,22 +23,48 @@
             <v-form autocomplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
                 <v-col class="col-md-12 py-0">
-                  <!-- New Reset Password -->
-                  <v-text-field
-                    data-private
-                    tabindex="3"
-                    v-model="password"
-                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="show1 ? 'text' : 'password'"
-                    label="Create Password"
-                    @click:append="show1 = !show1"
-                    :rules="[rules.required, passwordComplexityRule]"
-                    hint="Password must be at least 8 characters and include 1 uppercase, 1 lowercase, 1 number, and 1 special (!@#$%^&*)"
-                    class="mt-0"
-                    validate-on-blur
-                    @input="checkNewPassword"
-                    @blur="passwordTouched = true"
-                  ></v-text-field>
+                  <!-- New password + live requirements checklist -->
+                  <v-menu
+                    v-model="showPasswordChecker"
+                    :nudge-right="315"
+                    transition="slide-x-transition"
+                    bottom
+                    right
+                    :close-on-content-click="false"
+                    :open-on-click="false"
+                    :close-on-click="false"
+                    :close-on-focus="false"
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="password"
+                        data-private
+                        tabindex="3"
+                        label="Create Password"
+                        :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                        :type="show1 ? 'text' : 'password'"
+                        @click:append="toggleShowPassword"
+                        :rules="[rules.required, passwordComplexityRule]"
+                        validate-on-blur
+                        @focus="showPasswordChecker = true"
+                        @blur="
+                          passwordTouched = true;
+                          handlePasswordBlur($event);
+                        "
+                        @input="checkNewPassword"
+                        class="mt-0"
+                        autocomplete="new-password"
+                      ></v-text-field>
+                    </template>
+
+                    <PasswordChecker
+                      :contains_lowercase="contains_lowercase"
+                      :contains_uppercase="contains_uppercase"
+                      :contains_number="contains_number"
+                      :contains_eight_characters="contains_eight_characters"
+                      :contains_special="contains_special"
+                    />
+                  </v-menu>
 
                   <v-text-field
                     tabindex="4"
@@ -76,9 +95,19 @@
             </v-btn>
           </v-card-text>
         </v-card>
+      </v-col>
+    </v-row>
 
+    <!-- Create account / expired invitation: full-bleed background -->
+    <v-row v-else style="width: 100%; height: 100%" class="ma-0">
+      <v-col
+        cols="12"
+        md="12"
+        class="d-flex align-center onboarding-image"
+        :style="{ backgroundImage: `url(/bg_basted.webp)` }"
+      >
         <v-card
-          v-else-if="!expired"
+          v-if="!expired"
           max-width="400"
           class="px-6 py-6"
           style="margin: 0 auto"
@@ -652,7 +681,7 @@
           vm.updating = true;
           await vm.$http.post(
             `stores/user/reset-password?token=${vm.onboardingToken}`,
-            { id: vm.resetData.userId, password: vm.password }
+            { password: vm.password }
           );
           vm.openSnackbar({
             message: 'Reset password successfully',
@@ -662,7 +691,7 @@
         } catch (error) {
           vm.openSnackbar({
             message: `${
-              error.response?.statusText || 'Error resetting password'
+              error.response?.data?.message || 'Error resetting password'
             }`,
             color: 'error',
           });
@@ -683,7 +712,19 @@
     height: -webkit-fill-available;
   }
   .onboarding-image {
+    position: relative;
+    overflow: hidden;
     background-size: cover;
     background-position: center center;
+    background-color: #1a1a1a;
+  }
+  .onboarding-image-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
   }
 </style>
