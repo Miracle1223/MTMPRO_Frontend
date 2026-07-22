@@ -671,7 +671,11 @@
         }
 
         childFields = childFields.filter((field) => {
-          const isDraft = field.status === 'draft';
+          // Locked garments carry the field on `field.field`, so the draft
+          // status lives there; unlocked fields expose it directly.
+          const isDraft =
+            field.status === 'draft' ||
+            (field.field && field.field.status === 'draft');
           const isEmptyAndShouldHide = field.isHideEmpty && checkEmpty(field);
           const isWrapSection = field.inputType === 'WRAP_SECTION';
           if (isEmptyAndShouldHide || isWrapSection || isDraft) return false; // always hide wrapSection, empty fields and draft fields

@@ -957,7 +957,11 @@
           childFields = childFields.filter((field) => field.isVisible);
         }
         childFields = childFields.filter((field) => {
-          const isDraft = field.status === 'draft';
+          // Locked garments carry the field on `field.field`, so the draft
+          // status lives there; unlocked fields expose it directly.
+          const isDraft =
+            field.status === 'draft' ||
+            (field.field && field.field.status === 'draft');
           const isEmptyAndShouldHide = field.isHideEmpty && checkEmpty(field);
           if (isEmptyAndShouldHide || isDraft) return false; //hide draft Mode & empty fields
           return true;
