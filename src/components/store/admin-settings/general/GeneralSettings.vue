@@ -70,6 +70,77 @@
 
     <v-divider class="my-8"></v-divider>
 
+    <v-row>
+      <v-col class="col-md-6">
+        <v-card-title class="pb-2">Primary Timezone</v-card-title>
+
+        <v-card-text class="pt-0 pb-8">
+          Set your account's primary timezone. Automated and scheduled emails,
+          like campaign follow-ups, send in this timezone. Defaults to Eastern
+          Time when not set.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-6">
+        <v-card-text class="pb-10">
+          <v-autocomplete
+            v-model="timezone"
+            :items="timezoneItems"
+            :filter="filterTimezone"
+            :menu-props="{ maxHeight: 380, contentClass: 'timezone-menu' }"
+            item-text="city"
+            item-value="value"
+            placeholder="Search a city or timezone"
+            :prepend-inner-icon="timezone ? '' : 'mdi-magnify'"
+            outlined
+            hide-details
+            clearable
+            auto-select-first
+            class="timezone-field"
+            style="max-width: 460px"
+            @focus="startTimezoneClock"
+            @blur="stopTimezoneClock"
+          >
+            <template v-slot:selection="{ item }">
+              <span class="v-select__selection v-select__selection--comma">
+                {{ item.city }}
+                <span v-if="item.zone" class="grey--text text--darken-1">
+                  · {{ item.zone }}
+                </span>
+              </span>
+            </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title class="d-flex align-center">
+                  <span>{{ item.city }}</span>
+                  <span class="ml-auto pl-4">{{ item.time }}</span>
+                </v-list-item-title>
+                <v-list-item-subtitle class="d-flex align-center caption">
+                  <span>
+                    {{ item.zone }}
+                    <template v-if="item.country">
+                      · {{ item.country }}
+                    </template>
+                  </span>
+                  <span class="ml-auto pl-4">{{ item.offset }}</span>
+                </v-list-item-subtitle>
+              </v-list-item-content>
+            </template>
+          </v-autocomplete>
+          <div class="mt-8">
+            <v-btn
+              depressed
+              @click="updateTimezone"
+              :loading="isSavingTimezone"
+            >
+              Save
+            </v-btn>
+          </div>
+        </v-card-text>
+      </v-col>
+    </v-row>
+
+    <v-divider class="my-8"></v-divider>
+
     <v-card flat>
       <v-card-title class="pb-2">Account Logo</v-card-title>
       <upload-logo
@@ -86,9 +157,10 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapGetters, mapActions } from 'vuex';
   import { formInputRules } from '@/utils/utils';
+  import { buildTimezoneItems, matchesTimezone } from '@/utils/timezoneOptions';
   import UploadLogo from '@/components/store/admin-settings/account-options/UploadLogo.vue';
 
   export default {
@@ -101,6 +173,12 @@ import { globalErrorShow } from '@/utils/utils';
         store: null,
         rules: formInputRules,
         isSaving: false,
+        timezone: '',
+        isSavingTimezone: false,
+        // Bumped on a timer while the picker is open so the listed local times
+        // stay current.
+        tzTick: Date.now(),
+        tzTimer: null,
         dateFormat: '',
         dateFormats: [
           { value: '', label: 'Select' },
@@ -112,6 +190,9 @@ import { globalErrorShow } from '@/utils/utils';
     },
     computed: {
       ...mapGetters(['storeId', 'storeDateFormat']),
+      timezoneItems() {
+        return buildTimezoneItems(new Date(this.tzTick), this.timezone);
+      },
     },
     methods: {
       ...mapActions(['setStore', 'setLoading']),
@@ -123,6 +204,7 @@ import { globalErrorShow } from '@/utils/utils';
           if (resp.data) {
             vm.name = resp.data.name;
             vm.store = resp.data;
+            vm.timezone = resp.data.timezone || '';
           }
         } catch (error) {
           globalErrorShow(vm, error);
@@ -146,6 +228,35 @@ import { globalErrorShow } from '@/utils/utils';
           globalErrorShow(vm, error);
         }
         vm.isSaving = false;
+      },
+      filterTimezone(item, queryText) {
+        return matchesTimezone(item, queryText);
+      },
+      startTimezoneClock() {
+        if (this.tzTimer) return;
+        this.tzTick = Date.now();
+        this.tzTimer = setInterval(() => {
+          this.tzTick = Date.now();
+        }, 30000);
+      },
+      stopTimezoneClock() {
+        if (!this.tzTimer) return;
+        clearInterval(this.tzTimer);
+        this.tzTimer = null;
+      },
+      async updateTimezone() {
+        const vm = this;
+        vm.isSavingTimezone = true;
+        try {
+          await vm.$http.put(`/stores/timezone/${vm.storeId}`, {
+            timezone: vm.timezone || '',
+          });
+          await vm.fetchStore();
+          vm.$root.openSnackbar({ message: 'Timezone updated', color: 'info' });
+        } catch (error) {
+          globalErrorShow(vm, error);
+        }
+        vm.isSavingTimezone = false;
       },
       async updateStoreName() {
         const vm = this;
@@ -238,6 +349,9 @@ import { globalErrorShow } from '@/utils/utils';
     async mounted() {
       await this.fetchStore();
       this.dateFormat = this.storeDateFormat;
+    },
+    beforeDestroy() {
+      this.stopTimezoneClock();
     },
   };
 </script>

@@ -2351,3 +2351,58 @@ body > .skiptranslate {
 iframe#\:1\.container {
   display: none !important;
 }
+
+// Timezone picker field (account General settings). The selection and the
+// search input share one flex row, which wraps (and spills out of the box) once
+// the selected label is long. Keep it on a single line and let it ellipsis.
+.timezone-field {
+  .v-select__selections {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .v-select__selection--comma {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .v-select__selections input {
+    min-width: 0;
+  }
+}
+
+// Timezone picker menu (account General settings). The autocomplete menu is
+// rendered detached from the component, so it can't be styled from a scoped
+// block - it's keyed off the menu's contentClass instead. The extra
+// .v-menu__content qualifier outranks Vuetify's own list rules.
+.v-menu__content.timezone-menu {
+  // Two-line rows need a little vertical room so each entry reads as its own
+  // item. Keep the padding small enough that the min-height is what sets the
+  // row height.
+  .v-list-item {
+    min-height: 46px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .v-list-item__content {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  // Region headers: the app's .caps look, pinned while the list scrolls.
+  .v-subheader {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 34px;
+    padding-left: 24px;
+    background: #fff;
+    text-transform: uppercase !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1rem !important;
+    color: rgba(0, 0, 0, 0.48) !important;
+  }
+}
