@@ -231,8 +231,12 @@
                   <!-- action -->
                   <v-col class="cols-md-4">
                     <div
-                      class="pr-3 scrollable custom-scroll"
-                      style="max-height: calc(100vh - 170px)"
+                      class="pr-3 pb-7 scrollable custom-scroll"
+                      :style="
+                        $vuetify.breakpoint.lgAndDown
+                          ? 'max-height: calc(100vh - 157px)'
+                          : 'max-height: calc(600px - 84px)'
+                      "
                     >
                       <v-list style="width: 100%" class="select-list">
                         <v-list-item-group v-model="curActionIndex">
@@ -275,8 +279,12 @@
                   <!-- alteration list -->
                   <v-col class="cols-md-4">
                     <div
-                      class="pl-0 pb-7 custom-scroll pr-3"
-                      style="max-height: 100vh; overflow: auto"
+                      class="pl-0 pb-7 scrollable custom-scroll pr-3"
+                      :style="
+                        $vuetify.breakpoint.lgAndDown
+                          ? 'max-height: calc(100vh - 157px)'
+                          : 'max-height: calc(600px - 84px)'
+                      "
                     >
                       <v-list
                         color="w-100"
@@ -794,7 +802,7 @@
 </template>
 
 <script lang="ts">
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import { mapGetters } from 'vuex';
   import { formatFabricLengthForAlterations, isNullish } from '@/utils/utils';
   import { filters } from '@/utils/filters';
