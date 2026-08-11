@@ -178,10 +178,7 @@
                     <v-icon size="12" color="error">mdi-timer-outline</v-icon>
                   </span>
                 </span>
-                <span :class="`inv-pill inv-pill--${invoiceClass(o.invoice)}`">
-                  <span class="dot"></span>
-                  {{ invoiceLabel(o.invoice) }}
-                </span>
+                <payment-status-chip :status="o.invoice" />
               </div>
               <div class="ro-card__cust">{{ o.customer }}</div>
               <div class="ro-card__meta">
@@ -1585,6 +1582,7 @@
   import ZeroHero from './dashboard/ZeroHero.vue';
   import KpiDelta from './dashboard/KpiDelta.vue';
   import draggable from 'vuedraggable';
+  import PaymentStatusChip from '@/components/utility/PaymentStatusChip.vue';
 
   // ---- Main component -------------------------------------------------------
   export default {
@@ -1600,6 +1598,7 @@
       ZeroHero,
       KpiDelta,
       draggable,
+      PaymentStatusChip,
     },
 
     data() {
@@ -2851,20 +2850,6 @@
         });
       },
 
-      invoiceLabel(inv) {
-        const MAP = {
-          paid: 'Paid',
-          open: 'Open',
-          'balance-due': 'Balance Due',
-        };
-        return MAP[inv] || 'Open';
-      },
-      // Normalise any legacy / unknown status (e.g. 'draft') to 'open' so the
-      // pill always lands on a real CSS class and renders the background.
-      invoiceClass(inv) {
-        return inv === 'paid' || inv === 'balance-due' ? inv : 'open';
-      },
-
       rankCls(i) {
         return i === 0
           ? 'hbar__rank--gold'
@@ -3206,36 +3191,6 @@
        red mdi-timer-outline icon. */
     background: #fdf2f2;
   }
-  .inv-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 4px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.025rem;
-    text-transform: uppercase;
-  }
-  .inv-pill .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .inv-pill--paid {
-    color: #2e7060;
-    background: rgba(69, 138, 119, 0.1);
-  }
-  .inv-pill--open {
-    color: #3e5e7c;
-    background: rgba(81, 120, 152, 0.1);
-  }
-  .inv-pill--balance-due {
-    color: #6e5418;
-    background: rgba(140, 110, 50, 0.14);
-  }
   .ro-card__cust {
     font-size: 0.92rem;
     font-weight: 500;
@@ -3325,7 +3280,7 @@
   .ro-card__balance {
     font-size: 0.72rem;
     /* Amber a touch darker than --mtm-warning for legibility, but lighter than
-       the Balance Due pill text. */
+       the Partial pill text. */
     color: #8a6a1f;
     font-feature-settings: 'tnum';
     white-space: nowrap;
