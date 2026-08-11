@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <v-container>
       <v-card flat>
@@ -57,12 +57,80 @@
                 </v-card-text>
                 <v-card-text class="pb-6">
                   <!-- Group Tagging -->
-                  <customer-group-tags
-                    v-if="ongoingCustomer && ongoingCustomer.id"
-                    :customer-id="ongoingCustomer.id"
-                    centered
-                    class="mt-1 mb-4"
-                  />
+                  <div class="mx-auto mt-1 mb-4" style="min-height: 28px">
+                    <div v-if="tagsActive" class="d-flex justify-center">
+                      <tags-input
+                        class="pt-0"
+                        :class="
+                          !selectedTags.length
+                            ? 'tag-input-active-type'
+                            : 'tag-input-active-add'
+                        "
+                        element-id="tags"
+                        v-model="selectedTags"
+                        :existing-tags="tags"
+                        :typeahead="true"
+                        id-field="id"
+                        text-field="tag_name"
+                        @tag-added="onTagAdded"
+                        @tag-removed="onTagRemoved"
+                        typeahead-hide-discard
+                        :delete-on-backspace="false"
+                        ref="tagsInput"
+                        :placeholder="
+                          !selectedTags.length
+                            ? 'search or create a group'
+                            : 'add to group'
+                        "
+                      ></tags-input>
+                      <v-icon
+                        @click="clearTags"
+                        size="16"
+                        style="margin-top: 4px"
+                      >
+                        mdi-close
+                      </v-icon>
+                    </div>
+                    <div v-else class="d-flex justify-center">
+                      <tags-input
+                        v-show="selectedTags.length"
+                        class="pt-0 tag-input-inactive"
+                        element-id="tags"
+                        v-model="selectedTags"
+                        :existing-tags="tags"
+                        :typeahead="true"
+                        id-field="id"
+                        text-field="tag_name"
+                        @tag-added="onTagAdded"
+                        @tag-removed="onTagRemoved"
+                        typeahead-hide-discard
+                        :delete-on-backspace="false"
+                        ref="tagsInput"
+                      ></tags-input>
+
+                      <v-btn
+                        v-if="!selectedTags.length"
+                        @click="tagsActive = true"
+                        plain
+                        x-small
+                      >
+                        <v-icon color="grey" size="19" left class="mr-2">
+                          mdi-account-multiple-plus
+                        </v-icon>
+                        add to group
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        @click="tagsActive = true"
+                        icon
+                        plain
+                        x-small
+                        class="mt-1"
+                      >
+                        <v-icon color="grey" size="16">mdi-plus</v-icon>
+                      </v-btn>
+                    </div>
+                  </div>
                   <!-- Data List -->
                   <v-list dense class="list-table mb-2">
                     <!-- Assigned Users -->
@@ -467,7 +535,6 @@
   import CustomerAlterations from '@/components/store/customer-detail/CustomerAlterations';
   import CustomerMeasurementsListTable from '@/components/store/customer-detail/CustomerMeasurementsListTable';
   import CustomerWardrobe from '@/components/store/customer-detail/CustomerWardrobe';
-  import CustomerGroupTags from '@/components/store/CustomerGroupTags.vue';
   import { mapActions, mapGetters, mapMutations } from 'vuex';
   import { isNullish, updateDisplayName, getPronoun } from '@/utils/utils';
   import { filters } from '@/utils/filters';
@@ -480,7 +547,6 @@
       CustomerMeasurementsListTable,
       CustomerAlterations,
       CustomerWardrobe,
-      CustomerGroupTags,
     },
     props: {
       id: {
@@ -500,10 +566,14 @@
         customerWardobe: [],
         selectedAssignee: [],
         assignLabel: 'Unassigned',
+        selectedTags: [],
+        tags: [],
         garments: [],
         alterationTickets: [],
         locations: [],
+        preloadedTagIds: new Set(),
         originStoreLocationId: null,
+        tagsActive: false,
       };
     },
     mounted() {
@@ -569,6 +639,7 @@
         if (loading) {
           this.setLoading(true);
         }
+        await this.fetchStoreTags();
         if (this.tab === 'orders') {
           await this.getCustomerOrder();
           await this.getCustomer();
@@ -600,6 +671,15 @@
           url.slice(position),
         ].join('');
         return output;
+      },
+      clearTags() {
+        this.tagsActive = false;
+        this.$nextTick(() => {
+          const input = this.$refs.tagsInput.$el.querySelector('input');
+          if (input) {
+            input.value = '';
+          }
+        });
       },
       assignCustomer() {
         const obj = {
@@ -667,6 +747,7 @@
         } else {
           vm.originStoreLocationId = null;
         }
+        vm.updateTags();
         if (resp.status >= 200 && resp.status < 400) {
           vm.setCMLT();
           vm.loadingCOLT = false;
@@ -684,6 +765,22 @@
             vm.$root.openSnackbar(obj);
           }
         }
+      },
+      updateTags() {
+        const data = [];
+        this.ongoingCustomer.tags.forEach((tag) => {
+          let obj = this.tags.find((t) => t.id == tag.tagId);
+          if (obj) {
+            data.push(obj);
+          }
+        });
+        // Track which tag IDs are preloaded from the customer so we can ignore
+        // the tag-added events the child component emits when v-model is set
+        // programmatically. Without this, every page load triggers a spurious
+        // "Customer added to group" snackbar (and POST request) for each
+        // existing tag.
+        this.preloadedTagIds = new Set(data.map((t) => t.id));
+        this.selectedTags = data;
       },
       async getCustomerOrder() {
         const vm = this;
@@ -867,6 +964,103 @@
           globalErrorShow(this, error);
         }
       },
+      async fetchStoreTags() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+          vm.tags = resp.data;
+        } catch (error) {
+          globalErrorShow(vm, error);
+        }
+      },
+      // Wraps fetch with auth headers + keepalive:true so the request survives
+      // page refreshes and tab closes (unlike XHR/axios which are cancelled on unload).
+      keepaliveFetch(path, { body, ...options } = {}) {
+        return fetch(`${process.env.VUE_APP_BASE_API_URL}/${path}`, {
+          ...options,
+          keepalive: true,
+          headers: {
+            Authorization: `Bearer ${this.$auth.accessToken}`,
+            'X-Device-ID': localStorage.getItem('deviceId') || '',
+            'Content-Type': 'application/json',
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        }).then((res) => {
+          if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+          return res;
+        });
+      },
+      async onTagAdded(item) {
+        this.tagsActive = false;
+        // Skip the tag-added events the child emits while initializing
+        // v-model from the customer's existing tags. Each preloaded tag is
+        // consumed exactly once so re-adding the same tag after a removal
+        // still goes through normally.
+        if (item && item.id && this.preloadedTagIds.has(item.id)) {
+          this.preloadedTagIds.delete(item.id);
+          return;
+        }
+        try {
+          if (item.id) {
+            await this.addExistingTagToCustomer(item.id);
+          } else {
+            const newTagId = await this.createNewTagAndAddToCustomer(item);
+            if (!newTagId) {
+              this.notify('Cannot add group', 'error');
+              return;
+            }
+            item.id = newTagId;
+            await this.fetchStoreTags();
+          }
+          this.notify('Customer added to group', 'success');
+        } catch (error) {
+          this.notify(error.message || 'Could not add group', 'error');
+        }
+      },
+
+      async addExistingTagToCustomer(tagId) {
+        await this.keepaliveFetch(`customers/tag/${this.ongoingCustomer.id}`, {
+          method: 'POST',
+          body: { tagId },
+        });
+      },
+
+      async createNewTagAndAddToCustomer(item) {
+        const resp = await this.keepaliveFetch(`stores/tags/${this.storeId}`, {
+          method: 'POST',
+          body: item,
+        });
+        const data = await resp.json();
+        if (data === 'failed') return null;
+        await this.keepaliveFetch(`customers/tag/${this.ongoingCustomer.id}`, {
+          method: 'POST',
+          body: { tagId: data.id },
+        });
+        return data.id;
+      },
+      notify(message, color) {
+        this.$root.openSnackbar({ message, color });
+      },
+      async onTagRemoved(item) {
+        const vm = this;
+        try {
+          const resp = await this.$http.delete(
+            `/customers/tag/${vm.ongoingCustomer.id}/${item.id}`
+          );
+          const obj = {
+            message: 'Tag removed',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          globalErrorShow(vm, error);
+        }
+      },
+      lowercase(e) {
+        this.$refs.tagsInput.input = (
+          this.$refs.tagsInput.input || ''
+        ).toLowerCase();
+      },
       updateGarment(obj, item, index) {
         obj.id = item.id;
         obj.order = item.order;
@@ -996,6 +1190,18 @@
       async '$route.params.id'() {
         await this.init();
       },
+      //autoselect active tag
+      tagsActive(newValue) {
+        if (newValue) {
+          this.$nextTick(() => {
+            // Assuming the input is the first input element within the tags-input component
+            const input = this.$refs.tagsInput.$el.querySelector('input');
+            if (input) {
+              input.focus();
+            }
+          });
+        }
+      },
     },
     filters,
   };
@@ -1018,6 +1224,91 @@
     input {
       display: none;
     }
+  }
+  .tags-input-root::v-deep {
+    .tags-input-wrapper-default {
+      background: none;
+      padding: 0;
+      border: none;
+      border-radius: inherit;
+      box-shadow: none;
+    }
+    .typeahead-badges {
+      margin-bottom: 0;
+      position: absolute;
+      width: max-content;
+      max-width: 500px;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-top: 0;
+      > span {
+        margin-top: 0;
+      }
+    }
+    .tags-input-badge {
+      position: relative;
+      display: inline-block;
+      padding: 6px 8px 6px 10px !important;
+      font-size: 0.82rem;
+      font-weight: 400;
+      border-radius: 16px;
+      margin-bottom: 4px;
+      height: 24px !important;
+    }
+
+    .tags-input-badge-selected-default,
+    .tags-input-typeahead-item-highlighted-default {
+      background: #f2f2f9 !important; //purple 504156
+      color: #2d4274 !important;
+      a {
+        border-bottom: none;
+      }
+    }
+    .tags-input-typeahead-item-default {
+      color: #2d4274;
+      background-color: #fff;
+    }
+    a.tags-input-remove {
+      margin-left: 4px;
+      margin-top: -4px;
+      margin-right: -4px;
+      margin-bottom: 1px;
+      position: relative;
+      border-bottom: none !important;
+    }
+    .tags-input-remove:before,
+    .tags-input-remove:after {
+      background: #2d4274;
+      opacity: 0.5;
+      height: 1px !important;
+    }
+    .tags-input-remove:hover::before,
+    .tags-input-remove:hover::after {
+      text-decoration: none !important;
+      opacity: 0.8;
+    }
+    input[type='text'] {
+      font-size: 0.875rem;
+      padding-left: 6px;
+      &::placeholder {
+        color: rgb(179, 179, 179);
+        transition: color 0.3s ease;
+      }
+      // &:hover:not(:focus) {
+      //   &::placeholder {
+      //     color: black;
+      //   }
+      // }
+    }
+  }
+  .tag-input-inactive::v-deep input {
+    display: none;
+  }
+  .tag-input-active-type::v-deep input {
+    width: 162px;
+  }
+  .tag-input-active-add::v-deep input {
+    max-width: 120px;
   }
   .v-chip.phone-chip::v-deep {
     float: right;

@@ -343,7 +343,7 @@ export default new Vuex.Store({
         });
 
         const obj = {
-          message: isPinned ? 'Order bookmarked' : 'Bookmark removed',
+          message: isPinned ? 'Order pinned' : 'Order unpinned',
           color: 'info',
         };
         commit('snackbar/showMessage', obj, { root: true });

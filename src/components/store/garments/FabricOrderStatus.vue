@@ -25,7 +25,7 @@
             mdi-check
           </v-icon>
         </template>
-        Submitted
+        Sent
         {{ sendDate | filteredDate }}
       </v-tooltip>
       <v-tooltip bottom nudge-top="5" v-if="fabricStatus == 'Hold'">
@@ -52,7 +52,7 @@
             mdi-check-all
           </v-icon>
         </template>
-        Submitted
+        Sent
         {{ sendDate | filteredDate }}
         (Confirmed)
       </v-tooltip>
