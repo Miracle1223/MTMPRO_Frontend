@@ -306,8 +306,27 @@
                     : 'pl-6 pr-4'
                 "
               >
-                {{ cf.header === 'design photos' ? 'style photos' : cf.header }}
-                {{ cf.header === 'fabric' && secondFabric ? '1' : '' }}
+                <!-- gap, not a margin on the line: the line is a shared
+                     component and the card and shortcut tiles set their own
+                     spacing. -->
+                <div class="d-flex flex-column" style="min-width: 0; gap: 4px">
+                  <!-- A div, not a span: editform.scss styles `.stickyHeader
+                       span` at 0.8em with a 25px left margin, which shrank this
+                       title and pushed it out of line with the row below. -->
+                  <div>
+                    {{
+                      cf.header === 'design photos' ? 'style photos' : cf.header
+                    }}
+                    {{ cf.header === 'fabric' && secondFabric ? '1' : '' }}
+                  </div>
+                  <!-- Same line the garment card shows: which template this
+                       part's values last came from. Keyed by section header,
+                       which for part sections is the garment type name. -->
+                  <applied-template-line
+                    v-if="appliedTemplateBySection[cf.header]"
+                    :name="appliedTemplateBySection[cf.header]"
+                  />
+                </div>
 
                 <v-spacer></v-spacer>
 
@@ -415,7 +434,12 @@
                   "
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-btn v-bind="attrs" v-on="on" id="template-button">
+                    <v-btn
+                      v-bind="attrs"
+                      v-on="on"
+                      id="template-button"
+                      class="template-menu-btn"
+                    >
                       <v-icon left>mdi-menu-down</v-icon>
                       Templates
                     </v-btn>
@@ -975,6 +999,7 @@
 
 <script>
   import { globalErrorShow } from '@/utils/utils';
+  import AppliedTemplateLine from '@/components/utility/AppliedTemplateLine';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
   import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
@@ -1055,6 +1080,7 @@
       },
     },
     components: {
+      AppliedTemplateLine,
       EditDesignAlterationField,
       EditDesignSelectField,
       EditTrimmingSelectField,
@@ -1093,6 +1119,10 @@
         templateGarmentName: null,
         searchFields: '',
         searchTemplates: '',
+        // Templates applied while this dialog is open, keyed by garment type
+        // name. The garment prop's appliedTemplates only refreshes when the
+        // parent re-fetches, so in-dialog applies overlay it until then.
+        appliedTemplateOverrides: {},
         useTemplate: false,
         displaySearchHint: true,
         fabric_unit: 0,
@@ -1152,6 +1182,11 @@
       };
     },
     watch: {
+      // A different garment means a different applied-template history; the
+      // overrides from the previous one must not bleed into it.
+      garment() {
+        this.appliedTemplateOverrides = {};
+      },
       activeField: {
         handler(field) {
           if (field) {
@@ -1272,6 +1307,30 @@
             return false;
           });
         });
+      },
+      /**
+       * Applied template name per section header. Stored entries carry ids
+       * only, so names resolve through the templates prop - the same list the
+       * section's Templates menu draws from, and it keys by garment type name
+       * exactly like that menu's filter.
+       */
+      appliedTemplateBySection() {
+        const bySection = {};
+        let entries = [];
+        try {
+          entries = JSON.parse(this.garment?.appliedTemplates || '[]');
+        } catch (e) {
+          entries = [];
+        }
+        entries.forEach((entry) => {
+          const template = (this.templates || []).find(
+            (t) => t.id === entry.templateId
+          );
+          if (template && template.garmentType) {
+            bySection[template.garmentType.name] = template.name;
+          }
+        });
+        return { ...bySection, ...this.appliedTemplateOverrides };
       },
       sortedTemplates() {
         let filteredArray = this.templates;
@@ -2475,6 +2534,26 @@
       async saveIndividual(val) {
         const vm = this;
         if (!vm.isOpen) return;
+        /**
+         * An image field holds an upload URL and nothing else. There is no
+         * IMAGE branch below, so one would otherwise be written by the
+         * generic `val.selected.toString()` fallback, which persists whatever
+         * scalar happens to be on the field. That is how fabric descriptions
+         * and supplier codes ("Red Geometric", "LN-1157") ended up in the
+         * garment's fabric image field, leaving the first swatch blank while
+         * the second one rendered - the fabric group only joins this form
+         * when a second fabric exists, which is why it tracked that.
+         *
+         * Skipped rather than blanked: a real upload still saves through
+         * here, and anything else leaves the stored value alone rather than
+         * clearing a photo on the strength of a transient value.
+         */
+        if (val.inputType === 'IMAGE') {
+          const imageValue = val.selected ? val.selected.toString() : '';
+          if (!/^https?:\/\//.test(imageValue)) {
+            return;
+          }
+        }
         if (!vm.previewMode && !vm.templateMode) {
           vm.linearLoading++;
           let obj = { writeInContent: '', isWriteInContentField: false };
@@ -2639,7 +2718,12 @@
                     obj['value'] = '';
                   }
                 } else if (typeof element.selected === 'string') {
-                  obj['value'] = element.selected;
+                  // Only an upload URL belongs in an image field. Writing the
+                  // string through unchecked is how fabric descriptions and
+                  // supplier codes were persisted here - see saveIndividual.
+                  obj['value'] = /^https?:\/\//.test(element.selected)
+                    ? element.selected
+                    : '';
                 } else {
                   obj['value'] = '';
                 }
@@ -2746,7 +2830,12 @@
                     obj['value'] = '';
                   }
                 } else if (typeof element.selected === 'string') {
-                  obj['value'] = element.selected;
+                  // Only an upload URL belongs in an image field. Writing the
+                  // string through unchecked is how fabric descriptions and
+                  // supplier codes were persisted here - see saveIndividual.
+                  obj['value'] = /^https?:\/\//.test(element.selected)
+                    ? element.selected
+                    : '';
                 } else {
                   obj['value'] = '';
                 }
@@ -2850,7 +2939,12 @@
                     obj['value'] = '';
                   }
                 } else if (typeof element.selected === 'string') {
-                  obj['value'] = element.selected;
+                  // Only an upload URL belongs in an image field. Writing the
+                  // string through unchecked is how fabric descriptions and
+                  // supplier codes were persisted here - see saveIndividual.
+                  obj['value'] = /^https?:\/\//.test(element.selected)
+                    ? element.selected
+                    : '';
                 } else {
                   obj['value'] = '';
                 }
@@ -2963,7 +3057,11 @@
                       obj['value'] = '';
                     }
                   } else if (typeof element.selected === 'string') {
-                    obj['value'] = element.selected;
+                    // Only an upload URL belongs in an image field - see the
+                    // note on saveIndividual.
+                    obj['value'] = /^https?:\/\//.test(element.selected)
+                      ? element.selected
+                      : '';
                   } else {
                     obj['value'] = '';
                   }
@@ -3065,7 +3163,11 @@
                       obj['value'] = '';
                     }
                   } else if (typeof element.selected === 'string') {
-                    obj['value'] = element.selected;
+                    // Only an upload URL belongs in an image field - see the
+                    // note on saveIndividual.
+                    obj['value'] = /^https?:\/\//.test(element.selected)
+                      ? element.selected
+                      : '';
                   } else {
                     obj['value'] = '';
                   }
@@ -3165,7 +3267,11 @@
                       obj['value'] = '';
                     }
                   } else if (typeof element.selected === 'string') {
-                    obj['value'] = element.selected;
+                    // Only an upload URL belongs in an image field - see the
+                    // note on saveIndividual.
+                    obj['value'] = /^https?:\/\//.test(element.selected)
+                      ? element.selected
+                      : '';
                   } else {
                     obj['value'] = '';
                   }
@@ -3399,6 +3505,23 @@
           vm.useTemplate = true;
           vm.templateGarmentName = param.garmentType.name;
           await vm.handleDone({ loading: false }, true);
+          // The values went in through the form save above, which records
+          // nothing - so tell the backend which template they came from, or
+          // the garment card keeps naming the previous one.
+          if (vm.garment?.id) {
+            try {
+              await vm.$http.post(
+                `/garment/${vm.garment.id}/record-style-template/${param.id}`
+              );
+              vm.$set(
+                vm.appliedTemplateOverrides,
+                param.garmentType.name,
+                param.name
+              );
+            } catch (recordErr) {
+              console.warn('Record applied template failed', recordErr);
+            }
+          }
           if (vm.selectedChildElement) {
             vm.showComponent = false;
             vm.$nextTick(() => {
@@ -3972,6 +4095,12 @@
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+  /* The header centres its items, which floats this against a two-line title
+     block once an applied-template line is present. Sits on the baseline of
+     that block instead. */
+  .template-menu-btn {
+    align-self: flex-end;
+  }
   .v-text-field--solo-flat.v-input--dense::v-deep i {
     margin-top: 0;
   }
