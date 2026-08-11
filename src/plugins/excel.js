@@ -889,7 +889,14 @@ export class ExcelGenerator {
           const hasOptionValue =
             el.field &&
             el.field.options.find((el) => el.value === selectedVal[0]);
-          if (!hasOptionValue && (selectedVal[0] || '').match(letterNumber)) {
+          // A numeric value matching no option is used as an index into
+          // the option list, which needs a live field. A deleted field has
+          // none, so fall through to the raw snapshot value.
+          if (
+            el.field &&
+            !hasOptionValue &&
+            (selectedVal[0] || '').match(letterNumber)
+          ) {
             el.value = {
               value: selectedVal[0]
                 ? el.field.options[selectedVal[0]]
@@ -1065,7 +1072,14 @@ export class ExcelGenerator {
           const hasOptionValue =
             el.field &&
             el.field.options.find((el) => el.value === selectedVal[0]);
-          if (!hasOptionValue && (selectedVal[0] || '').match(letterNumber)) {
+          // A numeric value matching no option is used as an index into
+          // the option list, which needs a live field. A deleted field has
+          // none, so fall through to the raw snapshot value.
+          if (
+            el.field &&
+            !hasOptionValue &&
+            (selectedVal[0] || '').match(letterNumber)
+          ) {
             el.value = {
               value: selectedVal[0]
                 ? el.field.options[selectedVal[0]]

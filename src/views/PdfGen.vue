@@ -3472,7 +3472,11 @@
               const hasOptionValue =
                 el.field &&
                 el.field.options.find((el) => el.value === selectedVal[0]);
+              // A numeric value matching no option is used as an index into
+              // the option list, which needs a live field. A deleted field has
+              // none, so fall through to the raw snapshot value.
               if (
+                el.field &&
                 !hasOptionValue &&
                 (selectedVal[0] || '').match(letterNumber)
               ) {
@@ -3654,7 +3658,11 @@
               const hasOptionValue =
                 el.field &&
                 el.field.options.find((el) => el.value === selectedVal[0]);
+              // A numeric value matching no option is used as an index into
+              // the option list, which needs a live field. A deleted field has
+              // none, so fall through to the raw snapshot value.
               if (
+                el.field &&
                 !hasOptionValue &&
                 (selectedVal[0] || '').match(letterNumber)
               ) {
