@@ -2,215 +2,203 @@
   <div class="garment-shortcuts-root">
     <v-card
       outlined
-      class="garment-shortcuts-card"
+      class="mx-2 px-2 garment-shortcuts-card"
+      height="278"
       :class="{ 'card-disabled': isDisabled }"
     >
       <v-card-subtitle
-        class="caps d-flex align-center garment-shortcuts-header"
+        class="caps pb-1 garment-shortcuts-header"
+        :class="hasShortcuts ? 'pt-2' : 'pt-6'"
       >
-        <span>Garment Shortcuts</span>
-        <v-spacer />
-        <!-- Same button in both states: editing happens in place, so this
-             swaps label rather than opening anything. -->
+        <span class="garment-shortcuts-title">Garment Shortcuts</span>
         <v-btn
           v-if="!isDisabled && hasShortcuts"
-          :text="!isEditMode"
-          :depressed="isEditMode"
           small
-          class="manage-btn"
-          :loading="isSavingShortcuts"
+          icon
+          class="edit-done-btn"
           @click="toggleEditMode"
         >
-          {{ isEditMode ? 'Done' : 'Manage' }}
+          <v-icon size="17" color="grey lighten-1">mdi-pencil</v-icon>
         </v-btn>
       </v-card-subtitle>
 
-      <v-card-text class="pt-0 garment-shortcuts-body">
+      <v-card-text class="pa-1 garment-shortcuts-body">
         <template v-if="hasShortcuts">
-          <!-- The grid itself is the drag container, so tiles reorder in place
-               rather than in a separate list. Dragging is off outside edit
-               mode, where the tiles are add-to-order buttons instead. -->
-          <draggable
-            v-model="draggablePinnedGarments"
-            tag="div"
-            class="shortcut-tiles"
-            ref="tiles"
-            animation="200"
-            filter=".shortcut-tile__remove"
-            :prevent-on-filter="false"
-            :disabled="!isEditMode"
-            force-fallback="true"
-            ghost-class="sortable-ghost"
-            drag-class="sortable-drag"
-            @end="onDragEnd"
+          <div class="garment-shortcuts-list custom-scroll">
+            <v-list class="padded py-0 mx-1">
+              <v-list-item
+                v-for="(item, index) in draggablePinnedGarments"
+                :key="getShortcutKey(item, index)"
+                class="garment-shortcut"
+                :class="{ disabled: isAdding }"
+                @click="onShortcutClick(item)"
+                :style="
+                  hasTemplateChip(item)
+                    ? 'min-height: 75px;'
+                    : 'min-height: 48px;'
+                "
+                :id="`shortcut-${index}`"
+              >
+                <v-list-item-content>
+                  <div
+                    v-if="!isThisShortcutAdding(item)"
+                    class="d-flex flex-column mt-n1"
+                  >
+                    <div class="caption grey--text">
+                      {{ item.manufacturer }}
+                    </div>
+                    <div class="pinned-garment-type font-weight-medium">
+                      {{ item.garmentType }}
+                    </div>
+
+                    <div
+                      v-if="hasTemplateChip(item)"
+                      class="shortcut-template-chips mt-1"
+                    >
+                      <v-chip
+                        v-for="(name, i) in getResolvedTemplateNames(item)"
+                        :key="`${item.formId}-${i}-${name}`"
+                        class="text-capitalize px-2 template-chip"
+                        label
+                        small
+                      >
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
+                          mdi-palette-swatch-outline
+                        </v-icon>
+                        <span class="grey--text text--darken-1">
+                          {{ name || '…' }}
+                        </span>
+                      </v-chip>
+                    </div>
+                  </div>
+                  <v-progress-circular
+                    v-else
+                    size="20"
+                    color="grey lighten-1"
+                    width="2"
+                    indeterminate
+                  />
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </div>
+        </template>
+
+        <template v-else>
+          <v-card-text class="pt-4 pb-4 mt-6 d-flex align-center flex-column">
+            <div class="explainer mb-4 text-center">
+              Quick access to your most frequently used garments, with style
+              templates automatically applied.
+            </div>
+            <v-btn @click="openAddShortcutModalIfAllowed" depressed>
+              <v-icon size="17" left color="blue darken-2">
+                mdi-plus-circle
+              </v-icon>
+              <span class="blue--text text--darken-3">
+                Add Your First Shortcut
+              </span>
+            </v-btn>
+          </v-card-text>
+        </template>
+      </v-card-text>
+    </v-card>
+
+    <v-dialog v-model="isEditMode" persistent scrollable max-width="500">
+      <v-card>
+        <v-card-title class="d-flex justify-space-between align-center pb-2">
+          <span>Edit Shortcuts</span>
+          <v-btn
+            small
+            color="primary"
+            :loading="isSavingShortcuts"
+            @click="toggleEditMode"
           >
-            <!-- Every shortcut is rendered, always: vuedraggable maps rendered
-                 children onto the array it is bound to by index, so handing it
-                 a slice makes those two disagree. Collapsing is done by hiding
-                 the overflow instead. -->
-            <v-card
-              v-for="(item, index) in draggablePinnedGarments"
-              :key="getShortcutKey(item, index)"
-              outlined
-              class="shortcut-tile"
-              :class="{
-                disabled: isAdding,
-                'shortcut-tile--loading': isThisShortcutAdding(item),
-                'shortcut-tile--editing': isEditMode,
-                'shortcut-tile--collapsed': isTileCollapsed(index),
-              }"
-              :id="`shortcut-${index}`"
-              :ripple="!isEditMode"
-              @click="onShortcutClick(item)"
+            Done
+          </v-btn>
+        </v-card-title>
+
+        <v-divider />
+
+        <v-card-text class="pa-2 garment-shortcuts-list-modal">
+          <v-list class="padded py-0 mx-1">
+            <draggable
+              v-model="draggablePinnedGarments"
+              tag="div"
+              animation="200"
+              handle=".handle"
+              force-fallback="true"
+              ghost-class="sortable-ghost"
+              drag-class="sortable-drag"
+              @end="onDragEnd"
             >
-              <!-- Drag placeholder. Hidden until this tile becomes the
-                   sortable ghost, then it fills the tile with the same hatch
-                   the garment rows use. Pattern comes from the global
-                   .ghost-bg in style.scss. -->
-              <div class="ghost-bg"></div>
-              <!-- Only while editing: the whole tile is the drag target, so
-                   the grip is an affordance rather than the handle, and the
-                   bin removes the shortcut. -->
-              <template v-if="isEditMode">
-                <v-icon
-                  class="shortcut-tile__handle mt-1"
-                  size="20"
-                  title="Drag to reorder"
-                >
-                  mdi-drag
+              <v-list-item
+                v-for="(item, index) in draggablePinnedGarments"
+                :key="getShortcutKey(item, index)"
+                class="garment-shortcut edit-item"
+              >
+                <v-icon class="handle move mr-3" color="grey" size="20">
+                  mdi-drag-vertical
                 </v-icon>
+
+                <v-list-item-content>
+                  <div class="d-flex flex-column mt-n1">
+                    <div class="caption grey--text">
+                      {{ item.manufacturer }}
+                    </div>
+                    <div class="pinned-garment-type font-weight-medium">
+                      {{ item.garmentType }}
+                    </div>
+
+                    <div
+                      v-if="hasTemplateChip(item)"
+                      class="shortcut-template-chips"
+                    >
+                      <v-chip
+                        v-for="(name, i) in getResolvedTemplateNames(item)"
+                        :key="`${item.formId}-${i}-${name}`"
+                        class="text-capitalize px-2 template-chip"
+                        label
+                        small
+                      >
+                        <v-icon size="16" class="mr-1" color="grey darken-1">
+                          mdi-palette-swatch-outline
+                        </v-icon>
+                        <span class="grey--text text--darken-1">
+                          {{ name || '…' }}
+                        </span>
+                      </v-chip>
+                    </div>
+                  </div>
+                </v-list-item-content>
+
                 <v-btn
                   icon
                   small
-                  class="shortcut-tile__remove"
+                  class="ml-1"
                   :disabled="isSavingShortcuts"
                   @click.stop="removeShortcut(item)"
                 >
                   <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
                 </v-btn>
-              </template>
-              <!-- Content stays in the DOM while adding, just hidden, so the
-                   tile keeps its own height instead of collapsing to the
-                   spinner. The spinner is overlaid and centred on it. -->
-              <div class="shortcut-tile__content">
-                <div class="caption grey--text text-truncate">
-                  {{ item.manufacturer }}
-                </div>
-                <div
-                  class="pinned-garment-type font-weight-medium text-truncate"
-                >
-                  {{ item.garmentType }}
-                </div>
+              </v-list-item>
+            </draggable>
+          </v-list>
+        </v-card-text>
 
-                <!-- One line per saved template. The API returns template ids
-                     only, with no piece names, so these are deliberately
-                     unlabelled - see getResolvedTemplateNames. Always rendered:
-                     a shortcut with no template says so rather than leaving the
-                     tile looking unfinished. -->
-                <div class="shortcut-templates">
-                  <template v-if="hasTemplateChip(item)">
-                    <applied-template-line
-                      v-for="(name, i) in getResolvedTemplateNames(item)"
-                      :key="`${item.formId}-${i}`"
-                      :name="name || '…'"
-                    />
-                  </template>
-                  <applied-template-line v-else empty />
-                </div>
-              </div>
-              <v-progress-circular
-                v-if="isThisShortcutAdding(item)"
-                class="shortcut-tile__spinner"
-                size="20"
-                color="grey lighten-1"
-                width="2"
-                indeterminate
-              />
-            </v-card>
-          </draggable>
-          <!-- Editing shows every shortcut, so the add button belongs with
-               them rather than behind a "show all". -->
+        <v-divider />
+
+        <v-card-actions class="px-4 py-3">
           <v-btn
-            v-if="isEditMode"
-            outlined
-            class="mt-3 add-shortcut-btn"
             :disabled="isSavingShortcuts"
+            class="add-shortcut-btn"
             @click="openAddShortcutModal"
           >
-            <v-icon size="16" left>mdi-card-plus-outline</v-icon>
+            <v-icon left size="17">mdi-plus</v-icon>
             Add Shortcut
           </v-btn>
-          <!-- Two rows is the cap; the rest is one click away. Ten shortcuts
-               render five rows otherwise, which is most of a screen. Hidden
-               while editing, where the full list is already shown. -->
-          <v-btn
-            v-else-if="hiddenShortcutCount || isExpanded"
-            text
-            small
-            class="mt-2 show-all-btn"
-            @click="isExpanded = !isExpanded"
-          >
-            <v-icon size="16" left>
-              {{ isExpanded ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
-            </v-icon>
-            {{
-              isExpanded
-                ? 'Show fewer'
-                : `Show all (${draggablePinnedGarments.length})`
-            }}
-          </v-btn>
-        </template>
-
-        <template v-else>
-          <div class="shortcut-empty">
-            <!-- Static placeholders, not skeletons: this is an empty state,
-                 and a shimmer would read as still loading. -->
-            <div class="shortcut-ghosts">
-              <div v-for="g in 2" :key="`ghost-${g}`" class="shortcut-ghost">
-                <div class="shortcut-ghost__bar shortcut-ghost__bar--mfr"></div>
-                <div
-                  class="shortcut-ghost__bar shortcut-ghost__bar--name"
-                ></div>
-                <div class="shortcut-ghost__rule"></div>
-                <div
-                  v-for="t in g"
-                  :key="`ghost-${g}-${t}`"
-                  class="shortcut-ghost__template"
-                >
-                  <v-icon size="13">mdi-palette-swatch-outline</v-icon>
-                  <div class="shortcut-ghost__bar"></div>
-                </div>
-              </div>
-            </div>
-            <div class="shortcut-empty__copy">
-              <div class="shortcut-empty__title">
-                Save a garment you write often
-              </div>
-              <div class="explainer">
-                A shortcut remembers the manufacturer, garment type and style
-                template. One click adds it to an order, and every piece of a
-                suit (jacket, vest, trousers) arrives with its own unique
-                template applied.
-              </div>
-              <!-- Sits with the pitch rather than under the box: it answers the
-                   two things a first-time reader hesitates over, so it has to
-                   be read before the button, not after. -->
-              <div class="shortcut-note">
-                <v-icon size="14" class="mr-2">mdi-information-outline</v-icon>
-                <span>
-                  Only you can see your shortcuts. Editing one never changes a
-                  garment already on an order.
-                </span>
-              </div>
-            </div>
-            <v-btn depressed @click="openAddShortcutModalIfAllowed">
-              <v-icon size="16" left>mdi-card-plus-outline</v-icon>
-              Add Your First Shortcut
-            </v-btn>
-          </div>
-        </template>
-      </v-card-text>
-    </v-card>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <AddGarmentShortcutModal
       ref="addGarmentShortcutModal"
@@ -224,11 +212,10 @@
 <script>
   import draggable from 'vuedraggable';
   import AddGarmentShortcutModal from '@/components/store/order/AddGarmentShortcutModal.vue';
-  import AppliedTemplateLine from '@/components/utility/AppliedTemplateLine';
 
   export default {
     name: 'GarmentShortcuts',
-    components: { draggable, AddGarmentShortcutModal, AppliedTemplateLine },
+    components: { draggable, AddGarmentShortcutModal },
     props: {
       storeId: { type: [Number, String], required: true },
       pinnedGarments: { type: Array, default: () => [] },
@@ -246,41 +233,17 @@
         isSavingShortcuts: false,
         templateNameById: {},
         loadingTemplateNames: false,
-        isExpanded: false,
-        // Starting guess only; measureTileColumns replaces it once the grid
-        // has been laid out.
-        tileColumns: 2,
-        tilesObserver: null,
-        /** Last observed grid width, so height-only changes are ignored. */
-        lastTilesWidth: null,
       };
     },
     computed: {
-      // The working copy, not the prop: the grid renders from
-      // draggablePinnedGarments, and deleting the last shortcut only empties
-      // that (the parent is deliberately not refetched mid-edit, so the prop
-      // stays stale). Reading the prop here left the card on the tile branch
-      // with nothing in it instead of falling back to the empty state.
       hasShortcuts() {
-        return this.draggablePinnedGarments.length > 0;
+        return this.pinnedGarments.length > 0;
       },
       isDisabled() {
         return this.isFreeTier && this.garmentsCount >= 10;
       },
       isAdding() {
         return !!this.addingShortcut;
-      },
-      // The grid is auto-fill, so a row holds a different number of tiles at
-      // different widths. Two rows is therefore a moving target, read off the
-      // grid rather than hardcoded.
-      collapsedLimit() {
-        return this.tileColumns * 2;
-      },
-      hiddenShortcutCount() {
-        return Math.max(
-          0,
-          this.draggablePinnedGarments.length - this.collapsedLimit
-        );
       },
       existingShortcuts() {
         return this.draggablePinnedGarments.map((i) => ({
@@ -299,70 +262,11 @@
             ...item,
           }));
           this.fetchTemplateNamesIfNeeded();
-          this.$nextTick(this.watchTileColumns);
         },
         immediate: true,
       },
     },
-    beforeDestroy() {
-      if (this.tilesObserver) this.tilesObserver.disconnect();
-    },
     methods: {
-      // The band's width changes with the viewport AND with the nav rail being
-      // pinned, and only the first of those fires a window resize - hence an
-      // observer on the grid itself.
-      /**
-       * The grid is a draggable component now, so this ref is a component
-       * instance rather than a node. ResizeObserver and getComputedStyle both
-       * need the element itself and throw on anything else.
-       */
-      tilesEl() {
-        const ref = this.$refs.tiles;
-        if (!ref) return null;
-        return ref.$el || ref;
-      },
-      watchTileColumns() {
-        const el = this.tilesEl();
-        if (!el || typeof ResizeObserver === 'undefined') {
-          this.measureTileColumns();
-          return;
-        }
-        if (this.tilesObserver) this.tilesObserver.disconnect();
-        /**
-         * Width only. An auto-fill track count depends on width alone, and
-         * re-measuring on height closes a loop that locks the renderer:
-         * collapsing hides tiles, the page gets shorter, the window scrollbar
-         * disappears, the grid gets wider, the column count changes, the
-         * collapse recomputes, and around again.
-         */
-        this.tilesObserver = new ResizeObserver((entries) => {
-          const width = Math.round(entries[0].contentRect.width);
-          if (width === this.lastTilesWidth) return;
-          this.lastTilesWidth = width;
-          this.measureTileColumns();
-        });
-        this.tilesObserver.observe(el);
-        this.lastTilesWidth = Math.round(el.getBoundingClientRect().width);
-        this.measureTileColumns();
-      },
-      measureTileColumns() {
-        const el = this.tilesEl();
-        if (!el) return;
-        const cols = window
-          .getComputedStyle(el)
-          .gridTemplateColumns.split(' ')
-          .filter(Boolean).length;
-        if (cols > 0) this.tileColumns = cols;
-      },
-      /**
-       * Two rows is the cap outside edit mode. Hidden rather than sliced out so
-       * the rendered tiles keep a 1:1 mapping with the array vuedraggable is
-       * bound to. Editing always shows everything.
-       */
-      isTileCollapsed(index) {
-        if (this.isEditMode || this.isExpanded) return false;
-        return index >= this.collapsedLimit;
-      },
       getShortcutKey(item, index) {
         return item.id ?? item._localId ?? `shortcut-${index}`;
       },
@@ -519,7 +423,6 @@
             });
             this.draggablePinnedGarments.splice(idx, 1);
             this.removeFromSnapshot(item);
-            this.exitEditModeIfEmpty();
             // this.$emit('shortcut-added');
           } catch (error) {
             this.$root.openSnackbar({
@@ -532,17 +435,8 @@
           }
         } else {
           this.draggablePinnedGarments.splice(idx, 1);
-          this.exitEditModeIfEmpty();
           this.$emit('reorder', [...this.draggablePinnedGarments]);
         }
-      },
-      /* The empty state replaces the tile grid and carries no Done button, so
-         edit mode has to end with the last shortcut. Otherwise it stays on
-         unseen and the next shortcut added arrives with handles showing. */
-      exitEditModeIfEmpty() {
-        if (this.draggablePinnedGarments.length) return;
-        this.isEditMode = false;
-        this.snapshotWhenEditOpened = null;
       },
       removeFromSnapshot(item) {
         if (!this.snapshotWhenEditOpened) return;
@@ -605,202 +499,51 @@
 <style scoped lang="scss">
   .pinned-garment-type {
     color: rgba(0, 0, 0, 0.68) !important;
-    /* Body leading is 1.6, which on 0.842rem text is a 25.6px line box - far
-       looser than these stacked lines need. 1.2rem matches what .caption
-       already uses on the manufacturer line above it. */
-    line-height: 1.2rem;
   }
   .garment-shortcuts-root {
     position: relative;
-  }
-  /* Radius and 20px inset match the Customer Photos card below it, so the two
-     read as siblings rather than one being a variant of the other. */
-  .garment-shortcuts-card {
-    border-radius: 12px;
+    .garment-shortcuts-card {
+      margin: 10px 0;
+    }
   }
   .garment-shortcuts-header {
-    padding: 20px 20px 12px;
-  }
-  .garment-shortcuts-body {
-    padding: 0 20px 20px;
-  }
-  .manage-btn,
-  .show-all-btn {
-    color: var(--v-anchor-base);
-    text-transform: none;
-    letter-spacing: normal;
-  }
-  .show-all-btn {
-    margin-left: -8px;
-  }
-
-  /* auto-fill rather than flex: columns divide the row exactly, so there is no
-     trailing gap, and the count follows the band's width on its own - two here,
-     three once it clears ~752px - without a breakpoint. 244px is the floor that
-     keeps the longest template names off the ellipsis. A lone tile on the last
-     row stays one column wide instead of stretching across it. */
-  .shortcut-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    align-items: stretch;
-    gap: 10px;
-  }
-  .shortcut-tile {
-    position: relative;
-    min-width: 0;
-    padding: 12px 14px;
-    cursor: pointer;
-    &:hover {
-      border-color: var(--v-primary-base);
-    }
-    &.disabled {
-      cursor: default;
-    }
-  }
-  /* Collapsed overflow: hidden, not removed, so the drag list and the array it
-     reorders stay index-aligned. */
-  .shortcut-tile--collapsed {
-    display: none;
-  }
-  /* Editing: the tile is no longer a button, and the two controls sit in the
-     padding either side of the content rather than pushing it around. */
-  .shortcut-tile--editing {
-    /* The whole tile is the drag target, so the move cursor belongs across all
-       of it rather than just the grip. The bin opts out via Sortable's filter
-       and its own cursor below. */
-    cursor: move;
-    /* A native text selection starts on mousedown, before Sortable's start
-       event, so dragging a tile would otherwise sweep a highlight across the
-       tiles it passes over. Blocked up front rather than once the drag is
-       running, same as the garment rows. */
-    user-select: none;
-    -webkit-user-select: none;
-    padding-left: 30px;
-    padding-right: 34px;
-    &:hover {
-      border-color: rgba(0, 0, 0, 0.12);
-    }
-    /* Vuetify tints a clickable card on focus and active. The tile still
-       carries its click handler here so view mode keeps working, but in edit
-       mode the click does nothing, so the tint is feedback for a non-event. */
-    &::before {
-      opacity: 0 !important;
-    }
-  }
-  /* Same move cursor the garment-card drag shows, so the two drag affordances
-     read as one behaviour. */
-  .shortcut-tile__handle {
-    position: absolute;
-    top: 8px;
-    left: 6px;
-    color: rgba(0, 0, 0, 0.3) !important;
-    cursor: move !important;
-    &:hover {
-      color: rgba(0, 0, 0, 0.6) !important;
-    }
-  }
-  .shortcut-tile__remove {
-    position: absolute;
-    top: 6px;
-    right: 4px;
-    /* Sits inside the tile's move cursor, so it has to state its own. */
-    cursor: pointer;
-  }
-  /* visibility, not v-if: the content still occupies its space, so the tile
-     holds the height it had before the click. */
-  .shortcut-tile--loading .shortcut-tile__content {
-    visibility: hidden;
-  }
-  .shortcut-tile__spinner {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .shortcut-templates {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  .shortcut-empty {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-    border: 1px dashed rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    padding: 18px 20px;
+    justify-content: space-between;
   }
-  .shortcut-empty__copy {
-    flex: 1 1 280px;
-    min-width: 0;
-  }
-  .shortcut-empty__title {
-    /* Same size and weight as a tile's garment name - both are the name of the
-       thing being offered. Inherited $card-text-font-size, so no size here. */
-    font-weight: 500;
-    color: rgba(0, 0, 0, 0.86);
-    margin-bottom: 3px;
-  }
-  .shortcut-ghosts {
-    display: flex;
-    flex: none;
-    gap: 8px;
-  }
-  .shortcut-ghost {
-    width: 148px;
-    padding: 10px 12px;
-    border: 1px dashed rgba(0, 0, 0, 0.14);
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.015);
-    .v-icon {
-      color: rgba(0, 0, 0, 0.14);
-    }
-  }
-  .shortcut-ghost__bar {
+  .garment-shortcuts-title {
     flex: 1;
-    height: 7px;
-    border-radius: 2px;
-    background: rgba(0, 0, 0, 0.06);
-    &--mfr {
-      height: 8px;
-      width: 64%;
-      background: rgba(0, 0, 0, 0.07);
-    }
-    &--name {
-      height: 11px;
-      width: 82%;
-      background: rgba(0, 0, 0, 0.1);
-      margin-top: 6px;
-    }
+    text-align: center;
   }
-  .shortcut-ghost__rule {
-    height: 1px;
-    background: rgba(0, 0, 0, 0.06);
-    margin: 10px 0 8px 0;
-  }
-  .shortcut-ghost__template {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    & + & {
-      margin-top: 5px;
-    }
+  .edit-done-btn {
+    position: absolute;
+    right: 8px;
+    top: 8px;
   }
 
-  /* Top-aligned, not centred: inside the copy column this wraps to two lines
-     on narrower screens, and a centred icon would float to the middle of them. */
-  .shortcut-note {
+  .garment-shortcuts-empty-state {
     display: flex;
-    align-items: flex-start;
-    margin-top: 10px;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: rgba(0, 0, 0, 0.44);
-    .v-icon {
-      color: rgba(0, 0, 0, 0.44);
-      margin-top: 1px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-height: 120px;
+    transition: opacity 0.15s ease;
+    &:hover {
+      opacity: 0.85;
+    }
+    .empty-state-plus-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: cadetblue;
+    }
+    .empty-state-label {
+      font-size: 0.875rem;
+      color: rgba(0, 0, 0, 0.6);
     }
   }
 
@@ -808,56 +551,63 @@
     opacity: 0.5;
     pointer-events: none;
   }
+  .garment-shortcuts-list {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .garment-shortcuts-list-modal {
+    max-height: 400px;
+    overflow-y: auto;
+  }
 
-  /* The gap the dragged tile leaves behind: same hatched placeholder the
-     garment rows use, so both drag interactions read the same way. Contents
-     are hidden rather than removed, so the tile holds its real size instead of
-     collapsing while it is being moved. */
-  .shortcut-tile > .ghost-bg {
-    display: none;
-  }
-  .shortcut-tile.sortable-ghost {
-    position: relative;
-    outline: none;
-    box-shadow: none;
-    border-color: rgba(0, 0, 0, 0.12);
-    > .shortcut-tile__content,
-    > .shortcut-tile__handle,
-    > .shortcut-tile__remove,
-    > .shortcut-tile__spinner {
-      visibility: hidden;
+  .garment-shortcut::v-deep {
+    .v-list-item__content {
+      padding: 8px 0;
     }
-    > .ghost-bg {
-      display: block;
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      border-radius: inherit;
+    // min-height: 56px;
+    &.disabled {
+      cursor: default;
+    }
+    &.edit-item {
+      cursor: default !important;
+      user-select: none;
     }
   }
-  /* The clone that follows the cursor. It was hidden, so a drag showed only the
-     placeholder moving and nothing in hand. Lifted off the page with the same
-     shadow the garment rows use while dragging. */
-  .sortable-drag,
-  .sortable-chosen {
-    opacity: 1 !important;
-    z-index: 999;
+
+  .shortcut-template-chips {
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    * {
+      cursor: pointer;
+    }
   }
-  .shortcut-tile.sortable-drag {
-    background: #fff;
-    border-color: rgba(0, 0, 0, 0.12);
-    box-shadow: 0 8px 20px -1px rgba(0, 0, 0, 0.3) !important;
-    /* The clone is a copy of the placeholder, so it would inherit the hatch
-       and the hidden contents. It has to show the real tile instead. */
-    > .ghost-bg {
-      display: none;
+  .template-chip::v-deep {
+    background: rgba(0, 0, 0, 0.03) !important;
+    &::before {
+      opacity: 0 !important;
     }
-    > .shortcut-tile__content,
-    > .shortcut-tile__handle,
-    > .shortcut-tile__remove {
-      visibility: visible;
-    }
+  }
+  /* Drag handle: force ns-resize arrow for hover and active drag */
+  .handle.move,
+  .handle.move.v-icon {
+    cursor: ns-resize !important;
+  }
+
+  /* Original Ghost style restored */
+  .sortable-ghost {
+    outline: 1.5px solid var(--v-primary-base);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background-color: white;
+    z-index: 1;
+  }
+  .sortable-drag {
+    display: none !important;
+  }
+  .custom-scroll::-webkit-scrollbar,
+  .custom-scroll > .v-navigation-drawer__content::-webkit-scrollbar,
+  .custom-scroll > .v-data-table__wrapper::-webkit-scrollbar {
+    width: 16px;
   }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="400">
     <v-card class="pa-1">
-      <v-card-title>Duplicate Garment</v-card-title>
+      <v-card-title>Clone Garment</v-card-title>
       <v-card-text class="pt-0">
         <v-row no-gutters>
           <v-col v-if="garment.form.compositeGarmentType" cols="12" sm="6">
@@ -79,7 +79,7 @@
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
           elevation="0"
         >
-          Duplicate
+          Clone
         </v-btn>
         <v-btn
           text
