@@ -26,9 +26,6 @@ $body-font-family: 'Roboto', sans-serif, 'Noto Sans', 'Noto Sans JP',
 $header-font-family: 'Montserrat', sans-serif, 'Noto Sans', 'Noto Sans JP',
   'Noto Sans SC', 'Noto Sans TC' !default;
 // $header-font-family: "Cormorant", sans-serif !default;
-// card titles only - other headers stay on $header-font-family
-$title-font-family: 'Cormorant Garamond', Georgia, serif, 'Noto Sans',
-  'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC';
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
 $hover-row-background-color: rgba(0, 0, 0, 0.016);
@@ -58,8 +55,8 @@ $icon-size-dense: 18px !default;
 
 //TOOLTIP
 $tooltip-background-color: rgba(49, 49, 49, 0.93) !default;
-$tooltip-font-size: 0.76rem !default;
-$tooltip-padding: 5px 9px !default;
+$tooltip-font-size: 0.8rem !default;
+$tooltip-padding: 4px 8px !default;
 // $tooltip-border-radius: 4px !default;
 
 //FORMS
@@ -75,17 +72,11 @@ $list-item-letter-spacing: -0.014rem !default; //0.014rem
 //CARDS
 //card titles
 $card-border-radius: 12px;
-// The .v-card__title rule in style.scss sets this size with !important and is
-// what actually applies; kept in step with it so the two do not disagree.
-$card-title-font-size: 1.5rem; //title size
+$card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;
 
 $card-text-font-size: 0.842rem; //card text
-// How far the floated label shrinks. Vuetify's own value is 0.75; a little
-// larger keeps it legible. See the .v-label--active rule in style.scss, which
-// has to collapse the fieldset legend for anything other than 0.75 to fit.
-$input-label-active-scale: 0.85;
 $card-text-letter-spacing: -0.014rem;
 $card-text-line-height: 1.6rem;
 $card-text-color: rgba(0, 0, 0, 0.56) !default;

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 
 // SHORTCUTS
 .w-100 {
@@ -63,21 +63,6 @@ html {
   overflow-y: scroll !important;
   overflow-x: hidden !important;
   background: white !important;
-}
-
-// Suppress the always-on page scrollbar while an overlay drawer is open,
-// so the drawer's own scroll is the only one visible. The gutter stays
-// reserved so removing the scrollbar doesn't shift the page sideways.
-html.drawer-open {
-  overflow-y: hidden !important;
-  scrollbar-gutter: stable;
-}
-
-// App-wide page gutter. Vuetify's .container ships with 12px; this is the
-// default side padding for every v-container in the app.
-.container {
-  padding-left: 28px !important;
-  padding-right: 28px !important;
 }
 
 .scrollable {
@@ -182,14 +167,8 @@ html.drawer-open {
     white-space: nowrap;
   }
 
-  /* An underline, not a border. A border paints at the bottom of the element's
-     box, so wherever the line-height is generous - the order header runs
-     25.6px on 13px text - it detached ~6px below the letters and read as a
-     stray rule rather than an underline. text-decoration tracks the text at
-     any line-height and skips descenders. !important to beat the
-     text-decoration: none above, which is itself !important. */
   &:hover {
-    text-decoration: underline !important;
+    border-bottom: 1px solid;
   }
 }
 
@@ -221,9 +200,8 @@ a.back-link {
     text-transform: uppercase !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
-    letter-spacing: 0.18em !important;
-    line-height: 1.2 !important;
-    color: var(--v-primary-base) !important;
+    letter-spacing: 0.1rem !important;
+    color: rgba(0, 0, 0, 0.48) !important;
   }
 }
 
@@ -279,13 +257,9 @@ a.back-link {
 .v-card__title {
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
-  // Matches the garment name on the order row, which was the reference size.
-  // This is the app's effective card-title size: it is !important, so it wins
-  // over $card-title-font-size in variables.scss - keep the two in step.
-  font-size: 1.5rem !important;
-  letter-spacing: 0.01em;
-  line-height: 1.15;
-  font-family: $title-font-family !important;
+  font-size: 1.14rem !important;
+  letter-spacing: 0.014rem;
+  font-family: $header-font-family !important;
   font-weight: 400;
   padding: 16px 24px 8px 24px;
 
@@ -299,11 +273,12 @@ a.back-link {
   }
 
   &.headline {
-    font-size: 2.25rem !important;
+    font-size: 1.2rem !important;
     font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: 0.01em !important;
-    font-family: $title-font-family !important;
+    line-height: 2.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2rem !important;
+    font-family: $header-font-family !important;
   }
 }
 
@@ -570,13 +545,6 @@ a.v-list-item {
   border-radius: $border-radius-root !important;
 }
 
-// Vuetify gives icon/fab buttons a `circle: true` ripple, so the pulse is a
-// circle inscribed in the button and never reaches the corners. That reads as a
-// rounder shape than the (squared, above) button. Match it to the button.
-.v-btn.v-btn--icon .v-ripple__animation {
-  border-radius: $border-radius-root !important;
-}
-
 // glow icons
 .glow-green {
   text-shadow: 0 0 4px #2fb84d;
@@ -650,9 +618,9 @@ a.v-list-item {
 // tooltip
 .v-tooltip__content {
   border-radius: 4px;
-  font-size: 0.76rem;
-  line-height: 1.15rem;
-  padding: 5px 9px !important;
+  font-size: 0.82rem;
+  line-height: 1.3rem;
+  padding: 8px 12px !important;
   font-weight: 400;
   letter-spacing: 0.009em;
 }
@@ -941,9 +909,7 @@ nav.v-navigation-drawer {
 
 .v-expansion-panel-header--active {
   transition: all 0.3s ease-out;
-  // The main nav's colour, which is warmer than the neutral grey this used to
-  // be. Its theme entry is commented "dark headers", so this is what it is for.
-  background-color: var(--v-secondary-base);
+  background-color: #333;
   color: white;
 
   i {
@@ -1294,14 +1260,6 @@ nav.v-navigation-drawer {
     min-width: 112px;
   }
 
-  // The chip holds a 112px minimum but its content row only sizes to the text,
-  // so the rest of the chip belonged to no child: hover stopped partway across
-  // and the history icon sat short of the edge. Content fills the chip, and the
-  // label takes whatever the dropdown leaves.
-  .v-chip__content {
-    width: 100%;
-  }
-
   &:hover::before {
     display: none;
   }
@@ -1338,9 +1296,7 @@ nav.v-navigation-drawer {
   .status-button {
     position: relative;
     height: -webkit-fill-available;
-    // Grows into the space the dropdown does not use, so the hover surface and
-    // the history icon pinned to its right edge both reach the end of the chip.
-    flex: 1 1 auto;
+    width: 100%;
     padding: 0 10px 0 8px;
     cursor: pointer;
     transition: 120ms all ease;
@@ -1439,77 +1395,24 @@ nav.v-navigation-drawer {
   margin-bottom: 2px !important;
 }
 
-// tiptap wraps each list item's text in its own <p>, so rendered note HTML
-// carries the browser's 16px paragraph margin between every bullet. The
-// paragraph IS the list item's line, so it needs no margin of its own. Targets
-// `li > p` rather than a wrapper class because note HTML is rendered in ~10
-// places with no shared class, and nothing but tiptap output puts a <p> in an
-// <li>. The editor already tightens its own paragraphs above; this makes the
-// rendered result match what was typed.
-li > p {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  line-height: 1.5;
-}
-
 .tiptap-vuetify-editor .ProseMirror {
   min-height: 150px;
   margin: 12px 16px !important;
-  // Matches v-card-text, so text reads identically while typing and after
-  // saving. Size, family and tracking already inherit; only colour differed.
-  color: rgba(0, 0, 0, 0.6);
 }
 
-// Held for the whole drag, including over the fallback clone that Sortable
-// appends to body (which sits outside any component's scoped styles).
-body.is-dragging-garment,
-body.is-dragging-garment * {
-  cursor: move !important;
-  user-select: none !important;
-}
-
-// Field icons sit lighter while the field is empty and unfocused, so a filled
-// field reads as the active one. Vuetify sets is-dirty once a value exists.
-// Hover is excluded too, so pointing at an empty field brings its icon up to
-// the default weight the same way focusing it does.
-.v-input:not(.v-input--is-dirty):not(.v-input--is-focused):not(:hover) {
-  .v-input__prepend-inner .v-icon,
-  .v-input__prepend-outer .v-icon,
-  .v-input__append-inner .v-icon:not(.v-icon--disabled),
-  // A prefix like the $ on Price is an affordance the same as the icons
-  // above, not a value, so it follows them instead of sitting at full
-  // strength on an untouched field.
-  .v-text-field__prefix {
-    // Matches placeholder text, so an untouched field reads as one weight
-    // rather than an icon lighter than the hint beside it.
-    color: rgba(0, 0, 0, 0.5);
-  }
-}
-
-// The colour above swaps on hover and focus, and should land at once rather
-// than fading in. Vuetify transitions every property on .v-icon over 0.3s, so
-// the list is narrowed rather than cleared - the select arrow keeps animating
-// its rotation. The prefix carries its own 0.3s colour transition and needs
-// the same treatment, or it fades while the icons beside it snap.
-.v-input .v-icon,
-.v-input .v-text-field__prefix {
-  transition-property: transform, visibility;
-}
-
-// Draggable - app-wide drop placeholder. Kept subtle so it reads as an
-// empty slot rather than content.
+// Draggable
 .ghost-bg {
   background: linear-gradient(
     135deg,
-    #e6e6e2 7.14%,
-    #fbfbfa 7.14%,
-    #fbfbfa 50%,
-    #e6e6e2 50%,
-    #e6e6e2 57.14%,
-    #fbfbfa 57.14%,
-    #fbfbfa 100%
+    #ddd 7.14%,
+    #fcfcfc 7.14%,
+    #fcfcfc 50%,
+    #ddd 50%,
+    #ddd 57.14%,
+    #fcfcfc 57.14%,
+    #fcfcfc 100%
   );
-  background-size: 8px 8px;
+  background-size: 9.9px 9.9px;
 }
 
 // TABLES
@@ -1957,60 +1860,11 @@ tr {
     top: 11px;
   }
 
-  // A real gap in the border, cut by the fieldset legend, rather than a solid
-  // patch painted behind the label. Vuetify hardcodes the legend width as
-  // label width x 0.75, so at this app's larger label scale the two disagreed
-  // and the border struck through the end of the label - which is why the
-  // legend used to be collapsed and the label given a white background
-  // instead. That patch is only invisible over white: on a disabled field,
-  // whose slot is filled grey, it showed as a white block hanging over the
-  // border. Scaling the legend by the ratio of the two scales makes the gap
-  // match the label at any width, so no patch is needed and the gap works
-  // over any fill.
-  // Opens the gap 3px earlier than the label so the border stops just short
-  // of the first glyph. Not more: the gap has to start clear of the corner
-  // radius, or the border reads as broken rather than notched. Applied
-  // right-to-left, so it scales first and then shifts.
-  // Vuetify sizes the legend to the label and sets it inline, so the gap
-  // otherwise hugs the text. content-box lets the padding widen it, giving a
-  // constant ~6px of breathing room either side of the label at any label
-  // width - a scale alone could only ever give a proportional one. translateX
-  // re-centres the wider gap without letting its left edge reach the
-  // fieldset's 6px corner radius, where the notch would eat the curve.
-  fieldset legend {
-    transform: translateX(-2.5px) scaleX($input-label-active-scale / 0.75);
-    transform-origin: left center;
-  }
-
-  // Breathing room either side of the floated label. Vuetify sizes the legend
-  // to the label and sets it inline, so the gap otherwise hugs the text; the
-  // padding widens it by a constant at any label width, where the scale above
-  // could only ever widen it proportionally. display must leave table for the
-  // padding to count - table boxes always size as border-box, whatever
-  // box-sizing says, so the padding would eat the content instead.
-  // Gated on a floated label actually being present, not on the input's
-  // state classes: Vuetify collapses the legend to width 0 when there is no
-  // label to make room for, and padding on that cuts a notch into an
-  // otherwise unbroken border. A field with no label at all - the search box
-  // on Retailers, say - is focusable and so carries is-focused, which is how
-  // it grew a stray gap the moment it was clicked into.
-  &:has(label.v-label--active) fieldset legend {
-    display: block;
-    box-sizing: content-box;
-    // Left only. Vuetify's own legend width already runs wider than the label
-    // on the right, so padding both sides left the gap lopsided - this trims
-    // the right back and lands the two margins within half a pixel.
-    padding: 0 0 0 2px;
-  }
-
-  // 1px right of where Vuetify puts it, which sits it just off the gap's left
-  // edge. The old -3px pull cancelled the padding on its background patch;
-  // that patch is gone, so this is a deliberate offset rather than a
-  // correction. The legend above carries the same shift to keep the gap
-  // centred on the label.
   .v-label--active {
-    transform: translateY(-19px) translateX(3px) scale($input-label-active-scale);
-    z-index: 1;
+    transform: translateY(-19px) scale(0.76) !important;
+    background: #fff;
+    padding: 0px 12px;
+    z-index: 99;
   }
 }
 
@@ -2054,7 +1908,7 @@ tr {
 .v-text-field .v-input__prepend-inner,
 .v-text-field .v-input__append-inner {
   i {
-    font-size: 17px;
+    font-size: 18px;
   }
 }
 
@@ -2107,30 +1961,6 @@ tr {
 
   &:not(.v-input--is-disabled) .v-input__slot:hover {
     outline: solid 3px rgba(0, 0, 0, 0.08);
-  }
-
-  // The legend paints the notch, for two jobs at once.
-  //
-  // The browser cuts the border to the legend's content box, not its padded
-  // one, so the margin added by that padding only reads as a gap once
-  // something covers the border underneath it. Painting this at rest as well
-  // as on hover is what keeps the two states the same width - masking only on
-  // hover made the gap appear to grow under the pointer.
-  //
-  // It also covers the hover and focus halos, which are outlines on the slot
-  // and so run straight across the notch. The legend is the gap, so it masks
-  // them exactly, at any label width or margin.
-  //
-  // Not on disabled: its slot is filled grey and the legend straddles the
-  // border, so a white patch there is the block this whole approach set out
-  // to remove. Those fields keep the browser's own narrower cut, which is
-  // consistent for them because they never hover or focus either. Dense
-  // fields keep their own label background and are left alone.
-  &:not(.v-input--dense):not(.v-input--is-disabled) {
-    &.v-input--is-label-active fieldset legend,
-    &.v-input--is-focused fieldset legend {
-      background: #fff;
-    }
   }
 }
 
@@ -2220,14 +2050,6 @@ tr {
   height: 38px;
 }
 
-// Icon buttons carry .v-btn--round, so every size rule above skips them and
-// they keep Vuetify's 36px - 4px taller than a standard button sitting next to
-// them. Square, so height and width both track the standard height.
-.v-btn--icon.v-size--default {
-  height: 32px;
-  width: 32px;
-}
-
 // BASIC BUTTON
 // default font color for standard button
 .theme--light.v-btn {
@@ -2314,20 +2136,11 @@ tr {
   height: 100%;
   width: 100%;
   background-color: var(--v-primary-base);
-  opacity: 0.03;
+  opacity: 0.05;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-}
-
-// Vuetify draws this border as solid currentColor. Softened to 80% so it
-// carries the same weight as the lighter fill above, via color-mix rather
-// than a fixed rgba so each button keeps its own colour. Plain currentColor
-// first as the fallback.
-.v-btn.v-btn--outlined {
-  border-color: currentColor;
-  border-color: color-mix(in srgb, currentColor 80%, transparent);
 }
 
 // ICONS

@@ -121,7 +121,46 @@
             <date-span :date="item.createdDate" />
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            <fabric-status-chip :status="item.status" />
+            <v-chip
+              x-small
+              label
+              v-if="item.status == 'Pending'"
+              color="orange darken-1"
+              dark
+              class="px-2"
+            >
+              Pending
+            </v-chip>
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Hold'"
+              color="grey darken-2"
+              dark
+              class="px-2"
+            >
+              Hold
+            </v-chip>
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Sent'"
+              color="#a5bfbb"
+              dark
+              class="px-2"
+            >
+              Submitted
+            </v-chip>
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Confirmed'"
+              color="#4e847e"
+              dark
+              class="px-2"
+            >
+              Confirmed
+            </v-chip>
 
             <!-- <div class="d-flex align-center" v-if="item.status == 'Pending'">
               <v-icon color="orange" size="18" class="mr-1"
@@ -341,14 +380,13 @@
 </template>
 
 <script>
-  import { globalErrorShow } from '@/utils/utils';
+import { globalErrorShow } from '@/utils/utils';
   import AddNoteModal from '@/components/store/admin-settings/fabric-pos/AddNoteModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import DialogEditFabricQuantity from '@/components/store/DialogEditFabricQuantity.vue';
   import ReviewAndLock from '@/components/store/review-and-lock/ReviewAndLock';
   import OrderOneOffModal from '@/components/store/fabric-orders/OrderOneOffModal.vue';
   import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
-  import FabricStatusChip from '@/components/utility/FabricStatusChip.vue';
   import { mapGetters, mapActions } from 'vuex';
   import { filters, trimZero } from '@/utils/filters';
   export default {
@@ -360,7 +398,6 @@
       OrderOneOffModal,
       ReviewAndLock,
       DownloadPdfSnack,
-      FabricStatusChip,
     },
     filters,
     async created() {
