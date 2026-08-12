@@ -93,6 +93,19 @@
 
           <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
             <v-list class="py-0">
+              <!-- Static like Retailer Need-By below, not a field: the dynamic
+                   items are manufacturer form fields, and the quantity lives on
+                   the garment record. Highlighted when 2+ so a multi-unit
+                   garment is impossible to miss on the printed spec. -->
+              <v-list-item :class="{ 'qty-row--multi': garmentQuantity >= 2 }">
+                <v-list-item-content class="field-name">
+                  Garment Quantity
+                </v-list-item-content>
+                <v-list-item-content class="field-value">
+                  {{ garmentQuantity }}
+                </v-list-item-content>
+              </v-list-item>
+
               <!-- Dynamic List Items -->
 
               <v-list-item
@@ -2731,6 +2744,10 @@
     },
     filters,
     computed: {
+      // Rows created before quantity existed have no value; treat them as 1.
+      garmentQuantity() {
+        return Number((this.garment || {}).unitQuantity) || 1;
+      },
       storeLocationName() {
         return this.garment.order && this.garment.order.storeLocation
           ? this.garment.order.storeLocation.location
