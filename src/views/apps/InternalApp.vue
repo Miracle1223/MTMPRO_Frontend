@@ -1179,6 +1179,11 @@
           path: '/alterations',
           icon: 'mdi-tag',
         },
+        {
+          title: 'Email Campaigns',
+          path: '/email-campaigns',
+          icon: 'mdi-email-fast',
+        },
 
         {
           title: 'Deployments',

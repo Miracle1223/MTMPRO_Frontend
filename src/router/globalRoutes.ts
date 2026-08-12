@@ -108,6 +108,17 @@ export const globalRoutes = [
     ]),
   },
   {
+    path: '/email-campaigns',
+    name: 'email-campaigns',
+    component: () => import('@/views/global/EmailCampaigns.vue'),
+    beforeEnter: multiguard([
+      authGuard,
+      globalAdminGuard,
+      resetStoreIdGuard,
+      resetPortalIdGuard,
+    ]),
+  },
+  {
     path: '/portals',
     name: 'manage-portals',
     component: () => import('@/views/global/ManageManufacturerPortals.vue'),
