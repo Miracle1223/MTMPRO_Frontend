@@ -75,21 +75,7 @@
             <StatusIcons v-if="item.isRush" :garment="{ priority: 'rush' }" />
           </template>
           <template v-slot:[`item.paymentStatus`]="{ item }">
-            <v-chip
-              x-small
-              label
-              :color="paymentMeta(item.paymentStatus).bg"
-              :text-color="paymentMeta(item.paymentStatus).text"
-              class="payment-chip text-uppercase font-weight-medium"
-            >
-              <span
-                class="payment-dot mr-1"
-                :style="{
-                  backgroundColor: paymentMeta(item.paymentStatus).dot,
-                }"
-              ></span>
-              {{ paymentMeta(item.paymentStatus).label }}
-            </v-chip>
+            <payment-status-chip :status="item.paymentStatus" />
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
@@ -159,11 +145,13 @@
   import { isDraftGarment } from '@/utils/statusUtils';
   import StatusIcons from '@/components/store/status/StatusIcons.vue';
   import DraftsColumns from '@/components/store/order/DraftsColumns.vue';
+  import PaymentStatusChip from '@/components/utility/PaymentStatusChip.vue';
   export default {
     name: 'Drafts',
     components: {
       StatusIcons,
       DraftsColumns,
+      PaymentStatusChip,
     },
     filters,
     created() {
@@ -318,30 +306,6 @@
         const aliasId = item.aliasId;
         return storeId + aliasId;
       },
-      // Payment status chip styling: soft pill with a leading colored dot.
-      paymentMeta(status) {
-        const map = {
-          open: {
-            label: 'Unpaid',
-            bg: '#edf1f5',
-            dot: '#5b7089',
-            text: '#3f4f61',
-          },
-          balance_due: {
-            label: 'Balance Due',
-            bg: '#ece3d0',
-            dot: '#8a6d2f',
-            text: '#6b5526',
-          },
-          paid: {
-            label: 'Paid',
-            bg: '#e1efe8',
-            dot: '#2f7d5c',
-            text: '#256048',
-          },
-        };
-        return map[status] || map.open;
-      },
       // Size the paginated page so the table + footer fill the viewport
       // without overflowing it; recomputed on resize and after data loads.
       calcRowsPerPage() {
@@ -423,18 +387,6 @@
   // Pagination/footer to the bottom-left instead of the default right.
   ::v-deep .v-data-footer {
     justify-content: flex-start;
-  }
-
-  // Soft payment-status pill with a leading colored dot.
-  .payment-chip {
-    letter-spacing: 0.04em;
-  }
-  .payment-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex: 0 0 auto;
   }
 
   // Matches the Garments view's expired-timer pill.

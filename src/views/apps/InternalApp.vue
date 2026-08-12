@@ -621,7 +621,7 @@
         </v-menu>
 
         <!-- Pin Icon -->
-        <!-- Recents Icon (to the left of Favorites) -->
+        <!-- Recents Icon (to the left of Bookmarks) -->
         <v-menu
           v-model="showRecentsMenu"
           bottom
@@ -692,7 +692,7 @@
                     style="margin-top: 0.1em"
                     color="grey darken-4"
                   >
-                    mdi-star
+                    mdi-bookmark-outline
                   </v-icon>
                   <v-scale-transition :appear="false">
                     <div
@@ -704,7 +704,7 @@
                   </v-scale-transition>
                 </v-btn>
               </template>
-              <span>Favorites</span>
+              <span>Bookmarks</span>
             </v-tooltip>
           </template>
           <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
@@ -844,7 +844,10 @@
       </v-app-bar>
 
       <!-- MAIN CONTENT -->
-      <v-main class="white mb-5">
+      <!-- nav-pinned lets content style off the rail's width. The pinned rail
+           is 170px against 62px collapsed, so anything sized to the remaining
+           width runs out 108px sooner, and a media query can't see which. -->
+      <v-main class="white mb-5" :class="{ 'nav-pinned': pinNavDrawer }">
         <!-- Notification banner -->
         <v-slide-y-reverse-transition>
           <div class="notification-banner" v-if="showNewNotificationAlert">

@@ -59,22 +59,19 @@
             </v-list-item-content>
             <v-list-item-action style="max-width: max-content" class="ml-0">
               <v-btn icon text small @click.stop="unpinOrder(pinnedOrder)">
-                <v-icon size="17">mdi-star-off</v-icon>
+                <v-icon size="17">mdi-bookmark-off</v-icon>
               </v-btn>
             </v-list-item-action>
           </v-list-item>
         </transition-group>
       </draggable>
-      <v-card-text v-else class="py-6 text-center">
-        <div>
-          <img src="/pin2.png" style="width: 80px; height: auto" />
+      <v-card-text v-else class="py-6 text-center bookmarks-empty">
+        <div class="bookmarks-empty__ico">
+          <v-icon :size="22" color="#9c9890">mdi-bookmark-outline</v-icon>
         </div>
-        <div class="mt-2">
-          No favorites added yet.
-          <br />
-          <router-link to="/help/53" class="underline">
-            Learn more about favorites
-          </router-link>
+        <div class="bookmarks-empty__title">No bookmarks yet</div>
+        <div class="bookmarks-empty__body">
+          Bookmark any order to keep it here for quick access.
         </div>
       </v-card-text>
     </v-list>
@@ -130,6 +127,39 @@
 </script>
 
 <style scoped lang="scss">
+  /* Mirrors the dashboard's CardEmpty block - icon in a soft pill, title,
+     muted caption - rebuilt locally rather than reused. That component's CSS
+     is namespaced under .dash-root and its --mtm-* variables are declared
+     there too, so it renders unstyled anywhere else. The title deliberately
+     stays on the body font; the dashboard's display font is Montserrat. */
+  .bookmarks-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .bookmarks-empty__ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.04);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .bookmarks-empty__title {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: rgba(0, 0, 0, 0.78);
+    letter-spacing: -0.014rem;
+  }
+  .bookmarks-empty__body {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.48);
+    max-width: 270px;
+  }
   .move.vertical {
     cursor: ns-resize !important;
   }
