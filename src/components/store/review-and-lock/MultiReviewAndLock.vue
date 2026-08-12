@@ -207,6 +207,21 @@
                 </v-col>
                 <v-col class="col-md-6 col-sm-6 col-xs-12">
                   <v-list class="py-0">
+                    <!-- Static like Retailer Need-By below, not a field: the
+                         dynamic items are manufacturer form fields, and the
+                         quantity lives on the garment record. Highlighted
+                         when 2+ so a multi-unit garment is impossible to miss
+                         at lock time. -->
+                    <v-list-item
+                      :class="{ 'qty-row--multi': garmentQuantity >= 2 }"
+                    >
+                      <v-list-item-content class="field-name">
+                        Garment Quantity
+                      </v-list-item-content>
+                      <v-list-item-content class="field-value">
+                        {{ garmentQuantity }}
+                      </v-list-item-content>
+                    </v-list-item>
                     <!-- Dynamic List Items -->
                     <custom-list-item
                       :items="designBookendGarmentInfoAndGeneralInfo"
@@ -700,6 +715,10 @@
       this.thirdFabricObj.form.splice(4, 1);
     },
     computed: {
+      // Rows created before quantity existed have no value; treat them as 1.
+      garmentQuantity() {
+        return Number((this.garment || {}).unitQuantity) || 1;
+      },
       //computed property to construct new structure UI for composite garments merging 2 arrays
       structureComposite() {
         if (!this.garment) {

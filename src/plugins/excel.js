@@ -2670,6 +2670,29 @@ export class ExcelGenerator {
       currentRow++;
 
       let orderRow = 3;
+      // Mirrors the Garment Quantity row on the preview and PDF: first row of
+      // the order-info column, filled yellow at 2+ units so it can't be
+      // missed. Rows created before quantity existed have no value: treat as 1.
+      const garmentQuantity = Number(this.garment.unitQuantity) || 1;
+      addMeasurementKeyValue(
+        'Garment Quantity',
+        String(garmentQuantity),
+        orderRow,
+        5
+      );
+      if (garmentQuantity >= 2) {
+        // Key cell and the value's merge anchor - same pattern as RUSH below.
+        [5, 6].forEach((col) => {
+          this.applyStyle(sheet.getCell(orderRow, col), {
+            fill: {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFFFF2B3' },
+            },
+          });
+        });
+      }
+      orderRow++;
       for (let i = 0; i < this.filteredDesignTopItems.length; i++) {
         let bdt = this.filteredDesignTopItems[i];
         let title = this.capitalizeFirst(filters.updateName(bdt.name));

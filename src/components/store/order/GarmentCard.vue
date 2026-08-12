@@ -210,8 +210,11 @@
 
             <div class="row-col row-col--qty">
               <div class="row-label">Qty</div>
+              <!-- A locked garment has been submitted, so the count that went
+                   with it is fixed too. -->
               <v-text-field
                 :value="unitQuantityInput"
+                :disabled="isGarmentLocked"
                 @input="onQuantityInput"
                 @blur="saveQuantityToBackend"
                 placeholder="1"
@@ -221,6 +224,7 @@
                 hide-details
                 single-line
                 class="row-input"
+                :class="{ 'row-input--multi-qty': isMultiQuantity }"
               ></v-text-field>
             </div>
           </div>
@@ -1849,6 +1853,14 @@
        */
       isGarmentLocked() {
         return (this.garment || {}).garmentStatus === 'locked';
+      },
+      /**
+       * 2+ units gets the same yellow the Garment Quantity row carries on the
+       * review screen, the PDF and the Excel export. Reads the input rather
+       * than the saved value so the field responds as it is typed.
+       */
+      isMultiQuantity() {
+        return (parseInt(this.unitQuantityInput, 10) || 1) >= 2;
       },
       // Locked is not the same as irrelevant: a submitted garment still has
       // fabric worth reading, whereas a type that carries no fabric has
@@ -4233,6 +4245,14 @@
     min-height: 30px !important;
     height: 30px !important;
     padding: 0 8px !important;
+  }
+  /* 2+ units: the on-screen tint of the #fff2b3 the Garment Quantity row uses
+     on the review screen, the PDF and the Excel - lighter and a little less
+     saturated, since here it sits behind a live input rather than a static
+     row. On the slot, not the field, so the outline and height rules above
+     are untouched. */
+  .garment-row .row-input--multi-qty ::v-deep .v-input__slot {
+    background-color: #fcfbec;
   }
   .garment-row .row-input ::v-deep input,
   .garment-row .row-input ::v-deep .v-text-field__prefix {

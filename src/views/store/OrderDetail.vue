@@ -333,6 +333,13 @@
               }"
             >
               <div class="d-flex align-center flex-wrap">
+                <!-- These two are keyed to garmentCards, which is empty while
+                     the rows load, so without this they pop in a beat after the
+                     rest of the header. -->
+                <template v-if="loadCards">
+                  <v-skeleton-loader type="image" class="sk-toolbar-btn mr-2" />
+                  <v-skeleton-loader type="image" class="sk-toolbar-btn" />
+                </template>
                 <!-- With no garments the large placeholder below is the call to
                      action, so the toolbar copy of it would just be a duplicate. -->
                 <v-btn
@@ -434,19 +441,25 @@
                       <v-skeleton-loader type="text" class="sk-name" />
                       <v-skeleton-loader type="text" class="sk-fabric" />
                     </div>
-                    <div class="sk-field">
+                    <div class="sk-field sk-field--number">
                       <v-skeleton-loader type="text" class="sk-label" />
                       <v-skeleton-loader type="image" class="sk-input" />
                     </div>
-                    <div class="sk-field">
+                    <div class="sk-field sk-field--price">
                       <v-skeleton-loader type="text" class="sk-label" />
                       <v-skeleton-loader type="image" class="sk-input" />
                     </div>
-                    <v-skeleton-loader type="image" class="sk-status" />
+                    <div class="sk-field sk-field--qty">
+                      <v-skeleton-loader type="text" class="sk-label" />
+                      <v-skeleton-loader type="image" class="sk-input" />
+                    </div>
                   </div>
+                  <!-- The status button shares this line with the task chips in
+                       a real row, not the field line above. -->
                   <div class="d-flex align-center sk-tasks">
                     <v-skeleton-loader type="image" class="sk-chip mr-2" />
                     <v-skeleton-loader type="image" class="sk-chip" />
+                    <v-skeleton-loader type="image" class="sk-status ml-auto" />
                   </div>
                 </div>
               </template>
@@ -615,9 +628,23 @@
         </v-col>
         <v-col cols="12" md="4" lg="3" class="pa-0 order-rail">
           <v-card outlined class="payment-card">
+            <!-- Loading has to come first: the empty state below reads off
+                 garmentCards, which is still [] while the rows are being
+                 fetched, so an order that does have garments would otherwise
+                 be told to add one. -->
+            <v-card-text v-if="loadCards" class="pa-5">
+              <div class="d-flex align-center justify-space-between">
+                <v-card-subtitle class="caps pa-0">Payment</v-card-subtitle>
+                <v-skeleton-loader type="image" class="sk-pay-status" />
+              </div>
+              <v-skeleton-loader type="image" class="sk-pay-amount mt-3" />
+              <v-skeleton-loader type="text" class="sk-pay-note" />
+              <v-divider class="my-4" />
+              <v-skeleton-loader type="image" class="sk-pay-btn" />
+            </v-card-text>
             <!-- Empty state: keyed to having no garments, not to a zero total,
                  so an order with unpriced garments keeps the live card. -->
-            <v-card-text v-if="!garmentCards.length" class="pa-5">
+            <v-card-text v-else-if="!garmentCards.length" class="pa-5">
               <div class="d-flex align-center justify-space-between">
                 <v-card-subtitle class="caps pa-0">Payment</v-card-subtitle>
                 <!-- Display only. There is nothing to pay for, so the status
@@ -1353,6 +1380,9 @@
        */
       isGarmentsHeaderEmpty() {
         return (
+          // The skeleton buttons fill the header while the rows load, so the
+          // trimmed padding would only be applied to then be taken away again.
+          !this.loadCards &&
           !this.garmentCards.length &&
           !this.garForMeasurement.length &&
           !(
@@ -3799,6 +3829,33 @@
   .photos-card {
     border-radius: 12px;
   }
+  /* Placeholders for the payment card, sized to the real thing: the amount is
+     a 2.375rem serif line, the button is Vuetify's 36px block. */
+  .payment-card ::v-deep .v-skeleton-loader__image,
+  .payment-card ::v-deep .v-skeleton-loader__text {
+    margin-bottom: 0;
+    height: auto;
+    opacity: 0.75;
+  }
+  .payment-card .sk-pay-status ::v-deep .v-skeleton-loader__image {
+    width: 88px;
+    height: 22px;
+    border-radius: 11px;
+  }
+  .payment-card .sk-pay-amount ::v-deep .v-skeleton-loader__image {
+    width: 148px;
+    height: 38px;
+    border-radius: 4px;
+  }
+  .payment-card .sk-pay-note ::v-deep .v-skeleton-loader__text {
+    width: 124px;
+    height: 11px;
+    margin-top: 14px;
+  }
+  .payment-card .sk-pay-btn ::v-deep .v-skeleton-loader__image {
+    height: 36px;
+    border-radius: 4px;
+  }
   .payment-card .pay-amount {
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-size: 2.375rem;
@@ -4008,8 +4065,98 @@
       top: 16px;
     }
   }
+  /* Placeholder rows for the garment list. Every size here is taken from
+     .garment-row in GarmentCard.vue - same padding, same 91px swatch, same
+     124/112/44 field widths - so the list does not resize when the real rows
+     replace these. v-skeleton-loader paints its own inner element rather than
+     the tag carrying the class, hence the ::v-deep on each size rule. */
+  .garment-row-skeleton {
+    padding: 22px 26px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  /* The library ships a 6px bottom margin on text and 200px height on image;
+     both are overridden per element below, so they are cleared once here. */
+  .garment-row-skeleton ::v-deep .v-skeleton-loader__text,
+  .garment-row-skeleton ::v-deep .v-skeleton-loader__image {
+    margin-bottom: 0;
+    height: auto;
+    opacity: 0.75;
+  }
+  .garment-row-skeleton .sk-swatch ::v-deep .v-skeleton-loader__image {
+    width: 91px;
+    height: 91px;
+    border-radius: 6px;
+  }
+  .garment-row-skeleton .sk-main {
+    flex: 1 1 auto;
+    min-width: 140px;
+    margin-right: 16px;
+  }
+  /* Manufacturer line, garment name, fabric chip - the three stacked pieces
+     of the name block, at the heights their real counterparts occupy. */
+  .garment-row-skeleton .sk-mfr ::v-deep .v-skeleton-loader__text {
+    width: 96px;
+    height: 11px;
+    margin-bottom: 8px;
+  }
+  .garment-row-skeleton .sk-name ::v-deep .v-skeleton-loader__text {
+    width: 168px;
+    height: 22px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .garment-row-skeleton .sk-fabric ::v-deep .v-skeleton-loader__text {
+    width: 120px;
+    height: 24px;
+    border-radius: 16px;
+  }
+  .garment-row-skeleton .sk-field {
+    flex: 0 0 auto;
+    margin-right: 16px;
+  }
+  .garment-row-skeleton .sk-field--number {
+    width: 124px;
+  }
+  .garment-row-skeleton .sk-field--price {
+    width: 112px;
+  }
+  .garment-row-skeleton .sk-field--qty {
+    width: 44px;
+    margin-right: 0;
+  }
+  .garment-row-skeleton .sk-label ::v-deep .v-skeleton-loader__text {
+    width: 52px;
+    height: 9px;
+    margin-bottom: 7px;
+  }
+  /* 30px is the row input's own height, set in GarmentCard.vue. */
+  .garment-row-skeleton .sk-input ::v-deep .v-skeleton-loader__image {
+    height: 30px;
+    border-radius: 4px;
+  }
+  .garment-row-skeleton .sk-tasks {
+    margin-top: 18px;
+  }
+  .garment-row-skeleton .sk-chip ::v-deep .v-skeleton-loader__image {
+    width: 132px;
+    height: 34px;
+    border-radius: 7px;
+  }
+  .garment-row-skeleton .sk-status ::v-deep .v-skeleton-loader__image {
+    width: 118px;
+    height: 34px;
+    border-radius: 4px;
+  }
   .garments-card__header {
     padding: 16px 22px 14px 22px;
+  }
+  /* 36px is the default v-btn height these stand in for. */
+  .garments-card__header .sk-toolbar-btn ::v-deep .v-skeleton-loader__image {
+    width: 132px;
+    height: 36px;
+    border-radius: 4px;
+    margin-bottom: 0;
+    opacity: 0.75;
   }
   /* With no garments every control in here drops out and the full padding
      leaves a bare 30px strip above the placeholder. Trimmed rather than
