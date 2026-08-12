@@ -369,6 +369,13 @@
       margin: 2px 0;
       height: 24px !important;
     }
+    /* The library renders the chips as adjacent siblings with no whitespace
+       between them, so two groups on one customer run together. Left margin on
+       the follower rather than a gap on the wrapper: the wrapper also holds the
+       text input and the pill only needs separating from another pill. */
+    .tags-input-badge-pill + .tags-input-badge-pill {
+      margin-left: 4px;
+    }
 
     .tags-input-badge-selected-default,
     .tags-input-typeahead-item-highlighted-default {
