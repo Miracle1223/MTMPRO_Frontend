@@ -3628,8 +3628,8 @@
           );
           if (selectedOption) {
             obj['value'] = selectedOption.mfCode
-              ? `${formEl.selected}->${selectedOption.mfCode}`
-              : formEl.selected.toString();
+              ? `${selectedOption.value}->${selectedOption.mfCode}`
+              : selectedOption.value.toString();
             obj['writeInContent'] = selectedOption.writeInContent || '';
             if (selectedOption.itemType === 'WRITE_IN') {
               obj['isWriteInContentField'] = true;
