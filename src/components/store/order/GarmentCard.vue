@@ -3460,6 +3460,7 @@
                     item = mastermeasurement.find(
                       (elem) =>
                         elem.gtfs.fieldId === ele.id &&
+                        elem.manufacturer &&
                         elem.manufacturer.name === manufacturer.name
                     );
                   } else {
