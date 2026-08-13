@@ -2357,6 +2357,7 @@
                     const item = mastermeasurement.find(
                       (elem) =>
                         elem.gtfs.fieldId === ele.id &&
+                        elem.manufacturer &&
                         elem.manufacturer.name === element.manufacturer.name
                     );
                     if (item) {
