@@ -1,1037 +1,923 @@
 ﻿<template>
-  <div>
-    <v-container>
-      <v-card flat>
-        <div
-          class="px-6 d-flex pt-2"
-          :class="
-            $vuetify.breakpoint.smAndDown
-              ? 'flex-column align-start'
-              : 'flex-row align-center'
-          "
-        >
-          <v-card-title class="pa-0 headline">
-            <span v-if="!hideDetails">
-              Order {{ `${storeId}${order.aliasId}` }}
-            </span>
-            <span v-else>{{ customer | name }}</span>
-          </v-card-title>
-          <div :class="{ 'ml-auto': $vuetify.breakpoint.mdAndUp }">
-            <v-btn text @click="hideDetails = !hideDetails" class="mr-1">
-              <v-icon left>
-                {{ !hideDetails ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
-              </v-icon>
-              {{ !hideDetails ? 'Hide' : 'Show' }} Details
-            </v-btn>
-            <v-btn
-              :text="!isPinnedOrder"
-              :outlined="isPinnedOrder"
-              color="primary darken-1"
-              @click="togglePinOrder"
-            >
-              <v-icon size="16" left v-if="!isPinnedOrder" color="favorite">
-                mdi-star
-              </v-icon>
-              <v-icon v-else size="16" color="favorite" left>
-                mdi-star-off
-              </v-icon>
-              <span v-if="!isPinnedOrder">Add to Favorites</span>
-              <span v-else>Remove Favorite</span>
-            </v-btn>
-          </div>
+  <div class="order-page">
+    <v-container class="pb-12">
+      <v-card flat class="transparent">
+        <div class="pt-2 order-crumbs d-flex align-center flex-wrap">
+          <router-link to="../../orders" class="d-flex align-center">
+            <span>Orders</span>
+          </router-link>
+          <span class="crumb-sep">/</span>
+          <router-link v-if="customer" :to="'../../customers/' + customer.id">
+            {{ customer | name }}
+          </router-link>
+          <span class="crumb-sep">/</span>
+          <span>{{ `${storeId}${order.aliasId}` }}</span>
         </div>
-        <v-card-text v-if="!hideDetails" class="pt-3">
-          <v-row class="d-flex gx-6">
-            <v-col
-              class="col-12 col-xs-12 col-sm-6"
-              :class="isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4'"
-            >
-              <v-card outlined height="100%">
-                <v-card-text>
-                  <v-list dense class="list-table py-0">
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Customer
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <div>
-                          <router-link
-                            v-if="customer"
-                            class="underline"
-                            :to="'../../customers/' + customer.id"
-                          >
-                            {{ customer | name }}
-                          </router-link>
-                          <span v-if="customer && customer.pronouns">
-                            ({{ getPronoun(customer.pronouns) }})
-                          </span>
-                        </div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Date -->
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Date
-                      </v-list-item-content>
-                      <v-list-item-content class="">
-                        <div class="d-flex flex-row align-center">
-                          <div>
-                            <date-span :date="order.createdDate" />
-                          </div>
-                        </div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Sales Rep -->
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          Sales Rep
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <div class="d-flex flex-row align-center">
-                          <v-avatar
-                            v-if="$vuetify.breakpoint.smAndUp"
-                            size="24"
-                            class="user-avatar"
-                            :class="{ primary: !order.storeUserNickName }"
-                          >
-                            <img
-                              v-if="order.storeUserPicture"
-                              :src="order.storeUserPicture"
-                              class="img-optimize"
-                            />
-                          </v-avatar>
-                          <div class="ml-2">
-                            {{ order.storeUserFirstName }}
-                          </div>
-                        </div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Order # -->
-                    <v-list-item>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          <div
-                            class="d-flex flex-row align-center font-weight-bold"
-                          >
-                            Order #
-                            <v-tooltip bottom max-width="200">
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  class="ml-2"
-                                  size="15"
-                                  color="grey lighten-1"
-                                  v-on="on"
-                                  v-bind="attrs"
-                                >
-                                  mdi-information-outline
-                                </v-icon>
-                              </template>
-                              For internal reference only. This number not
-                              submitted to any manufacturers.
-                            </v-tooltip>
-                          </div>
-                        </v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          <div class="d-flex flex-row align-center">
-                            <div>{{ `${storeId}${order.aliasId}` }}</div>
-                            <v-tooltip bottom max-width="200">
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-btn
-                                  icon
-                                  small
-                                  class="ml-3"
-                                  @click="copyLink"
-                                  v-on="on"
-                                  v-bind="attrs"
-                                >
-                                  <v-icon size="18" class="" color="grey">
-                                    mdi-link
-                                  </v-icon>
-                                </v-btn>
-                              </template>
-                              <span>Copy order link</span>
-                            </v-tooltip>
-                          </div>
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
 
-                    <!-- Location -->
-                    <v-list-item
-                      v-if="
-                        isMultiStoreOrderUi && $vuetify.breakpoint.smAndDown
-                      "
-                    >
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          <div
-                            class="d-flex flex-row align-center font-weight-bold"
-                          >
-                            Origin Location
-                            <v-tooltip bottom max-width="200">
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  class="ml-2"
-                                  size="15"
-                                  color="grey lighten-1"
-                                  v-on="on"
-                                  v-bind="attrs"
-                                >
-                                  mdi-information-outline
-                                </v-icon>
-                              </template>
-                              For internal reference only. This is the location
-                              where the order was created.
-                            </v-tooltip>
-                          </div>
-                        </v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          <div
-                            v-if="$auth.isStoreUser"
-                            v-html="originalStoreLocationName"
-                          ></div>
-                          <div v-else>
-                            <v-select
-                              v-model="originStoreLocationId"
-                              @change="changeOriginLocation"
-                              :items="locations"
-                              item-text="location"
-                              item-value="id"
-                              dense
-                              solo
-                              flat
-                              color="grey darken-4"
-                              :menu-props="{
-                                offsetY: true,
-                                transition: 'slide-y-transition',
-                                nudgeBottom: 2,
-                              }"
-                              class="inline-select"
-                              hide-details
-                            ></v-select>
-                          </div>
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item
-                      v-if="
-                        isMultiStoreOrderUi && $vuetify.breakpoint.smAndDown
-                      "
-                    >
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          Ship To
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-2"
-                                size="15"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            This is the location that the garment will be
-                            shipped to. This information is sent to the
-                            manufacturer, and is included on each garment PDF in
-                            this order.
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content class="cursor-pointer">
-                        <v-select
-                          v-model="storeLocationId"
-                          @change="changeLocation"
-                          :items="locations"
-                          item-text="location"
-                          item-value="id"
-                          dense
-                          color="grey darken-4"
-                          :menu-props="{
-                            offsetY: true,
-                            transition: 'slide-y-transition',
-                            nudgeBottom: 2,
-                          }"
-                          class="inline-select"
-                          solo
-                          flat
-                          hide-details
-                        ></v-select>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item
-                      v-if="
-                        hasRTCGarments &&
-                        ($vuetify.breakpoint.smAndDown || !isMultiStoreOrderUi)
-                      "
-                    >
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          RTC Sale Type
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            Applies to all Rochester Tailoring Company garments
-                            on this order.
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content class="cursor-pointer">
-                        <v-select
-                          v-model="saleType"
-                          @change="changeSaleType"
-                          :items="saleTypes"
-                          dense
-                          color="grey darken-4"
-                          :menu-props="{
-                            offsetY: true,
-                            transition: 'slide-y-transition',
-                            nudgeBottom: 2,
-                          }"
-                          class="inline-select"
-                          solo
-                          flat
-                          hide-details
-                        ></v-select>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <!-- Middle Col -->
-            <v-col
-              v-if="$vuetify.breakpoint.mdAndUp && isMultiStoreOrderUi"
-              class="col-12 col-xs-12 col-md-3"
+        <v-card outlined class="mt-3 order-header-card">
+          <v-card-text class="pa-0">
+            <div
+              class="d-flex pa-5"
+              :class="
+                $vuetify.breakpoint.smAndDown
+                  ? 'flex-column align-start'
+                  : 'flex-row align-start'
+              "
             >
-              <!-- Location -->
-              <v-card outlined height="100%">
-                <v-card-text>
-                  <v-list
-                    v-if="isMultiStoreOrderUi && $vuetify.breakpoint.mdAndUp"
-                    dense
-                    class="list-table py-0"
-                  >
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          Origin Location
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            For internal reference only. This is the location
-                            where the order was created.
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <!-- <div
-                          v-if="$auth.isStoreUser"
-                          v-html="originalStoreLocationName"
-                        ></div> -->
-                        <div>
-                          <v-select
-                            v-model="originStoreLocationId"
-                            @change="changeOriginLocation"
-                            :items="locations"
-                            item-text="location"
-                            item-value="id"
-                            dense
-                            color="grey darken-4"
-                            :menu-props="{
-                              offsetY: true,
-                              transition: 'slide-y-transition',
-                              nudgeBottom: 2,
-                            }"
-                            class="inline-select"
-                            solo
-                            flat
-                            hide-details
-                          ></v-select>
-                        </div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          Ship To
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            This is the location that the garment will be
-                            shipped to. This information is sent to the
-                            manufacturer, and is included on each garment PDF in
-                            this order.
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-select
-                          v-model="storeLocationId"
-                          @change="changeLocation"
-                          :items="locations"
-                          item-text="location"
-                          item-value="id"
-                          dense
-                          color="grey darken-4"
-                          :menu-props="{
-                            offsetY: true,
-                            transition: 'slide-y-transition',
-                            nudgeBottom: 2,
-                          }"
-                          class="inline-select"
-                          solo
-                          flat
-                          hide-details
-                        ></v-select>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- RTC Sale Type -->
-                    <v-list-item v-if="hasRTCGarments" style="margin-top: 38px">
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          RTC Sale Type
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            Applies to all Rochester Tailoring Company garments
-                            on this order.
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-select
-                          v-model="saleType"
-                          @change="changeSaleType"
-                          :items="saleTypes"
-                          dense
-                          color="grey darken-4"
-                          :menu-props="{
-                            offsetY: true,
-                            transition: 'slide-y-transition',
-                            nudgeBottom: 2,
-                          }"
-                          class="inline-select"
-                          solo
-                          flat
-                          hide-details
-                        >
-                          <!-- append-icon="" -->
-                        </v-select>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <v-col
-              v-if="$vuetify.breakpoint.mdAndUp"
-              class="col-12 col-xs-12"
-              :class="isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4'"
-            >
-              <v-card outlined height="100%">
-                <v-card-text>
-                  <v-list dense class="list-table py-0">
-                    <!-- <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Subtotal
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <div>{{ subTotal }}</div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Tax
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <div>{{ subTotal }}</div>
-                      </v-list-item-content>
-                    </v-list-item> -->
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        <div class="d-flex flex-row align-center">
-                          Total
-                          <v-tooltip bottom max-width="200">
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                              >
-                                mdi-information-outline
-                              </v-icon>
-                            </template>
-                            Does not include any applicable taxes (US/Can).
-                          </v-tooltip>
-                        </div>
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <div>{{ formatCentsAsDollars(totalCents) }}</div>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Receipt #
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-text-field
-                          v-model="receiptNumber"
-                          outlined
-                          dense
-                          hide-details
-                          single-line
-                          @blur="savePayment"
-                        />
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Payment Status -->
-                    <v-list-item>
-                      <v-list-item-content class="font-weight-bold">
-                        Payment Status
-                      </v-list-item-content>
-                      <v-list-item-content class="cursor-pointer">
-                        <v-select
-                          v-model="paymentStatus"
-                          :items="paymentStatusOptions"
-                          item-text="label"
-                          item-value="value"
-                          dense
-                          color="grey darken-4"
-                          :menu-props="{
-                            offsetY: true,
-                            transition: 'slide-y-transition',
-                            nudgeBottom: 2,
-                          }"
-                          class="inline-select"
-                          solo
-                          flat
-                          hide-details
-                          @change="notifyPaymentStatusUpdated"
-                        >
-                          <template v-slot:selection="{ item }">
-                            <span
-                              :class="[
-                                'pay-pill',
-                                'pay-pill--' + item.value.replace('_', '-'),
-                              ]"
-                            >
-                              <span class="pay-pill__dot"></span>
-                              {{ item.label }}
-                            </span>
-                          </template>
-                          <template v-slot:item="{ item }">
-                            <span
-                              :class="[
-                                'pay-pill',
-                                'pay-pill--' + item.value.replace('_', '-'),
-                              ]"
-                            >
-                              <span class="pay-pill__dot"></span>
-                              {{ item.label }}
-                            </span>
-                          </template>
-                        </v-select>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Balance Due details -->
-                    <template v-if="paymentStatus === 'balance_due'">
-                      <v-list-item>
-                        <v-list-item-content class="font-weight-bold">
-                          Amount Paid
-                        </v-list-item-content>
-                        <v-list-item-content>
-                          <v-text-field
-                            :value="amountPaidDisplay"
-                            @input="onAmountPaidInput"
-                            @blur="savePayment"
-                            prefix="$"
-                            outlined
-                            dense
-                            hide-details
-                            placeholder="0.00"
-                            inputmode="numeric"
-                            single-line
-                            clearable
-                          ></v-text-field>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item>
-                        <v-list-item-content class="font-weight-bold">
-                          Balance Due
-                        </v-list-item-content>
-                        <v-list-item-content>
-                          <div>{{ balanceDueDisplay }}</div>
-                        </v-list-item-content>
-                      </v-list-item>
-                      <v-list-item>
-                        <v-list-item-content>
-                          <v-btn
-                            color="success"
-                            depressed
-                            small
-                            block
-                            @click="markAsPaid"
-                            dark
-                          >
-                            Mark as Paid
-                          </v-btn>
-                        </v-list-item-content>
-                      </v-list-item>
-                    </template>
-                    <!-- Open with a non-zero total: offer a one-click Mark as Paid -->
-                    <template
-                      v-else-if="paymentStatus === 'open' && totalCents > 0"
-                    >
-                      <v-btn block small @click="markAsPaid" class="mt-3">
-                        Mark as Paid
-                      </v-btn>
-                    </template>
-                  </v-list>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <!-- Notes -->
-            <v-col
-              class="col-12 col-xs-12 col-sm-6"
-              :class="[
-                isMultiStoreOrderUi ? 'col-md-3' : 'col-md-4',
-                !$vuetify.breakpoint.mdAndUp ? 'ml-auto' : '',
-              ]"
-            >
-              <div style="height: 100%">
-                <v-hover v-slot="{ hover }">
-                  <v-card
-                    :outlined="!isFocused"
-                    :flat="isFocused"
-                    class="notes-card"
-                    :class="
-                      ($vuetify.breakpoint.mdAndUp
-                        ? 'ml-4'
-                        : $vuetify.breakpoint.sm
-                        ? 'ml-0'
-                        : '') && !isFocused
-                        ? 'hover-card-border'
-                        : isFocused
-                        ? 'tiptap-focus-div'
-                        : ''
-                    "
-                    height="100%"
-                  >
-                    <!-- When inactive -->
-                    <div
-                      v-show="!isFocused"
-                      @click="focusNotes()"
-                      class="notes-text"
-                      style="height: 100%"
-                    >
-                      <v-card-text
-                        style="
-                          max-height: 198px;
-                          overflow: auto;
-                          min-height: 106px;
-                        "
-                        class="custom-scroll pt-y"
-                      >
-                        <div v-if="notes" v-html="notes"></div>
-                        <div v-else>
-                          <div
-                            class="grey--text d-flex align-center"
-                            :class="
-                              !hover ? 'text--lighten-1' : 'text--darken-2'
-                            "
-                          >
-                            <v-icon
-                              left
-                              size="15"
-                              :color="
-                                !hover ? 'grey lighten-1' : 'grey darken-2'
-                              "
-                            >
-                              mdi-pencil
-                            </v-icon>
-                            Add Internal Notes
-                          </div>
-                          <div v-if="hover" class="caption">
-                            Only you and your team can see this
-                          </div>
-                        </div>
-                      </v-card-text>
-                    </div>
-                    <!-- When active -->
-                    <div v-show="isFocused">
-                      <tiptap-vuetify
-                        :card-props="{ flat: true }"
-                        ref="tipTap"
-                        placeholder=""
-                        :extensions="extensions"
-                        v-model="notes"
-                        @blur="saveNotes"
-                      ></tiptap-vuetify>
-                      <div style="position: absolute; bottom: 10px; left: 12px">
+              <div style="min-width: 0">
+                <div class="d-flex align-center flex-wrap">
+                  <div class="d-flex align-center order-title-wrap">
+                    <v-card-title class="pa-0 headline">
+                      Order {{ `${storeId}${order.aliasId}` }}
+                    </v-card-title>
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on, attrs }">
                         <v-btn
+                          icon
                           small
-                          depressed
-                          color="primary"
-                          @click="saveNotes"
+                          class="ml-2 title-copy"
+                          v-on="on"
+                          v-bind="attrs"
+                          @click="copyLink"
                         >
-                          Save
+                          <v-icon size="14" color="grey darken-1">
+                            mdi-content-copy
+                          </v-icon>
                         </v-btn>
-                      </div>
-                    </div>
-                  </v-card>
-                </v-hover>
+                      </template>
+                      <span>Copy order link</span>
+                    </v-tooltip>
+                  </div>
+                  <!-- Order status chip - derived from garment statuses.
+                       Hidden for now.
+                  <v-chip
+                    v-if="orderStatusChip"
+                    small
+                    label
+                    class="ml-3 status-chip"
+                    :color="orderStatusChip.color"
+                    text-color="white"
+                  >
+                    {{ orderStatusChip.name }}
+                  </v-chip>
+                  -->
+                </div>
+                <div class="d-flex align-center flex-wrap mt-1 header-meta">
+                  <router-link
+                    v-if="customer"
+                    :to="'../../customers/' + customer.id"
+                    class="font-weight-medium"
+                  >
+                    {{ customer | name }}
+                  </router-link>
+                  <!-- Same group tagging as the customer profile, on the
+                       customer this order belongs to. -->
+                  <customer-group-tags
+                    v-if="customer"
+                    :customer-id="customer.id"
+                    class="ml-4 header-groups"
+                  />
+                </div>
               </div>
-            </v-col>
-          </v-row>
-          <!-- Customer Photos Component -->
-          <div class="mt-4">
-            <div class="font-weight-bold" style="margin-bottom: 6px">
-              Customer Photos
-            </div>
-            <customer-photos
-              v-if="customer"
-              ref="CustomerPhotos"
-              :id="`${customer.id}`"
-            />
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-container>
-
-    <div style="position: sticky; top: 0; z-index: 2" class="white">
-      <v-container class="py-0">
-        <v-card flat>
-          <v-card-text style="padding-bottom: 18px">
-            <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
-              <!-- Add Garments -->
-              <v-btn
-                :dark="isFreeTier ? garmentsCount < 10 : true"
-                color="primary"
+              <div
+                class="d-flex align-center"
                 :class="
-                  $vuetify.breakpoint.xs
-                    ? 'd-block mb-3 w-100'
-                    : $vuetify.breakpoint.sm
-                    ? 'mr-2'
-                    : 'mr-2 pl-3'
+                  $vuetify.breakpoint.smAndDown ? 'mt-3' : 'ml-auto justify-end'
                 "
-                :loading="isloadingCO"
-                :disabled="isFreeTier && garmentsCount >= 10"
-                @click="handleAddGarmentsClicked"
-                id="add-garments-button"
               >
-                <v-icon left size="17">mdi-plus</v-icon>
-                <span v-if="$vuetify.breakpoint.smAndUp">Add&nbsp;</span>
-                Garments
-                <!-- <v-chip
-                  v-if="$vuetify.breakpoint.mdAndUp"
-                  class="keyboard-hint ml-2"
-                  x-small
-                  label
-                  dark
-                  >{{ isMac ? "⌘" : "CTRL" }} + G
-                </v-chip> -->
-              </v-btn>
-              <!-- Measure All -->
-              <v-btn
-                v-if="garForMeasurement.length"
-                @click="$refs.addOrderMeasurements.open()"
-                :class="
-                  $vuetify.breakpoint.xs
-                    ? 'd-block mb-3 w-100'
-                    : $vuetify.breakpoint.sm
-                    ? 'mr-2'
-                    : 'mr-2'
-                "
-                id="measure-garments-button"
-              >
-                <v-icon left size="16">mdi-calculator</v-icon>
-                Measure Garments
-              </v-btn>
-              <!-- master measurement form -->
-              <customer-master-measurement-button
-                v-if="
-                  isMasterMeasurementFormEnabled &&
-                  isMasterMeasurementFormEnabledForStore
-                "
-                :mmMeasureLoading="mmMeasureLoading"
-                @open-mm-form="handleOpenMasterMeasurementForm"
-                id="master-measurement-button"
-              />
-
-              <!--Delete Button-->
-              <v-btn
-                v-if="!garmentCards.length && !loadCards"
-                :block="$vuetify.breakpoint.xs"
-                class="responsive-button error--text"
-                :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
-                @click="removeItem()"
-                depressed
-                id="delete-empty-order-button"
-              >
-                <v-icon left color="error" size="16">
-                  mdi-trash-can-outline
-                </v-icon>
-                <span v-if="$vuetify.breakpoint.smAndUp">
-                  Delete Empty Order
-                </span>
-                <span v-else>Delete</span>
-              </v-btn>
-              <v-spacer></v-spacer>
-              <!-- Send for Review -->
-              <v-btn
-                v-if="
-                  isReviewProcess && isUseReviewProcess && garmentCards.length
-                "
-                :loading="loadingReviewOrderModal"
-                :disabled="loadCards"
-                :class="
-                  $vuetify.breakpoint.xs &&
-                  garmentCards.length &&
-                  ($auth.isGlobalAdmin ||
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      icon
+                      v-on="on"
+                      v-bind="attrs"
+                      @click="togglePinOrder"
+                    >
+                      <v-icon size="20" color="favorite">
+                        {{
+                          !isPinnedOrder
+                            ? 'mdi-bookmark-outline'
+                            : 'mdi-bookmark'
+                        }}
+                      </v-icon>
+                    </v-btn>
+                  </template>
+                  <span>
+                    {{ !isPinnedOrder ? 'Bookmark Order' : 'Remove Bookmark' }}
+                  </span>
+                </v-tooltip>
+                <!-- Applicability (review process, roles) decides whether these
+                     render; an empty order only disables them, so the header
+                     keeps its shape while garments come and go. -->
+                <v-btn
+                  v-if="isReviewProcess && isUseReviewProcess"
+                  class="ml-2"
+                  :loading="loadingReviewOrderModal"
+                  :disabled="loadCards || !garmentCards.length"
+                  @click="showIncompleteModal(1)"
+                  id="mark-for-review-button"
+                >
+                  <v-icon size="16" left>mdi-clipboard-check-outline</v-icon>
+                  Mark for Review
+                </v-btn>
+                <v-btn
+                  v-if="
+                    $auth.isGlobalAdmin ||
                     $auth.isStoreOwner ||
                     $auth.isStoreAdmin ||
-                    order.isOrderSubmission)
-                    ? 'd-block w-100 mb-3'
-                    : $vuetify.breakpoint.xs
-                    ? 'd-block w-100'
-                    : $vuetify.breakpoint.sm
-                    ? 'mr-2'
-                    : 'mr-2'
-                "
-                @click="showIncompleteModal(1)"
-                :block="$vuetify.breakpoint.xs"
-                id="mark-for-review-button"
-              >
-                <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-clipboard-check-outline</v-icon>
-                Mark for Review
-              </v-btn>
-              <!-- Send to Production -->
-              <v-btn
-                v-if="
-                  garmentCards.length &&
-                  ($auth.isGlobalAdmin ||
-                    $auth.isStoreOwner ||
-                    $auth.isStoreAdmin ||
-                    order.isOrderSubmission)
-                "
-                :loading="loadingsubmitOrderModal"
-                :disabled="loadCards"
-                @click="showIncompleteModal(2)"
-                :block="$vuetify.breakpoint.xs"
-                id="check-and-submit-button"
-              >
-                <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-send-check-outline</v-icon>
-                Check and Submit
-              </v-btn>
+                    order.isOrderSubmission
+                  "
+                  class="ml-2"
+                  :loading="loadingsubmitOrderModal"
+                  :disabled="loadCards || !garmentCards.length"
+                  @click="showIncompleteModal(2)"
+                  id="check-and-submit-button"
+                >
+                  <v-icon size="16" left>mdi-send-check-outline</v-icon>
+                  Check and Submit
+                </v-btn>
+              </div>
             </div>
+
+            <v-divider />
+
+            <v-row no-gutters class="pa-5">
+              <v-col cols="12" md="7" class="details-col">
+                <v-card-subtitle class="caps pa-0">
+                  Order Details
+                </v-card-subtitle>
+                <div class="d-flex flex-wrap header-details mt-3">
+                  <div class="detail-item">
+                    <div class="detail-label">Date written</div>
+                    <div class="detail-value">
+                      <date-span :date="order.createdDate" />
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">Sales rep</div>
+                    <div class="d-flex align-center">
+                      <v-avatar
+                        v-if="$vuetify.breakpoint.smAndUp"
+                        size="22"
+                        class="user-avatar mr-2"
+                        :class="{ primary: !order.storeUserNickName }"
+                      >
+                        <img
+                          v-if="order.storeUserPicture"
+                          :src="order.storeUserPicture"
+                          class="img-optimize"
+                        />
+                      </v-avatar>
+                      <span class="detail-value">{{ salesRepName }}</span>
+                    </div>
+                  </div>
+                  <!-- Read-only: a receipt number belongs to a payment, not to
+                       the order, so it is entered beside the payment that
+                       carries it and only reported here - one tag per payment
+                       that has one. -->
+                  <div class="detail-item">
+                    <div class="detail-label">Receipt #</div>
+                    <div class="detail-value receipt-chips">
+                      <template v-if="receiptChips.length">
+                        <span
+                          v-for="chip in receiptChips"
+                          :key="chip.id"
+                          class="receipt-chip"
+                        >
+                          #{{ chip.receiptNumber }}
+                        </span>
+                      </template>
+                      <span v-else class="receipt-chips__empty">&mdash;</span>
+                    </div>
+                  </div>
+                  <div v-if="isMultiStoreOrderUi" class="detail-item">
+                    <div class="detail-label">Origin Location</div>
+                    <v-select
+                      v-model="originStoreLocationId"
+                      @change="changeOriginLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      placeholder="Select location"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="header-input"
+                      outlined
+                      hide-details
+                    ></v-select>
+                  </div>
+                  <div v-if="isMultiStoreOrderUi" class="detail-item">
+                    <div class="detail-label">Ship To</div>
+                    <v-select
+                      v-model="storeLocationId"
+                      @change="changeLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      placeholder="Select location"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="header-input"
+                      outlined
+                      hide-details
+                    ></v-select>
+                  </div>
+                  <div v-if="hasRTCGarments" class="detail-item">
+                    <div class="detail-label">RTC Sale Type</div>
+                    <v-select
+                      v-model="saleType"
+                      @change="changeSaleType"
+                      :items="saleTypes"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="header-input"
+                      outlined
+                      hide-details
+                    ></v-select>
+                  </div>
+                </div>
+              </v-col>
+
+              <v-col cols="12" md="5" class="notes-col">
+                <div class="d-flex align-center">
+                  <v-card-subtitle class="caps pa-0 mr-4">
+                    Notes
+                  </v-card-subtitle>
+                  <v-btn-toggle
+                    v-model="notesTab"
+                    mandatory
+                    borderless
+                    class="notes-segmented"
+                  >
+                    <v-btn v-for="tab in notesTabs" :key="tab.key" text>
+                      <span>{{ tab.label }}</span>
+                      <span
+                        v-if="noteHasContent(tab.key)"
+                        class="notes-dot"
+                      ></span>
+                    </v-btn>
+                  </v-btn-toggle>
+                </div>
+                <div
+                  v-show="!isFocused"
+                  class="notes-display cursor-pointer"
+                  :class="{ 'notes-display--empty': !activeNotesHasContent }"
+                  @click="focusNotes()"
+                >
+                  <div
+                    v-if="activeNotesHasContent"
+                    class="notes-body"
+                    v-html="activeNotes"
+                  ></div>
+                  <template v-else>
+                    <span class="notes-empty">
+                      <v-icon size="16" class="mr-1">mdi-plus</v-icon>
+                      {{ activeNotesTab.placeholder }}
+                    </span>
+                    <div class="explainer notes-scope">
+                      {{ activeNotesTab.scope }}
+                    </div>
+                  </template>
+                </div>
+                <div v-show="isFocused" class="notes-editor tiptap-focus-div">
+                  <tiptap-vuetify
+                    :key="notesTab"
+                    :card-props="{ flat: true }"
+                    ref="tipTap"
+                    placeholder=""
+                    :extensions="extensions"
+                    v-model="activeNotes"
+                    @blur="saveNotes"
+                  ></tiptap-vuetify>
+                  <div class="d-flex mt-3">
+                    <v-btn small depressed class="ml-2 mb-2" @click="saveNotes">
+                      Save
+                    </v-btn>
+                  </div>
+                </div>
+              </v-col>
+            </v-row>
           </v-card-text>
         </v-card>
-      </v-container>
-      <v-divider class="grey lighten-2" />
-    </div>
+      </v-card>
 
-    <!-- New Table Section TEST -->
-    <!-- <v-container>
+      <!-- New Table Section TEST -->
+      <!-- <v-container>
       <v-data-table headers="headers" :items="items"></v-data-table>
     </v-container> -->
 
-    <!-- Card Container -->
-    <v-container
-      fluid
-      class="pt-0 px-0 pb-12"
-      style="background: rgba(0, 0, 0, 0.008); min-height: calc(100vh - 347px)"
-    >
-      <v-container>
-        <div style="padding-top: 34px; padding-left: 18px; padding-right: 18px">
-          <div class="card-container">
-            <!-- Garment Cards Loading Skeleton -->
-            <template v-if="loadCards">
-              <div class="row wrap" style="margin: -16px">
-                <v-col
+      <!-- Card Container -->
+      <v-row class="ma-0 order-grid" align="start">
+        <v-col cols="12" md="8" lg="9" class="pa-0 pr-md-6 order-main">
+          <v-card outlined class="garments-card">
+            <div
+              class="d-flex align-center flex-wrap garments-card__header"
+              :class="{
+                'garments-card__header--divided': garmentCards.length,
+                'garments-card__header--empty': isGarmentsHeaderEmpty,
+              }"
+            >
+              <div class="d-flex align-center flex-wrap">
+                <!-- These two are keyed to garmentCards, which is empty while
+                     the rows load, so without this they pop in a beat after the
+                     rest of the header. -->
+                <template v-if="loadCards">
+                  <v-skeleton-loader type="image" class="sk-toolbar-btn mr-2" />
+                  <v-skeleton-loader type="image" class="sk-toolbar-btn" />
+                </template>
+                <!-- With no garments the large placeholder below is the call to
+                     action, so the toolbar copy of it would just be a duplicate. -->
+                <v-btn
+                  v-if="garmentCards.length"
+                  color="primary"
+                  depressed
+                  class="mr-2"
+                  :loading="isloadingCO"
+                  :disabled="isFreeTier && garmentsCount >= 10"
+                  @click="handleAddGarmentsClicked"
+                  id="add-garments-button"
+                >
+                  <v-icon left size="16">mdi-plus</v-icon>
+                  Add Garments
+                </v-btn>
+                <!-- Hidden rather than disabled with no garments, matching
+                     Measure Garments below: both act on garments that exist. -->
+                <v-btn
+                  v-if="garmentCards.length"
+                  @click="$refs.updateAllGarments.open()"
+                  id="update-all-garments-button"
+                >
+                  <v-icon left size="16">mdi-format-list-checks</v-icon>
+                  Update All
+                </v-btn>
+              </div>
+              <div class="ml-auto d-flex align-center flex-wrap">
+                <v-btn
+                  v-if="garForMeasurement.length"
+                  class="mr-2"
+                  @click="$refs.addOrderMeasurements.open()"
+                  id="measure-garments-button"
+                >
+                  <v-icon left size="16">mdi-human-male-height</v-icon>
+                  Measure Garments
+                </v-btn>
+                <customer-master-measurement-button
+                  v-if="
+                    isMasterMeasurementFormEnabled &&
+                    isMasterMeasurementFormEnabledForStore
+                  "
+                  :mmMeasureLoading="mmMeasureLoading"
+                  @open-mm-form="handleOpenMasterMeasurementForm"
+                  id="master-measurement-button"
+                />
+                <v-menu
+                  v-if="garmentCards.length"
+                  offset-y
+                  left
+                  transition="slide-y-transition"
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      icon
+                      v-bind="attrs"
+                      v-on="on"
+                      id="sort-garments-button"
+                    >
+                      <!-- Matches the Sort control in the Add Garments drawer,
+                           which is a text button and so renders in primary. -->
+                      <v-icon size="17" color="primary">mdi-sort</v-icon>
+                    </v-btn>
+                  </template>
+                  <v-list dense class="pt-1">
+                    <!-- pl-6 lines the label up with the option titles below,
+                         which sit 8px in from the subheader's default inset. -->
+                    <v-subheader class="pl-6 pr-4 pb-0 mb-n1">
+                      Sort by...
+                    </v-subheader>
+                    <v-list-item
+                      v-for="option in sortOptions"
+                      :key="option.value"
+                      class="pl-4 pr-10"
+                      @click="sortGarments(option.value)"
+                    >
+                      <v-list-item-title>{{ option.label }}</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </div>
+            </div>
+            <!-- The band separates rows from the header; with no garments the
+                 empty state should sit flush against it instead. -->
+            <div v-if="garmentCards.length" class="garments-card__gap"></div>
+            <div class="card-container" :class="{ 'is-dragging': drag }">
+              <!-- Garment Cards Loading Skeleton -->
+              <!-- Skeletons mirror the garment row layout: swatch on the
+                   left, name block, two fields, status chip, task chips. -->
+              <template v-if="loadCards">
+                <div
                   v-for="i in 3"
                   :key="'skeleton-' + i"
-                  class="col-md-4 col-sm-6 col-xs-12"
-                  style="padding: 22px"
+                  class="garment-row-skeleton"
                 >
-                  <v-skeleton-loader
-                    type="card, actions"
-                    height="300"
-                    class="mx-auto"
-                  />
-                </v-col>
-              </div>
-            </template>
-
-            <!-- Actual Garment Cards -->
-            <draggable
-              v-else
-              v-model="garmentCards"
-              class="row wrap"
-              style="margin: -16px"
-              @change="changedOrder"
-              animation="200"
-              @start="drag = true"
-              @end="drag = false"
-              handle=".handle"
-              force-fallback="true"
-              :move="checkMove"
-            >
-              <v-col
-                v-for="garment in garmentCards"
-                :key="garment.id"
-                class="col-md-4 col-sm-6 col-xs-12"
-                style="padding: 22px"
-              >
-                <v-slide-y-reverse-transition>
-                  <order-card
-                    v-show="garment.show"
-                    :garment="garment"
-                    :order="order"
-                    :customerName="customerFullName"
-                    :fabricSources="fabricSources"
-                    :manufacturerFabricSources="manufacturerFabricSources"
-                    :measurementSavedData="measurementSavedData"
-                    :statuses="statuses"
-                    @delete="deleteCard"
-                    @closeEditDesign="fetchAllDetails(false)"
-                    @updateCard="handleSingleCardUpdate"
-                    @updateCards="fetchAllDetails(false)"
-                    @updateActiveProfileIds="updateActiveProfileIds"
-                    @reviewed="handleReviewed"
-                    @updateOngoingCustomer="handleUpdateOngoingCustomer()"
-                    @softreset="softreset"
-                    @preview="previewGarment"
-                    @createNewOrder="createNewOrder"
-                    @update:price="handleGarmentPriceUpdate"
-                  />
-                </v-slide-y-reverse-transition>
-
-                <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
-              </v-col>
-
-              <v-col
-                class="not-droppable"
-                sm="6"
-                md="4"
-                @dragover.prevent
-                v-if="!loadCards && !garmentCards.length"
-              >
-                <v-card
-                  flat
-                  class="empty-card d-flex align-center justify-center"
-                  @click="openAddGarmentModal"
-                  :ripple="{ class: 'primary--text text-lighten-2' }"
-                  v-if="!garmentCards.length"
-                >
-                  <div
-                    class="d-flex flex-column justify-center grow"
-                    style="height: 100%"
-                  >
-                    <div class="d-block text-center mt-4">
-                      <v-icon size="30">mdi-plus</v-icon>
-                      <v-card-text class="pt-0 primary--text">
-                        <div class="primary--text">Add Garments</div>
-                        <v-chip
-                          v-if="
-                            $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
-                          "
-                          class="mt-2 keyboard-hint"
-                          style="
-                            background-color: rgba(0, 0, 0, 0.04) !important;
-                          "
-                          x-small
-                          label
-                        >
-                          <span style="color: rgba(0, 0, 0, 0.5)">
-                            {{ isMac ? '⌘' : 'CTRL' }} + G
-                          </span>
-                        </v-chip>
-                      </v-card-text>
+                  <div class="d-flex align-start">
+                    <v-skeleton-loader type="image" class="sk-swatch mr-2" />
+                    <div class="sk-main">
+                      <v-skeleton-loader type="text" class="sk-mfr" />
+                      <v-skeleton-loader type="text" class="sk-name" />
+                      <v-skeleton-loader type="text" class="sk-fabric" />
+                    </div>
+                    <div class="sk-field sk-field--number">
+                      <v-skeleton-loader type="text" class="sk-label" />
+                      <v-skeleton-loader type="image" class="sk-input" />
+                    </div>
+                    <div class="sk-field sk-field--price">
+                      <v-skeleton-loader type="text" class="sk-label" />
+                      <v-skeleton-loader type="image" class="sk-input" />
+                    </div>
+                    <div class="sk-field sk-field--qty">
+                      <v-skeleton-loader type="text" class="sk-label" />
+                      <v-skeleton-loader type="image" class="sk-input" />
                     </div>
                   </div>
-                </v-card>
-              </v-col>
-              <v-col
-                class="not-droppable"
-                sm="6"
-                md="4"
-                @dragover.prevent
-                v-if="!loadCards"
+                  <!-- The status button shares this line with the task chips in
+                       a real row, not the field line above. -->
+                  <div class="d-flex align-center sk-tasks">
+                    <v-skeleton-loader type="image" class="sk-chip mr-2" />
+                    <v-skeleton-loader type="image" class="sk-chip" />
+                    <v-skeleton-loader type="image" class="sk-status ml-auto" />
+                  </div>
+                </div>
+              </template>
+
+              <!-- Actual Garment Cards.
+                   The fallback clone is appended to this container, so it
+                   becomes :last-child mid-drag - see the sortable-drag rules
+                   in the styles below. It has to stay in here: Vuetify 2
+                   namespaces every utility class under .v-application, so a
+                   clone parked on body loses d-flex, spacing and the rest,
+                   and the dragged row falls apart. -->
+              <draggable
+                v-else
+                v-model="garmentCards"
+                class="row wrap"
+                style="margin: 0"
+                @change="changedOrder"
+                animation="200"
+                @start="onGarmentDragStart"
+                @end="onGarmentDragEnd"
+                filter=".garment-info-drawer, .v-navigation-drawer, .v-overlay, .not-droppable, .empty-card, .row-swatch, .v-btn, .v-input, .v-chip, .fabric-chip, .task-chip, .v-menu__content, a, input, .v-select"
+                :prevent-on-filter="false"
+                force-fallback="true"
+                :move="checkMove"
               >
-                <!-- Shortcut Card -->
-                <GarmentShortcuts
-                  :store-id="storeId"
-                  :pinned-garments="pinnedGarments"
-                  :adding-shortcut="addingShortcut"
-                  :is-free-tier="isFreeTier"
-                  :garments-count="garmentsCount"
-                  :is-ios="isIos"
-                  :is-mobile="isMobile"
-                  @add-pinned-garment="handleAddPinnedGarmentClicked"
-                  @shortcut-added="fetchPinnedGarments"
-                  @reorder="onPinnedGarmentsReorder"
-                />
-              </v-col>
-              <!-- <v-col class="d-flex justify-center" v-if="loadCards">
+                <v-col
+                  v-for="garment in garmentCards"
+                  :key="garment.id"
+                  class="col-12"
+                  style="padding: 0"
+                >
+                  <v-slide-y-reverse-transition>
+                    <order-card
+                      v-show="garment.show"
+                      layout="row"
+                      :garment="garment"
+                      :order="order"
+                      :customerName="customerFullName"
+                      :fabricSources="fabricSources"
+                      :manufacturerFabricSources="manufacturerFabricSources"
+                      :measurementSavedData="measurementSavedData"
+                      :statuses="statuses"
+                      @delete="deleteCard"
+                      @closeEditDesign="fetchAllDetails(false)"
+                      @updateCard="handleSingleCardUpdate"
+                      @updateCards="fetchAllDetails(false)"
+                      @updateActiveProfileIds="updateActiveProfileIds"
+                      @reviewed="handleReviewed"
+                      @updateOngoingCustomer="handleUpdateOngoingCustomer()"
+                      @softreset="softreset"
+                      @preview="previewGarment"
+                      @createNewOrder="createNewOrder"
+                      @update:price="handleGarmentPriceUpdate"
+                      @update:quantity="handleGarmentQuantityUpdate"
+                    />
+                  </v-slide-y-reverse-transition>
+
+                  <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+                </v-col>
+
+                <v-col
+                  class="not-droppable col-12 pa-0"
+                  @dragover.prevent
+                  v-if="!loadCards && !garmentCards.length"
+                >
+                  <v-card
+                    flat
+                    class="empty-card d-flex align-center justify-center"
+                    @click="openAddGarmentModal"
+                    :ripple="{ class: 'primary--text text-lighten-2' }"
+                    v-if="!garmentCards.length"
+                  >
+                    <div
+                      class="d-flex flex-column justify-center grow"
+                      style="height: 100%"
+                    >
+                      <div class="d-block text-center mt-4">
+                        <v-icon size="30">mdi-plus</v-icon>
+                        <v-card-text class="pt-0 primary--text">
+                          <div class="primary--text">Add Garments</div>
+                          <v-chip
+                            v-if="
+                              $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
+                            "
+                            class="mt-2 keyboard-hint"
+                            style="
+                              background-color: rgba(0, 0, 0, 0.04) !important;
+                            "
+                            x-small
+                            label
+                          >
+                            <span style="color: rgba(0, 0, 0, 0.5)">
+                              {{ isMac ? '⌘' : 'CTRL' }} + G
+                            </span>
+                          </v-chip>
+                        </v-card-text>
+                      </div>
+                    </div>
+                  </v-card>
+                </v-col>
+                <!-- <v-col class="d-flex justify-center" v-if="loadCards">
                   <v-progress-circular
                     :size="50"
                     color="primary"
                     indeterminate
                   ></v-progress-circular>
                 </v-col> -->
-            </draggable>
+              </draggable>
+              <!-- Sits under the placeholder rather than in a banner at the top
+                   of the page: the reader is already looking here, and the note
+                   is about the empty state directly above it. -->
+              <div
+                v-if="autoDiscardAt && !garmentCards.length"
+                class="empty-order-note d-flex align-center justify-center flex-wrap"
+              >
+                <span>
+                  Empty orders are automatically discarded after
+                  {{ discardTtlHours }} hours.
+                </span>
+                <span class="ml-2 text-no-wrap">
+                  Discards in {{ discardCountdown }}
+                </span>
+                <v-btn
+                  text
+                  small
+                  class="ml-2 discard-now-btn"
+                  @click="removeItem()"
+                >
+                  <v-icon size="14" left>mdi-close-circle-outline</v-icon>
+                  Discard Now
+                </v-btn>
+              </div>
+            </div>
+          </v-card>
+          <!-- Its own card, a sibling of the garments card rather than content
+               inside it: the garments card holds what is on this order, and
+               shortcuts are a tool that sits beside it like Customer Photos. -->
+          <div class="mt-4" v-if="!loadCards">
+            <GarmentShortcuts
+              :store-id="storeId"
+              :pinned-garments="pinnedGarments"
+              :adding-shortcut="addingShortcut"
+              :is-free-tier="isFreeTier"
+              :garments-count="garmentsCount"
+              :is-ios="isIos"
+              :is-mobile="isMobile"
+              @add-pinned-garment="handleAddPinnedGarmentClicked"
+              @shortcut-added="fetchPinnedGarments"
+              @reorder="onPinnedGarmentsReorder"
+            />
           </div>
-        </div>
-      </v-container>
+          <div class="mt-4">
+            <v-card outlined class="photos-card">
+              <v-card-text class="pa-5">
+                <v-card-subtitle class="caps pa-0 mb-3">
+                  Customer Photos
+                </v-card-subtitle>
+                <customer-photos
+                  v-if="customer"
+                  ref="CustomerPhotos"
+                  :id="`${customer.id}`"
+                />
+              </v-card-text>
+            </v-card>
+          </div>
+        </v-col>
+        <v-col cols="12" md="4" lg="3" class="pa-0 order-rail">
+          <v-card outlined class="payment-card">
+            <!-- Loading has to come first: the empty state below reads off
+                 garmentCards, which is still [] while the rows are being
+                 fetched, so an order that does have garments would otherwise
+                 be told to add one. -->
+            <v-card-text v-if="loadCards" class="pa-5">
+              <div class="d-flex align-center justify-space-between">
+                <v-card-subtitle class="caps pa-0">Payment</v-card-subtitle>
+                <v-skeleton-loader type="image" class="sk-pay-status" />
+              </div>
+              <v-skeleton-loader type="image" class="sk-pay-amount mt-3" />
+              <v-skeleton-loader type="text" class="sk-pay-note" />
+              <v-divider class="my-4" />
+              <v-skeleton-loader type="image" class="sk-pay-btn" />
+            </v-card-text>
+            <!-- Empty state: keyed to having no garments, not to a zero total,
+                 so an order with unpriced garments keeps the live card. -->
+            <v-card-text v-else-if="!garmentCards.length" class="pa-5">
+              <div class="d-flex align-center justify-space-between">
+                <v-card-subtitle class="caps pa-0">Payment</v-card-subtitle>
+                <!-- Display only. There is nothing to pay for, so the status
+                     dropdown would offer states that cannot apply yet. -->
+                <payment-status-chip status="not_started" />
+              </div>
+
+              <div class="pay-amount pay-amount--empty mt-3">$&mdash;</div>
+              <div class="pay-empty-note">
+                The order total is calculated from its garments. Add one and
+                pricing appears here.
+              </div>
+
+              <v-divider class="my-4" />
+
+              <v-btn depressed block disabled>Record Payment</v-btn>
+            </v-card-text>
+            <v-card-text v-else class="pa-5">
+              <div class="d-flex align-center justify-space-between">
+                <v-card-subtitle class="caps pa-0">Payment</v-card-subtitle>
+                <v-menu offset-y left nudge-bottom="4">
+                  <template v-slot:activator="{ on, attrs }">
+                    <button
+                      type="button"
+                      class="pay-status-trigger d-flex align-center"
+                      v-on="on"
+                      v-bind="attrs"
+                    >
+                      <payment-status-chip :status="effectivePaymentStatus" />
+                      <v-icon size="16" class="ml-1" color="grey">
+                        mdi-chevron-down
+                      </v-icon>
+                    </button>
+                  </template>
+                  <v-list dense>
+                    <v-list-item
+                      v-for="opt in paymentStatusOptions"
+                      :key="opt"
+                      @click="selectPaymentStatus(opt)"
+                    >
+                      <payment-status-chip :status="opt" />
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </div>
+
+              <div class="d-flex align-baseline flex-wrap mt-3">
+                <span class="pay-amount">
+                  {{ formatCentsAsDollars(totalCents) }}
+                </span>
+              </div>
+              <!-- With no payments the progress bar and paid/total meta say
+                   nothing useful, so a single info line replaces them. All of
+                   this reports recorded money, never the amount field: typing
+                   a figure into the box below is not a payment, so it must not
+                   fill the bar or read as paid. -->
+              <div v-if="recordedCents === 0" class="pay-no-payments">
+                <v-icon size="16" class="mr-1">mdi-information-outline</v-icon>
+                No payment recorded
+              </div>
+              <template v-else>
+                <div v-if="outstandingCents > 0" class="pay-balance-note">
+                  {{ balanceDueDisplay }} balance due
+                </div>
+
+                <v-progress-linear
+                  :value="paidPercent"
+                  height="8"
+                  rounded
+                  :color="paidBarColor"
+                  background-color="rgba(0, 0, 0, 0.07)"
+                  class="mt-4"
+                ></v-progress-linear>
+
+                <div class="d-flex justify-space-between mt-2 pay-meta">
+                  <span>{{ formatCentsAsDollars(recordedCents) }} paid</span>
+                  <span>of {{ formatCentsAsDollars(totalCents) }} total</span>
+                </div>
+              </template>
+
+              <v-divider class="my-4" />
+
+              <!-- The way back to the fields on a part-paid order, in place of
+                   a small + Add on the list header below: taking the rest of
+                   the money is the only thing left to do here, so it reads as
+                   the one action rather than a link beside a heading. Nothing
+                   owed means nothing to add, and while the fields are open it
+                   would only reopen what is already on screen. -->
+              <v-btn
+                v-if="
+                  paymentRecords.length && outstandingCents && !addingPayment
+                "
+                depressed
+                block
+                :disabled="recordingPayment"
+                class="mb-4"
+                @click="startAddPayment"
+              >
+                <v-icon size="16" left>mdi-plus</v-icon>
+                Add another payment
+              </v-btn>
+
+              <!-- The way in to a payment. They go once one is recorded, since
+                   the record below already carries both values and leaving them
+                   would offer a second, editable copy of the same two numbers -
+                   until Add another payment asks for them back. Same condition
+                   as the button they feed. -->
+              <template v-if="!paymentRecords.length || addingPayment">
+                <v-card-subtitle class="caps pa-0">
+                  Record a payment
+                </v-card-subtitle>
+                <div class="mt-3">
+                  <div class="detail-label">Amount</div>
+                  <v-text-field
+                    ref="amountField"
+                    :value="amountPaidDisplay"
+                    @input="onAmountPaidInput"
+                    prefix="$"
+                    outlined
+                    dense
+                    hide-details
+                    placeholder="0.00"
+                    inputmode="numeric"
+                    single-line
+                    clearable
+                  ></v-text-field>
+                </div>
+
+                <!-- Shortcuts for the field above. Full and Half are the two
+                     amounts worth a button; Other just hands the field back
+                     for a figure only the user knows. Whichever matches what
+                     is in the field reads as picked. The amounts themselves
+                     stay out of the labels - they are already on the field
+                     these fill and in the total above it. Half only earns a
+                     button on the first payment - see showHalfPreset. -->
+                <div class="pay-presets mt-2">
+                  <v-btn
+                    small
+                    depressed
+                    class="pay-preset rounded-pill"
+                    :class="{ 'pay-preset--on': amountPreset === 'full' }"
+                    :disabled="!outstandingCents"
+                    @click="applyAmountPreset('full')"
+                  >
+                    Full
+                  </v-btn>
+                  <v-btn
+                    v-if="showHalfPreset"
+                    small
+                    depressed
+                    class="pay-preset rounded-pill"
+                    :class="{ 'pay-preset--on': amountPreset === 'half' }"
+                    :disabled="!outstandingCents"
+                    @click="applyAmountPreset('half')"
+                  >
+                    Half
+                  </v-btn>
+                  <v-btn
+                    small
+                    depressed
+                    class="pay-preset rounded-pill"
+                    :class="{ 'pay-preset--on': amountPreset === 'other' }"
+                    :disabled="!outstandingCents"
+                    @click="applyAmountPreset('other')"
+                  >
+                    Other
+                  </v-btn>
+                </div>
+
+                <!-- Not saved on blur: the number belongs to the payment being
+                     recorded, and recordPayment carries it through to the order
+                     and its garments. Saving here would also mean a blank field
+                     on a second payment could wipe the last one. -->
+                <div class="mt-3">
+                  <div class="detail-label">Receipt #</div>
+                  <v-text-field
+                    v-model="receiptNumber"
+                    outlined
+                    dense
+                    hide-details
+                    single-line
+                  ></v-text-field>
+                </div>
+              </template>
+
+              <!-- Records exactly what is in the field above, so it is dead
+                   until an amount is entered. Shown alongside those fields,
+                   whether they are here because nothing is recorded yet or
+                   because + Add asked for them. `dark` only while enabled: it
+                   would force white text onto the grey disabled ground. -->
+              <v-btn
+                v-if="!paymentRecords.length || addingPayment"
+                color="success"
+                depressed
+                block
+                :dark="amountPaidCents > 0"
+                :disabled="!amountPaidCents || recordingPayment"
+                :loading="recordingPayment"
+                class="mt-4"
+                @click="recordPayment(amountPaidCents)"
+              >
+                Record Payment
+              </v-btn>
+
+              <!-- The log behind the totals above. Adding to it is offered by
+                   the button over the divider, not from this header. -->
+              <div v-if="paymentRecords.length" class="pay-records mt-4">
+                <v-card-subtitle class="caps pa-0 mb-2">
+                  Payments
+                </v-card-subtitle>
+
+                <div
+                  v-for="payment in paymentRecords"
+                  :key="payment.id"
+                  class="pay-record"
+                >
+                  <v-icon size="16" class="pay-record__check" color="success">
+                    mdi-check-circle-outline
+                  </v-icon>
+                  <span class="pay-record__amount">
+                    {{ formatCentsAsDollars(payment.amount) }}
+                  </span>
+                  <span class="pay-record__date">
+                    <date-span :date="payment.createdDate" />
+                  </span>
+                  <span class="pay-record__who">
+                    {{ payment.createdByName || 'Unknown user' }}
+                    <span
+                      v-if="payment.receiptNumber"
+                      class="pay-record__receipt receipt-chip"
+                    >
+                      #{{ payment.receiptNumber }}
+                    </span>
+                  </span>
+                  <!-- Wrapped because v-menu renders its activator as a
+                       sibling of its own div, not a child: unwrapped that is
+                       two grid items, and the stray button auto-placed itself
+                       into the first free cell, left of the name. -->
+                  <span class="pay-record__menu">
+                    <v-menu offset-y left nudge-bottom="4">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn icon x-small v-on="on" v-bind="attrs">
+                          <v-icon size="16" color="grey">
+                            mdi-dots-vertical
+                          </v-icon>
+                        </v-btn>
+                      </template>
+                      <v-list dense>
+                        <v-list-item
+                          :disabled="deletingPaymentId === payment.id"
+                          @click="deletePaymentRecord(payment)"
+                        >
+                          <v-list-item-icon class="mr-2">
+                            <v-icon size="18" color="error">
+                              mdi-close-circle-outline
+                            </v-icon>
+                          </v-list-item-icon>
+                          <v-list-item-title>Remove Payment</v-list-item-title>
+                        </v-list-item>
+                      </v-list>
+                    </v-menu>
+                  </span>
+                </div>
+              </div>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+      <dialog-update-all-garments
+        ref="updateAllGarments"
+        :garments="garmentCards"
+        @updated="fetchAllDetails(false)"
+      />
       <!-- submit orders modal -->
       <SubmitOrderModal
         :submitOrderData="submitOrderData"
@@ -1159,7 +1045,6 @@
     convertSpecialStatus,
   } from '@/utils/statusUtils';
   import mBookendTop from '@/utils/mBookendTop.json';
-  // import mBookendBottom from "@/utils/mBookendBottom.json";
   import mixin from '@/utils/mixin';
   import SubmitOrderModal from '@/components/store/order/CheckAndSubmitModal.vue';
   import AlertIncompleteOrdersModal from '@/components/store/order/DialogAlertIncompleteOrders.vue';
@@ -1169,9 +1054,10 @@
   import checkApp from '@/utils/checkApp';
   import DialogOldOrderWarning from '@/components/store/order/DialogOldOrderWarning.vue';
   import GarmentShortcuts from '@/components/store/order/GarmentShortcuts.vue';
+  import DialogUpdateAllGarments from '@/components/store/order/DialogUpdateAllGarments.vue';
+  import CustomerGroupTags from '@/components/store/CustomerGroupTags.vue';
   import { acquireOrderDetailTabLock } from '@/utils/orderDetailSingleTabLock';
 
-  // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
   import {
     TiptapVuetify,
     Heading,
@@ -1190,6 +1076,9 @@
     History,
   } from 'tiptap-vuetify';
   import CustomerMasterMeasurementButton from '@/components/store/customer-detail/CustomerMasterMeasurementButton.vue';
+  import PaymentStatusChip, {
+    STATUS_META as PAYMENT_STATUS_META,
+  } from '@/components/utility/PaymentStatusChip.vue';
 
   export default {
     name: 'OrderDetail',
@@ -1209,11 +1098,16 @@
       CustomerMasterMeasurementButton,
       MultiReviewAndLock,
       DialogOldOrderWarning,
+      DialogUpdateAllGarments,
+      CustomerGroupTags,
       GarmentShortcuts,
+      PaymentStatusChip,
       // StoreLocationModal,
     },
     data() {
       return {
+        // Ticks once a minute so the empty-order countdown stays current.
+        discardNow: Date.now(),
         headers: [
           { text: 'Make', value: 'manf' },
           { text: 'Gar #', value: 'garmentNumber' },
@@ -1226,16 +1120,60 @@
         ],
         hideDetails: false,
         notes: null,
+        stylePreferences: null,
+        wishList: null,
+        notesTab: 0,
+        notesTabs: [
+          {
+            key: 'order',
+            label: 'Order Notes',
+            placeholder: 'Add a note for this order',
+            scope:
+              'Saved to this order only. Never sent to your manufacturers.',
+          },
+          {
+            key: 'stylePreferences',
+            label: 'Style Preferences',
+            placeholder: 'Add style preferences',
+            scope: 'Saved to customer, always shown on the order screen.',
+          },
+          {
+            key: 'wishList',
+            label: 'Wish List',
+            placeholder: 'Add a wish list item',
+            scope: 'Saved to customer, always shown on the order screen.',
+          },
+        ],
         customerFullName: null,
         customer: null,
         order: {},
         storeLocationId: null,
         originStoreLocationId: null,
         garmentCards: [],
+        // Set by the draggable's @start/@end. Declared here so it is reactive:
+        // assigning it only in the handlers left the is-dragging class dead.
+        drag: false,
         garmentPrices: {},
+        garmentQuantities: {},
+        sortOptions: [
+          { value: 'number', label: 'Garment Number' },
+          { value: 'type', label: 'Garment Type' },
+          { value: 'price', label: 'Price' },
+        ],
         receiptNumber: '',
         paymentStatus: 'open',
+        // The payment log behind the totals - see recordPayment.
+        paymentRecords: [],
+        recordingPayment: false,
+        // Keeps the amount and receipt fields on screen against an order that
+        // already has a payment, which is the one case they would be hidden.
+        addingPayment: false,
+        deletingPaymentId: null,
         amountPaidDigits: '',
+        // The last shortcut clicked. Only consulted when the amount field is
+        // empty, which is the one state the amount cannot speak for itself -
+        // see amountPreset.
+        amountPresetPick: null,
         showAddGarmentModal: false,
         submitOrderData: [],
         garForMeasurement: [],
@@ -1277,7 +1215,6 @@
         saleType: '',
         saleTypes: ['Standard', 'Trunk Show', 'Employee Order'],
         mBookendTop: _.cloneDeep(mBookendTop),
-        // mBookendBottom: _.cloneDeep(mBookendBottom),
         activeProfileIds: [],
         measurementFields: [],
         mmMeasureLoading: false,
@@ -1340,9 +1277,17 @@
         this.saveQueueHasErrors = state.failed > 0;
         this.saveQueueFailedCount = state.failed;
       });
+      // Drives the empty-order countdown. A minute is plenty for a figure
+      // quoted in hours and minutes.
+      this._discardTicker = setInterval(() => {
+        this.discardNow = Date.now();
+      }, 60000);
     },
     beforeDestroy() {
       document.removeEventListener('keydown', this.garmentKey);
+      if (this._discardTicker) {
+        clearInterval(this._discardTicker);
+      }
       if (this._cmAppliedHandler) {
         this.$root.$off('cm-applied', this._cmAppliedHandler);
       }
@@ -1360,17 +1305,97 @@
       }
     },
     watch: {
-      notes(val) {
-        const editor = this.$refs.tipTap.editor;
-        if (!editor.focused) {
-          editor.setContent(val, false);
+      activeNotes(val) {
+        // The editor remounts on tab change (:key), so guard the ref: this can
+        // fire while the old instance is being torn down.
+        const tiptap = this.$refs.tipTap;
+        if (!tiptap || !tiptap.editor) {
+          return;
         }
-      },
-      paymentStatus() {
-        this.savePayment();
+        if (!tiptap.editor.focused) {
+          tiptap.editor.setContent(val, false);
+        }
       },
     },
     computed: {
+      /**
+       * Set by the backend only when this order genuinely qualifies for the
+       * discard cron, and null when the cron is switched off for the
+       * environment. So the notice can never promise a cleanup that will not
+       * happen, and no eligibility rule is duplicated here.
+       */
+      autoDiscardAt() {
+        return this.order && this.order.autoDiscardAt
+          ? new Date(this.order.autoDiscardAt)
+          : null;
+      },
+      /** Whole hours the order gets, derived rather than hardcoded as "72". */
+      discardTtlHours() {
+        if (!this.autoDiscardAt || !this.order || !this.order.createdDate) {
+          return null;
+        }
+        const ms = this.autoDiscardAt - new Date(this.order.createdDate);
+        return Math.round(ms / 3600000);
+      },
+      discardCountdown() {
+        if (!this.autoDiscardAt) {
+          return '';
+        }
+        const ms = this.autoDiscardAt - this.discardNow;
+        if (ms <= 0) {
+          return 'any moment';
+        }
+        const minutes = Math.floor(ms / 60000);
+        const hours = Math.floor(minutes / 60);
+        return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+      },
+      activeNotesTab() {
+        // v-btn-toggle can hand back an undefined index before it registers its
+        // buttons, so this runs once with no index on first render.
+        return this.notesTabs[this.notesTab] || this.notesTabs[0];
+      },
+      activeNotesHasContent() {
+        return this.noteHasContent(this.activeNotesTab.key);
+      },
+      // One editor serves all three tabs, so it binds here rather than to a
+      // fixed model. 'order' is order-scoped, the other two are customer-scoped.
+      activeNotes: {
+        get() {
+          return this.noteFor(this.activeNotesTab.key);
+        },
+        set(val) {
+          if (this.activeNotesTab.key === 'order') {
+            this.notes = val;
+          } else {
+            this[this.activeNotesTab.key] = val;
+          }
+        },
+      },
+      /**
+       * Every control in the garments card header is conditional, so an order
+       * with no garments and no master-measurement button renders the header
+       * with nothing in it - a bare strip of padding above the placeholder.
+       * Mirrors the v-ifs in the template rather than measuring the DOM, so
+       * the two stay in step.
+       */
+      isGarmentsHeaderEmpty() {
+        return (
+          // The skeleton buttons fill the header while the rows load, so the
+          // trimmed padding would only be applied to then be taken away again.
+          !this.loadCards &&
+          !this.garmentCards.length &&
+          !this.garForMeasurement.length &&
+          !(
+            this.isMasterMeasurementFormEnabled &&
+            this.isMasterMeasurementFormEnabledForStore
+          )
+        );
+      },
+      // Whatever Auth0 gave us for the signed-in user, best label first.
+      currentUserName() {
+        const u = (this.$auth && this.$auth.user) || {};
+        return u.name || u.nickname || u.email || null;
+      },
       isMultiStoreOrderUi() {
         const fromOrderStore = this.order?.store;
         const fromOrder =
@@ -1400,39 +1425,83 @@
       },
       totalCents() {
         return this.garmentCards.reduce((sum, g) => {
-          return sum + (this.garmentPrices[g.id] || 0);
+          // Price is per unit, so a row bills at price x quantity. Rows that
+          // predate quantity have none, so they count as a single unit.
+          const quantity = this.garmentQuantities[g.id] || 1;
+          return sum + (this.garmentPrices[g.id] || 0) * quantity;
         }, 0);
       },
-      // subTotal() {
-      //   return this.formatCentsAsDollars(this.totalCents);
-      // },
+      // Just the stored values - PaymentStatusChip owns the label and colours,
+      // so listing them here again is how the two drifted apart before.
       paymentStatusOptions() {
-        return [
-          {
-            value: 'open',
-            label: 'Open',
-            color: 'grey lighten-2',
-            textColor: 'grey darken-2',
-          },
-          {
-            value: 'balance_due',
-            label: 'Balance Due',
-            color: 'warning',
-            textColor: 'white',
-          },
-          {
-            value: 'paid',
-            label: 'Paid',
-            color: 'success',
-            textColor: 'white',
-          },
-        ];
+        return ['open', 'balance_due', 'paid'];
       },
       amountPaidCents() {
         return parseInt(this.amountPaidDigits, 10) || 0;
       },
-      balanceDueCents() {
-        return Math.max(0, this.totalCents - this.amountPaidCents);
+      // What it would take to settle the order, counting only money actually
+      // recorded. Deliberately not derived from the amount field: the "Full"
+      // button would count itself down as the figure it offers was typed in.
+      outstandingCents() {
+        return Math.max(0, this.totalCents - this.recordedCents);
+      },
+      // Money actually on the books. Everything that reports what has been
+      // paid - the bar, the paid figure, the balance note - reads this rather
+      // than the amount field, which only holds a figure someone is proposing.
+      recordedCents() {
+        return this.paymentRecords.reduce((sum, p) => sum + (p.amount || 0), 0);
+      },
+      // What the chip and the bar report. The stored status records what was
+      // true when it was written, and a price or quantity edited afterwards
+      // moves the total from under it - an order settled at the old figure is
+      // not settled at the new one. Recorded money short of the total is
+      // Partial, whatever the order still says.
+      effectivePaymentStatus() {
+        if (
+          this.totalCents > 0 &&
+          this.recordedCents > 0 &&
+          this.recordedCents < this.totalCents
+        ) {
+          return 'balance_due';
+        }
+        return this.paymentStatus;
+      },
+      // The receipt numbers on the log, for the header to report. Payments
+      // taken without one are skipped rather than shown as a bare "#".
+      receiptChips() {
+        return this.paymentRecords.filter((p) => p.receiptNumber);
+      },
+      // Half is a way of splitting the bill, which is a decision made on the
+      // first payment. Once one is recorded the rest is a balance being
+      // cleared, and half of what is left is not a figure anyone asks for -
+      // so the row drops to settle it (Full) or name your own (Other).
+      showHalfPreset() {
+        return !this.paymentRecords.length;
+      },
+      // Which shortcut the amount currently matches, so one of them can read
+      // as picked. Anything that is neither Full nor Half is, by definition,
+      // some other amount - which is what moves the selection to Other on its
+      // own once a figure is typed over what Full or Half filled in.
+      amountPreset() {
+        if (!this.amountPaidCents) {
+          // An empty field is the only case the amount cannot answer for, and
+          // Other is the only shortcut that leaves one behind: it clears the
+          // field by design, so it has to stay picked on the click alone.
+          return this.amountPresetPick === 'other' ? 'other' : null;
+        }
+        if (this.amountPaidCents === this.outstandingCents) {
+          return 'full';
+        }
+        // Only while Half is on screen: with it hidden, half of the balance is
+        // just another typed figure, and crediting it to a button nobody can
+        // see would leave the row with nothing lit.
+        if (
+          this.showHalfPreset &&
+          this.amountPaidCents === Math.round(this.outstandingCents / 2)
+        ) {
+          return 'half';
+        }
+        return 'other';
       },
       amountPaidDisplay() {
         const d = this.amountPaidDigits;
@@ -1444,19 +1513,30 @@
         return `${dollarsWithCommas}.${cents}`;
       },
       balanceDueDisplay() {
-        return this.formatCentsAsDollars(this.balanceDueCents);
+        return this.formatCentsAsDollars(this.outstandingCents);
       },
-      originalStoreLocationName() {
-        if (!this.originStoreLocationId) {
-          return '';
+      // "Alex R." - first name plus last initial.
+      salesRepName() {
+        const first = this.order?.storeUserFirstName || '';
+        const last = this.order?.storeUserLastName || '';
+        if (!last) {
+          return first;
         }
-        const originStoreLocation = this.locations.find(
-          (el) => el.id == this.originStoreLocationId
-        );
-        if (originStoreLocation) {
-          return originStoreLocation.location;
+        return `${first} ${last.charAt(0)}.`.trim();
+      },
+      paidPercent() {
+        if (!this.totalCents) {
+          return 0;
         }
-        return '';
+        return Math.min(100, (this.recordedCents / this.totalCents) * 100);
+      },
+      // Taken from the chip's own palette and keyed off the same status, so a
+      // part-paid bar cannot read success green next to a Partial chip. Falls
+      // back to the theme green for paid, which is the bar's own colour.
+      paidBarColor() {
+        const status = this.effectivePaymentStatus;
+        const meta = PAYMENT_STATUS_META[status];
+        return status === 'paid' || !meta ? 'success' : meta.dot;
       },
       storeLocationName() {
         if (!this.storeLocationId) {
@@ -1472,6 +1552,19 @@
       },
       isPinnedOrder() {
         return this.pinnedOrders.some((po) => po.order.id == this.order.id);
+      },
+      // The API has no order-level status, so the header chip is derived from
+      // the garments. Only shown when they all agree - a mixed order shows none.
+      orderStatusChip() {
+        const cards = this.garmentCards || [];
+        if (!cards.length || !cards[0].statuses) {
+          return null;
+        }
+        const first = cards[0].statuses;
+        const allMatch = cards.every(
+          (g) => g.statuses && g.statuses.name === first.name
+        );
+        return allMatch ? first : null;
       },
       incompleteGarments() {
         return this.garmentCards.filter((el) => {
@@ -1519,6 +1612,53 @@
       handleGarmentPriceUpdate({ id, cents }) {
         this.$set(this.garmentPrices, id, cents);
       },
+      handleGarmentQuantityUpdate({ id, quantity }) {
+        this.$set(this.garmentQuantities, id, quantity);
+      },
+      garmentTypeName(garment) {
+        return (
+          garment.form?.garmentType?.name ||
+          garment.form?.compositeGarmentType?.name ||
+          garment.garmentTypeName ||
+          ''
+        );
+      },
+      // Reorders the list, then stores it. What is on screen is the order of
+      // record, so a sort is saved exactly the way a drag is - and a drag made
+      // afterwards is just the next edit to it, which is what wins on reload.
+      sortGarments(key) {
+        const compare = { numeric: true, sensitivity: 'base' };
+        const byNumber = (a, b) =>
+          String(a.garmentNumber || '').localeCompare(
+            String(b.garmentNumber || ''),
+            undefined,
+            compare
+          );
+        // A price being edited lives in garmentPrices and has not reached the
+        // garment object yet, so prefer it over the stored value.
+        const priceOf = (g) => Number(this.garmentPrices[g.id] ?? g.price ?? 0);
+        const sorted = [...this.garmentCards];
+
+        if (key === 'type') {
+          sorted.sort(
+            (a, b) =>
+              this.garmentTypeName(a).localeCompare(
+                this.garmentTypeName(b),
+                undefined,
+                compare
+              ) || byNumber(a, b)
+          );
+        } else if (key === 'price') {
+          // Highest first: the rows worth attention are the expensive ones,
+          // and unpriced rows would otherwise fill the top of the list.
+          sorted.sort((a, b) => priceOf(b) - priceOf(a) || byNumber(a, b));
+        } else {
+          sorted.sort(byNumber);
+        }
+
+        this.garmentCards = sorted;
+        this.changedOrder();
+      },
       formatCentsAsDollars(totalCents) {
         const safe = Math.max(0, totalCents || 0);
         const dollars = Math.floor(safe / 100);
@@ -1529,17 +1669,154 @@
         );
         return `$${dollarsWithCommas}.${cents}`;
       },
+      // Only the field. The status deliberately does not follow it: money is
+      // paid when it is recorded, not when a figure is typed into the box that
+      // proposes it. See recordPayment and deletePaymentRecord, which are the
+      // only places the status moves on its own.
       onAmountPaidInput(val) {
         const digits = String(val ?? '').replace(/\D/g, '');
         this.amountPaidDigits = digits.replace(/^0+/, '');
       },
-      markAsPaid() {
-        this.paymentStatus = 'paid';
+      // What is still owed is the likeliest amount, so it is filled in - but as
+      // a starting figure the user can type over, not a payment taken on the
+      // strength of one click.
+      startAddPayment() {
+        this.addingPayment = true;
+        this.amountPaidDigits = String(this.outstandingCents);
+        this.amountPresetPick = null;
+        // Blank rather than carried over: a second payment is a second
+        // transaction, so it gets its own receipt. The one already recorded
+        // keeps its number on its own row.
+        this.receiptNumber = '';
+        this.$nextTick(() => {
+          const field = this.$refs.amountField;
+          if (field) {
+            field.focus();
+          }
+        });
+      },
+      // Fills the same field typing does. Other empties the field and hands
+      // it back rather than filling anything - there is no amount to guess,
+      // only the one the user has in mind. Like typing, none of this moves
+      // the payment status or writes anything: the figure is a proposal until
+      // Record Payment takes it.
+      applyAmountPreset(preset) {
+        this.amountPresetPick = preset;
+        if (preset === 'other') {
+          this.amountPaidDigits = '';
+          this.$nextTick(() => {
+            const field = this.$refs.amountField;
+            if (field) {
+              field.focus();
+            }
+          });
+        } else if (preset === 'half') {
+          this.amountPaidDigits = String(Math.round(this.outstandingCents / 2));
+        } else {
+          this.amountPaidDigits = String(this.outstandingCents);
+        }
+      },
+      // force-fallback puts the dragged clone on document.body, outside the
+      // card container - so the move cursor has to be set on the body too.
+      onGarmentDragStart() {
+        this.drag = true;
+        document.body.classList.add('is-dragging-garment');
+      },
+      onGarmentDragEnd() {
+        this.drag = false;
+        document.body.classList.remove('is-dragging-garment');
+      },
+      selectPaymentStatus(value) {
+        if (value === this.paymentStatus) {
+          return;
+        }
+        this.paymentStatus = value;
         this.savePayment();
         this.notifyPaymentStatusUpdated();
       },
+      /**
+       * Logs a payment of amountCents and who took it. The button under the
+       * field records what was typed there; + Add on the list records whatever
+       * is still owed. The write goes through the one endpoint that keeps the
+       * log and the order's totals in step.
+       *
+       * The order total is sent along because only this screen knows it: it is
+       * the sum of garment price x quantity, not a column the server can read.
+       */
+      async recordPayment(amountCents) {
+        if (!this.order || !this.order.id || this.recordingPayment) {
+          return;
+        }
+        if (!amountCents) {
+          return;
+        }
+        this.recordingPayment = true;
+        try {
+          const { data } = await this.$http.post(
+            `/orders/payment/${this.order.id}/record`,
+            {
+              amount: amountCents,
+              orderTotal: this.totalCents,
+              receiptNumber: this.receiptNumber || null,
+              // Display-only hint. The server records who this was from the
+              // token; it falls back to this only when it cannot resolve a
+              // name of its own, so the card does not read "Unknown user".
+              createdByNameHint: this.currentUserName,
+            }
+          );
+          const records = [...this.paymentRecords, data];
+          this.paymentRecords = records;
+          // Totals follow the records, matching what the endpoint just
+          // recalculated - a part payment has to leave a balance standing.
+          const paid = records.reduce((sum, p) => sum + (p.amount || 0), 0);
+          this.amountPaidDigits = String(paid);
+          // The click that set this is spent once the payment is on the books,
+          // and so is the form + Add opened: the new record carries both values
+          // now.
+          this.amountPresetPick = null;
+          this.addingPayment = false;
+          this.paymentStatus = paid >= this.totalCents ? 'paid' : 'balance_due';
+          this.notifyPaymentStatusUpdated();
+        } catch (error) {
+          globalErrorShow(this, error);
+        }
+        this.recordingPayment = false;
+      },
+      async deletePaymentRecord(payment) {
+        if (this.deletingPaymentId) {
+          return;
+        }
+        this.deletingPaymentId = payment.id;
+        try {
+          await this.$http.delete(
+            `/orders/payment/record/${payment.id}?orderTotal=${this.totalCents}`
+          );
+          const remaining = this.paymentRecords.filter(
+            (p) => p.id !== payment.id
+          );
+          this.paymentRecords = remaining;
+          // Re-derived from what is left rather than reset, since removing one
+          // of several payments does not put the order back to unpaid. Matches
+          // what the endpoint just wrote.
+          const paid = remaining.reduce((sum, p) => sum + (p.amount || 0), 0);
+          this.amountPaidDigits = paid ? String(paid) : '';
+          // Removing the last payment empties the field, and a stale pick would
+          // leave Other lit against an amount nobody chose.
+          this.amountPresetPick = null;
+          if (!paid) {
+            this.paymentStatus = 'open';
+          } else {
+            this.paymentStatus =
+              paid >= this.totalCents ? 'paid' : 'balance_due';
+          }
+          this.notifyPaymentStatusUpdated();
+        } catch (error) {
+          globalErrorShow(this, error);
+        }
+        this.deletingPaymentId = null;
+      },
       // Toast shown on user-driven payment-status changes (dropdown selection
-      // and the Mark as Paid button). Not fired on initial load or programmatic
+      // and the Record Payment button). Not fired on initial load or programmatic
       // sync, so the user only sees it when they actually change the status.
       notifyPaymentStatusUpdated() {
         this.$root.openSnackbar({
@@ -1547,14 +1824,17 @@
           color: 'info',
         });
       },
+      // The manually chosen status, and nothing else. Every other column on
+      // this endpoint is owned by record/deletePaymentRecord, which derive
+      // them from the payment log server-side: the money because a typed
+      // figure is not a payment, the receipt because it belongs to the
+      // payment being recorded and a blank field here would wipe the last
+      // one. The endpoint only writes the fields it is sent.
       async savePayment() {
         if (!this.order || !this.order.id) return;
         try {
           await this.$http.put(`/orders/payment/${this.order.id}`, {
-            receiptNumber: this.receiptNumber || null,
             paymentStatus: this.paymentStatus,
-            amountPaid: this.amountPaidCents,
-            balanceDue: this.balanceDueCents,
           });
         } catch (e) {
           // silent — payment is a UI-only concern for now
@@ -1706,8 +1986,22 @@
         }
         this.$root.openSnackbar(snack);
       },
+      noteFor(key) {
+        return key === 'order' ? this.notes : this[key];
+      },
+      // Existing rows hold tiptap markup like '<p></p><p></p>', which is truthy
+      // but renders blank - strip tags so those still read as empty.
+      noteHasContent(key) {
+        const val = this.noteFor(key);
+        return !!val && val.replace(/<[^>]*>/g, '').trim().length > 0;
+      },
       focusNotes() {
         this.isFocused = true;
+        // Baseline for the dirty check in saveNotes. Normalised the same way
+        // saveNotes normalises before comparing, so a stored '<p></p>' does not
+        // read as an edit the moment the editor opens.
+        this._notesBaseline =
+          this.activeNotes === '<p></p>' ? null : this.activeNotes;
         setTimeout(() => {
           const el = this.$refs.tipTap.$el.querySelector('.ProseMirror');
           // el.classList.add("ProseMirror-focused");
@@ -1756,7 +2050,12 @@
           createdBy: vm.$auth.user.picture,
           quantity: [1],
           garmentFormId: [item.formId],
-          cardOrder: vm.garmentCards.length,
+          // Bottom of the list. length is not the bottom once deletes have
+          // left gaps: five rows 0-4 with the first three deleted leaves 3,4,
+          // and length (2) would sort above both.
+          cardOrder: vm.garmentCards.length
+            ? Math.max(...vm.garmentCards.map((g) => g.cardOrder || 0)) + 1
+            : 0,
         };
         try {
           vm.addingShortcut = item;
@@ -1787,7 +2086,14 @@
               }
             }
           }
-          vm.addToGarments(true);
+          // Bottom, matching the max+1 cardOrder sent above; drawer adds go
+          // top. Falls back to the full refetch if the response had no ids.
+          if (createdIds.length) {
+            await vm.fetchAndInsertGarments(createdIds, 'bottom');
+            vm.fetchGarmentsCount(vm.storeId);
+          } else {
+            vm.addToGarments(true);
+          }
           vm.addingShortcut = null;
         } catch (error) {
           globalErrorShow(vm, error);
@@ -1817,12 +2123,15 @@
           }
           vm.orderId = vm.order.id;
           vm.notes = vm.order.note;
+          vm.stylePreferences = vm.customer.stylePreferences;
+          vm.wishList = vm.customer.wishList;
           vm.saleType = vm.order.saleType || 'Standard';
           vm.receiptNumber = vm.order.receiptNumber || '';
           vm.paymentStatus = vm.order.paymentStatus || 'open';
           if (vm.order.amountPaid) {
             vm.amountPaidDigits = String(vm.order.amountPaid);
           }
+          vm.paymentRecords = vm.order.payments || [];
           return true;
         } catch (error) {
           globalErrorShow(vm, error);
@@ -1934,11 +2243,37 @@
       async deleteCard(id) {
         if (id) {
           await this.fetchGarmentCards();
+          await this.refreshAutoDiscardAt();
+        }
+      },
+      /**
+       * autoDiscardAt only arrives with the order payload on page load, but
+       * eligibility is evaluated live on the server from the order's current
+       * state - an order emptied of its garments qualifies again. Without this
+       * the countdown stays gone until the page is reloaded.
+       *
+       * Only the one field is copied across: re-running fetchOrders would also
+       * reset notes and locations, discarding anything typed but unsaved.
+       */
+      async refreshAutoDiscardAt() {
+        if (!this.order) return;
+        try {
+          const resp = await this.$http.get(
+            `/orders/alias/${this.$route.params.aliasid}/${this.storeId}`
+          );
+          this.$set(this.order, 'autoDiscardAt', resp.data.autoDiscardAt);
+        } catch (e) {
+          // The note is informational; leaving it stale beats a hard failure.
         }
       },
       async addToGarments(items) {
         const vm = this;
-        if (items) {
+        // An array is the created garment ids: fetch just those and slot them
+        // in at the top, where the backend's cardOrder shift puts drawer adds.
+        // Anything else truthy is the old signal to refetch the whole order.
+        if (Array.isArray(items) && items.length) {
+          await this.fetchAndInsertGarments(items, 'top');
+        } else if (items) {
           await this.fetchGarmentCards();
         }
         this.fetchGarmentsCount(vm.storeId);
@@ -1954,6 +2289,88 @@
           await this.fetchGarmentCards();
         }
         this.fetchGarmentsCount(this.storeId);
+      },
+      /**
+       * The per-card decoration fetchGarmentCards applies, shared with the
+       * single-card paths. originalCard, when given, supplies fallbacks that
+       * only make sense for a card being replaced in place.
+       */
+      normalizeGarmentCard(el, originalCard = null) {
+        const vm = this;
+        el.status = el.statusWorkflow;
+        el.garmentId = el.id;
+        el.statuses = vm.getStatus(el.statusWorkflow);
+        el.createdBy = el.storeUserPicture || originalCard?.createdBy;
+        el.created = new Date(el.createdDate);
+        el.garmentType = el.form
+          ? el.form.garmentType
+            ? el.form.garmentType.name
+            : el.form.compositeGarmentType?.name
+          : el.garmentTypeName;
+
+        if (el.form && el.form.manufacturer?.displayName?.length) {
+          el.form.manufacturer.displayName.forEach((ele) => {
+            if (ele.storeId === vm.storeId) {
+              el.form.manufacturer['showName'] = ele.displayName;
+            }
+          });
+        } else if (el.form && el.form.manufacturer) {
+          el.form.manufacturer['showName'] = el.form.manufacturer.name;
+        }
+        if (el.form && !el.form.manufacturer?.showName) {
+          el.form.manufacturer['showName'] = el.form.manufacturer?.name;
+        }
+
+        if (el.garmentStatus === 'locked' && el.manufacturerDisplayName) {
+          el['lockedData'] = vm.lockedData;
+          el.lockedData.garmentTypeName = el.garmentTypeName;
+          el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
+          el.lockedData.manufacturerName = el.manufacturerName;
+        } else if (el.garmentStatus === 'locked') {
+          el['lockedData'] = vm.lockedData;
+          el.lockedData.garmentTypeName = el.garmentTypeName;
+          el.lockedData.manufacturerName = el.manufacturerName;
+        }
+      },
+      /**
+       * After an add, fetch just the created garments and slot them into the
+       * list. The full-order refetch this replaces re-reads every garment
+       * that didn't change - most of a second on a mid-size order.
+       */
+      async fetchAndInsertGarments(garmentIds, position = 'top') {
+        const vm = this;
+        try {
+          await vm.fetchMeasurementSavedData();
+          const results = await Promise.all(
+            garmentIds.map((id) =>
+              vm.$http.get(`/garment/store/${vm.storeId}/${id}`)
+            )
+          );
+          const cards = results.map((r) => r.data).filter(Boolean);
+          cards.forEach((el) => {
+            vm.normalizeGarmentCard(el);
+            // Hidden first so the slide-in transition runs, same as the
+            // staggered show in fetchGarmentCards.
+            el.show = false;
+          });
+          if (position === 'top') {
+            vm.garmentCards.unshift(...cards);
+          } else {
+            vm.garmentCards.push(...cards);
+          }
+          setTimeout(() => {
+            cards.forEach((el) => {
+              el.show = true;
+            });
+            vm.garmentCards = [...vm.garmentCards];
+          }, 50);
+          vm.setAvailableMM();
+          vm.setGarForMeasurements();
+        } catch (error) {
+          // A half-inserted list is worse than a slow one: fall back to the
+          // full refetch.
+          await vm.fetchGarmentCards();
+        }
       },
       async fetchGarmentDetail(garmentId) {
         const vm = this;
@@ -2010,57 +2427,7 @@
           }
 
           // Normalize values as done in fetchGarmentCards
-          updatedGarment.status = updatedGarment.statusWorkflow;
-          updatedGarment.garmentId = updatedGarment.id;
-          updatedGarment.statuses = vm.getStatus(updatedGarment.statusWorkflow);
-          updatedGarment.createdBy =
-            updatedGarment.storeUserPicture || originalCard.createdBy;
-          updatedGarment.created = new Date(updatedGarment.createdDate);
-          updatedGarment.garmentType = updatedGarment.form
-            ? updatedGarment.form.garmentType
-              ? updatedGarment.form.garmentType.name
-              : updatedGarment.form.compositeGarmentType?.name
-            : updatedGarment.garmentTypeName;
-
-          if (
-            updatedGarment.form &&
-            updatedGarment.form.manufacturer?.displayName?.length
-          ) {
-            updatedGarment.form.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === vm.storeId) {
-                updatedGarment.form.manufacturer['showName'] = ele.displayName;
-              }
-            });
-          } else if (updatedGarment.form && updatedGarment.form.manufacturer) {
-            updatedGarment.form.manufacturer['showName'] =
-              updatedGarment.form.manufacturer.name;
-          }
-          if (
-            updatedGarment.form &&
-            !updatedGarment.form.manufacturer?.showName
-          ) {
-            updatedGarment.form.manufacturer['showName'] =
-              updatedGarment.form.manufacturer?.name;
-          }
-
-          if (
-            updatedGarment.garmentStatus === 'locked' &&
-            updatedGarment.manufacturerDisplayName
-          ) {
-            updatedGarment['lockedData'] = vm.lockedData;
-            updatedGarment.lockedData.garmentTypeName =
-              updatedGarment.garmentTypeName;
-            updatedGarment.lockedData.manufacturerDisplayName =
-              updatedGarment.manufacturerDisplayName;
-            updatedGarment.lockedData.manufacturerName =
-              updatedGarment.manufacturerName;
-          } else if (updatedGarment.garmentStatus === 'locked') {
-            updatedGarment['lockedData'] = vm.lockedData;
-            updatedGarment.lockedData.garmentTypeName =
-              updatedGarment.garmentTypeName;
-            updatedGarment.lockedData.manufacturerName =
-              updatedGarment.manufacturerName;
-          }
+          vm.normalizeGarmentCard(updatedGarment, originalCard);
 
           vm.$set(vm.garmentCards, index, updatedGarment);
         } catch (error) {
@@ -2082,6 +2449,14 @@
         await this.fetchManufacturerFabricSources();
         await this.fetchStatuses();
         const shouldContinue = await this.fetchOrders();
+        // Everything below reads this.order / this.customer, which fetchOrders
+        // leaves null when it fails - a deleted or unreachable order 404s here.
+        // Without this the failure turns into a cascade of TypeErrors on top of
+        // the error the user was already shown.
+        if (!shouldContinue) {
+          this.setLoading(false);
+          return;
+        }
         await this.fetchMeasurementSavedData();
         await this.fetchCustomerWithNoLoading({
           customerId: this.order.customer.id,
@@ -2092,14 +2467,12 @@
         this.setLoading(false); // Order details show NOW!
 
         // Load garment cards after (delayed, with separate loader)
-        if (shouldContinue) {
-          await this.fetchGarmentCards();
-          // Record the visit in the user's Recents list. Permissions were
-          // already enforced server-side by /orders/alias/.. above, so an
-          // Associate without access to this customer can never reach here
-          // and won't see this order appear in their recents.
-          this.recordRecentVisit();
-        }
+        await this.fetchGarmentCards();
+        // Record the visit in the user's Recents list. Permissions were
+        // already enforced server-side by /orders/alias/.. above, so an
+        // Associate without access to this customer can never reach here
+        // and won't see this order appear in their recents.
+        this.recordRecentVisit();
       },
       recordRecentVisit() {
         if (!this.order || !this.order.id || !this.storeId) return;
@@ -2127,7 +2500,6 @@
       async setAvailableMM() {
         const vm = this;
         vm.hardreload = false;
-        let availableMMBookend = [];
         if (!vm.ongoingCustomer && vm.customer) {
           await vm.fetchCustomerWithNoLoading({ customerId: vm.customer.id });
         }
@@ -2135,6 +2507,22 @@
           const resp = await vm.$http.get(
             `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
           );
+          // Bookend records (no garment type, no manufacturer) are the same
+          // for every card, so dedupe them once up front. The old version
+          // re-filtered a growing shared array on every iteration, which
+          // went quadratic and froze the page for customers with many
+          // master measurement rows.
+          const seenBookendIds = new Set();
+          const bookends = [];
+          resp.data.forEach((ogCustEl) => {
+            if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
+              const idKey = String(ogCustEl.id);
+              if (!seenBookendIds.has(idKey)) {
+                seenBookendIds.add(idKey);
+                bookends.push(ogCustEl);
+              }
+            }
+          });
           if (vm.garmentCards && vm.garmentCards.length) {
             vm.garmentCards.forEach((gCardEl) => {
               if (
@@ -2151,18 +2539,11 @@
                       gCardEl.form.manufacturer.name
                   ) {
                     gCardEl['availableMM'] = ogCustEl;
-                  } else if (
-                    !ogCustEl.parentGarmentType &&
-                    !ogCustEl.manufacturer
-                  ) {
-                    availableMMBookend.push(ogCustEl);
-                    const uniqueData = availableMMBookend.filter(
-                      (elem, index, self) =>
-                        self.findIndex((t) => t.id == elem.id) === index
-                    );
-                    gCardEl['availableMMBookend'] = uniqueData;
                   }
                 });
+                if (bookends.length) {
+                  gCardEl['availableMMBookend'] = bookends.slice();
+                }
               }
               // composite garment
               if (
@@ -2181,18 +2562,11 @@
                           gCardEl.form.manufacturer.name
                       ) {
                         iterator['availableMM'] = ogCustEl;
-                      } else if (
-                        !ogCustEl.parentGarmentType &&
-                        !ogCustEl.manufacturer
-                      ) {
-                        availableMMBookend.push(ogCustEl);
-                        const uniqueData = availableMMBookend.filter(
-                          (elem, index, self) =>
-                            self.findIndex((t) => t.id == elem.id) === index
-                        );
-                        iterator['availableMMBookend'] = uniqueData;
                       }
                     });
+                    if (bookends.length) {
+                      iterator['availableMMBookend'] = bookends.slice();
+                    }
                   }
                 );
               }
@@ -3057,22 +3431,43 @@
         }
         const vm = this;
         vm.isFocused = false;
-        if (vm.notes && vm.notes === '<p></p>') {
-          vm.notes = null;
+        // tiptap writes <p></p> for empty content; store that as null.
+        if (vm.activeNotes && vm.activeNotes === '<p></p>') {
+          vm.activeNotes = null;
         }
-        const payload = {
-          orderId: vm.order.id,
-          note: vm.notes,
-        };
+        // Clicking into the notes and leaving is not an edit, so it should
+        // neither write nor announce a save.
+        if (vm.activeNotes === vm._notesBaseline) {
+          return;
+        }
+        const field = vm.activeNotesTab.key;
         try {
-          // if (this.notesChange) {
-          const resp = await vm.$http.post('/orders/note', payload);
-          const obj = {
-            message: `${resp.data}`,
-            color: 'info',
-          };
-          vm.$root.openSnackbar(obj);
-          // }
+          if (field === 'order') {
+            const payload = {
+              orderId: vm.order.id,
+              note: vm.notes,
+            };
+            // if (this.notesChange) {
+            await vm.$http.post('/orders/note', payload);
+            // Names the tab that was edited rather than the backend's generic
+            // string, so all three tabs read the same way.
+            vm.$root.openSnackbar({
+              message: `${vm.activeNotesTab.label} updated`,
+              color: 'info',
+            });
+            // }
+          } else {
+            await vm.$http.put(`/customers/notes/${vm.customer.id}`, {
+              [field]: vm[field],
+            });
+            // Keep the loaded customer in sync so the value survives a tab
+            // switch without refetching the order.
+            vm.customer[field] = vm[field];
+            vm.$root.openSnackbar({
+              message: `${vm.activeNotesTab.label} updated`,
+              color: 'info',
+            });
+          }
         } catch (error) {
           globalErrorShow(vm, error);
         }
@@ -3420,52 +3815,686 @@
 </script>
 
 <style scoped lang="scss">
-  /* Payment-status pills — mirror the dashboard invoice pills
-     (Home.vue .inv-pill): colored dot + uppercase text on a light tint. */
-  .pay-pill {
+  /* Order header card - breadcrumb, title row and the details/notes split. */
+  .order-crumbs {
+    font-size: 0.81rem;
+    color: rgba(0, 0, 0, 0.48);
+  }
+  .crumb-sep {
+    color: rgba(0, 0, 0, 0.24);
+    margin: 0 8px;
+  }
+  /* One continuous page surface - cards sit on it, no seam between sections. */
+  .order-page {
+    background: var(--v-background-base);
+    min-height: 100%;
+  }
+  .order-header-card {
+    border-radius: 12px;
+  }
+  /* Cormorant defaults to old-style figures, so digits sit at uneven heights.
+     Lining + tabular keeps the order number even, per the design. */
+  .order-header-card .v-card__title.headline {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Copy affordance reveals on hover. The negative margin widens the hover
+     target well past the icon without shifting anything in the layout. */
+  .order-title-wrap {
+    padding: 4px 56px 4px 0;
+    margin: -4px -56px -4px 0;
+  }
+  .order-title-wrap .title-copy {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .order-title-wrap:hover .title-copy,
+  .order-title-wrap .title-copy:focus-visible {
+    opacity: 1;
+  }
+  .garments-card {
+    border-radius: 12px;
+  }
+  /* Matches the 24px gutter between the main column and the payment rail. */
+  .order-grid {
+    margin-top: 24px !important;
+  }
+  /* Hold the move cursor for the whole drag, not just the mousedown. `drag`
+     is set by the draggable's @start / @end handlers. */
+  .card-container.is-dragging,
+  .card-container.is-dragging * {
+    cursor: move !important;
+    /* The whole row is the drag target now, so a mousedown on plain text
+       would otherwise start a native text selection and drag it across the
+       page. Only applied while dragging, so text stays selectable normally. */
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  /* One divider weight across both cards - Vuetify defaults to 0.12. */
+  .order-header-card .v-divider,
+  .garments-card .v-divider {
+    border-color: rgba(0, 0, 0, 0.06);
+  }
+  .payment-card,
+  .photos-card {
+    border-radius: 12px;
+  }
+  /* Placeholders for the payment card, sized to the real thing: the amount is
+     a 2.375rem serif line, the button is Vuetify's 36px block. */
+  .payment-card ::v-deep .v-skeleton-loader__image,
+  .payment-card ::v-deep .v-skeleton-loader__text {
+    margin-bottom: 0;
+    height: auto;
+    opacity: 0.75;
+  }
+  .payment-card .sk-pay-status ::v-deep .v-skeleton-loader__image {
+    width: 88px;
+    height: 22px;
+    border-radius: 11px;
+  }
+  .payment-card .sk-pay-amount ::v-deep .v-skeleton-loader__image {
+    width: 148px;
+    height: 38px;
+    border-radius: 4px;
+  }
+  .payment-card .sk-pay-note ::v-deep .v-skeleton-loader__text {
+    width: 124px;
+    height: 11px;
+    margin-top: 14px;
+  }
+  .payment-card .sk-pay-btn ::v-deep .v-skeleton-loader__image {
+    height: 36px;
+    border-radius: 4px;
+  }
+  .payment-card .pay-amount {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.375rem;
+    font-weight: 300;
+    line-height: 1;
+    color: rgba(0, 0, 0, 0.88);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .payment-card .pay-meta {
+    font-size: 0.81rem;
+    color: rgba(0, 0, 0, 0.56);
+  }
+  /* The payment log, as a list rather than a boxed card each: it sits under
+     the totals it explains, so rows separated by a hairline read as part of
+     the same panel. */
+  .payment-card .pay-presets {
+    display: flex;
+    gap: 6px;
+  }
+  .payment-card .pay-preset {
+    /* Equal thirds of the row: a zero basis rather than auto, or each button
+       would size to its own label and Other would sit wider than Full.
+       min-width overrides Vuetify's 64px floor for a small button, which
+       would otherwise stop the three from sharing a narrow rail evenly. */
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  /* style.scss paints every depressed button with no colour of its own in
+     primary; these read better neutral. The selector carries .v-btn,
+     .v-btn--has-bg and the same :not(.primary) purely to outrank that global
+     rule, which is five classes deep. */
+  .payment-card .pay-preset.v-btn.v-btn--has-bg:not(.primary) {
+    color: rgba(0, 0, 0, 0.78);
+  }
+  /* The picked one: primary outline and label, over a neutral grey fill. The
+     fill stays grey rather than a primary tint - primary is a warm taupe, and
+     tinting the background with it turns the pill cream. */
+  .payment-card .pay-preset--on.v-btn.v-btn--has-bg:not(.primary) {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: var(--v-primary-base);
+    color: var(--v-primary-base);
+  }
+  /* Two lines: amount and date on the first, who and the receipt on the
+     second, with the overflow menu under the date. The empty first column on
+     row 2 is what keeps the name aligned with the amount above it. */
+  .payment-card .pay-record {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .payment-card .pay-record + .pay-record {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .payment-card .pay-record__check {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .payment-card .pay-record__amount {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.86);
+  }
+  .payment-card .pay-record__date {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 0.78rem;
+    color: rgba(0, 0, 0, 0.52);
+  }
+  .payment-card .pay-record__who {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.78rem;
+    color: rgba(0, 0, 0, 0.52);
+  }
+  /* Reads as a tag rather than a second sentence, which is what kept the
+     receipt number from needing its own "Receipt #" line in the log. Shared
+     with the order header, which reports the same numbers. */
+  .receipt-chip {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-variant-numeric: tabular-nums;
+    /* Carried by the chip rather than inherited: the log gets these from the
+       line it sits on, and the header would otherwise size and darken the tag
+       to match the details around it. */
+    font-size: 0.78rem;
+    color: rgba(0, 0, 0, 0.52);
+  }
+  /* In the log the tag hangs off the end of the name. */
+  .payment-card .pay-record__receipt {
+    margin-left: 4px;
+  }
+  /* In the header they are a list of their own, so they space themselves and
+     wrap rather than pushing the details row wider. */
+  .receipt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  /* Same weight as the empty order total: a dash saying there is nothing here
+     yet, not a value to read. */
+  .receipt-chips__empty {
+    color: rgba(0, 0, 0, 0.32);
+  }
+  .payment-card .pay-record__menu {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    line-height: 0;
+  }
+  .payment-card .pay-balance-note {
+    font-size: 0.81rem;
+    color: rgba(0, 0, 0, 0.56);
+    margin-top: 6px;
+  }
+  .payment-card .pay-no-payments {
+    display: flex;
+    align-items: center;
+    font-size: 0.81rem;
+    color: rgba(0, 0, 0, 0.56);
+    margin-top: 12px;
+  }
+  .payment-card .pay-no-payments .v-icon {
+    color: rgba(0, 0, 0, 0.44);
+  }
+  /* The pill is the trigger - no select chrome wrapping it. */
+  .payment-card .pay-status-trigger {
+    background: none;
+    border: none;
+    padding: 2px 0;
+    cursor: pointer;
+  }
+  /* Vuetify gives a non-clickable v-chip cursor: default, which beat the
+     button's pointer and left only the chevron looking clickable even though
+     the whole trigger opens the menu. inherit rather than a second pointer,
+     so the chip follows the trigger wherever it is used. */
+  .payment-card .pay-status-trigger ::v-deep .v-chip,
+  .payment-card .pay-status-trigger ::v-deep .v-chip * {
+    cursor: inherit;
+  }
+  .payment-card .pay-status-trigger:focus-visible {
+    outline: 2px solid var(--v-anchor-base);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* Below this the compressed garment row (see GarmentCard) still needs 489px
+     (465px of row plus this column's 24px gutter), and the rail will not go
+     under 300px, so the two stop fitting the grid - which is viewport - 226px
+     with the nav drawer expanded, leaving 1015px as the true floor. Rather than
+     let the row overflow behind the payment card, the rail moves under the
+     list and both take the full width. Vuetify's own md-8 / md-4 would keep
+     them side by side from 960px, so it is overridden here. */
+  @media only screen and (max-width: 1059.98px) {
+    .order-main,
+    .order-rail {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+    .order-main {
+      padding-right: 0 !important;
+    }
+    .order-rail {
+      margin-top: 24px;
+    }
+  }
+  /* Design's two-column grid: fluid main column, fixed 372px payment rail. */
+  @media only screen and (min-width: 1080px) {
+    /* Without nowrap the row wraps the rail underneath instead of letting
+       the columns shrink, so the rail would never condense. */
+    .order-grid {
+      flex-wrap: nowrap !important;
+    }
+    .order-main {
+      /* No grow: whichever column can grow ends up holding the slack, and so
+         is the first to lose width when the viewport narrows. Pinning this one
+         hands that job to the rail. 904px is the row's 1304px maximum minus
+         the rail's 400px, so the two exactly fill the row at full width with
+         no trailing gap. Shrinks only once the rail is at its minimum. */
+      flex: 0 1 904px !important;
+      max-width: 904px !important;
+      /* Without this the column can't shrink below its content's intrinsic
+         width, which forces the rail to wrap instead of condensing. */
+      min-width: 0 !important;
+    }
+    .order-rail {
+      /* The only column that grows, so it carries the slack and sheds it first
+         as the viewport narrows: 400px down to 300px before the garment rows
+         are asked to give up anything. */
+      flex: 1 1 300px !important;
+      min-width: 300px !important;
+      max-width: 400px !important;
+      /* Stretch so the card has room to stick against as the list scrolls. */
+      align-self: stretch !important;
+    }
+    .order-rail .payment-card {
+      position: sticky;
+      top: 16px;
+    }
+  }
+  /* Placeholder rows for the garment list. Every size here is taken from
+     .garment-row in GarmentCard.vue - same padding, same 91px swatch, same
+     124/112/44 field widths - so the list does not resize when the real rows
+     replace these. v-skeleton-loader paints its own inner element rather than
+     the tag carrying the class, hence the ::v-deep on each size rule. */
+  .garment-row-skeleton {
+    padding: 22px 26px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  /* The library ships a 6px bottom margin on text and 200px height on image;
+     both are overridden per element below, so they are cleared once here. */
+  .garment-row-skeleton ::v-deep .v-skeleton-loader__text,
+  .garment-row-skeleton ::v-deep .v-skeleton-loader__image {
+    margin-bottom: 0;
+    height: auto;
+    opacity: 0.75;
+  }
+  .garment-row-skeleton .sk-swatch ::v-deep .v-skeleton-loader__image {
+    width: 91px;
+    height: 91px;
+    border-radius: 6px;
+  }
+  .garment-row-skeleton .sk-main {
+    flex: 1 1 auto;
+    min-width: 140px;
+    margin-right: 16px;
+  }
+  /* Manufacturer line, garment name, fabric chip - the three stacked pieces
+     of the name block, at the heights their real counterparts occupy. */
+  .garment-row-skeleton .sk-mfr ::v-deep .v-skeleton-loader__text {
+    width: 96px;
+    height: 11px;
+    margin-bottom: 8px;
+  }
+  .garment-row-skeleton .sk-name ::v-deep .v-skeleton-loader__text {
+    width: 168px;
+    height: 22px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .garment-row-skeleton .sk-fabric ::v-deep .v-skeleton-loader__text {
+    width: 120px;
+    height: 24px;
+    border-radius: 16px;
+  }
+  .garment-row-skeleton .sk-field {
+    flex: 0 0 auto;
+    margin-right: 16px;
+  }
+  .garment-row-skeleton .sk-field--number {
+    width: 124px;
+  }
+  .garment-row-skeleton .sk-field--price {
+    width: 112px;
+  }
+  .garment-row-skeleton .sk-field--qty {
+    width: 44px;
+    margin-right: 0;
+  }
+  .garment-row-skeleton .sk-label ::v-deep .v-skeleton-loader__text {
+    width: 52px;
+    height: 9px;
+    margin-bottom: 7px;
+  }
+  /* 30px is the row input's own height, set in GarmentCard.vue. */
+  .garment-row-skeleton .sk-input ::v-deep .v-skeleton-loader__image {
+    height: 30px;
+    border-radius: 4px;
+  }
+  .garment-row-skeleton .sk-tasks {
+    margin-top: 18px;
+  }
+  .garment-row-skeleton .sk-chip ::v-deep .v-skeleton-loader__image {
+    width: 132px;
+    height: 34px;
+    border-radius: 7px;
+  }
+  .garment-row-skeleton .sk-status ::v-deep .v-skeleton-loader__image {
+    width: 118px;
+    height: 34px;
+    border-radius: 4px;
+  }
+  .garments-card__header {
+    padding: 16px 22px 14px 22px;
+  }
+  /* 36px is the default v-btn height these stand in for. */
+  .garments-card__header .sk-toolbar-btn ::v-deep .v-skeleton-loader__image {
+    width: 132px;
+    height: 36px;
+    border-radius: 4px;
+    margin-bottom: 0;
+    opacity: 0.75;
+  }
+  /* With no garments every control in here drops out and the full padding
+     leaves a bare 30px strip above the placeholder. Trimmed rather than
+     collapsed, so the card edge still clears the dashed box. */
+  .garments-card__header--empty {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+  /* Completes the separator the rows already use: a hairline, then the 6px
+     background band below. Only with garments, so the empty state's placeholder
+     still meets the toolbar without a rule across the card. */
+  .garments-card__header--divided {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  /* Matches the 6px band each garment row carries on its bottom edge, so the
+     first row is separated from the header the same way. */
+  /* The last row is now the card's bottom edge, so it drops the separators it
+     needs between rows: a 6px background band and its own hairline would
+     otherwise sit inside the card, below the last garment. */
+  /* :has(+ .sortable-drag) covers the drag. Sortable appends its fallback
+     clone here as the container's new last child, which would hand these
+     rules to the clone and leave the real last row with a square bottom and
+     its 6px band back - the card's bottom edge visibly breaking for the
+     length of every drag. The clone cannot be moved out to body: Vuetify
+     namespaces its utilities under .v-application and the row falls apart
+     outside it. */
+  .card-container .row.wrap > .col:last-child ::v-deep .garment-row-card,
+  .card-container .row.wrap > .col:last-child ::v-deep .garment-row,
+  .card-container
+    .row.wrap
+    > .col:has(+ .sortable-drag)
+    ::v-deep
+    .garment-row-card,
+  .card-container .row.wrap > .col:has(+ .sortable-drag) ::v-deep .garment-row {
+    border-bottom: none;
+  }
+  /* And it follows the garments card's 12px, or its square white corners paint
+     over the card's rounded ones. Set here rather than clipping the container,
+     which would also catch anything meant to overflow a row. */
+  .card-container .row.wrap > .col:last-child ::v-deep .garment-row-card,
+  .card-container
+    .row.wrap
+    > .col:has(+ .sortable-drag)
+    ::v-deep
+    .garment-row-card {
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+  .garments-card__gap {
+    height: 6px;
+    background: var(--v-background-base);
+  }
+  /* Quiet line under the placeholder, not the amber panel it replaced: the
+     dashed box above already says the order is empty, so this only has to
+     explain the consequence. No top margin of its own - the placeholder card
+     already carries 14px below it, which is the whole gap. */
+  .empty-order-note {
+    padding: 0 20px 16px;
+    font-size: 0.81rem;
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.56);
+  }
+  /* Error red: it is the one destructive action in this note. The icon has to
+     be told to inherit or it renders in the app's primary.
+     The ground is a faint error tint - lighter than the 8% Vuetify paints on
+     hover, so the button still visibly responds. Literal rgba because
+     --v-error-base is a hex and can't carry an alpha - keep it in step with
+     #954345. */
+  .empty-order-note .discard-now-btn {
+    color: var(--v-error-base);
+    background-color: rgba(149, 67, 69, 0.05);
+    text-transform: none;
+    letter-spacing: normal;
+    .v-icon {
+      color: inherit;
+    }
+  }
+  /* Buttons here carry their own right margin (Master Measurements sets its
+     own), which throws off the card's right padding when it lands last -
+     e.g. when Measure Garments is hidden. Strip it from whichever is last. */
+  .garments-card__header > div:last-child > *:last-child {
+    margin-right: 0 !important;
+  }
+  /* The shared master-measurement button hardcodes mr-3 (12px) while the rest
+     of this header uses mr-2 (8px). Matched here rather than in the component,
+     which the customer detail page also renders. */
+  #master-measurement-button.v-btn {
+    margin-right: 8px !important;
+  }
+  .header-meta {
+    font-size: 0.81rem;
+    color: rgba(0, 0, 0, 0.56);
+  }
+  .status-chip {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  /* Grid so text fields and selects share one column rhythm instead of
+     wrapping unevenly in a flex row. */
+  .header-details {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px 28px;
+    max-width: 760px;
+  }
+  /* Matches the garment row's compact fields. Outranks the global 36px rule
+     for outlined dense fields, which is !important and more specific. */
+  .header-details
+    .header-input.v-text-field--outlined.v-input--dense
+    ::v-deep
+    .v-input__control
+    > .v-input__slot {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 8px !important;
+  }
+  .header-details .header-input ::v-deep input,
+  .header-details .header-input ::v-deep .v-select__selection {
+    font-size: 0.8rem;
+    padding: 0;
+    margin: 0;
+  }
+  .header-details .header-input {
+    max-width: 170px;
+    margin-top: 0;
+  }
+  .details-col {
+    padding-right: 28px !important;
+  }
+  .header-details .user-avatar {
+    border-radius: 50% !important;
+  }
+  .detail-item {
+    min-width: 0;
+  }
+  .detail-label {
+    font-size: 0.75rem;
+    color: rgba(0, 0, 0, 0.48);
+    margin-bottom: 0;
+  }
+  .detail-value {
+    font-size: 0.875rem;
+    color: rgba(0, 0, 0, 0.86);
+    font-variant-numeric: tabular-nums;
+  }
+  /* No type styles here on purpose: the panel sits inside v-card-text, so the
+     note body inherits the app's standard card-text treatment. */
+  /* Mirrors the editor exactly: style.scss tightens
+     .tiptap-vuetify-editor__content p to 2px, but the rendered result kept the
+     browser's 16px, so a saved note spread out more than what was typed.
+     ::v-deep is required - v-html content gets no scope attribute, so a plain
+     scoped selector compiles to p[data-v-...] and never matches. */
+  .notes-body ::v-deep p {
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+  /* Segmented control: light trough, active segment lifts out on white. */
+  .notes-segmented.v-btn-toggle {
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 2px;
+    height: auto;
+  }
+  .notes-segmented.v-btn-toggle ::v-deep .v-btn.v-btn {
+    height: auto !important;
+    min-width: 0;
+    padding: 6px 13px;
+    border: none;
+    border-radius: 5px !important;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: rgba(0, 0, 0, 0.52);
+    background: transparent;
+    opacity: 1;
+  }
+  .notes-segmented.v-btn-toggle ::v-deep .v-btn.v-btn--active {
+    background: #fff;
+    color: rgba(0, 0, 0, 0.86);
+    font-weight: 500;
+    box-shadow: rgba(0, 0, 0, 0.1) 0 1px 2px 0;
+  }
+  /* Vuetify washes the active button with an 18% black ::before overlay, which
+     turns the white segment grey. The global hover rule is !important, so
+     hover feedback still comes through. */
+  .notes-segmented.v-btn-toggle ::v-deep .v-btn.v-btn--active::before {
+    opacity: 0;
+  }
+  /* Marks a tab that already holds content, so all three read at a glance. */
+  .notes-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--v-success-lighten1);
+    margin-left: 7px;
+  }
+  /* Filled state is plain text with no container; only the empty state draws a
+     box, as a dashed affordance to click into. */
+  .notes-display {
+    margin-top: 14px;
+    box-sizing: border-box;
+  }
+  .notes-display--empty {
+    padding: 16px 18px;
+    border: 1px dashed rgba(0, 0, 0, 0.18);
+    border-radius: 8px;
+    min-height: 64px;
+  }
+  /* The whole box is the click target, so it firms up to a solid border on
+     hover rather than just the text reacting. No transition: the border style
+     switches instantly anyway, so fading the colour only splits the change. */
+  .notes-display--empty:hover {
+    border-style: solid;
+    border-color: var(--v-primary-base);
+  }
+  /* No surface of its own: style.scss already gives the editor a bordered white
+     card, so a background here just stacks a second one behind it. */
+  .notes-editor {
+    margin-top: 14px;
+    /* The active border is an outline on .tiptap-focus-div, and an outline
+       follows border-radius - without this it drew square corners around a
+       rounded card. 8px to match the box the empty state draws. */
+    border-radius: 8px;
+  }
+  /* Concentric with the outline above; style.scss sets this card to 6px. */
+  .notes-editor ::v-deep .v-card {
+    border-radius: 8px !important;
+  }
+  /* The toolbar ships as a grey bar sitting on that white card. Flattened to a
+     rule so the card reads as one surface. !important on the colour because the
+     header carries Vuetify's .grey.lighten-4, which sets border-color too. */
+  .notes-editor ::v-deep .tiptap-vuetify-editor__toolbar .v-toolbar {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+  }
+  /* No type styles: inherits the card-text treatment like the note body. */
+  .notes-empty {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 4px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.025rem;
-    text-transform: uppercase;
   }
-  .pay-pill__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
+  .notes-empty ::v-deep .v-icon {
+    color: inherit;
   }
-  .pay-pill--paid {
-    color: #2e7060;
-    background: rgba(69, 138, 119, 0.1);
+  /* Size and colour come from the shared .explainer helper-text class. */
+  .notes-scope {
+    margin-top: 10px;
+    /* Lighter than the grey--text it used to carry: this is a standing note
+       about where the text goes, not something to read every visit. */
+    color: rgba(0, 0, 0, 0.38);
   }
-  .pay-pill--open {
-    color: #3e5e7c;
-    background: rgba(81, 120, 152, 0.1);
-  }
-  .pay-pill--balance-due {
-    color: #6e5418;
-    background: rgba(140, 110, 50, 0.14);
-  }
-
-  .notes-card {
-    border-radius: $border-radius-root;
-  }
-  .pin-active {
-    background: #c8a73c !important;
-  }
-
-  .hover-div {
-    &:hover {
-      background: $hover-row-background-color;
+  @media only screen and (min-width: 960px) {
+    /* Column stack so the scope line can sit at the bottom, level with the
+       end of the Order Details block. no-gutters on the row zeroes column
+       padding, so the gap from Order Details has to be set here. */
+    .order-header-card .notes-col {
+      padding-left: 48px !important;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Fills the gap between the note text and the scope line, so the whole
+       empty area under the note opens the editor rather than just the line
+       of text itself. Column flow so the scope line below can be pushed to
+       the bottom edge - growing this box alone only moves the box, not the
+       line inside it. */
+    .order-header-card .notes-display {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Sits on the bottom edge, level with the end of the Order Details
+       block, rather than trailing straight under the placeholder. */
+    .order-header-card .notes-scope {
+      margin-top: auto;
     }
   }
 
+  /* Same ancestor as .payment-card .pay-amount, or that rule's extra class
+     outweighs this one and the placeholder renders at full strength. */
+  .payment-card .pay-amount--empty {
+    color: rgba(0, 0, 0, 0.32);
+  }
+  .payment-card .pay-empty-note {
+    font-size: 0.81rem;
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.56);
+    margin-top: 10px;
+  }
   .tiptap-focus-div {
     outline-color: var(--v-primary-base);
     outline-width: 1px;
@@ -3488,45 +4517,13 @@
     }
 
     .ProseMirror {
-      min-height: inherit !important; //90
-      margin: 6px 8px 36px !important;
+      min-height: 56px !important;
+      /* The old 36px bottom margin reserved space for the Save button, which
+         used to sit over the typing area. It has its own row now. */
+      margin: 6px 8px 8px !important;
     }
   }
 
-  .notes-text {
-    cursor: pointer;
-    height: 100% !important;
-    max-height: inherit;
-  }
-
-  .sm-progress::v-deep {
-    padding: 0px !important;
-    min-width: 40px !important;
-  }
-
-  .md-progress::v-deep {
-    @media screen and (max-width: 960px) {
-      padding: 0px !important;
-      min-width: 40px !important;
-
-      span.prog-text {
-        display: none;
-      }
-
-      i {
-        margin-left: inherit !important;
-        margin-right: inherit !important;
-      }
-    }
-  }
-
-  // .v-card__subtitle::v-deep a.customer-name {
-  //   color: rgba(0, 0, 0, 0.6);
-  //   text-decoration: none;
-  //   &:hover {
-  //     text-decoration: underline;
-  //   }
-  // }
   .sortable-drag,
   .sortable-chosen {
     opacity: 1 !important;
@@ -3548,34 +4545,42 @@
     box-shadow: 0 !important;
     border-bottom: none !important;
 
+    position: relative;
+
+    /* Hidden rather than removed, so the placeholder keeps the dragged row's
+       real height instead of relying on a hardcoded min-height that goes
+       stale whenever the row layout changes. */
     > .v-card {
-      display: none !important;
+      visibility: hidden !important;
     }
 
     > .ghost-bg {
       display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 280px;
-      border-radius: $card-border-radius;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      /* Leaves the 6px band each row carries between items. */
+      bottom: 6px;
+      width: auto !important;
+      height: auto !important;
+      min-height: 0;
+      /* Square: the rows it stands in for have no radius either. */
+      border-radius: 0;
       // padding: 12px;
 
-      //ghost background
-      background: linear-gradient(
-        135deg,
-        #d5d5d5 7.14%,
-        #f9f9f9 7.14%,
-        #f9f9f9 50%,
-        #d5d5d5 50%,
-        #d5d5d5 57.14%,
-        #f9f9f9 57.14%,
-        #f9f9f9 100%
-      );
-      background-size: 9.9px 9.9px;
+      // Pattern comes from the global .ghost-bg in style.scss.
     }
   }
   .empty-card {
-    height: 274px;
+    /* Matches a garment row: same height, full width, border flush to the
+       card edges rather than inset like the old grid tile. */
+    height: 187px;
+    margin-top: 0 !important;
+    /* The garment rows' 6px band, plus 8px: with no rows below it this is the
+       card's bottom edge rather than a separator, and 6px reads as a crop. */
+    margin-bottom: 14px !important;
+    border-radius: 0 !important;
     border: 1px dashed;
     border-color: var(--v-primary-base);
     stroke-dashoffset: 2px;

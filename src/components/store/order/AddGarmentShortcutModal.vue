@@ -47,7 +47,7 @@
             @change="onFormChange"
             hide-details
           />
-          <!-- Always show 1 template v-select; disable options that would be duplicate -->
+          <!-- Always show 1 template v-select; mark options already saved -->
           <v-select
             v-if="!isCompositeWithGarmentTypeData"
             ref="templateSelect"
@@ -66,18 +66,15 @@
             class="mt-2"
             hide-details
           >
+            <!-- Marked but still selectable: a repeat is allowed, and the
+                 warning below the form is what calls it out. -->
             <template v-slot:item="{ item }">
-              <v-list-item
-                :disabled="isTemplateOptionDisabled(item.id)"
-                @click="
-                  !isTemplateOptionDisabled(item.id) && selectTemplate(item.id)
-                "
-              >
+              <v-list-item @click="selectTemplate(item.id)">
                 <v-list-item-content>
                   <v-list-item-title>
                     {{ item.name }}
                     <span
-                      v-if="isTemplateOptionDisabled(item.id)"
+                      v-if="isTemplateAlreadyAdded(item.id)"
                       class="grey--text caption"
                     >
                       (already added)
@@ -111,13 +108,35 @@
             />
           </template>
         </v-form>
+        <!-- Templates are optional, so a repeat of one you already saved is
+             allowed - it is called out rather than blocked, since the button
+             going dead with no reason reads as a broken dialog. -->
+        <div
+          v-if="isShortcutDuplicate()"
+          class="notice-warn d-flex align-start mt-5 pa-3"
+        >
+          <v-icon
+            color="warning darken-2"
+            class="mr-2"
+            style="margin-top: 1px"
+            size="18"
+          >
+            mdi-alert-outline
+          </v-icon>
+          <!-- Same colour as the icon beside it, so the line reads as one
+               piece rather than an amber mark against grey text. -->
+          <div class="explainer warning--text text--darken-2">
+            You already have this shortcut. Adding it again will create a
+            duplicate.
+          </div>
+        </div>
       </v-card-text>
       <v-card-actions class=" ">
         <v-spacer />
         <v-btn
           color="primary"
           depressed
-          :disabled="!formId || isShortcutDuplicate()"
+          :disabled="!formId"
           @click="addShortcut"
         >
           Add Shortcut
@@ -138,7 +157,7 @@
         type: [Number, String],
         required: true,
       },
-      /** Existing shortcuts (formId + template) to prevent duplicate add */
+      /** Existing shortcuts (formId + template), used to warn on a repeat add */
       existingShortcuts: {
         type: Array,
         default: () => [],
@@ -366,7 +385,7 @@
         }
       },
       /** True when (formId, templateId) already exists in existingShortcuts (simple garment) */
-      isTemplateOptionDisabled(templateId) {
+      isTemplateAlreadyAdded(templateId) {
         const list = this.existingShortcuts || [];
         return list.some(
           (s) =>
@@ -377,7 +396,6 @@
         );
       },
       selectTemplate(templateId) {
-        if (this.isTemplateOptionDisabled(templateId)) return;
         this.templateId = templateId;
         this.$nextTick(() => {
           this.$refs.templateSelect?.blur();
@@ -389,13 +407,19 @@
           const ids = (this.templateIdsByGarmentType || []).filter(
             (id) => id != null
           );
-          return list.some(
-            (s) =>
-              s.formId === this.formId &&
-              Array.isArray(s.templateIdsByGarmentType) &&
-              s.templateIdsByGarmentType.length === ids.length &&
-              s.templateIdsByGarmentType.every((id, i) => id === ids[i])
-          );
+          // A saved shortcut with no templates comes back with no array at all,
+          // so an absent one has to count as empty - guarding on isArray instead
+          // let a second copy of a template-less shortcut pass unnoticed.
+          return list.some((s) => {
+            if (s.formId !== this.formId) return false;
+            const saved = Array.isArray(s.templateIdsByGarmentType)
+              ? s.templateIdsByGarmentType.filter((id) => id != null)
+              : [];
+            return (
+              saved.length === ids.length &&
+              saved.every((id, i) => id === ids[i])
+            );
+          });
         }
         return list.some(
           (s) => s.formId === this.formId && s.templateId === this.templateId
@@ -403,7 +427,6 @@
       },
       addShortcut() {
         if (!this.$refs.form.validate() || !this.formId) return;
-        if (this.isShortcutDuplicate()) return;
         const form = this.selectedForm;
         if (!form) return;
         const manufacturer =

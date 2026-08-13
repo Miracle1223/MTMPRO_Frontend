@@ -993,7 +993,6 @@
         booleanForHeaderPOWatch: true,
         companyMails: null,
         manufMails: null,
-        carbonType: null,
         storeName: localStorage.getItem('storeName') || '',
         availableManufMails: [],
         availableManufIds: [],
@@ -1206,7 +1205,9 @@
               ]),
             ]; // [ 'A', 'B']
 
-            for (const data of uniqueManu) {
+            // process all manufacturers in parallel; each one compiles its
+            // attachments and sends its own email request
+            const sendForManufacturer = async (data) => {
               const isPortalManufacturer = toEmails.some(
                 (el) => el.manufId == data && el.hasPortal
               );
@@ -1227,8 +1228,7 @@
 
               const checkBCC = (obj) => obj.carbonType === 'bcc';
 
-              if (filteredToEmails.some(checkBCC)) this.carbonType = 'bcc';
-              else this.carbonType = 'cc';
+              const carbonType = filteredToEmails.some(checkBCC) ? 'bcc' : 'cc';
 
               let hasMeasurements = false;
               let manufacturerName = '';
@@ -1246,45 +1246,40 @@
               let excelByteStr = [];
               const manufacturerFileType =
                 this.getManufacturerAttachFileType(data);
-              if (manufacturerFileType === 'xls') {
-                for (let i = 0; i < filteredGarments.length; i++) {
-                  const garmentId = filteredGarments[i].garmentId;
-                  let excelExport = new ExcelGenerator(
-                    this.storeId,
-                    '',
-                    garmentId,
-                    this.$auth.accessToken
-                  );
-                  let excelData = await excelExport.process(true);
+              if (
+                manufacturerFileType === 'xls' ||
+                manufacturerFileType === 'xls-car'
+              ) {
+                const GeneratorClass =
+                  manufacturerFileType === 'xls'
+                    ? ExcelGenerator
+                    : CarExcelGenerator;
+                // generate all excel files for this manufacturer in parallel
+                const excelResults = await Promise.all(
+                  filteredGarments.map((garment) => {
+                    const excelExport = new GeneratorClass(
+                      this.storeId,
+                      '',
+                      garment.garmentId,
+                      this.$auth.accessToken
+                    );
+                    return excelExport.process(true).catch(() => null);
+                  })
+                );
+                excelResults.forEach((excelData) => {
                   if (excelData) {
                     excelByteStr.push(excelData);
                   } else {
                     this.submittingStatus.compilingAndEmailingFailureCount++;
                   }
-                }
-              } else if (manufacturerFileType === 'xls-car') {
-                for (let i = 0; i < filteredGarments.length; i++) {
-                  const garmentId = filteredGarments[i].garmentId;
-                  let excelExport = new CarExcelGenerator(
-                    this.storeId,
-                    '',
-                    garmentId,
-                    this.$auth.accessToken
-                  );
-                  let excelData = await excelExport.process(true);
-                  if (excelData) {
-                    excelByteStr.push(excelData);
-                  } else {
-                    this.submittingStatus.compilingAndEmailingFailureCount++;
-                  }
-                }
+                });
               }
               const payload = {
                 replyEmail: this.companyMails ? this.companyMails.email : '--',
                 replyFileType: manufacturerFileType,
                 location: window.location.origin,
                 to: filteredOnlyEmails,
-                carbonType: this.carbonType,
+                carbonType,
                 adminEmail: this.companyMails ? this.companyMails.email : '--',
                 storeId: this.storeId,
                 storeName: this.storeName,
@@ -1332,7 +1327,8 @@
                 console.error('email', error);
                 this.submittingStatus.compilingAndEmailingFailureCount++;
               }
-            }
+            };
+            await Promise.all(uniqueManu.map(sendForManufacturer));
             this.submittingStatus.compilingAndEmailing = this.submittingStatus
               .compilingAndEmailingFailureCount
               ? STATUS.FAILURE
@@ -1341,7 +1337,6 @@
             if (this.submittingStatus.compilingAndEmailing === STATUS.SUCCESS) {
               try {
                 this.submittingStatus.lockingGarmentData = STATUS.LOADING;
-                await addDelay(1000);
                 if (lockGarmentIds.length) {
                   await this.$http.post(`garment/lock-multiple`, {
                     custId: this.customer.id,
@@ -1358,7 +1353,6 @@
               }
 
               this.submittingStatus.updatingStatuses = STATUS.LOADING;
-              await addDelay(1000);
               const isUpdateStatusSuccess =
                 await this.updateGarmentStatus(garments);
               this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
@@ -1368,7 +1362,6 @@
           }
           if (this.selectedCountPO) {
             this.submittingStatus.addingFabrics = STATUS.LOADING;
-            await addDelay(1000);
             const isSuccess = await this.sendToFabricPO();
             this.submittingStatus.addingFabrics = isSuccess
               ? STATUS.SUCCESS
@@ -1382,9 +1375,9 @@
           console.error(error);
         }
         this.submittingStatus.checkingSystem = STATUS.LOADING;
-        await addDelay(1000);
+        await addDelay(300);
         this.checkSubmitStatus();
-        await addDelay(2000);
+        await addDelay(700);
         this.isSubmitting = false;
       },
       handleCloseOrderConfirmationMoal() {
