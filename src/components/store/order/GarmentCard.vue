@@ -2233,6 +2233,11 @@
         // shows blank and never multiplies the line by zero.
         const quantity = parseInt(this.unitQuantityInput, 10) || 1;
         this.unitQuantityInput = String(quantity);
+        // ReviewAndLock and check-and-submit read this same garment object,
+        // so the value has to land on it too - otherwise the preview shows
+        // the quantity from page load. Before the await: clicking Preview is
+        // what blurs the field, and the modal must not open ahead of it.
+        this.garment.unitQuantity = quantity;
         try {
           await this.$http.put(`/garment/unit-quantity/${this.garment.id}`, {
             unitQuantity: quantity,

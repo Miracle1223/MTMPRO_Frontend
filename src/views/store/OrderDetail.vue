@@ -2050,7 +2050,12 @@
           createdBy: vm.$auth.user.picture,
           quantity: [1],
           garmentFormId: [item.formId],
-          cardOrder: vm.garmentCards.length,
+          // Bottom of the list. length is not the bottom once deletes have
+          // left gaps: five rows 0-4 with the first three deleted leaves 3,4,
+          // and length (2) would sort above both.
+          cardOrder: vm.garmentCards.length
+            ? Math.max(...vm.garmentCards.map((g) => g.cardOrder || 0)) + 1
+            : 0,
         };
         try {
           vm.addingShortcut = item;
@@ -2081,7 +2086,14 @@
               }
             }
           }
-          vm.addToGarments(true);
+          // Bottom, matching the max+1 cardOrder sent above; drawer adds go
+          // top. Falls back to the full refetch if the response had no ids.
+          if (createdIds.length) {
+            await vm.fetchAndInsertGarments(createdIds, 'bottom');
+            vm.fetchGarmentsCount(vm.storeId);
+          } else {
+            vm.addToGarments(true);
+          }
           vm.addingShortcut = null;
         } catch (error) {
           globalErrorShow(vm, error);
@@ -2256,7 +2268,12 @@
       },
       async addToGarments(items) {
         const vm = this;
-        if (items) {
+        // An array is the created garment ids: fetch just those and slot them
+        // in at the top, where the backend's cardOrder shift puts drawer adds.
+        // Anything else truthy is the old signal to refetch the whole order.
+        if (Array.isArray(items) && items.length) {
+          await this.fetchAndInsertGarments(items, 'top');
+        } else if (items) {
           await this.fetchGarmentCards();
         }
         this.fetchGarmentsCount(vm.storeId);
@@ -2272,6 +2289,88 @@
           await this.fetchGarmentCards();
         }
         this.fetchGarmentsCount(this.storeId);
+      },
+      /**
+       * The per-card decoration fetchGarmentCards applies, shared with the
+       * single-card paths. originalCard, when given, supplies fallbacks that
+       * only make sense for a card being replaced in place.
+       */
+      normalizeGarmentCard(el, originalCard = null) {
+        const vm = this;
+        el.status = el.statusWorkflow;
+        el.garmentId = el.id;
+        el.statuses = vm.getStatus(el.statusWorkflow);
+        el.createdBy = el.storeUserPicture || originalCard?.createdBy;
+        el.created = new Date(el.createdDate);
+        el.garmentType = el.form
+          ? el.form.garmentType
+            ? el.form.garmentType.name
+            : el.form.compositeGarmentType?.name
+          : el.garmentTypeName;
+
+        if (el.form && el.form.manufacturer?.displayName?.length) {
+          el.form.manufacturer.displayName.forEach((ele) => {
+            if (ele.storeId === vm.storeId) {
+              el.form.manufacturer['showName'] = ele.displayName;
+            }
+          });
+        } else if (el.form && el.form.manufacturer) {
+          el.form.manufacturer['showName'] = el.form.manufacturer.name;
+        }
+        if (el.form && !el.form.manufacturer?.showName) {
+          el.form.manufacturer['showName'] = el.form.manufacturer?.name;
+        }
+
+        if (el.garmentStatus === 'locked' && el.manufacturerDisplayName) {
+          el['lockedData'] = vm.lockedData;
+          el.lockedData.garmentTypeName = el.garmentTypeName;
+          el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
+          el.lockedData.manufacturerName = el.manufacturerName;
+        } else if (el.garmentStatus === 'locked') {
+          el['lockedData'] = vm.lockedData;
+          el.lockedData.garmentTypeName = el.garmentTypeName;
+          el.lockedData.manufacturerName = el.manufacturerName;
+        }
+      },
+      /**
+       * After an add, fetch just the created garments and slot them into the
+       * list. The full-order refetch this replaces re-reads every garment
+       * that didn't change - most of a second on a mid-size order.
+       */
+      async fetchAndInsertGarments(garmentIds, position = 'top') {
+        const vm = this;
+        try {
+          await vm.fetchMeasurementSavedData();
+          const results = await Promise.all(
+            garmentIds.map((id) =>
+              vm.$http.get(`/garment/store/${vm.storeId}/${id}`)
+            )
+          );
+          const cards = results.map((r) => r.data).filter(Boolean);
+          cards.forEach((el) => {
+            vm.normalizeGarmentCard(el);
+            // Hidden first so the slide-in transition runs, same as the
+            // staggered show in fetchGarmentCards.
+            el.show = false;
+          });
+          if (position === 'top') {
+            vm.garmentCards.unshift(...cards);
+          } else {
+            vm.garmentCards.push(...cards);
+          }
+          setTimeout(() => {
+            cards.forEach((el) => {
+              el.show = true;
+            });
+            vm.garmentCards = [...vm.garmentCards];
+          }, 50);
+          vm.setAvailableMM();
+          vm.setGarForMeasurements();
+        } catch (error) {
+          // A half-inserted list is worse than a slow one: fall back to the
+          // full refetch.
+          await vm.fetchGarmentCards();
+        }
       },
       async fetchGarmentDetail(garmentId) {
         const vm = this;
@@ -2328,57 +2427,7 @@
           }
 
           // Normalize values as done in fetchGarmentCards
-          updatedGarment.status = updatedGarment.statusWorkflow;
-          updatedGarment.garmentId = updatedGarment.id;
-          updatedGarment.statuses = vm.getStatus(updatedGarment.statusWorkflow);
-          updatedGarment.createdBy =
-            updatedGarment.storeUserPicture || originalCard.createdBy;
-          updatedGarment.created = new Date(updatedGarment.createdDate);
-          updatedGarment.garmentType = updatedGarment.form
-            ? updatedGarment.form.garmentType
-              ? updatedGarment.form.garmentType.name
-              : updatedGarment.form.compositeGarmentType?.name
-            : updatedGarment.garmentTypeName;
-
-          if (
-            updatedGarment.form &&
-            updatedGarment.form.manufacturer?.displayName?.length
-          ) {
-            updatedGarment.form.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === vm.storeId) {
-                updatedGarment.form.manufacturer['showName'] = ele.displayName;
-              }
-            });
-          } else if (updatedGarment.form && updatedGarment.form.manufacturer) {
-            updatedGarment.form.manufacturer['showName'] =
-              updatedGarment.form.manufacturer.name;
-          }
-          if (
-            updatedGarment.form &&
-            !updatedGarment.form.manufacturer?.showName
-          ) {
-            updatedGarment.form.manufacturer['showName'] =
-              updatedGarment.form.manufacturer?.name;
-          }
-
-          if (
-            updatedGarment.garmentStatus === 'locked' &&
-            updatedGarment.manufacturerDisplayName
-          ) {
-            updatedGarment['lockedData'] = vm.lockedData;
-            updatedGarment.lockedData.garmentTypeName =
-              updatedGarment.garmentTypeName;
-            updatedGarment.lockedData.manufacturerDisplayName =
-              updatedGarment.manufacturerDisplayName;
-            updatedGarment.lockedData.manufacturerName =
-              updatedGarment.manufacturerName;
-          } else if (updatedGarment.garmentStatus === 'locked') {
-            updatedGarment['lockedData'] = vm.lockedData;
-            updatedGarment.lockedData.garmentTypeName =
-              updatedGarment.garmentTypeName;
-            updatedGarment.lockedData.manufacturerName =
-              updatedGarment.manufacturerName;
-          }
+          vm.normalizeGarmentCard(updatedGarment, originalCard);
 
           vm.$set(vm.garmentCards, index, updatedGarment);
         } catch (error) {

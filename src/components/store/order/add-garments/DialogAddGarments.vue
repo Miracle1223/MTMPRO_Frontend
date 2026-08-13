@@ -296,7 +296,11 @@
         return this.isFreeTier && this.selectedItems >= this.addLimit;
       },
       disableAddButton() {
-        return this.selectedItems === 0;
+        // isLoading too: Vuetify's `loading` only paints a spinner and sets
+        // pointer-events: none, it never sets the disabled attribute. That
+        // stops the mouse but not Enter, which addToOrderKey listens for on
+        // the document, so the add could be fired again while in flight.
+        return this.selectedItems === 0 || this.isLoading;
       },
       selectedItems() {
         let total = 0;
@@ -383,7 +387,7 @@
         if (!it.quantity) it.quantity = 1;
       },
       addToOrderKey(e) {
-        if (e.key === 'Enter' && this.selectedItems !== 0) {
+        if (e.key === 'Enter' && !this.disableAddButton) {
           e.preventDefault();
           this.addToOrder();
         }
@@ -538,6 +542,10 @@
       },
       async addToOrder() {
         const vm = this;
+        // Last line of defence for the in-flight case: the disabled binding
+        // and the Enter handler both check it, but this method is also the
+        // click handler and reachable before those re-render.
+        if (vm.isLoading) return;
         vm.isLoading = true;
 
         let formItems = [];
@@ -611,15 +619,29 @@
           }
 
           // Process New Items
+          let createdIds = null;
           if (
             formItems.length &&
             formItems[0].quantity &&
             formItems[0].quantity.length
           ) {
-            await vm.$http.post('/garment', formItems[0]);
+            const resp = await vm.$http.post('/garment', formItems[0]);
+            const created = Array.isArray(resp.data) ? resp.data : [];
+            createdIds = created.map((g) => g && g.id).filter(Boolean);
           }
 
-          vm.$emit('garments', true);
+          // Created ids let the order screen slot in just the new garments.
+          // The duplicate/replicate endpoints don't return usable ids, so any
+          // add through those tabs falls back to the full refetch (true).
+          const usedOtherTabs =
+            (vm.reorderGarments && vm.reorderGarments.length > 0) ||
+            (vm.replicateGarments && vm.replicateGarments.length > 0);
+          vm.$emit(
+            'garments',
+            !usedOtherTabs && createdIds && createdIds.length
+              ? createdIds
+              : true
+          );
           vm.closeModal();
         } catch (error) {
           globalErrorShow(vm, error);
