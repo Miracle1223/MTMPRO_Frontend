@@ -650,6 +650,12 @@
     min-width: 0;
     padding: 12px 14px;
     cursor: pointer;
+    /* Vuetify's clickable-card overlay (:before, shown on focus and press)
+       ships without a radius, so on these 12px cards the grey pokes square
+       past every corner. */
+    &::before {
+      border-radius: inherit;
+    }
     &:hover {
       border-color: var(--v-primary-base);
     }
