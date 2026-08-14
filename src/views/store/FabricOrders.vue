@@ -380,7 +380,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import AddNoteModal from '@/components/store/admin-settings/fabric-pos/AddNoteModal.vue';
   import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
   import DialogEditFabricQuantity from '@/components/store/DialogEditFabricQuantity.vue';
