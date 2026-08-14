@@ -3238,11 +3238,26 @@
       async setAvailableMM() {
         const vm = this;
         vm.hardreload = false;
-        let availableMMBookend = [];
         try {
           const resp = await vm.$http.get(
             `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
           );
+          // Bookend records (no garment type, no manufacturer) are the same
+          // for every card, so dedupe them once up front. The old version
+          // re-filtered a growing shared array on every iteration, which
+          // went quadratic and froze the page for customers with many
+          // master measurement rows.
+          const seenBookendIds = new Set();
+          const bookends = [];
+          resp.data.forEach((ogCustEl) => {
+            if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
+              const idKey = String(ogCustEl.id);
+              if (!seenBookendIds.has(idKey)) {
+                seenBookendIds.add(idKey);
+                bookends.push(ogCustEl);
+              }
+            }
+          });
           if (vm.garment) {
             const setData = (gCardEl) => {
               if (
@@ -3259,18 +3274,11 @@
                       gCardEl.form.manufacturer.name
                   ) {
                     gCardEl['availableMM'] = ogCustEl;
-                  } else if (
-                    !ogCustEl.parentGarmentType &&
-                    !ogCustEl.manufacturer
-                  ) {
-                    availableMMBookend.push(ogCustEl);
-                    const uniqueData = availableMMBookend.filter(
-                      (elem, index, self) =>
-                        self.findIndex((t) => t.id == elem.id) === index
-                    );
-                    gCardEl['availableMMBookend'] = uniqueData;
                   }
                 });
+                if (bookends.length) {
+                  gCardEl['availableMMBookend'] = bookends.slice();
+                }
               }
               // composite garment
               if (
@@ -3289,18 +3297,11 @@
                           gCardEl.form.manufacturer.name
                       ) {
                         iterator['availableMM'] = ogCustEl;
-                      } else if (
-                        !ogCustEl.parentGarmentType &&
-                        !ogCustEl.manufacturer
-                      ) {
-                        availableMMBookend.push(ogCustEl);
-                        const uniqueData = availableMMBookend.filter(
-                          (elem, index, self) =>
-                            self.findIndex((t) => t.id == elem.id) === index
-                        );
-                        iterator['availableMMBookend'] = uniqueData;
                       }
                     });
+                    if (bookends.length) {
+                      iterator['availableMMBookend'] = bookends.slice();
+                    }
                   }
                 );
               }
