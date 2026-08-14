@@ -2291,16 +2291,20 @@
             color: 'info',
           };
           this.$root.openSnackbar(obj);
-          this.loading = false;
           this.$refs.removeModal.cancel();
           this.fetchGarmentsCount(this.storeId);
         } catch (error) {
           console.error(error);
+          // statusText is an empty string over HTTP/2, so ?? never fell back
+          // and the snackbar rendered blank. Use the server's message instead.
           const obj = {
-            message: `${error.response?.statusText ?? 'Something went wrong'}`,
+            message:
+              error.response?.data?.message || 'Failed to delete the garment',
             color: 'error',
           };
           this.$root.openSnackbar(obj);
+        } finally {
+          this.loading = false;
         }
       },
 
