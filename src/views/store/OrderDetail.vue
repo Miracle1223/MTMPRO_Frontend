@@ -913,10 +913,16 @@
           </v-card>
         </v-col>
       </v-row>
+      <!-- Cards only, not fetchAllDetails: everything the dialog edits
+           (dates, ship-to, remake, priority) lives on the garment cards, and
+           the full chain re-ran ten sequential requests - fabric sources,
+           statuses, the order, customer, pinned shortcuts, locations - for
+           data this dialog cannot change. It was most of the wait between
+           saving and the cards updating. -->
       <dialog-update-all-garments
         ref="updateAllGarments"
         :garments="garmentCards"
-        @updated="fetchAllDetails(false)"
+        @updated="updateCard(false)"
       />
       <!-- submit orders modal -->
       <SubmitOrderModal
