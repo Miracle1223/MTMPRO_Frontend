@@ -1458,16 +1458,19 @@
         // Support ticket realtime: push each event into the store so the
         // ticket views and detail dialog can react (live board + chat).
         const ticketChannel = this.pusher.subscribe('support-tickets');
-        ['ticket_created', 'ticket_updated', 'ticket_message'].forEach(
-          (evt) => {
-            ticketChannel.bind(evt, (data) => {
-              this.$store.commit('supportTickets/PUSH_EVENT', {
-                event: evt,
-                data,
-              });
+        [
+          'ticket_created',
+          'ticket_updated',
+          'ticket_message',
+          'ticket_message_updated',
+        ].forEach((evt) => {
+          ticketChannel.bind(evt, (data) => {
+            this.$store.commit('supportTickets/PUSH_EVENT', {
+              event: evt,
+              data,
             });
-          }
-        );
+          });
+        });
 
         if (this.isReviewProcess && this.isUseReviewProcess) {
           const privateChannelName = `private-${userId.replace(/\|/g, '-')}`;

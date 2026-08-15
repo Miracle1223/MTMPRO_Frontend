@@ -9,7 +9,6 @@
   >
     <v-card class="pa-1">
       <v-card-title class="d-flex align-center">
-        <v-icon color="primary" class="mr-2">mdi-lifebuoy</v-icon>
         New Support Ticket
         <v-spacer />
         <v-btn icon @click="close" small><v-icon>mdi-close</v-icon></v-btn>
@@ -20,21 +19,36 @@
           <v-row>
             <!-- Left 3/5: Category, Subject, Description -->
             <v-col cols="12" md="7" class="pr-md-5">
-              <v-radio-group
-                v-model="category"
-                row
-                hide-details
-                class="mt-0 pt-0"
-              >
-                <v-radio
+              <v-card-subtitle class="caps px-0 pt-0 pb-2">
+                How can we help?
+              </v-card-subtitle>
+
+              <div class="d-flex cat-row mb-4">
+                <v-card
                   v-for="c in categoryItems"
                   :key="c.value"
-                  :label="c.text"
-                  :value="c.value"
-                />
-              </v-radio-group>
+                  outlined
+                  class="cat-tile d-flex flex-column align-center justify-center"
+                  :class="{ 'cat-tile--active': category === c.value }"
+                  @click="pickCategory(c.value)"
+                >
+                  <v-icon size="20" class="mb-1">{{ c.icon }}</v-icon>
+                  <span
+                    class="caption text-center"
+                    :class="{ 'font-weight-medium': category === c.value }"
+                  >
+                    {{ c.text }}
+                  </span>
+                </v-card>
+              </div>
+
+              <div v-if="category === 'bug'" class="explainer mb-4">
+                If reporting more than 1 issue, please create an individual
+                ticket for each.
+              </div>
 
               <v-text-field
+                ref="subjectField"
                 v-model="subject"
                 label="Subject"
                 placeholder="Briefly summarize the issue"
@@ -45,7 +59,7 @@
                 class="mt-6"
               />
 
-              <v-card-subtitle class="caps px-0 pt-4 pb-1">
+              <v-card-subtitle class="caps px-0 pt-0 pb-2 mt-n1">
                 Description
               </v-card-subtitle>
               <div
@@ -67,8 +81,8 @@
                   "
                 />
               </div>
-              <div class="d-flex align-start flex-wrap pt-4 pb-1">
-                <v-card-subtitle class="caps px-0 pt-0 pb-1">
+              <div class="d-flex align-center flex-wrap pt-6 pb-2">
+                <v-card-subtitle class="caps px-0 py-0">
                   Attachments — {{ images.length }}/{{ MAX }}
                 </v-card-subtitle>
                 <v-spacer />
@@ -121,19 +135,13 @@
                       size="20"
                       width="2"
                     />
-                    <template v-else>
+                    <!-- Only the next slot is labelled; the ones after it stay
+                         empty boxes. -->
+                    <template v-else-if="i - 1 === images.length">
                       <v-icon size="17" color="grey" class="mb-1">
-                        {{
-                          i - 1 === images.length
-                            ? 'mdi-content-paste'
-                            : 'mdi-image-plus'
-                        }}
+                        mdi-content-paste
                       </v-icon>
-                      <span>
-                        {{
-                          i - 1 === images.length ? 'Paste or browse' : 'Empty'
-                        }}
-                      </span>
+                      <span class="caption">Paste or browse</span>
                     </template>
                   </div>
                 </template>
@@ -150,11 +158,21 @@
 
             <!-- Right 2/5: Reference, Attachments -->
             <v-col cols="12" md="5" class="pl-md-4">
-              <!-- <v-card-subtitle class="caps px-0 pt-2 pb-1">
-                Reference
-              </v-card-subtitle> -->
-              <v-card class="background ref-card pb-2" flat>
+              <v-card class="background ref-card pb-2" elevation="1">
                 <v-card-text>
+                  <div
+                    v-if="category === 'bug'"
+                    class="notice-error error--text explainer d-flex align-start px-4 py-3 mb-4"
+                  >
+                    <v-icon size="17" class="mr-2">mdi-bug</v-icon>
+                    <span>
+                      When reporting bugs, please include information that can
+                      help us find and reproduce the issue.
+                    </span>
+                  </div>
+                  <v-card-subtitle class="caps px-0 pt-0 pb-2">
+                    References
+                  </v-card-subtitle>
                   <p class="caption mb-4">
                     If applicable, provide specific references to help us
                     resolve your issue. These are optional, but missing
@@ -304,7 +322,7 @@
     data() {
       return {
         MAX: 4,
-        category: 'general',
+        category: null,
         subject: '',
         customerId: null,
         refs: [],
@@ -330,7 +348,11 @@
         return this.$store.state.storeId;
       },
       categoryItems() {
-        return TICKET_CATEGORIES.map((c) => ({ text: c.label, value: c.key }));
+        return TICKET_CATEGORIES.map((c) => ({
+          text: c.label,
+          value: c.key,
+          icon: c.icon,
+        }));
       },
       // tiptap stores HTML, so an "empty" body is markup like <p></p>; strip
       // tags to decide whether real text was entered.
@@ -338,9 +360,10 @@
         return !this.body || !this.body.replace(/<[^>]*>/g, '').trim();
       },
       valid() {
-        // Only Subject + Description are required; references (incl. customer)
-        // are optional.
-        return !!(this.subject.trim() && !this.bodyIsEmpty);
+        // Category, Subject and Description are required; references (incl.
+        // customer) are optional. Nothing is selected by default, so the
+        // category has to be checked here or a ticket could be filed without one.
+        return !!(this.category && this.subject.trim() && !this.bodyIsEmpty);
       },
       // The picker list. No query → the full grouped list. With a query, filter
       // selectable items and only keep a group header when its group has a
@@ -379,8 +402,16 @@
     },
     methods: {
       ...mapActions('supportTickets', ['createTicket', 'uploadAttachment']),
+      // Picking a type moves straight on to Subject, the next thing to fill in.
+      // $nextTick so the tile's re-render has settled before we move focus.
+      pickCategory(value) {
+        this.category = value;
+        this.$nextTick(() => {
+          if (this.$refs.subjectField) this.$refs.subjectField.focus();
+        });
+      },
       async reset() {
-        this.category = 'general';
+        this.category = null;
         this.subject = '';
         this.customerId = null;
         this.refs = [];
@@ -615,7 +646,11 @@
   // The ring must be an OUTER box-shadow, not inset: tiptap's toolbar/content
   // paint opaque backgrounds that would cover an inset ring. 1px border + 1px
   // outer ring of the same color reads as a contiguous 2px outline, no shift.
-  .tiptap-wrap:hover {
+  // Vuetify only darkens on hover when the field is neither focused nor in a
+  // state (VTextField.sass: :not(.v-input--is-focused):not(.v-input--has-state)).
+  // Without the same guards this rule outranks --focused on specificity, so
+  // hovering a focused editor would drop the primary outline back to grey.
+  .tiptap-wrap:not(.tiptap-wrap--focused):not(.tiptap-wrap--error):hover {
     border-color: rgba(0, 0, 0, 0.86);
   }
   .tiptap-wrap--focused {
@@ -638,6 +673,46 @@
   }
   .tiptap-wrap::v-deep .ProseMirror {
     min-height: 120px;
+  }
+  // tiptap-vuetify's own CSS italicises the placeholder; keep it upright.
+  .tiptap-wrap::v-deep
+    .tiptap-vuetify-editor__paragraph--is-empty:first-child::before {
+    font-style: normal;
+  }
+  // The global .keyboard-hint sets cursor: pointer, which suits the chips that
+  // sit inside buttons and menu items. This one is inline in a hint line and
+  // isn't clickable, so it shouldn't look like it is.
+  .v-chip.v-size--x-small.keyboard-hint {
+    cursor: default;
+  }
+  // Category picker: four equal tiles, kept short so the row doesn't dominate
+  // the form. Border colours follow the .thumb--next convention below.
+  .cat-row {
+    gap: 8px;
+  }
+  .cat-tile {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .cat-tile:hover {
+    border-color: rgba(0, 0, 0, 0.35) !important;
+  }
+  .cat-tile--active {
+    border-color: var(--v-primary-base) !important;
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+  // v-card--link paints a currentColor ::before at 0.08 while focused, which
+  // stacks on the active tint and reads as a darker third state that sticks
+  // until blur. Drop it and give keyboard users a real ring instead.
+  .cat-tile.v-card--link:focus::before {
+    opacity: 0;
+  }
+  .cat-tile.v-card--link:focus-visible {
+    outline: 2px solid var(--v-primary-base);
+    outline-offset: 1px;
   }
   // Tiles share the row equally (4 across).
   .thumb {
@@ -665,9 +740,8 @@
     color: rgba(0, 0, 0, 0.32);
     cursor: default;
   }
+  // Sizing comes from the .caption class on the span; only layout here.
   .thumb--empty span {
-    font-size: 0.6rem;
-    line-height: 1.15;
     text-align: center;
     margin-top: 2px;
     padding: 0 4px;
@@ -678,6 +752,8 @@
     cursor: pointer;
   }
   .thumb--next:hover {
+    // Overrides the dashed border inherited from .thumb--empty.
+    border-style: solid;
     border-color: var(--v-primary-base);
     color: var(--v-primary-base);
   }

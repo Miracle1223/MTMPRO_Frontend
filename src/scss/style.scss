@@ -276,6 +276,15 @@ a.back-link {
   padding: 16px 24px;
 }
 
+// Vuetify gives any clickable card (.v-card--link, added whenever a v-card has
+// a click listener) a ::before overlay pinned to all four edges, shown at 0.08
+// opacity on focus. It carries no radius of its own, so on click it paints
+// square corners over a rounded card. Inherit the card's radius instead of
+// hiding the overlay, so the focus affordance still works.
+.v-card--link::before {
+  border-radius: inherit;
+}
+
 .v-card__title {
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
