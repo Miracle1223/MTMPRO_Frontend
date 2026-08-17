@@ -334,7 +334,6 @@
     margin-bottom: 4px;
   }
   .dash-root .zero-advanced__label {
-    font-family: var(--mtm-font-display);
     font-size: var(--mtm-fs-tiny);
     letter-spacing: var(--mtm-ls-caps);
     color: var(--mtm-fg-5);

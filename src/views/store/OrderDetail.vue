@@ -2,19 +2,7 @@
   <div class="order-page">
     <v-container class="pb-12">
       <v-card flat class="transparent">
-        <div class="pt-2 order-crumbs d-flex align-center flex-wrap">
-          <router-link to="../../orders" class="d-flex align-center">
-            <span>Orders</span>
-          </router-link>
-          <span class="crumb-sep">/</span>
-          <router-link v-if="customer" :to="'../../customers/' + customer.id">
-            {{ customer | name }}
-          </router-link>
-          <span class="crumb-sep">/</span>
-          <span>{{ `${storeId}${order.aliasId}` }}</span>
-        </div>
-
-        <v-card outlined class="mt-3 order-header-card">
+        <v-card outlined class="mt-5 order-header-card">
           <v-card-text class="pa-0">
             <div
               class="d-flex pa-5"
@@ -3822,18 +3810,18 @@
 </script>
 
 <style scoped lang="scss">
-  /* Order header card - breadcrumb, title row and the details/notes split. */
-  .order-crumbs {
-    font-size: 0.81rem;
-    color: rgba(0, 0, 0, 0.48);
-  }
-  .crumb-sep {
-    color: rgba(0, 0, 0, 0.24);
-    margin: 0 8px;
-  }
-  /* One continuous page surface - cards sit on it, no seam between sections. */
+  /* Order header card - title row and the details/notes split. */
+  /* One continuous page surface - cards sit on it, no seam between sections.
+     No white-to-colour fade like the dashboard has: the first card starts 28px
+     down, inside what would still be the white stretch, so a white card would
+     sit on white. The dashboard can fade because its top 260px is just the
+     title on bare background. */
   .order-page {
     background: var(--v-background-base);
+    /* Hairline under the app bar, which is flat and white with no edge of its
+       own, so the page colour alone is too faint a boundary. Lighter than the
+       card outlines (0.1) so it reads as a divider, not another card edge. */
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
     min-height: 100%;
   }
   .order-header-card {
@@ -4083,8 +4071,12 @@
     .order-main {
       padding-right: 0 !important;
     }
+    /* Stacked, the payment card sits between the header card and the garment
+       list rather than after it: it is the order's summary, and the list runs
+       long enough that it would otherwise be off-screen. */
     .order-rail {
-      margin-top: 24px;
+      order: -1;
+      margin-bottom: 24px;
     }
   }
   /* Design's two-column grid: fluid main column, fixed 372px payment rail. */
@@ -4464,6 +4456,17 @@
     /* Lighter than the grey--text it used to carry: this is a standing note
        about where the text goes, not something to read every visit. */
     color: rgba(0, 0, 0, 0.38);
+  }
+  /* Stacked under Order Details instead of beside it, so the separation the
+     rule below puts on the left has to come from the top. no-gutters on the
+     row zeroes the column padding, so there is otherwise none at all. */
+  @media only screen and (max-width: 959.98px) {
+    .order-header-card .notes-col {
+      margin-top: 28px;
+    }
+    .order-header-card .details-col {
+      padding-right: 0 !important;
+    }
   }
   @media only screen and (min-width: 960px) {
     /* Column stack so the scope line can sit at the bottom, level with the

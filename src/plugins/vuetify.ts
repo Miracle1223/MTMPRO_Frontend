@@ -26,7 +26,8 @@ export default new Vuetify({
     },
     themes: {
       light: {
-        background: '#f9f9f7', //f9f9f9
+        // background: '#f9f9f7', //f9f9f9 - warmer
+        background: '#fafaf9',
         anchor: '#455e90', //link color #56688c
         accent: '#333333', //#44607c
         primary: '#706d62', //706c62 //6e695f //7d7a70

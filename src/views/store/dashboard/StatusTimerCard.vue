@@ -1,7 +1,7 @@
 <template>
   <div class="dcard">
     <div class="dcard__hd">
-      <h3 style="font-weight: 400">{{ title }}</h3>
+      <h3>{{ title }}</h3>
       <span class="sub">{{ subtitle }}</span>
       <div class="spacer"></div>
       <div class="div-legend">
