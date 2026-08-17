@@ -10,11 +10,16 @@
         @dragleave="onDragLeave(col.key, $event)"
         @drop="onDrop(col.key)"
       >
-        <div class="kcol__hd d-flex align-center px-2 py-2">
-          <span class="kcol__dot" :style="{ background: dotColor(col) }" />
-          <span class="kcol__title">{{ col.label }}</span>
-          <v-spacer />
-          <span class="kcol__count">{{ itemsFor(col.key).length }}</span>
+        <div class="kcol__hd px-2 py-2">
+          <div class="d-flex align-center">
+            <span class="kcol__dot" :style="{ background: dotColor(col) }" />
+            <span class="kcol__title">{{ col.label }}</span>
+            <v-spacer />
+            <span class="kcol__count">{{ itemsFor(col.key).length }}</span>
+          </div>
+          <div v-if="col.hint" class="kcol__hint caption grey--text">
+            {{ col.hint }}
+          </div>
         </div>
         <div class="kcol__body px-2 custom-scroll">
           <kanban-card
@@ -110,8 +115,17 @@
           this.nowTimer = null;
         }
       },
+      // Oldest first in every column, matching the "N days" chip on the card
+      // (which is also measured from createdDate).
       itemsFor(statusKey) {
-        return this.activeTickets.filter((t) => t.status === statusKey);
+        return this.activeTickets
+          .filter((t) => t.status === statusKey)
+          .slice()
+          .sort(
+            (a, b) =>
+              new Date(a.createdDate).getTime() -
+              new Date(b.createdDate).getTime()
+          );
       },
       dotColor(col) {
         // map named theme colors to a css var; pass hex through
@@ -177,6 +191,12 @@
   .kcol__title {
     font-size: 0.8rem;
     font-weight: 600;
+  }
+  // Sits under the heading; tightened so it doesn't push the columns down.
+  .kcol__hint {
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+    padding-left: 16px;
   }
   .kcol__count {
     font-size: 0.72rem;

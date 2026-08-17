@@ -198,7 +198,13 @@
       // events carry notifyDueAt and patch in place; everything else funnels
       // through a trailing debounce so bursts don't refetch per event.
       ticketRealtimeEvent(evt) {
-        if (!evt || evt.event === 'ticket_message') return;
+        if (
+          !evt ||
+          evt.event === 'ticket_message' ||
+          evt.event === 'ticket_message_updated'
+        ) {
+          return;
+        }
         if (
           evt.event === 'ticket_updated' &&
           evt.data &&

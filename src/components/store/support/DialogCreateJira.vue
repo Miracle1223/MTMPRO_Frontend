@@ -179,7 +179,10 @@
       ...mapActions('supportTickets', ['fetchJiraMeta', 'createJiraIssue']),
       async init() {
         this.title = this.ticket ? this.ticket.subject : '';
-        this.issueType = null;
+        // A Bug support ticket is all but always a Jira Bug, so preselect it.
+        // The other categories have no clean 1:1 Jira type, so they stay blank.
+        this.issueType =
+          this.ticket && this.ticket.category === 'bug' ? 'bug' : null;
         this.priorityId = null;
         this.assigneeId = null;
         this.loadingMeta = true;

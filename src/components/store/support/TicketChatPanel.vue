@@ -3,7 +3,7 @@
     <div class="chat-hd px-4 py-3">
       <v-icon small color="primary" class="mr-2">mdi-forum-outline</v-icon>
       <span class="font-weight-medium">Conversation</span>
-      <span class="caption ml-2 grey--text">{{ counterpartLabel }}</span>
+      <span class="caption ml-3 grey--text">{{ counterpartLabel }}</span>
     </div>
 
     <div ref="thread" class="chat-thread flex-grow-1 px-4 py-3 custom-scroll">
@@ -43,11 +43,47 @@
           <div class="msg__body">
             <div class="msg__meta caption grey--text">
               <span class="font-weight-medium">
-                {{ isMine(m) ? 'You' : m.authorName }}
+                {{ senderName(m) }}
               </span>
               <span class="ml-2">{{ fmtTime(m.createdDate) }}</span>
+              <v-btn
+                v-if="canEdit(m) && editingId !== m.id"
+                icon
+                x-small
+                class="ml-1"
+                @click="startEdit(m)"
+              >
+                <v-icon size="13">mdi-pencil</v-icon>
+              </v-btn>
             </div>
-            <div class="msg__bubble">{{ m.text }}</div>
+            <template v-if="editingId === m.id">
+              <v-textarea
+                v-model="editDraft"
+                rows="2"
+                auto-grow
+                no-resize
+                dense
+                hide-details
+                outlined
+                autofocus
+                class="chat-input"
+                @keydown.esc="cancelEdit"
+                @keydown.enter.exact.prevent="saveEdit(m)"
+              />
+              <div class="d-flex justify-end mt-1">
+                <v-btn text x-small @click="cancelEdit">Cancel</v-btn>
+                <v-btn
+                  text
+                  x-small
+                  color="primary"
+                  :disabled="!editDraft.trim()"
+                  @click="saveEdit(m)"
+                >
+                  Save
+                </v-btn>
+              </div>
+            </template>
+            <div v-else class="msg__bubble">{{ m.text }}</div>
           </div>
         </div>
       </template>
@@ -96,11 +132,16 @@
     data() {
       return {
         draft: '',
+        editingId: null,
+        editDraft: '',
       };
     },
     computed: {
       messages() {
         return this.ticket.messages || [];
+      },
+      myUserId() {
+        return (this.$auth && this.$auth.user && this.$auth.user.sub) || null;
       },
       mySide() {
         return this.role === 'admin' ? 'support' : 'store';
@@ -125,9 +166,16 @@
       isMine(m) {
         return m.fromSide === this.mySide;
       },
+      // Support messages always name the sender from their My Support Profile,
+      // never "You" - otherwise every admin sees their own name on a colleague's
+      // reply, and the admin view stops matching what the retailer sees.
+      senderName(m) {
+        if (m.fromSide === 'support') return m.authorName || 'Support';
+        return this.isMine(m) ? 'You' : m.authorName;
+      },
       initials(m) {
         const name =
-          m.fromSide === 'support' ? 'Support' : m.authorName || 'Store';
+          m.authorName || (m.fromSide === 'support' ? 'Support' : 'Store');
         return name
           .split(/\s+/)
           .filter(Boolean)
@@ -151,6 +199,28 @@
           this.fmtDay(this.messages[i].createdDate) !==
           this.fmtDay(this.messages[i - 1].createdDate)
         );
+      },
+      // Mirrors isMessageEditable() on the backend: your own support reply,
+      // still editable until the retailer has been emailed about it. The
+      // backend re-checks all of this, so this only governs what's shown.
+      canEdit(m) {
+        if (this.role !== 'admin' || m.fromSide !== 'support') return false;
+        if (!m.authorUserId || m.authorUserId !== this.myUserId) return false;
+        if (!this.ticket.lastNotifiedAt) return true;
+        return new Date(m.createdDate) > new Date(this.ticket.lastNotifiedAt);
+      },
+      startEdit(m) {
+        this.editingId = m.id;
+        this.editDraft = m.text;
+      },
+      cancelEdit() {
+        this.editingId = null;
+        this.editDraft = '';
+      },
+      saveEdit(m) {
+        const text = this.editDraft.trim();
+        if (text && text !== m.text) this.$emit('edit', { id: m.id, text });
+        this.cancelEdit();
       },
       send() {
         const text = this.draft.trim();

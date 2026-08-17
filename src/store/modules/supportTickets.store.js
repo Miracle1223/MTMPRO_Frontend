@@ -117,6 +117,46 @@ const actions = {
     }
   },
 
+  // Edit a support reply. The backend allows this only for the author, and
+  // only while the reply hasn't been emailed to the retailer yet.
+  async editMessage({ commit }, { ticketId, messageId, text }) {
+    try {
+      const resp = await http.patch(
+        `/support-tickets/${ticketId}/messages/${messageId}`,
+        { text }
+      );
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
+  // Jira: issues in Ready for Dev, for the append-as-comment picker.
+  async fetchJiraReadyIssues({ commit }) {
+    try {
+      const resp = await http.get('/support-tickets/jira/ready-issues');
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
+  // Jira: append this ticket to an existing issue as an @mentioned comment.
+  async appendJiraComment({ commit }, { id, payload }) {
+    try {
+      const resp = await http.post(
+        `/support-tickets/admin/${id}/jira/comment`,
+        payload
+      );
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
   // Jira: modal options (issue types, priorities, assignees).
   async fetchJiraMeta({ commit }) {
     try {
