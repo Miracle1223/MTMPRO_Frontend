@@ -3942,6 +3942,20 @@
   body.is-dragging-garment .v-card.garment-card.garment-row-card:hover {
     box-shadow: none !important;
   }
+  /* Hover on the row lands at once. Vuetify gives every v-icon a 0.3s colour
+     transition, so a hover that recoloured an icon arrived after the border or
+     background next to it. The row-tasks buttons and the fabric chip's plus
+     already did this one at a time; this covers the rest of the row.
+     Deliberately narrow: the mini swatches animate through swatch-fade and the
+     flag chips through the row-flag group, and both keep their own timing. */
+  .garment-row .v-icon,
+  .garment-row ::v-deep .v-icon,
+  .garment-row
+    .row-swatch:not(.row-swatch--disabled)
+    ::v-deep
+    .v-avatar.swatch:not(.swatch-mini) {
+    transition: none !important;
+  }
   .garment-row {
     padding: 22px 26px;
     /* Matches the garments card's own border colour. Sits on the row content
