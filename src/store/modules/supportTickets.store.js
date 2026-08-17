@@ -6,6 +6,8 @@ const state = {
   loadingTickets: false,
   // Last realtime (Pusher) event: { event, data, ts }. Views/dialogs watch this.
   realtimeEvent: null,
+  // Email copy keyed `${status}|${category}`, fetched once. See fetchStatusCopy.
+  statusCopy: null,
 };
 
 const getters = {
@@ -17,6 +19,9 @@ const getters = {
   },
   ticketRealtimeEvent(state) {
     return state.realtimeEvent;
+  },
+  ticketStatusCopy(state) {
+    return state.statusCopy;
   },
 };
 
@@ -193,6 +198,20 @@ const actions = {
     }
   },
 
+  // The status-update paragraph the retailer gets, per status/category. The
+  // backend owns this copy; it never changes at runtime, so fetch it once.
+  async fetchStatusCopy({ state, commit }) {
+    if (state.statusCopy) return state.statusCopy;
+    try {
+      const resp = await http.get('/support-tickets/status-copy');
+      commit('SET_STATUS_COPY', resp.data);
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      return null;
+    }
+  },
+
   // Support profile (per global admin): { firstName, avatarUrl } or null.
   async fetchSupportProfile({ commit }) {
     try {
@@ -241,6 +260,9 @@ const mutations = {
   },
   SET_LOADING(state, value) {
     state.loadingTickets = value;
+  },
+  SET_STATUS_COPY(state, data) {
+    state.statusCopy = data || null;
   },
   // ts makes the object identity change so watchers fire on repeat event types.
   PUSH_EVENT(state, payload) {
