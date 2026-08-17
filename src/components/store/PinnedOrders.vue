@@ -131,7 +131,7 @@
      muted caption - rebuilt locally rather than reused. That component's CSS
      is namespaced under .dash-root and its --mtm-* variables are declared
      there too, so it renders unstyled anywhere else. The title deliberately
-     stays on the body font; the dashboard's display font is Montserrat. */
+     stays on the body font; the dashboard's display font is Cormorant. */
   .bookmarks-empty {
     display: flex;
     flex-direction: column;

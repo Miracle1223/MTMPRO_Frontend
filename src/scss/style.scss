@@ -668,7 +668,7 @@ a.v-list-item {
 
 // NOTICES
 // notice background colors
-$notice-background-blue: #f2f8fe;
+$notice-background-blue: #eaf1f8;
 $notice-background-red: #f8f2f2;
 
 .free-tier-notice {
@@ -711,17 +711,17 @@ $notice-background-red: #f8f2f2;
 .notice-info {
   border-radius: $border-radius-root !important;
   background-color: $notice-background-blue !important;
-  border: 1px solid #dce8f3 !important;
+  border: 1px solid #cdd9e7 !important;
 
   i {
-    color: #4b6e9e !important;
+    color: #3e5e7c !important;
     margin-top: 3px;
     line-height: 1.5;
   }
 }
 
 .notice-info-text {
-  color: #4b6e9e !important;
+  color: #3e5e7c !important;
 }
 
 .notice--text {
