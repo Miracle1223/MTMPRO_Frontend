@@ -330,6 +330,7 @@
       :status-key="pendingStatus"
       :status-label="pendingStatusLabel"
       :author-name="author.name"
+      :category="ticket ? ticket.category : ''"
       @confirm="confirmStatusChange"
     />
 

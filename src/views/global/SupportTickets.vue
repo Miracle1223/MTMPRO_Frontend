@@ -94,6 +94,7 @@
       :status-key="pendingChange ? pendingChange.status : ''"
       :status-label="pendingStatusLabel"
       :author-name="pendingAuthorName"
+      :category="pendingCategory"
       @confirm="confirmStatusChange"
     />
 
@@ -170,11 +171,17 @@
           ? ticketStatusLabel(this.pendingChange.status)
           : '';
       },
-      pendingAuthorName() {
-        const t = this.pendingChange
+      pendingTicket() {
+        return this.pendingChange
           ? this.supportTickets.find((x) => x.id === this.pendingChange.id)
           : null;
+      },
+      pendingAuthorName() {
+        const t = this.pendingTicket;
         return t ? t.authorName || t.storeUserName || 'the ticket creator' : '';
+      },
+      pendingCategory() {
+        return this.pendingTicket ? this.pendingTicket.category : '';
       },
       archivedFiltered() {
         const s = (this.search || '').toLowerCase();
