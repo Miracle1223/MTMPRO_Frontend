@@ -121,46 +121,7 @@
             <date-span :date="item.createdDate" />
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            <v-chip
-              x-small
-              label
-              v-if="item.status == 'Pending'"
-              color="orange darken-1"
-              dark
-              class="px-2"
-            >
-              Pending
-            </v-chip>
-            <v-chip
-              x-small
-              label
-              v-else-if="item.status == 'Hold'"
-              color="grey darken-2"
-              dark
-              class="px-2"
-            >
-              Hold
-            </v-chip>
-            <v-chip
-              x-small
-              label
-              v-else-if="item.status == 'Sent'"
-              color="#a5bfbb"
-              dark
-              class="px-2"
-            >
-              Submitted
-            </v-chip>
-            <v-chip
-              x-small
-              label
-              v-else-if="item.status == 'Confirmed'"
-              color="#4e847e"
-              dark
-              class="px-2"
-            >
-              Confirmed
-            </v-chip>
+            <fabric-status-chip :status="item.status" />
 
             <!-- <div class="d-flex align-center" v-if="item.status == 'Pending'">
               <v-icon color="orange" size="18" class="mr-1"
@@ -387,6 +348,7 @@
   import ReviewAndLock from '@/components/store/review-and-lock/ReviewAndLock';
   import OrderOneOffModal from '@/components/store/fabric-orders/OrderOneOffModal.vue';
   import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
+  import FabricStatusChip from '@/components/utility/FabricStatusChip.vue';
   import { mapGetters, mapActions } from 'vuex';
   import { filters, trimZero } from '@/utils/filters';
   export default {
@@ -398,6 +360,7 @@
       OrderOneOffModal,
       ReviewAndLock,
       DownloadPdfSnack,
+      FabricStatusChip,
     },
     filters,
     async created() {
@@ -874,11 +837,26 @@
       async setAvailableMM() {
         const vm = this;
         vm.hardreload = false;
-        let availableMMBookend = [];
         try {
           const resp = await vm.$http.get(
             `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
           );
+          // Bookend records (no garment type, no manufacturer) are the same
+          // for every card, so dedupe them once up front. The old version
+          // re-filtered a growing shared array on every iteration, which
+          // went quadratic and froze the page for customers with many
+          // master measurement rows.
+          const seenBookendIds = new Set();
+          const bookends = [];
+          resp.data.forEach((ogCustEl) => {
+            if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
+              const idKey = String(ogCustEl.id);
+              if (!seenBookendIds.has(idKey)) {
+                seenBookendIds.add(idKey);
+                bookends.push(ogCustEl);
+              }
+            }
+          });
           if (vm.garment) {
             const setData = (gCardEl) => {
               if (
@@ -895,18 +873,11 @@
                       gCardEl.form.manufacturer.name
                   ) {
                     gCardEl['availableMM'] = ogCustEl;
-                  } else if (
-                    !ogCustEl.parentGarmentType &&
-                    !ogCustEl.manufacturer
-                  ) {
-                    availableMMBookend.push(ogCustEl);
-                    const uniqueData = availableMMBookend.filter(
-                      (elem, index, self) =>
-                        self.findIndex((t) => t.id == elem.id) === index
-                    );
-                    gCardEl['availableMMBookend'] = uniqueData;
                   }
                 });
+                if (bookends.length) {
+                  gCardEl['availableMMBookend'] = bookends.slice();
+                }
               }
               // composite garment
               if (
@@ -925,18 +896,11 @@
                           gCardEl.form.manufacturer.name
                       ) {
                         iterator['availableMM'] = ogCustEl;
-                      } else if (
-                        !ogCustEl.parentGarmentType &&
-                        !ogCustEl.manufacturer
-                      ) {
-                        availableMMBookend.push(ogCustEl);
-                        const uniqueData = availableMMBookend.filter(
-                          (elem, index, self) =>
-                            self.findIndex((t) => t.id == elem.id) === index
-                        );
-                        iterator['availableMMBookend'] = uniqueData;
                       }
                     });
+                    if (bookends.length) {
+                      iterator['availableMMBookend'] = bookends.slice();
+                    }
                   }
                 );
               }

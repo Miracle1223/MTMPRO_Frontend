@@ -94,6 +94,7 @@
       :status-key="pendingChange ? pendingChange.status : ''"
       :status-label="pendingStatusLabel"
       :author-name="pendingAuthorName"
+      :category="pendingCategory"
       @confirm="confirmStatusChange"
     />
 
@@ -170,11 +171,17 @@
           ? ticketStatusLabel(this.pendingChange.status)
           : '';
       },
-      pendingAuthorName() {
-        const t = this.pendingChange
+      pendingTicket() {
+        return this.pendingChange
           ? this.supportTickets.find((x) => x.id === this.pendingChange.id)
           : null;
+      },
+      pendingAuthorName() {
+        const t = this.pendingTicket;
         return t ? t.authorName || t.storeUserName || 'the ticket creator' : '';
+      },
+      pendingCategory() {
+        return this.pendingTicket ? this.pendingTicket.category : '';
       },
       archivedFiltered() {
         const s = (this.search || '').toLowerCase();
@@ -198,7 +205,13 @@
       // events carry notifyDueAt and patch in place; everything else funnels
       // through a trailing debounce so bursts don't refetch per event.
       ticketRealtimeEvent(evt) {
-        if (!evt || evt.event === 'ticket_message') return;
+        if (
+          !evt ||
+          evt.event === 'ticket_message' ||
+          evt.event === 'ticket_message_updated'
+        ) {
+          return;
+        }
         if (
           evt.event === 'ticket_updated' &&
           evt.data &&

@@ -19,6 +19,23 @@
                 <v-icon size="16" class="mr-1">{{ category.icon }}</v-icon>
                 <span>{{ category.label }}</span>
               </div>
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    class="ml-2"
+                    v-on="on"
+                    v-bind="attrs"
+                    @click="copyLink"
+                  >
+                    <v-icon size="14" color="grey darken-1">
+                      mdi-link-variant
+                    </v-icon>
+                  </v-btn>
+                </template>
+                <span>Copy ticket link</span>
+              </v-tooltip>
             </v-card-text>
           </div>
           <div class="d-flex align-center">
@@ -162,16 +179,29 @@
                         <span v-if="jira.priority">· {{ jira.priority }}</span>
                       </div>
                     </div>
-                    <div v-else>
+                    <div v-else class="d-flex align-center flex-wrap">
                       <v-btn
                         color="blue darken-3"
                         dark
                         small
                         elevation="0"
+                        class="mr-2"
                         @click="showJira = true"
                       >
                         <v-icon size="16" class="mr-1">mdi-jira</v-icon>
                         Create Ticket
+                      </v-btn>
+                      <v-btn
+                        color="blue darken-3"
+                        outlined
+                        small
+                        elevation="0"
+                        @click="showJiraComment = true"
+                      >
+                        <v-icon size="16" class="mr-1">
+                          mdi-comment-plus-outline
+                        </v-icon>
+                        Append as Comment
                       </v-btn>
                     </div>
                   </v-list-item-content>
@@ -273,6 +303,7 @@
               :role="role"
               :sending="sending"
               @send="onSend"
+              @edit="onEditMessage"
             />
           </v-col>
         </v-row>
@@ -299,6 +330,7 @@
       :status-key="pendingStatus"
       :status-label="pendingStatusLabel"
       :author-name="author.name"
+      :category="ticket ? ticket.category : ''"
       @confirm="confirmStatusChange"
     />
 
@@ -306,6 +338,12 @@
       v-model="showJira"
       :ticket="ticket"
       @created="onJiraCreated"
+    />
+
+    <dialog-append-jira-comment
+      v-model="showJiraComment"
+      :ticket="ticket"
+      @appended="onJiraCreated"
     />
   </v-dialog>
 </template>
@@ -321,10 +359,16 @@
   import TicketChatPanel from './TicketChatPanel.vue';
   import DialogConfirmStatus from './DialogConfirmStatus.vue';
   import DialogCreateJira from './DialogCreateJira.vue';
+  import DialogAppendJiraComment from './DialogAppendJiraComment.vue';
 
   export default {
     name: 'TicketDetailDialog',
-    components: { TicketChatPanel, DialogConfirmStatus, DialogCreateJira },
+    components: {
+      TicketChatPanel,
+      DialogConfirmStatus,
+      DialogCreateJira,
+      DialogAppendJiraComment,
+    },
     props: {
       value: { type: Boolean, default: false },
       ticketId: { type: [Number, String], default: null },
@@ -339,6 +383,7 @@
         showStatusConfirm: false,
         pendingStatus: null,
         showJira: false,
+        showJiraComment: false,
         jira: null,
       };
     },
@@ -427,6 +472,14 @@
       // Live chat: append incoming messages for the open ticket (deduped by id).
       ticketRealtimeEvent(evt) {
         if (!evt || !this.ticket) return;
+        if (evt.event === 'ticket_message_updated') {
+          if (Number(evt.data.ticketId) !== Number(this.ticket.id)) return;
+          const edited = (this.ticket.messages || []).find(
+            (m) => m.id === evt.data.messageId
+          );
+          if (edited) edited.text = evt.data.text;
+          return;
+        }
         if (evt.event !== 'ticket_message') return;
         if (Number(evt.data.ticketId) !== Number(this.ticket.id)) return;
         const msg = evt.data.message;
@@ -441,11 +494,39 @@
         'fetchStoreTicket',
         'fetchAdminTicket',
         'sendMessage',
+        'editMessage',
         'updateTicket',
         'fetchJiraInfo',
       ]),
       statusLabel(key) {
         return ticketStatusLabel(key);
+      },
+      // Mirrors the backend deeplinks (/support?ticket=id for retailers,
+      // /support-tickets?ticket=id for admins). $route.path is already whichever
+      // surface this dialog was opened from, and both read ?ticket= on load.
+      copyLink() {
+        const el = document.createElement('textarea');
+        const snack = {
+          message: 'Ticket link copied to clipboard',
+          color: 'info',
+        };
+        el.value = `${window.location.origin}${this.$route.path}?ticket=${this.ticket.id}`;
+        el.setAttribute('readonly', '');
+        el.style.position = 'absolute';
+        el.style.left = '-9999px';
+        document.body.appendChild(el);
+        const selected =
+          document.getSelection().rangeCount > 0
+            ? document.getSelection().getRangeAt(0)
+            : false;
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        if (selected) {
+          document.getSelection().removeAllRanges();
+          document.getSelection().addRange(selected);
+        }
+        this.$root.openSnackbar(snack);
       },
       // Open the linked order in a new tab. A global admin (role 'admin') isn't
       // scoped to this retailer, so persist the store id first: the store state
@@ -479,8 +560,10 @@
           }
         }
       },
-      // After creating a Jira issue: keep the live info and stamp the key/url on
-      // the local ticket so the panel switches to the linked view immediately.
+      // After linking to Jira - either a newly created issue or a comment
+      // appended to an existing one - keep the live info and stamp the key/url
+      // on the local ticket so the panel switches to the linked view. For an
+      // appended comment result.url deep-links to that comment.
       onJiraCreated(result) {
         if (!result || !this.ticket) return;
         this.jira = result;
@@ -502,6 +585,18 @@
         } finally {
           this.sending = false;
         }
+      },
+      // Patch the edited text in place. The backend also broadcasts
+      // ticket_message_updated so anyone else with the ticket open follows.
+      async onEditMessage({ id, text }) {
+        if (!this.ticket) return;
+        await this.editMessage({
+          ticketId: this.ticket.id,
+          messageId: id,
+          text,
+        });
+        const msg = (this.ticket.messages || []).find((m) => m.id === id);
+        if (msg) msg.text = text;
       },
       // Ask before applying: status changes email the ticket creator.
       changeStatus(status) {

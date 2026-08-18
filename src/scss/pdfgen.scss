@@ -287,6 +287,16 @@
   }
 }
 
+// Garment Quantity of 2+: the whole row goes yellow so a multi-unit garment
+// cannot be missed, on screen or on the printed spec. print-color-adjust
+// keeps the fill in the PDF (puppeteer runs printBackground: true).
+.v-list-item.qty-row--multi {
+  background-color: #fff2b3;
+  border-radius: 6px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
 // Photos
 .photo-container {
   height: 340px; //height of photo containers
