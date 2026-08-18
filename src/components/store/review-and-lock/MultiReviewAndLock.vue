@@ -1041,7 +1041,7 @@
               ? this.garment.form.manufacturer.id
               : this.garment.manufacturerId;
           const data = await vm.getFieldsData({ id: manufacturerID });
-          vm.viewReport = data;
+          vm.viewReport = vm.scopeLockedRowsForDisplay(data);
         } else {
           const data = await vm.getFieldsData(this.garment.form.manufacturer);
           vm.fields = data;
@@ -2824,6 +2824,50 @@
         } catch (error) {
           globalErrorShow(vm, error);
         }
+      },
+      // Display-only: a locked garment's snapshot carries rows for other garment
+      // types (write-side pollution). Drop rows whose field's own type is not
+      // this garment's, dedupe measurement copies. Never feeds the lock payload.
+      scopeLockedRowsForDisplay(rows) {
+        if (!Array.isArray(rows)) return rows;
+        const typeIds = [];
+        const form = this.garment && this.garment.form;
+        if (form && form.garmentType) {
+          typeIds.push(form.garmentType.id);
+        } else if (form && form.compositeGarmentType) {
+          (form.compositeGarmentType.garmentTypeData || []).forEach((gt) =>
+            typeIds.push(gt.id)
+          );
+        }
+        const result = [];
+        const seenMeasurement = new Map();
+        rows.forEach((row) => {
+          const field = row.field;
+          if (
+            field &&
+            field.parentGarmentType &&
+            typeIds.length &&
+            !typeIds.includes(field.parentGarmentType.id)
+          ) {
+            return;
+          }
+          if (row.type !== 'MEASUREMENT' || !field) {
+            result.push(row);
+            return;
+          }
+          const key = `${field.id}|${
+            row.parentGarmentType ? row.parentGarmentType.id : ''
+          }`;
+          const seen = seenMeasurement.get(key);
+          if (!seen) {
+            seenMeasurement.set(key, row);
+            result.push(row);
+          } else if (!seen.value && row.value) {
+            result[result.indexOf(seen)] = row;
+            seenMeasurement.set(key, row);
+          }
+        });
+        return result;
       },
       async getFieldsData(param) {
         const vm = this;
