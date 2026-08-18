@@ -7,6 +7,9 @@ export interface TicketStatus {
   label: string;
   color: string;
   icon: string;
+  // One-line explanation of what the status means; shown under the admin
+  // board's column headings.
+  hint: string;
 }
 
 // Kanban columns, in board order. Archive is a separate boolean, not a column.
@@ -17,36 +20,37 @@ export const TICKET_STATUSES: TicketStatus[] = [
     label: 'Submitted',
     color: 'section',
     icon: 'mdi-inbox-arrow-down',
+    hint: 'Recently arrived',
   },
   {
     key: 'in_progress',
     label: 'In Progress',
     color: 'warning',
     icon: 'mdi-flag-variant',
+    hint: 'Research, consideration, or development',
   },
   {
     key: 'pending',
     label: 'Pending',
     color: 'upgrade',
     icon: 'mdi-account-clock',
+    hint: 'On hold or requires user response',
   },
   {
     key: 'completed',
     label: 'Completed',
     color: 'success',
     icon: 'mdi-check-circle',
+    hint: 'Task complete or code deployed to prod',
   },
 ];
 
 export const TICKET_CATEGORIES = [
-  { key: 'general', label: 'General Support', icon: 'mdi-lifebuoy' },
-  { key: 'bug', label: 'Bug', icon: 'mdi-bug' },
-  {
-    key: 'feature',
-    label: 'Feature Suggestion',
-    icon: 'mdi-lightbulb-on-outline',
-  },
-  { key: 'billing', label: 'Billing', icon: 'mdi-receipt-text' },
+  { key: 'bug', label: 'Bug', icon: 'mdi-bug-outline' },
+  { key: 'general', label: 'General Support', icon: 'mdi-help-circle-outline' },
+  { key: 'feature', label: 'Suggestion', icon: 'mdi-lightbulb-on-outline' },
+  // mdi-receipt-text needs @mdi/font 7; this project is on 6.x.
+  { key: 'billing', label: 'Billing', icon: 'mdi-receipt-outline' },
 ];
 
 export function ticketStatus(key: string): TicketStatus {
@@ -56,6 +60,7 @@ export function ticketStatus(key: string): TicketStatus {
       label: key,
       color: 'grey',
       icon: 'mdi-circle-small',
+      hint: '',
     }
   );
 }

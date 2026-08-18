@@ -76,12 +76,16 @@
   .dash-root .es__ico svg path {
     fill: currentColor;
   }
+  /* Same v-card-title type as the dashboard card headings. Colour stays muted
+     rather than the standard's near-black: this is placeholder copy, not
+     content. */
   .dash-root .es__title {
     font-family: var(--mtm-font-display);
-    font-size: 0.95rem;
+    font-size: 1.5rem;
     color: var(--mtm-fg-2);
     font-weight: 400;
-    letter-spacing: var(--mtm-ls-tight);
+    letter-spacing: 0.01em;
+    line-height: 1.15;
   }
   .dash-root .es__body {
     font-size: 0.8rem;

@@ -10,22 +10,11 @@
          the screen until the data arrives. -->
     <v-container v-else-if="!loading" class="page page--dash">
       <!-- ================================================================
-           BETA NOTICE
-      ================================================================ -->
-      <div class="beta-notice">
-        <v-icon size="18" color="#3e5e7c" class="mr-2">
-          mdi-information-outline
-        </v-icon>
-        This dashboard is currently in beta and is only available to Admin and
-        Owner users. We'd love your feedback as we iterate.
-      </div>
-
-      <!-- ================================================================
            HEADER
       ================================================================ -->
       <div class="dash-hd">
         <div>
-          <div class="dash-hd__title">Dashboard</div>
+          <v-card-title class="pa-0 headline">Dashboard</v-card-title>
           <div class="dash-hd__sub">{{ dateRangeLabel }}</div>
         </div>
         <div class="dash-hd__spacer"></div>
@@ -136,7 +125,7 @@
           :style="sectionStyle('recent-orders')"
         >
           <div class="ro-strip__hd">
-            <h3>RECENT ORDERS</h3>
+            <v-card-subtitle class="caps pa-0">Recent Orders</v-card-subtitle>
             <div class="spacer"></div>
             <span class="sub" v-if="recentOrders.length">
               last {{ rangeDays }}d · {{ recentOrders.length }} orders shown
@@ -144,7 +133,7 @@
             <a
               v-if="recentOrders.length"
               class="mtm-link"
-              @click="$router.push('/store/orders')"
+              @click="$router.push('/orders')"
             >
               View all orders
             </a>
@@ -178,10 +167,7 @@
                     <v-icon size="12" color="error">mdi-timer-outline</v-icon>
                   </span>
                 </span>
-                <span :class="`inv-pill inv-pill--${invoiceClass(o.invoice)}`">
-                  <span class="dot"></span>
-                  {{ invoiceLabel(o.invoice) }}
-                </span>
+                <payment-status-chip :status="o.invoice" />
               </div>
               <div class="ro-card__cust">{{ o.customer }}</div>
               <div class="ro-card__meta">
@@ -222,7 +208,7 @@
            PERFORMANCE
       ================================================================ -->
           <div class="section-hd">
-            <span class="section-hd__label">Performance</span>
+            <v-card-subtitle class="caps pa-0">Performance</v-card-subtitle>
             <span class="section-hd__sub">
               Last {{ rangeDays }} days · vs previous period
             </span>
@@ -710,7 +696,7 @@
            SALES
       ================================================================ -->
           <div class="section-hd">
-            <span class="section-hd__label">Sales</span>
+            <v-card-subtitle class="caps pa-0">Sales</v-card-subtitle>
             <span class="section-hd__sub">Reps &amp; top customers</span>
           </div>
 
@@ -941,7 +927,7 @@
            PRODUCTION
       ================================================================ -->
           <div class="section-hd">
-            <span class="section-hd__label">Production</span>
+            <v-card-subtitle class="caps pa-0">Production</v-card-subtitle>
             <span class="section-hd__sub">
               Garments, alterations &amp; fabric
             </span>
@@ -967,7 +953,11 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="g in topGarments" :key="g.type">
+                    <!-- One row per (type × manufacturer), so `type` repeats. -->
+                    <tr
+                      v-for="(g, i) in topGarments"
+                      :key="`${g.type}|${g.mfr || ''}|${i}`"
+                    >
                       <td>
                         <div class="type">{{ g.type }}</div>
                         <div class="mfr" v-if="g.mfr">{{ g.mfr }}</div>
@@ -1213,7 +1203,7 @@
            ACTIVITY LOG (above pipeline)
       ================================================================ -->
           <div class="section-hd">
-            <span class="section-hd__label">Recent Activity</span>
+            <v-card-subtitle class="caps pa-0">Recent Activity</v-card-subtitle>
             <span class="section-hd__sub">
               Latest status changes &amp; submissions
             </span>
@@ -1266,41 +1256,43 @@
                       <v-icon :size="14" :color="f.color">{{ f.icon }}</v-icon>
                     </span>
                     <div>
+                      <span v-if="f.alias" class="feed__alias">
+                        {{ f.alias }}
+                      </span>
+                      <span v-if="f.garmentType" class="feed__type">
+                        {{ f.garmentType }}
+                      </span>
                       {{ f.text }}
                       <span class="feed__flags">
-                        <v-tooltip v-if="f.isRush" bottom>
-                          <template #activator="{ on }">
-                            <span v-on="on" class="feed__flag feed__flag--rush">
-                              <v-icon size="13" color="error">
-                                mdi-timer-outline
-                              </v-icon>
-                            </span>
-                          </template>
-                          <span>Rush Order</span>
-                        </v-tooltip>
-                        <v-tooltip v-if="f.isRemake" bottom>
-                          <template #activator="{ on }">
-                            <span
-                              v-on="on"
-                              class="feed__flag feed__flag--remake"
-                            >
-                              <v-icon size="14" color="warning">
-                                mdi-reload-alert
-                              </v-icon>
-                            </span>
-                          </template>
-                          <span>Remake</span>
-                        </v-tooltip>
-                        <v-tooltip v-if="f.shipToCustomer" bottom>
-                          <template #activator="{ on }">
-                            <span v-on="on" class="feed__flag feed__flag--ship">
-                              <v-icon size="13" color="#3772b5">
-                                mdi-package-variant-closed
-                              </v-icon>
-                            </span>
-                          </template>
-                          <span>Ship to Customer</span>
-                        </v-tooltip>
+                        <v-chip
+                          v-if="f.isRush"
+                          x-small
+                          label
+                          class="row-flag row-flag--rush"
+                        >
+                          <v-icon size="14" left>mdi-timer-outline</v-icon>
+                          Rush
+                        </v-chip>
+                        <v-chip
+                          v-if="f.isRemake"
+                          x-small
+                          label
+                          class="row-flag row-flag--remake"
+                        >
+                          <v-icon size="14" left>mdi-reload-alert</v-icon>
+                          Remake
+                        </v-chip>
+                        <v-chip
+                          v-if="f.shipToCustomer"
+                          x-small
+                          label
+                          class="row-flag row-flag--ship"
+                        >
+                          <v-icon size="14" left>
+                            mdi-package-variant-closed
+                          </v-icon>
+                          Ship to Customer
+                        </v-chip>
                       </span>
                     </div>
                     <div class="feed__when">{{ f.when }}</div>
@@ -1320,38 +1312,43 @@
                   <div>
                     <span class="feed__ctx">{{ feedRowLabel(f) }}</span>
                     <span class="feed__ctx-sep">·</span>
+                    <span v-if="f.alias" class="feed__alias">
+                      {{ f.alias }}
+                    </span>
+                    <span v-if="f.garmentType" class="feed__type">
+                      {{ f.garmentType }}
+                    </span>
                     {{ f.text }}
                     <span class="feed__flags">
-                      <v-tooltip v-if="f.isRush" bottom>
-                        <template #activator="{ on }">
-                          <span v-on="on" class="feed__flag feed__flag--rush">
-                            <v-icon size="13" color="error">
-                              mdi-timer-outline
-                            </v-icon>
-                          </span>
-                        </template>
-                        <span>Rush Order</span>
-                      </v-tooltip>
-                      <v-tooltip v-if="f.isRemake" bottom>
-                        <template #activator="{ on }">
-                          <span v-on="on" class="feed__flag feed__flag--remake">
-                            <v-icon size="14" color="warning">
-                              mdi-reload-alert
-                            </v-icon>
-                          </span>
-                        </template>
-                        <span>Remake</span>
-                      </v-tooltip>
-                      <v-tooltip v-if="f.shipToCustomer" bottom>
-                        <template #activator="{ on }">
-                          <span v-on="on" class="feed__flag feed__flag--ship">
-                            <v-icon size="13" color="#3772b5">
-                              mdi-package-variant-closed
-                            </v-icon>
-                          </span>
-                        </template>
-                        <span>Ship to Customer</span>
-                      </v-tooltip>
+                      <v-chip
+                        v-if="f.isRush"
+                        x-small
+                        label
+                        class="row-flag row-flag--rush"
+                      >
+                        <v-icon size="14" left>mdi-timer-outline</v-icon>
+                        Rush
+                      </v-chip>
+                      <v-chip
+                        v-if="f.isRemake"
+                        x-small
+                        label
+                        class="row-flag row-flag--remake"
+                      >
+                        <v-icon size="14" left>mdi-reload-alert</v-icon>
+                        Remake
+                      </v-chip>
+                      <v-chip
+                        v-if="f.shipToCustomer"
+                        x-small
+                        label
+                        class="row-flag row-flag--ship"
+                      >
+                        <v-icon size="14" left>
+                          mdi-package-variant-closed
+                        </v-icon>
+                        Ship to Customer
+                      </v-chip>
                     </span>
                   </div>
                   <div class="feed__when">{{ f.when }}</div>
@@ -1482,7 +1479,7 @@
            PIPELINE
       ================================================================ -->
           <div class="section-hd">
-            <span class="section-hd__label">Pipeline</span>
+            <v-card-subtitle class="caps pa-0">Pipeline</v-card-subtitle>
             <span class="section-hd__sub">Status snapshot</span>
           </div>
 
@@ -1585,6 +1582,7 @@
   import ZeroHero from './dashboard/ZeroHero.vue';
   import KpiDelta from './dashboard/KpiDelta.vue';
   import draggable from 'vuedraggable';
+  import PaymentStatusChip from '@/components/utility/PaymentStatusChip.vue';
 
   // ---- Main component -------------------------------------------------------
   export default {
@@ -1600,6 +1598,7 @@
       ZeroHero,
       KpiDelta,
       draggable,
+      PaymentStatusChip,
     },
 
     data() {
@@ -2851,20 +2850,6 @@
         });
       },
 
-      invoiceLabel(inv) {
-        const MAP = {
-          paid: 'Paid',
-          open: 'Open',
-          'balance-due': 'Balance Due',
-        };
-        return MAP[inv] || 'Open';
-      },
-      // Normalise any legacy / unknown status (e.g. 'draft') to 'open' so the
-      // pill always lands on a real CSS class and renders the background.
-      invoiceClass(inv) {
-        return inv === 'paid' || inv === 'balance-due' ? inv : 'open';
-      },
-
       rankCls(i) {
         return i === 0
           ? 'hbar__rank--gold'
@@ -2904,9 +2889,13 @@
 
   .dash-root {
     /* Full-width page background: white at the very top, fading down to the
-       page colour over the first ~260px, then solid #fafaf9 below. */
-    background: linear-gradient(to bottom, #ffffff 0, #fafaf9 260px);
-    background-color: #fafaf9;
+       universal page colour over the first ~260px, then solid below. */
+    background: linear-gradient(
+      to bottom,
+      #ffffff 0,
+      var(--v-background-base) 260px
+    );
+    background-color: var(--v-background-base);
     min-height: 100%;
     --mtm-primary: #706d62;
     --mtm-accent-2: #465d6a;
@@ -2925,7 +2914,7 @@
     --mtm-bg-hover-row: rgba(0, 0, 0, 0.016);
     --mtm-bg-table-header: #fbfbfb;
     --mtm-radius-card: 10px;
-    --mtm-font-display: 'Montserrat', sans-serif;
+    --mtm-font-display: 'Cormorant Garamond', Georgia, serif;
     --mtm-font-body: 'Roboto', sans-serif;
     --mtm-ls-tight: -0.014rem;
     --mtm-ls-caps: 0.07em;
@@ -2959,14 +2948,6 @@
     gap: 14px;
     padding: 6px 0 18px;
     flex-wrap: wrap;
-  }
-  .dash-hd__title {
-    font-family: var(--mtm-font-display);
-    font-size: 1.5rem;
-    font-weight: 400;
-    letter-spacing: -0.01rem;
-    color: var(--mtm-fg-1);
-    line-height: 1.1;
   }
   .dash-hd__sub {
     font-size: 0.76rem;
@@ -3130,15 +3111,6 @@
     margin-bottom: 14px;
     border-bottom: 1px solid var(--mtm-border-2);
   }
-  .ro-strip__hd h3 {
-    margin: 0;
-    font-family: var(--mtm-font-display);
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--mtm-fg-2);
-  }
   .ro-strip__hd .sub {
     font-size: 0.76rem;
     color: var(--mtm-fg-5);
@@ -3205,36 +3177,6 @@
     /* Match the rush chip used in StatusIcons.vue — light-pink ground,
        red mdi-timer-outline icon. */
     background: #fdf2f2;
-  }
-  .inv-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 4px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.025rem;
-    text-transform: uppercase;
-  }
-  .inv-pill .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .inv-pill--paid {
-    color: #2e7060;
-    background: rgba(69, 138, 119, 0.1);
-  }
-  .inv-pill--open {
-    color: #3e5e7c;
-    background: rgba(81, 120, 152, 0.1);
-  }
-  .inv-pill--balance-due {
-    color: #6e5418;
-    background: rgba(140, 110, 50, 0.14);
   }
   .ro-card__cust {
     font-size: 0.92rem;
@@ -3325,7 +3267,7 @@
   .ro-card__balance {
     font-size: 0.72rem;
     /* Amber a touch darker than --mtm-warning for legibility, but lighter than
-       the Balance Due pill text. */
+       the Partial pill text. */
     color: #8a6a1f;
     font-feature-settings: 'tnum';
     white-space: nowrap;
@@ -3363,14 +3305,6 @@
     padding: 24px 4px 12px;
     margin-bottom: 14px;
     border-bottom: 1px solid var(--mtm-border-2);
-  }
-  .section-hd__label {
-    font-family: var(--mtm-font-display);
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--mtm-fg-2);
   }
   .section-hd__sub {
     font-size: 0.76rem;
@@ -3410,7 +3344,9 @@
     font-weight: 400;
     color: var(--mtm-fg-1);
     letter-spacing: -0.01rem;
-    font-feature-settings: 'tnum';
+    /* Cormorant defaults to old-style figures; lining + tabular keeps the
+       numbers even, same as the order number on OrderDetail. */
+    font-variant-numeric: lining-nums tabular-nums;
     margin-top: 6px;
     line-height: 1.1;
   }
@@ -3486,13 +3422,16 @@
     gap: 10px;
     padding: 14px 18px 10px;
   }
+  /* Card headings take the app's standard v-card-title treatment (style.scss)
+     rather than a hand-tuned size. */
   .dcard__hd h3 {
     margin: 0;
     font-family: var(--mtm-font-display);
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: 1.5rem;
+    font-weight: 400;
     color: var(--mtm-fg-1);
-    letter-spacing: 0.01rem;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
   }
   .dcard__hd .sub {
     font-size: 0.74rem;
@@ -3713,7 +3652,20 @@
     color: var(--mtm-fg-2);
     letter-spacing: var(--mtm-ls-tight);
     line-height: 1.4;
-    align-items: flex-start;
+    align-items: center;
+  }
+  /* Garment number leads the row; margin rather than a template space so the
+     gap doesn't depend on template whitespace handling. */
+  .feed__alias {
+    font-weight: 500;
+    margin-right: 4px;
+    font-feature-settings: 'tnum';
+  }
+  /* Garment type sits between the number and the status change, muted so those
+     two keep the row. */
+  .feed__type {
+    color: var(--mtm-fg-5);
+    margin-right: 4px;
   }
   .feed__row:first-child {
     border-top: none;
@@ -3730,8 +3682,11 @@
     color: var(--mtm-fg-1);
     font-feature-settings: 'tnum';
   }
+  /* Margins, not template whitespace: the alias span either side of this is an
+     element, so Vue strips the whitespace-only nodes around it. */
   .feed__ctx-sep {
     color: var(--mtm-fg-6);
+    margin: 0 4px;
   }
   /* rush / remake / ship-to-customer flag chips — match StatusIcons.vue
      so the same visual vocabulary follows the user across the app. */
@@ -3740,24 +3695,28 @@
     align-items: center;
     gap: 3px;
     margin-left: 6px;
-    vertical-align: -4px;
+    vertical-align: middle;
   }
-  .feed__flag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 3px;
+  /* Same labelled chips as the garment row on OrderDetail (GarmentCard.vue's
+     .row-flag block) - keep the two color sets in step. */
+  .feed__flags .row-flag {
+    font-weight: 500;
+    letter-spacing: 0.02em;
   }
-  .feed__flag--rush {
-    background: #fdf2f2;
+  .feed__flags .row-flag .v-icon {
+    color: currentColor;
   }
-  .feed__flag--remake {
-    background: #fef6eb;
+  .feed__flags .row-flag--rush {
+    background: #f6e9e9 !important;
+    color: #6f2f31;
   }
-  .feed__flag--ship {
-    background: #f2f6ff;
+  .feed__flags .row-flag--remake {
+    background: #f5eee1 !important;
+    color: #6b5734;
+  }
+  .feed__flags .row-flag--ship {
+    background: #eaeef6 !important;
+    color: #42556e;
   }
 
   /* ---------- Due This Week ---------- */
@@ -3944,20 +3903,6 @@
     grid-column: span 12;
   }
 
-  /* Blue beta-access notice shown at the top of the dashboard. */
-  .dash-root .beta-notice {
-    display: flex;
-    align-items: center;
-    background: #eaf1f8;
-    color: #3e5e7c;
-    border: 1px solid #cdd9e7;
-    border-left: 3px solid #517898;
-    border-radius: 6px;
-    padding: 9px 14px;
-    margin-bottom: 16px;
-    font-size: 0.82rem;
-    letter-spacing: var(--mtm-ls-tight);
-  }
   /* Both cards in a "stretch" row fill their (equal-height) grid columns. */
   .dash-root .grid-12--stretch .col-6 > .dcard {
     height: 100%;

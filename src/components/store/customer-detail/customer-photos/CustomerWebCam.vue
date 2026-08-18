@@ -26,6 +26,7 @@
       :src="source"
       :playsinline="playsinline"
       autoplay
+      muted
     ></video>
     <!-- Preview Taken Photo -->
     <canvas
@@ -46,16 +47,12 @@
         isShotPhoto: false,
         isLoading: false,
         source: null,
-        camerasListEmitted: false,
+        activeDeviceId: null,
         cameras: [],
         ratio: 1.777777778,
       };
     },
     props: {
-      selectFirstDevice: {
-        type: Boolean,
-        default: false,
-      },
       deviceId: {
         type: String,
         default: null,
@@ -80,7 +77,6 @@
         this.changeCamera(id);
       },
     },
-
     methods: {
       toggleCamera() {
         if (this.isCameraOpen) {
@@ -88,38 +84,73 @@
           this.isPhotoTaken = false;
           this.isShotPhoto = false;
           this.stopCameraStream();
+          this.activeDeviceId = null;
         } else {
           this.isCameraOpen = true;
-          if (this.deviceId) {
-            this.loadCamera(this.deviceId);
-          }
-          // this.createCameraElement();
+          this.startCamera(this.deviceId);
         }
       },
-      createCameraElement() {
+      // Open the stream first, then enumerate. Device labels only exist once
+      // permission is granted, and reusing this stream instead of the old
+      // probe-stop-reopen cycle avoids black video on iOS Safari. Without a
+      // remembered device we ask for the rear camera; desktop browsers
+      // ignore facingMode and give the default webcam.
+      startCamera(deviceId) {
         this.isLoading = true;
-
-        const constraints = (window.constraints = {
-          audio: false,
-          video: true,
-        });
-
+        const video = deviceId
+          ? { deviceId: { exact: deviceId } }
+          : { facingMode: { ideal: 'environment' } };
+        if (this.resolution) {
+          video.height = this.resolution.height;
+          video.width = this.resolution.width;
+        }
         navigator.mediaDevices
-          .getUserMedia(constraints)
+          .getUserMedia({ audio: false, video })
           .then((stream) => {
             this.isLoading = false;
-            if (this.$refs.camera) {
-              this.$refs.camera.srcObject = stream;
-              stream.getVideoTracks()[0].applyConstraints({
-                aspectRatio: 1.777777778,
-              });
+            this.loadSrcStream(stream);
+            const [track] = stream.getVideoTracks();
+            const settings =
+              track && track.getSettings ? track.getSettings() : {};
+            this.activeDeviceId = settings.deviceId || deviceId || null;
+            // Sync the parent's picker to the device that actually opened
+            // before emitting the list, so the parent's own device watcher
+            // does not restart the stream.
+            if (this.activeDeviceId) {
+              this.$emit('camera-change', this.activeDeviceId);
             }
+            this.loadCameras();
           })
           .catch((error) => {
+            // A remembered device can be gone (unplugged, browser profile
+            // reset). Retry once with no device preference.
+            if (deviceId) {
+              this.startCamera(null);
+              return;
+            }
             this.isLoading = false;
-            alert("Maybe the browser didn't support or there is some errors.");
             console.error('media', error);
+            this.$root.openSnackbar({
+              message: this.cameraErrorMessage(error),
+              color: 'error',
+            });
+            this.$emit('error', error);
           });
+      },
+      cameraErrorMessage(error) {
+        switch (error && error.name) {
+          case 'NotAllowedError':
+          case 'SecurityError':
+            return 'Camera access is blocked. Allow camera access for this site in your browser settings.';
+          case 'NotFoundError':
+          case 'OverconstrainedError':
+            return 'No camera was found on this device.';
+          case 'NotReadableError':
+          case 'AbortError':
+            return 'The camera is in use by another app. Close it and try again.';
+          default:
+            return 'The camera could not be started.';
+        }
       },
       stopCameraStream() {
         if (
@@ -150,7 +181,6 @@
 
         const canvas = this.$refs.canvas;
         const context = this.$refs.canvas.getContext('2d');
-        // let ratio = 1.777777778;
         let height = 600;
         let width = 800;
         try {
@@ -162,20 +192,12 @@
           width = this.ratio * height;
         } catch (err) {
           width = height * this.ratio;
-          alert('error: ', width);
         }
 
         canvas.width = width;
         canvas.height = height;
 
         context.drawImage(this.$refs.camera, 0, 0, width, height);
-        // if (this.$vssWidth <= 375) {
-        //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
-        // } else if (this.$vssWidth <= 425) {
-        //   context.drawImage(this.$refs.camera, 0, 0, 380, 337.5);
-        // } else {
-        //   context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
-        // }
       },
       legacyGetUserMediaSupport() {
         // Check for vendor-prefixed versions of getUserMedia
@@ -196,8 +218,6 @@
           navigator.mediaDevices.getUserMedia =
             this.legacyGetUserMediaSupport();
         }
-
-        this.testMediaAccess();
       },
 
       /**
@@ -207,12 +227,9 @@
         navigator.mediaDevices
           .enumerateDevices()
           .then((deviceInfos) => {
-            for (let i = 0; i !== deviceInfos.length; i++) {
-              let deviceInfo = deviceInfos[i];
-              if (deviceInfo.kind === 'videoinput') {
-                this.cameras.push(deviceInfo);
-              }
-            }
+            this.cameras = deviceInfos.filter(
+              (deviceInfo) => deviceInfo.kind === 'videoinput'
+            );
 
             this.cameras.sort((a, b) => {
               const aStatus =
@@ -230,113 +247,53 @@
               return aStatus - bStatus;
             });
 
-            if (this.cameras.length === 2) {
-              const frontCam = this.cameras.find(
-                (cam) => cam.label.search(/front/i) >= 0
-              );
-              const backCam = this.cameras.find(
-                (cam) => cam.label.search(/back/i) >= 0
-              );
-
-              if (frontCam && backCam) {
-                this.cameras = [backCam, frontCam];
-              } else {
-                const [cam0, cam1] = this.cameras;
-                this.cameras = [cam1, cam0];
-              }
-            }
-          })
-          .then(() => {
-            if (!this.camerasListEmitted) {
-              if (this.selectFirstDevice && this.cameras.length > 0) {
-                this.deviceId = this.cameras[0].deviceId;
-              }
-
-              this.$emit('cameras', this.cameras);
-              this.camerasListEmitted = true;
-            }
+            this.$emit('cameras', this.cameras);
           })
           .catch((error) => {
-            const obj = {
-              message: 'notsupported',
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
-          });
-      },
-      testMediaAccess() {
-        let constraints = { video: true };
-
-        if (this.resolution) {
-          constraints.video = {};
-          constraints.video.height = this.resolution.height;
-          constraints.video.width = this.resolution.width;
-        }
-        navigator.mediaDevices
-          .getUserMedia(constraints)
-          .then((stream) => {
-            //Make sure to stop this MediaStream
-            if (stream) {
-              let tracks = stream.getTracks();
-              tracks.forEach((track) => {
-                track.stop();
-              });
-              this.loadCameras();
-            }
-          })
-          .catch((error) => {
-            const obj = {
-              message: 'error',
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
             console.error('media', error);
           });
       },
-
-      /**
-       * load the camera passed as index!
-       */
-      loadCamera(device) {
-        let constraints = { video: { deviceId: { exact: device } } };
-
-        if (this.resolution) {
-          constraints.video.height = this.resolution.height;
-          constraints.video.width = this.resolution.width;
-        }
-
-        navigator.mediaDevices
-          .getUserMedia(constraints)
-          .then((stream) => this.loadSrcStream(stream))
-          .catch((error) => {
-            const obj = {
-              message: 'error',
-              color: 'error',
-            };
-            this.$root.openSnackbar(obj);
-            console.error('media', error);
-          });
-      },
-
       changeCamera(deviceId) {
+        // The parent echoes camera-change back through the deviceId prop;
+        // only restart the stream for an actual switch.
+        if (
+          !this.isCameraOpen ||
+          !deviceId ||
+          deviceId === this.activeDeviceId
+        ) {
+          return;
+        }
         this.stopCameraStream();
-        this.$emit('camera-change', deviceId);
-        this.loadCamera(deviceId);
+        this.startCamera(deviceId);
       },
 
       loadSrcStream(stream) {
-        if ('srcObject' in this.$refs.camera) {
-          // new browsers api
-          this.$refs.camera.srcObject = stream;
-        } else {
-          // old broswers
-          this.source = window.HTMLMediaElement.srcObject(stream);
-        }
-        // Emit video start/live event
-        this.$refs.camera.onloadedmetadata = () => {
-          this.$emit('video-live', stream);
-        };
-        this.$emit('started', stream);
+        // The video element renders on the same tick the camera opens, so
+        // wait for it before attaching.
+        this.$nextTick(() => {
+          const video = this.$refs.camera;
+          if (!video) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          if ('srcObject' in video) {
+            // new browsers api
+            video.srcObject = stream;
+          } else {
+            // old broswers
+            this.source = window.HTMLMediaElement.srcObject(stream);
+          }
+          // Emit video start/live event
+          video.onloadedmetadata = () => {
+            // iOS does not autoplay reliably without an explicit play().
+            const played = video.play();
+            if (played && played.catch) {
+              played.catch(() => {});
+            }
+            this.$emit('video-live', stream);
+          };
+          this.$emit('started', stream);
+        });
       },
 
       async downloadImage() {

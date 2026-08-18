@@ -1,11 +1,11 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="pt-2 headline">
-        Support
-        <v-chip small label class="ml-3 body-2 hdr-chip">Owners</v-chip>
-        <v-chip small label class="ml-2 body-2 hdr-chip">Admins</v-chip>
-      </v-card-title>
+      <v-card-title class="pt-2 headline">Support</v-card-title>
+      <v-card-text class="pt-0 pb-2">
+        Only Owners and Admins can create and follow support tickets. MTMPRO
+        office hours are Monday-Friday 9am-5pm Eastern Time (ET).
+      </v-card-text>
 
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -186,7 +186,12 @@
       // Live updates: refresh when a ticket for this store is created/updated.
       ticketRealtimeEvent(evt) {
         if (!evt) return;
-        if (evt.event === 'ticket_message') return;
+        if (
+          evt.event === 'ticket_message' ||
+          evt.event === 'ticket_message_updated'
+        ) {
+          return;
+        }
         const storeId = this.$store.state.storeId;
         if (evt.data && Number(evt.data.storeId) === Number(storeId)) {
           this.refresh();
@@ -240,12 +245,6 @@
     font-family: ui-monospace, Menlo, monospace;
     font-size: 0.78rem;
     color: rgba(0, 0, 0, 0.55);
-  }
-  // The .headline title these chips sit in forces uppercase + wide letter
-  // spacing on its contents; reset that so the chips read as normal labels.
-  .hdr-chip {
-    text-transform: none;
-    letter-spacing: normal;
   }
   ::v-deep tbody tr {
     cursor: pointer;

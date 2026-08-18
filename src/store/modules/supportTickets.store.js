@@ -6,6 +6,8 @@ const state = {
   loadingTickets: false,
   // Last realtime (Pusher) event: { event, data, ts }. Views/dialogs watch this.
   realtimeEvent: null,
+  // Email copy keyed `${status}|${category}`, fetched once. See fetchStatusCopy.
+  statusCopy: null,
 };
 
 const getters = {
@@ -17,6 +19,9 @@ const getters = {
   },
   ticketRealtimeEvent(state) {
     return state.realtimeEvent;
+  },
+  ticketStatusCopy(state) {
+    return state.statusCopy;
   },
 };
 
@@ -117,6 +122,46 @@ const actions = {
     }
   },
 
+  // Edit a support reply. The backend allows this only for the author, and
+  // only while the reply hasn't been emailed to the retailer yet.
+  async editMessage({ commit }, { ticketId, messageId, text }) {
+    try {
+      const resp = await http.patch(
+        `/support-tickets/${ticketId}/messages/${messageId}`,
+        { text }
+      );
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
+  // Jira: issues in Ready for Dev, for the append-as-comment picker.
+  async fetchJiraReadyIssues({ commit }) {
+    try {
+      const resp = await http.get('/support-tickets/jira/ready-issues');
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
+  // Jira: append this ticket to an existing issue as an @mentioned comment.
+  async appendJiraComment({ commit }, { id, payload }) {
+    try {
+      const resp = await http.post(
+        `/support-tickets/admin/${id}/jira/comment`,
+        payload
+      );
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      throw error;
+    }
+  },
+
   // Jira: modal options (issue types, priorities, assignees).
   async fetchJiraMeta({ commit }) {
     try {
@@ -146,6 +191,20 @@ const actions = {
   async fetchJiraInfo({ commit }, id) {
     try {
       const resp = await http.get(`/support-tickets/admin/${id}/jira`);
+      return resp.data;
+    } catch (error) {
+      commitErrorSnackbar(commit, error);
+      return null;
+    }
+  },
+
+  // The status-update paragraph the retailer gets, per status/category. The
+  // backend owns this copy; it never changes at runtime, so fetch it once.
+  async fetchStatusCopy({ state, commit }) {
+    if (state.statusCopy) return state.statusCopy;
+    try {
+      const resp = await http.get('/support-tickets/status-copy');
+      commit('SET_STATUS_COPY', resp.data);
       return resp.data;
     } catch (error) {
       commitErrorSnackbar(commit, error);
@@ -201,6 +260,9 @@ const mutations = {
   },
   SET_LOADING(state, value) {
     state.loadingTickets = value;
+  },
+  SET_STATUS_COPY(state, data) {
+    state.statusCopy = data || null;
   },
   // ts makes the object identity change so watchers fire on repeat event types.
   PUSH_EVENT(state, payload) {
