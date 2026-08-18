@@ -46,6 +46,7 @@
           @cameras="onCameras"
           @camera-change="onCameraChange"
           @download="onWebcamImage"
+          @error="onCameraError"
         />
         <div class="fabric-photo__hint">
           <v-icon size="13" color="white">
@@ -78,16 +79,15 @@
       </div>
       <!-- Desktop picks a webcam; phone flips with the overlay button above. -->
       <div v-if="!isTouchDevice" class="fabric-photo__devices">
-        <v-icon size="16" color="rgba(0, 0, 0, 0.4)">mdi-webcam</v-icon>
         <v-select
           v-model="camera"
           :items="devices"
           item-text="label"
           item-value="deviceId"
+          prepend-inner-icon="mdi-webcam"
           hide-details
           dense
-          flat
-          solo
+          outlined
           class="fabric-photo__device-select"
         ></v-select>
         <button type="button" class="fabric-photo__link" @click="cancelCapture">
@@ -289,13 +289,11 @@
       this.checkCamera();
     },
     methods: {
-      // Mirrors the fabric image modals: enumerate video inputs, and treat
-      // narrow screens as having no usable inline camera.
+      // Enumerate video inputs; if the camera fails to start later,
+      // onCameraError drops back to the native capture input.
       checkCamera() {
         const canEnumerate =
-          navigator.mediaDevices &&
-          !!navigator.mediaDevices.enumerateDevices &&
-          window.innerWidth > 380;
+          navigator.mediaDevices && !!navigator.mediaDevices.enumerateDevices;
         if (!canEnumerate) {
           this.hasCameraWorking = false;
           return;
@@ -345,6 +343,12 @@
       onCameraChange(deviceId) {
         this.deviceId = deviceId;
         this.camera = deviceId;
+      },
+      onCameraError() {
+        // WebCam already told the user why. Back to the slot, which now
+        // offers the native capture input instead of the inline camera.
+        this.hasCameraWorking = false;
+        this.mode = this.value ? 'done' : 'idle';
       },
       flipCamera() {
         const i = this.devices.findIndex((d) => d.deviceId === this.camera);
@@ -535,10 +539,11 @@
   }
   .fabric-photo__device-select {
     font-size: 13px;
+    margin-top: 8px;
   }
-  .fabric-photo__device-select ::v-deep .v-input__slot {
-    padding: 0 !important;
-    background: transparent !important;
+  .fabric-photo__device-select ::v-deep .v-input__prepend-inner .v-icon {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.4);
   }
   .fabric-photo__mobile-actions {
     display: flex;
