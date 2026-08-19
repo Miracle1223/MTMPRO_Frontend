@@ -2826,8 +2826,9 @@
         }
       },
       // Display-only: a locked garment's snapshot carries rows for other garment
-      // types (write-side pollution). Drop rows whose field's own type is not
-      // this garment's, dedupe measurement copies. Never feeds the lock payload.
+      // types and for other manufacturers' forms of the same type (write-side
+      // pollution). Keep what belongs to this garment's own form, then collapse
+      // repeats. Never feeds the lock payload.
       scopeLockedRowsForDisplay(rows) {
         if (!Array.isArray(rows)) return rows;
         const typeIds = [];
@@ -2839,30 +2840,86 @@
             typeIds.push(gt.id)
           );
         }
+        const manufacturerId =
+          form && form.manufacturer
+            ? form.manufacturer.id
+            : this.garment && this.garment.manufacturerId;
+
+        // A field with no garment type of its own is a body measurement shared
+        // across the order, so it stays whatever manufacturer owns it.
+        const scopeRows = (applyManufacturer) =>
+          rows.filter((row) => {
+            const field = row.field;
+            const fieldType = field && field.parentGarmentType;
+            if (!fieldType) return true;
+            if (typeIds.length && !typeIds.includes(fieldType.id)) return false;
+            if (
+              applyManufacturer &&
+              manufacturerId &&
+              field.parentManufacturer &&
+              field.parentManufacturer.id !== manufacturerId
+            ) {
+              return false;
+            }
+            return true;
+          });
+
+        // A garment moved onto another manufacturer's form after locking keeps a
+        // snapshot the current manufacturer owns nothing in. Applying the
+        // manufacturer rule there would blank the panel, so only apply it when
+        // this manufacturer actually wrote some of these rows.
+        const ownsSomeRow = rows.some(
+          (r) =>
+            r.field &&
+            r.field.parentManufacturer &&
+            r.field.parentManufacturer.id === manufacturerId
+        );
+        const scoped = scopeRows(ownsSomeRow);
+
         const result = [];
         const seenMeasurement = new Map();
-        rows.forEach((row) => {
+        scoped.forEach((row) => {
           const field = row.field;
+          // Section headers repeat a field's name by design. Collapsing them
+          // either drops the header or hides the field sitting under it.
           if (
-            field &&
-            field.parentGarmentType &&
-            typeIds.length &&
-            !typeIds.includes(field.parentGarmentType.id)
+            row.type !== 'MEASUREMENT' ||
+            !field ||
+            row.inputType === 'SECTION'
           ) {
-            return;
-          }
-          if (row.type !== 'MEASUREMENT' || !field) {
             result.push(row);
             return;
           }
-          const key = `${field.id}|${
-            row.parentGarmentType ? row.parentGarmentType.id : ''
-          }`;
+          // Keyed on what the row displays, not the field id: the same
+          // measurement exists as a separate field record per manufacturer, so a
+          // field-id key leaves every copy on screen. inputType keeps a numeric
+          // reading apart from a same-named description. Only composite forms
+          // need the garment type, which repeats a name per type; on a
+          // single-type form the row's own type is unreliable and splits groups.
+          const typePart =
+            typeIds.length > 1 && row.parentGarmentType
+              ? row.parentGarmentType.id
+              : '';
+          const key = `${typePart}|${row.name}|${row.inputType}`;
           const seen = seenMeasurement.get(key);
           if (!seen) {
             seenMeasurement.set(key, row);
             result.push(row);
-          } else if (!seen.value && row.value) {
+            return;
+          }
+          const rowIsOurs =
+            !!field.parentManufacturer &&
+            field.parentManufacturer.id === manufacturerId;
+          const seenIsOurs =
+            !!seen.field &&
+            !!seen.field.parentManufacturer &&
+            seen.field.parentManufacturer.id === manufacturerId;
+          // Prefer a filled value, then this garment's own manufacturer: a body
+          // measurement is stored once per manufacturer and the copies disagree.
+          if (
+            (!seen.value && row.value) ||
+            (!seen.value === !row.value && rowIsOurs && !seenIsOurs)
+          ) {
             result[result.indexOf(seen)] = row;
             seenMeasurement.set(key, row);
           }
