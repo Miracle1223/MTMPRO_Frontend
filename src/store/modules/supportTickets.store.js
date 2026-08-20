@@ -109,10 +109,11 @@ const actions = {
     }
   },
 
-  async sendMessage({ rootState, commit }, { id, text }) {
+  async sendMessage({ rootState, commit }, { id, text, attachments }) {
     try {
       const resp = await http.post(`/support-tickets/${id}/messages`, {
         text,
+        attachments: attachments || [],
         storeId: rootState.storeId,
       });
       return resp.data;

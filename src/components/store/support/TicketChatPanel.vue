@@ -1,5 +1,8 @@
 <template>
-  <div class="chat-pane d-flex flex-column">
+  <!-- Paste is caught on the whole column, not just the textarea: someone who
+       has just opened the ticket hits CTRL+V without clicking into the composer
+       first. Non-image pastes fall through untouched. -->
+  <div class="chat-pane d-flex flex-column" @paste="onPaste">
     <div class="chat-hd px-4 py-3">
       <v-icon small color="primary" class="mr-2">mdi-forum-outline</v-icon>
       <span class="font-weight-medium">Conversation</span>
@@ -83,13 +86,52 @@
                 </v-btn>
               </div>
             </template>
-            <div v-else class="msg__bubble">{{ m.text }}</div>
+            <template v-else>
+              <div v-if="m.text" class="msg__bubble">{{ m.text }}</div>
+              <div
+                v-if="(m.attachments || []).length"
+                class="msg__shots d-flex flex-wrap"
+              >
+                <v-img
+                  v-for="a in m.attachments"
+                  :key="a.id || a.url"
+                  :src="a.url"
+                  width="120"
+                  height="90"
+                  class="msg__shot"
+                  @click="$emit('zoom', a.url)"
+                />
+              </div>
+            </template>
           </div>
         </div>
       </template>
     </div>
 
     <div class="chat-composer px-3 py-2">
+      <div
+        v-if="pending.length || uploading"
+        class="composer-tray d-flex flex-wrap mb-2"
+      >
+        <div v-for="(a, i) in pending" :key="a.url" class="tray-thumb">
+          <v-img :src="a.url" height="56" width="56" />
+          <v-btn
+            icon
+            x-small
+            class="tray-thumb__rm"
+            @click="pending.splice(i, 1)"
+          >
+            <v-icon x-small>mdi-close</v-icon>
+          </v-btn>
+        </div>
+        <div
+          v-if="uploading"
+          class="tray-thumb tray-thumb--loading d-flex align-center justify-center"
+        >
+          <v-progress-circular indeterminate size="18" width="2" />
+        </div>
+      </div>
+
       <v-textarea
         v-model="draft"
         :placeholder="
@@ -104,11 +146,25 @@
         class="chat-input"
         @keydown.enter.exact.prevent="send"
       >
+        <template v-slot:prepend-inner>
+          <v-tooltip top>
+            <template v-slot:activator="{ on }">
+              <v-icon
+                class="composer-clip"
+                @click="$refs.file.click()"
+                v-on="on"
+              >
+                mdi-paperclip
+              </v-icon>
+            </template>
+            <span>Upload or paste a screenshot</span>
+          </v-tooltip>
+        </template>
         <template v-slot:append-outer>
           <v-btn
             icon
             color="primary"
-            :disabled="!draft.trim() || sending"
+            :disabled="!canSend"
             :loading="sending"
             @click="send"
           >
@@ -116,11 +172,21 @@
           </v-btn>
         </template>
       </v-textarea>
+      <input
+        ref="file"
+        type="file"
+        accept="image/*"
+        multiple
+        style="display: none"
+        @change="onFilePick"
+      />
     </div>
   </div>
 </template>
 
 <script lang="ts">
+  import { mapActions } from 'vuex';
+
   export default {
     name: 'TicketChatPanel',
     props: {
@@ -131,7 +197,10 @@
     },
     data() {
       return {
+        MAX: 4,
         draft: '',
+        pending: [],
+        uploading: false,
         editingId: null,
         editDraft: '',
       };
@@ -145,6 +214,15 @@
       },
       mySide() {
         return this.role === 'admin' ? 'support' : 'store';
+      },
+      // A screenshot on its own is a message, so text isn't required as long
+      // as something is attached.
+      canSend() {
+        return (
+          !!(this.draft.trim() || this.pending.length) &&
+          !this.sending &&
+          !this.uploading
+        );
       },
       counterpartLabel() {
         if (this.role === 'admin') {
@@ -163,6 +241,7 @@
       this.scrollToBottom();
     },
     methods: {
+      ...mapActions('supportTickets', ['uploadAttachment']),
       isMine(m) {
         return m.fromSide === this.mySide;
       },
@@ -222,11 +301,52 @@
         if (text && text !== m.text) this.$emit('edit', { id: m.id, text });
         this.cancelEdit();
       },
+      onPaste(e) {
+        const items = (e.clipboardData && e.clipboardData.items) || [];
+        const files = [];
+        for (const it of items) {
+          if (it.kind === 'file' && it.type.startsWith('image/')) {
+            const f = it.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length) {
+          e.preventDefault();
+          this.uploadFiles(files);
+        }
+      },
+      onFilePick(e) {
+        this.uploadFiles([...e.target.files]);
+        e.target.value = '';
+      },
+      // Uploads go straight to Cloudinary; the message then just carries the
+      // returned urls, same as the New Ticket dialog does.
+      async uploadFiles(files) {
+        const room = this.MAX - this.pending.length;
+        const imgs = files
+          .filter((f) => f.type.startsWith('image/'))
+          .slice(0, room);
+        if (!imgs.length) return;
+        this.uploading = true;
+        try {
+          for (const f of imgs) {
+            const result = await this.uploadAttachment(f);
+            if (result && result.url) this.pending.push(result);
+          }
+        } catch (e) {
+          // error snackbar already shown by the store action
+        } finally {
+          this.uploading = false;
+        }
+      },
       send() {
-        const text = this.draft.trim();
-        if (!text || this.sending) return;
-        this.$emit('send', text);
+        if (!this.canSend) return;
+        this.$emit('send', {
+          text: this.draft.trim(),
+          attachments: this.pending.map((a) => ({ url: a.url, name: a.name })),
+        });
         this.draft = '';
+        this.pending = [];
       },
       scrollToBottom() {
         this.$nextTick(() => {
@@ -286,9 +406,45 @@
     border-color: var(--v-primary-base);
     color: #fff;
   }
+  .msg__shots {
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .msg--me .msg__shots {
+    justify-content: flex-end;
+  }
+  .msg__shot {
+    flex: 0 0 auto;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
   .chat-composer {
     border-top: 1px solid rgba(0, 0, 0, 0.08);
     background: #fff;
+  }
+  .composer-tray {
+    gap: 6px;
+  }
+  .composer-clip {
+    cursor: pointer;
+  }
+  .tray-thumb {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .tray-thumb--loading {
+    border-style: dashed;
+  }
+  .tray-thumb__rm {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.85) !important;
   }
   .chat-input {
     font-size: 0.85rem;
