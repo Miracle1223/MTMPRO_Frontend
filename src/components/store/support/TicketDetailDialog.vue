@@ -304,6 +304,7 @@
               :sending="sending"
               @send="onSend"
               @edit="onEditMessage"
+              @zoom="zoom = $event"
             />
           </v-col>
         </v-row>
@@ -314,15 +315,12 @@
       <v-progress-circular indeterminate />
     </v-overlay>
 
-    <!-- lightbox -->
+    <!-- Lightbox. A plain img, not v-img: VImg sizes its box from the width and
+         the aspect ratio, so max-height only clipped the overflow - a tall
+         screenshot lost its bottom. An img constrains on both axes and keeps
+         its ratio, which is what actually fits the picture on screen. -->
     <v-dialog :value="!!zoom" max-width="900" @input="zoom = null">
-      <v-img
-        v-if="zoom"
-        :src="zoom"
-        contain
-        max-height="80vh"
-        @click="zoom = null"
-      />
+      <img v-if="zoom" :src="zoom" class="lightbox-img" @click="zoom = null" />
     </v-dialog>
 
     <dialog-confirm-status
@@ -574,11 +572,15 @@
         };
         this.$emit('updated', this.ticket);
       },
-      async onSend(text) {
+      async onSend({ text, attachments }) {
         if (!this.ticket) return;
         this.sending = true;
         try {
-          const message = await this.sendMessage({ id: this.ticket.id, text });
+          const message = await this.sendMessage({
+            id: this.ticket.id,
+            text,
+            attachments,
+          });
           if (message) {
             this.ticket.messages = [...(this.ticket.messages || []), message];
           }
@@ -686,6 +688,14 @@
     p {
       margin-bottom: 4px;
     }
+  }
+  .lightbox-img {
+    display: block;
+    max-width: 100%;
+    max-height: 85vh;
+    margin: 0 auto;
+    border-radius: 4px;
+    cursor: pointer;
   }
   .attach-thumb {
     border-radius: 6px;
