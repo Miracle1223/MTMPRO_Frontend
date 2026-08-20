@@ -690,6 +690,9 @@
         imgFile1: null,
         imgFile2: null,
         imgFile3: null,
+        originalImg1: null,
+        originalImg2: null,
+        originalImg3: null,
         garmentInfoData: {},
         ticket: null,
         deletedIds: [],
@@ -747,12 +750,9 @@
         this.amount = '';
         this.note = '';
         this.cost = '';
-        this.deletedIds = [];
         this.counter++;
       },
       initStatesForStep2() {
-        this.isPlaceGarment = true;
-        this.isDownload = true;
         if (this.$refs.img1) {
           this.$refs.img1.src = this.UpdateFabricURL(this.ticket.img1);
           if (this.ticket.img1) {
@@ -779,6 +779,14 @@
         this.expectedBy = ticket.dueDate;
         this.defaultFormatDate = filters.normalDate2(ticket.dueDate);
         this.isRush = this.ticket.isRush;
+        // Reset per-session state here (once), not in the helpers below,
+        // so it survives repeated add/back-and-forth actions within the same edit.
+        this.deletedIds = [];
+        this.isPlaceGarment = true;
+        this.isDownload = true;
+        this.originalImg1 = ticket.img1;
+        this.originalImg2 = ticket.img2;
+        this.originalImg3 = ticket.img3;
         this.selectedAlterations = ticket.fields.map((field) => {
           return {
             id: field.id,
@@ -1119,7 +1127,9 @@
             img2 = null,
             img3 = null;
           if (vm.imgFile1 === true) {
-            img1 = vm.$refs.img1.src;
+            // Photo wasn't re-captured this session: keep the original URL, not
+            // the resized thumbnail src the <img> tag is showing.
+            img1 = vm.originalImg1;
           } else if (vm.imgFile1) {
             const resp = await vm.handleImgUpload(vm.imgFile1);
             if (resp.imgUrl) {
@@ -1127,7 +1137,7 @@
             }
           }
           if (vm.imgFile2 === true) {
-            img2 = vm.$refs.img2.src;
+            img2 = vm.originalImg2;
           } else if (vm.imgFile2) {
             const resp = await vm.handleImgUpload(vm.imgFile2);
             if (resp.imgUrl) {
@@ -1135,7 +1145,7 @@
             }
           }
           if (vm.imgFile3 === true) {
-            img3 = vm.$refs.img3.src;
+            img3 = vm.originalImg3;
           } else if (vm.imgFile3) {
             const resp = await vm.handleImgUpload(vm.imgFile3);
             if (resp.imgUrl) {
