@@ -6,12 +6,11 @@
     temporary
     fixed
     width="550"
+    color="background"
     class="changelog-drawer"
   >
-    <v-card-title class="headline">
-      <v-icon size="22" color="grey darken-2" class="mr-2">mdi-bullhorn</v-icon>
-      <div class>Changelog</div>
-      <v-spacer />
+    <v-card-title class="d-flex align-center headline">
+      <div class="mr-auto">Changelog</div>
       <v-btn icon small @click="close">
         <v-icon size="20">mdi-close</v-icon>
       </v-btn>
@@ -19,12 +18,13 @@
 
     <div class="changelog-content custom-scroll px-4">
       <!-- Loading skeletons -->
-      <div v-if="loading" class="pa-3 pt-3">
+      <div v-if="loading" class="pa-3 pt-5">
         <v-card
           v-for="n in 3"
           :key="`skeleton-${n}`"
-          class="mb-6 changelog-card"
+          class="mb-8 changelog-card"
           outlined
+          elevation="2"
         >
           <v-skeleton-loader
             type="article"
@@ -56,18 +56,19 @@
       </v-card-text>
 
       <!-- Cards -->
-      <div v-else class="pa-3">
+      <div v-else class="pa-3 pt-5">
         <v-card
           v-for="post in posts"
           :key="post.id"
-          class="mb-6 changelog-card"
+          class="mb-8 changelog-card"
           outlined
+          elevation="2"
         >
-          <div class="secondary post-meta">
-            <div class="px-4 pt-2 caption">
+          <div class="secondary post-meta px-4 py-2">
+            <v-card-text class="pa-0 caption">
               {{ relativeFromNow(post.date) }}
-            </div>
-            <v-card-subtitle class="px-4 py-0 mt-n1 pb-1 caps post-date">
+            </v-card-text>
+            <v-card-subtitle class="pa-0 caps post-date">
               {{ formatDate(post.date) }}
             </v-card-subtitle>
           </div>
@@ -121,6 +122,7 @@
     data() {
       return {
         savedScrollY: 0,
+        heldDrawerOpen: false,
       };
     },
     computed: {
@@ -175,15 +177,27 @@
           if (html.classList.contains('changelog-drawer-open')) return;
           this.savedScrollY =
             window.pageYOffset || html.scrollTop || body.scrollTop || 0;
+          // Measure before hiding the scrollbar: once it goes, the viewport
+          // gains its width and a width:100% body would slide the page across.
+          const lockedWidth = html.clientWidth;
+          // drawer-open is the app-wide rule in style.scss that hides the page
+          // scrollbar. Only claim it if no other drawer is already holding it,
+          // so closing this one can't unlock theirs.
+          this.heldDrawerOpen = !html.classList.contains('drawer-open');
+          if (this.heldDrawerOpen) html.classList.add('drawer-open');
           html.classList.add('changelog-drawer-open');
           body.style.position = 'fixed';
           body.style.top = `-${this.savedScrollY}px`;
           body.style.left = '0';
           body.style.right = '0';
-          body.style.width = '100%';
+          body.style.width = `${lockedWidth}px`;
         } else {
           if (!html.classList.contains('changelog-drawer-open')) return;
           html.classList.remove('changelog-drawer-open');
+          if (this.heldDrawerOpen) {
+            html.classList.remove('drawer-open');
+            this.heldDrawerOpen = false;
+          }
           body.style.position = '';
           body.style.top = '';
           body.style.left = '';
@@ -241,6 +255,11 @@
       flex-direction: column;
     }
   }
+  // Drawer-local step down from the global .headline (2.25rem), which runs large
+  // in a 550px panel. Beats style.scss's !important on specificity, not order.
+  .v-card__title.headline {
+    font-size: 2rem !important;
+  }
   .drawer-header {
     background-color: #fafafa;
   }
@@ -257,22 +276,23 @@
   .changelog-skeleton::v-deep .v-skeleton-loader__paragraph {
     padding: 0 16px 16px;
   }
-  .post-date {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-  }
   .post-meta::v-deep {
-    .caption {
-      color: rgba(255, 255, 255, 0.7) !important;
+    .v-card__text.caption {
+      color: rgba(255, 255, 255, 0.6) !important;
+      margin-bottom: 2px;
     }
     .post-date {
       color: rgba(255, 255, 255, 0.92) !important;
+      // One step down from the 600 that .caps sets; drawer-local, .caps is untouched.
+      font-weight: 500 !important;
     }
   }
   .changelog-body::v-deep {
+    color: rgba(0, 0, 0, 0.72);
+    line-height: 1.5;
+
     p {
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.75rem;
     }
     p:last-child {
       margin-bottom: 0;
@@ -280,10 +300,10 @@
     ul,
     ol {
       padding-left: 1.2rem;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.75rem;
     }
     li {
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
     }
     img {
       max-width: 100%;
@@ -300,15 +320,25 @@
     h3,
     h4,
     h5 {
-      margin: 0.6rem 0 0.35rem;
-      line-height: 1.3;
+      margin: 1.25rem 0 0.5rem;
+      // Same treatment as v-card-title. Mirrors $title-font-family by hand -
+      // scoped blocks can't see the SCSS variables, nothing prepends them.
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: rgba(0, 0, 0, 0.9);
+
+      // WP wraps changelog headings in <strong>; keep the heading's own weight.
+      strong {
+        font-weight: inherit;
+      }
     }
     h1 {
-      font-size: 1.15rem;
+      font-size: 1.45rem;
     }
     h2 {
-      font-size: 1.05rem;
-      margin-top: 24px;
+      font-size: 1.25rem;
 
       &:first-of-type {
         margin-top: 0;
@@ -317,7 +347,7 @@
     h3,
     h4,
     h5 {
-      font-size: 0.95rem;
+      font-size: 1.1rem;
     }
     blockquote {
       border-left: 3px solid #e0e0e0;
@@ -331,8 +361,5 @@
       border-radius: 3px;
       font-size: 0.85em;
     }
-  }
-  html.changelog-drawer-open {
-    overflow-y: scroll !important;
   }
 </style>
