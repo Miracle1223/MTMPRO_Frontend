@@ -457,13 +457,15 @@
     align-self: flex-end;
     margin: 0 0 2px 8px;
   }
-  // The clip sits 3px above the centre of the first text line: prepend-inner is
-  // flex-start aligned and style.scss pins it to margin-top: 6px !important via
-  // a six-class selector, so overriding that here would silently lose. Offset
-  // the icon instead, and relatively so the field's own box is untouched.
+  // The clip sits 8px above the centre of the placeholder's line: prepend-inner
+  // is flex-start aligned while the textarea's line box is 28px tall, so the
+  // 19px icon starts well above the text. Offset the icon rather than
+  // .v-input__prepend-inner, which style.scss pins to margin-top: 6px
+  // !important through a six-class selector that a scoped override cannot
+  // outrank. Relative, so the field's own box is untouched.
   .composer-clip {
     position: relative;
-    top: 3px;
+    top: 8px;
     cursor: pointer;
   }
 </style>
