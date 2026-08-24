@@ -208,7 +208,7 @@
                 </v-list-item>
               </v-list>
 
-              <v-card-subtitle class="caps px-0 pt-0 pb-1">
+              <v-card-subtitle class="caps px-0 pt-2 pb-1">
                 Reference
               </v-card-subtitle>
               <v-list dense class="list-table meta-list py-0 mb-4">
@@ -270,7 +270,7 @@
                 </v-list-item>
               </v-list>
 
-              <v-card-subtitle class="caps px-0 pt-0 pb-2">
+              <v-card-subtitle class="caps px-0 pt-2 pb-2">
                 Description
               </v-card-subtitle>
               <div class="detail-body mb-6" v-html="ticket.body"></div>

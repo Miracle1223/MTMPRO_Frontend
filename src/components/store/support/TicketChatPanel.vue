@@ -146,7 +146,9 @@
         class="chat-input"
         @keydown.enter.exact.prevent="send"
       >
-        <template v-slot:prepend-inner>
+        <!-- v-slot:append is the INNER right slot (renders into
+             .v-input__append-inner); append-outer below is the send button. -->
+        <template v-slot:append>
           <v-tooltip top>
             <template v-slot:activator="{ on }">
               <v-icon
@@ -154,7 +156,7 @@
                 @click="$refs.file.click()"
                 v-on="on"
               >
-                mdi-paperclip
+                mdi-image-plus-outline
               </v-icon>
             </template>
             <span>Upload or paste a screenshot</span>
@@ -457,10 +459,10 @@
     align-self: flex-end;
     margin: 0 0 2px 8px;
   }
-  // The clip sits 8px above the centre of the placeholder's line: prepend-inner
-  // is flex-start aligned while the textarea's line box is 28px tall, so the
-  // 19px icon starts well above the text. Offset the icon rather than
-  // .v-input__prepend-inner, which style.scss pins to margin-top: 6px
+  // Without this the clip sits 8px above the centre of the placeholder's line:
+  // append-inner is flex-start aligned while the textarea's line box is 28px
+  // tall, so the 19px icon starts well above the text. Offset the icon rather
+  // than .v-input__append-inner, which style.scss pins to margin-top: 6px
   // !important through a six-class selector that a scoped override cannot
   // outrank. Relative, so the field's own box is untouched.
   .composer-clip {
