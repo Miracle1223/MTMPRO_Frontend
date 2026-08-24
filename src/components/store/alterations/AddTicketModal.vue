@@ -910,7 +910,7 @@
       };
     },
     computed: {
-      ...mapGetters(['storeId']),
+      ...mapGetters(['storeId', 'storeStatuses']),
       filteredGarments() {
         return this.garments.filter((item) => item.isShow);
       },
@@ -1399,23 +1399,22 @@
         if (!vm.selectedGarment) {
           return;
         }
-
+        //define Alterations status in garment workflow history and garment workflow
+        let alterationStatus = vm.storeStatuses.find(
+          (status) => status.name === 'Alterations'
+        );
         try {
           await this.$http.post(
-            '/garment/garmentworkflowhistory/' +
+            '/garment/garmentworkflowhistory/last/' +
               parseInt(vm.selectedGarment.id),
             {
-              statuses: [
-                {
-                  note: '',
-                  createdBy: vm.$auth.user.picture,
-                  submittedUser: this.$auth.user.sub,
-                  historyId: 0,
-                  statusWorkflow: 'Alterations',
-                  originalDate: new Date(),
-                  isManualAction: true,
-                },
-              ],
+              note: '',
+              createdBy: vm.$auth.user.picture,
+              submittedUser: this.$auth.user.sub,
+              historyId: 0,
+              statusWorkflow: 'Alterations',
+              isManualAction: true,
+              statusId: alterationStatus.id,
             }
           );
           await this.$http.put(
