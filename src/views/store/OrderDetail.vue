@@ -2449,6 +2449,10 @@
         // the error the user was already shown.
         if (!shouldContinue) {
           this.setLoading(false);
+          // Also leave the page: staying here renders the component's empty
+          // initial state as what looks like a real, editable order. The
+          // not-found snackbar from fetchOrders is already showing.
+          this.$router.replace('/orders');
           return;
         }
         await this.fetchMeasurementSavedData();
