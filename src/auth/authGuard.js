@@ -8,23 +8,27 @@ export const authGuard = (to, from, next) => {
       return next();
     }
 
-    // Otherwise, log in. If the user previously had a session that just
-    // expired, surface that on the sign-in page and route them back here
-    // after they sign in again.
+    // Otherwise, log in, carrying the destination through as returnTo so a
+    // pasted deep link survives the sign-in round trip instead of dropping the
+    // user on their default landing page. If the user previously had a session
+    // that just expired, also surface that on the sign-in page.
+    const safeReturn =
+      to.fullPath &&
+      to.fullPath.startsWith('/') &&
+      !to.fullPath.startsWith('//') &&
+      !to.fullPath.startsWith('/signin')
+        ? to.fullPath
+        : '/';
     if (authService.sessionExpired) {
-      const safeReturn =
-        to.fullPath &&
-        to.fullPath.startsWith('/') &&
-        !to.fullPath.startsWith('//') &&
-        !to.fullPath.startsWith('/signin')
-          ? to.fullPath
-          : '/';
       return next({
         path: '/signin',
         query: { reason: 'session_expired', returnTo: safeReturn },
       });
     }
-    return next('/signin');
+    if (safeReturn === '/') {
+      return next('/signin');
+    }
+    return next({ path: '/signin', query: { returnTo: safeReturn } });
   };
 
   // If loading has already finished, check our auth state using `fn()`
