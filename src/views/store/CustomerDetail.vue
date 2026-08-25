@@ -321,7 +321,9 @@
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Fabric
                 </v-tab> -->
-                <v-tab href="#alterations" :ripple="false">Alterations</v-tab>
+                <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
+                  Alterations
+                </v-tab>
                 <v-tab href="#wardrobe" :ripple="false">Wardrobe</v-tab>
                 <v-tab href="#details">Details</v-tab>
 

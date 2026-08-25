@@ -66,7 +66,7 @@
 </template>
 
 <script>
-import { globalErrorShow } from '@/utils/utils';
+  import { globalErrorShow } from '@/utils/utils';
   import EditAlterationModal from '@/components/global/alterations/EditAlterationModal.vue';
   import { mapActions } from 'vuex';
 
@@ -96,7 +96,7 @@ import { globalErrorShow } from '@/utils/utils';
         await this.getGarmentTypes();
         this.setLoading(false);
       } catch (error) {
-        globalErrorShow(vm, error);
+        globalErrorShow(this, error);
       }
     },
     methods: {
