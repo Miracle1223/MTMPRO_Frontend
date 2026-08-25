@@ -581,6 +581,8 @@
             @click="updateFabricInfo"
             color="primary"
             depressed
+            :loading="saving"
+            :disabled="saving"
           >
             Save
             <span v-if="secondFabric">&nbsp;All</span>
@@ -597,6 +599,7 @@
 <script>
   import { mapGetters } from 'vuex';
   import { formatFabricLength, globalErrorShow } from '@/utils/utils';
+  import { resolveFabricImageFieldId } from '@/utils/fabricImage';
   import FabricPhotoField from '@/components/store/order/FabricPhotoField.vue';
   import FabricStatusChip from '@/components/utility/FabricStatusChip.vue';
 
@@ -639,6 +642,7 @@
         // 'camera' or 'file'. Seeded from the last choice this user made on
         // this device, falling back to what the device is good at.
         photoSource: 'camera',
+        saving: false,
       };
     },
     computed: {
@@ -1035,25 +1039,22 @@
             const { data } = await vm.$http.get(
               `/garment/form/${vm.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
             );
-            const childFields = data.garmentType
-              ? data.garmentType.childFields
-              : data.compositeGarmentType
-              ? data.compositeGarmentType.garmentTypeData[0].childFields
-              : [];
-            childFields.forEach((el) => {
-              if (
-                el.name === 'fabric image' &&
-                el.type === 'BOOKEND_DESIGN_TOP'
-              ) {
-                obj.fieldId = el.id;
-              }
-            });
+            obj.fieldId = resolveFabricImageFieldId(data);
           } catch (error) {
             globalErrorShow(vm, error);
             return;
           }
         } else {
           obj.fieldId = vm.garment.garmentImageId;
+        }
+        // No fabric-image field: tell the user instead of dropping the photo.
+        if (!obj.fieldId) {
+          vm.$root.openSnackbar({
+            message:
+              'Could not find the fabric image field for this garment, so the photo was not saved.',
+            color: 'error',
+          });
+          return;
         }
         try {
           await vm.$http.put('/garment/solo/editValue', {
@@ -1064,6 +1065,8 @@
             update: [],
           });
           vm.garment.garmentImage = url;
+          // Remember the field so a repeat save updates this row.
+          vm.garment.garmentImageId = obj.fieldId;
         } catch (error) {
           globalErrorShow(vm, error);
         }
@@ -1176,6 +1179,12 @@
         if (!this.anyFabricEditable) {
           return;
         }
+        // The save can take a moment, and both the button and the wrapper's
+        // Enter handler point here, so the click has to be swallowed while one
+        // is in flight rather than posting the fabric twice.
+        if (this.saving) {
+          return;
+        }
         let isStockFabric = false;
         if (typeof this.fabric.fabric_source === 'string') {
           isStockFabric = (this.fabric.fabric_source || '').includes('#stock');
@@ -1251,6 +1260,7 @@
             payload.third.isStockFabric = false;
           }
         }
+        this.saving = true;
         try {
           await this.$http.post(
             'garment/designFields/fabric/' + this.garment.id,
@@ -1270,6 +1280,8 @@
             color: 'error',
           };
           this.$root.openSnackbar(obj);
+        } finally {
+          this.saving = false;
         }
       },
       /**

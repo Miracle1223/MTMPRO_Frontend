@@ -999,6 +999,7 @@
 
 <script>
   import { globalErrorShow } from '@/utils/utils';
+  import { isMisplacedUploadUrl } from '@/utils/fabricImage';
   import AppliedTemplateLine from '@/components/utility/AppliedTemplateLine';
   import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
   import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
@@ -2620,7 +2621,8 @@
           } else {
             obj['value'] = val.selected ? val.selected.toString() : '';
           }
-          if (obj) {
+          // Never persist a fabric-image URL onto a non-image field.
+          if (obj && !isMisplacedUploadUrl(obj['value'], val.inputType)) {
             if (val.gtfsId) {
               obj['gtfsId'] = val.gtfsId;
               var payload = {
@@ -2802,7 +2804,10 @@
                   : '';
               }
               obj['isReadonlyField'] = element.isReadonlyField;
-              payload.push(obj);
+              // Never persist a fabric-image URL onto a non-image field.
+              if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                payload.push(obj);
+              }
             }
             // for NUMBERS with index 0
             if (
@@ -2911,7 +2916,10 @@
                   : '';
               }
               obj['isReadonlyField'] = element.isReadonlyField;
-              payload.push(obj);
+              // Never persist a fabric-image URL onto a non-image field.
+              if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                payload.push(obj);
+              }
             }
             // for status --DRAFT
             if (
@@ -3016,7 +3024,10 @@
                   : '';
               }
               obj['isReadonlyField'] = element.isReadonlyField;
-              payload.push(obj);
+              // Never persist a fabric-image URL onto a non-image field.
+              if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                payload.push(obj);
+              }
             }
           }
         }
@@ -3133,7 +3144,10 @@
                     : '';
                 }
                 obj['isReadonlyField'] = element.isReadonlyField;
-                payload.push(obj);
+                // Never persist a fabric-image URL onto a non-image field.
+                if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                  payload.push(obj);
+                }
               }
               // for NUMBERS with index 0
               if (
@@ -3238,7 +3252,10 @@
                     : '';
                 }
                 obj['isReadonlyField'] = element.isReadonlyField;
-                payload.push(obj);
+                // Never persist a fabric-image URL onto a non-image field.
+                if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                  payload.push(obj);
+                }
               }
 
               if (
@@ -3338,7 +3355,10 @@
                     : '';
                 }
                 obj['isReadonlyField'] = element.isReadonlyField;
-                payload.push(obj);
+                // Never persist a fabric-image URL onto a non-image field.
+                if (!isMisplacedUploadUrl(obj['value'], element.inputType)) {
+                  payload.push(obj);
+                }
               }
             }
           }

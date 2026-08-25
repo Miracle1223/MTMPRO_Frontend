@@ -114,7 +114,8 @@ export default {
       const { libraryOptions } = item.field;
       let val = value.split('->');
       let index = null;
-      if (libraryOptions.length) {
+      // libraryOptions is not populated on this response path, guard against undefined.
+      if ((libraryOptions || []).length) {
         libraryOptions.forEach((el) => {
           if (el.id === val[0]) {
             index = el.id;

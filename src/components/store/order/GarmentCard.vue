@@ -3473,7 +3473,10 @@
                         elem.fieldId === ele.id &&
                         vm.garment.form.manufacturer.name === manufacturer.name
                     );
-                    item.gtfs = { ...item };
+                    // Guard: a lookup miss returns undefined, so only spread when found.
+                    if (item) {
+                      item.gtfs = { ...item };
+                    }
                   }
                   if (item) {
                     const { inputType } = item.field;

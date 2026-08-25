@@ -12,6 +12,7 @@ import { storeOwnerAdminGuard } from '../auth/storeOwnerAdminGuard.js';
 import { dashboardAccessGuard } from '../auth/dashboardAccessGuard.js';
 import { authGuard } from '../auth/authGuard';
 import { nullStoreGuard } from '../auth/nullStoreGuard';
+import { routeStoreIdGuard } from '../auth/routeStoreIdGuard';
 import { multiguard } from '../auth/multiguard';
 
 export const storeRoutes = [
@@ -50,7 +51,12 @@ export const storeRoutes = [
     path: '/orders/:storeid/:aliasid',
     name: 'orders-details',
     component: () => import('../views/store/OrderDetail.vue'),
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    beforeEnter: multiguard([
+      authGuard,
+      storeAdminGuard,
+      routeStoreIdGuard,
+      nullStoreGuard,
+    ]),
   },
   {
     path: '/garments',
