@@ -581,6 +581,8 @@
             @click="updateFabricInfo"
             color="primary"
             depressed
+            :loading="saving"
+            :disabled="saving"
           >
             Save
             <span v-if="secondFabric">&nbsp;All</span>
@@ -640,6 +642,7 @@
         // 'camera' or 'file'. Seeded from the last choice this user made on
         // this device, falling back to what the device is good at.
         photoSource: 'camera',
+        saving: false,
       };
     },
     computed: {
@@ -1176,6 +1179,12 @@
         if (!this.anyFabricEditable) {
           return;
         }
+        // The save can take a moment, and both the button and the wrapper's
+        // Enter handler point here, so the click has to be swallowed while one
+        // is in flight rather than posting the fabric twice.
+        if (this.saving) {
+          return;
+        }
         let isStockFabric = false;
         if (typeof this.fabric.fabric_source === 'string') {
           isStockFabric = (this.fabric.fabric_source || '').includes('#stock');
@@ -1251,6 +1260,7 @@
             payload.third.isStockFabric = false;
           }
         }
+        this.saving = true;
         try {
           await this.$http.post(
             'garment/designFields/fabric/' + this.garment.id,
@@ -1270,6 +1280,8 @@
             color: 'error',
           };
           this.$root.openSnackbar(obj);
+        } finally {
+          this.saving = false;
         }
       },
       /**
